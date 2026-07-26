@@ -7,6 +7,10 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+// Ver comentário em ../page.tsx: sem force-dynamic, o build sem a env congela
+// esta página (e o estado de sessão) estaticamente.
+export const dynamic = "force-dynamic";
+
 export default async function BackofficeLoginPage() {
   if (await isBackofficeSession()) redirect("/backoffice");
   return (

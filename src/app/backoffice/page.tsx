@@ -13,6 +13,11 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+// Sem isso, o build no Docker (onde BACKOFFICE_PASSWORD não existe) pré-renderiza
+// a página estaticamente: isBackofficeSession() devolve false ANTES de tocar em
+// cookies(), o Next congela o redirect e o backoffice fica inacessível em produção.
+export const dynamic = "force-dynamic";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEKS = 12;
 
