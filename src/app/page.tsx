@@ -127,7 +127,6 @@ const PLANOS = [
     features: [
       "Todo o produto do Essencial",
       "Para equipes de até 200 colaboradores",
-      "Sem cobrança extra por usuário ou por denúncia",
     ],
     cta: { label: "Começar grátis", href: COMECAR, variant: "btn-beacon" },
     featured: true,
@@ -371,7 +370,8 @@ export default function Home() {
             <p className="lp-plans-note">
               Todos os planos incluem o compliance completo — todas as
               categorias (inclusive assédio e riscos psicossociais), anonimato,
-              chat, trilha de auditoria e relatório. O plano vale por CNPJ:
+              chat, trilha de auditoria e relatório. Sem cobrança extra por
+              usuário ou por denúncia, em nenhum plano. O plano vale por CNPJ:
               matriz e cada filial contratam o seu próprio canal.
             </p>
           </div>
