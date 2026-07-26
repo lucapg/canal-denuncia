@@ -1,0 +1,71 @@
+"use client";
+
+import { useActionState, useEffect, useRef } from "react";
+import { useFormStatus } from "react-dom";
+import { validityMsg } from "@/lib/form-validation";
+import { changeOwnPassword, type ChangePasswordState } from "./actions";
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending}>
+      {pending ? "Alterando..." : "Alterar senha"}
+    </button>
+  );
+}
+
+export function SenhaForm() {
+  const [state, action] = useActionState<ChangePasswordState, FormData>(
+    changeOwnPassword,
+    { ok: false },
+  );
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state.ok) formRef.current?.reset();
+  }, [state.ok]);
+
+  return (
+    <form ref={formRef} action={action}>
+      {state.error && <p className="error">{state.error}</p>}
+      {state.ok && (
+        <p className="muted">
+          Senha alterada com sucesso. Os outros dispositivos conectados foram
+          desconectados.
+        </p>
+      )}
+      <label htmlFor="current">Senha atual</label>
+      <input
+        id="current"
+        name="current"
+        type="password"
+        required
+        autoComplete="current-password"
+        {...validityMsg("Informe a senha atual.")}
+      />
+      <label htmlFor="password">Nova senha</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        required
+        autoComplete="new-password"
+        minLength={8}
+        {...validityMsg("A nova senha deve ter pelo menos 8 caracteres.")}
+      />
+      <label htmlFor="confirm">Confirme a nova senha</label>
+      <input
+        id="confirm"
+        name="confirm"
+        type="password"
+        required
+        autoComplete="new-password"
+        minLength={8}
+        {...validityMsg("Repita a nova senha.")}
+      />
+      <p style={{ marginTop: 20 }}>
+        <SubmitButton />
+      </p>
+    </form>
+  );
+}

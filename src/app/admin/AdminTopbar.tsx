@@ -52,6 +52,12 @@ export function AdminTopbar({
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
           <span style={{ fontSize: "0.9rem", opacity: 0.9 }}>{adminName}</span>
+          <Link
+            href="/admin/senha"
+            style={{ fontSize: "0.9rem", opacity: 0.9 }}
+          >
+            Alterar senha
+          </Link>
           <form action={logout} style={{ display: "inline" }}>
             <button className="btn-secondary" style={{ padding: "7px 14px" }}>
               Sair

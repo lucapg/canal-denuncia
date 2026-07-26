@@ -46,6 +46,15 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
   };
 }
 
+// Derruba todas as sessões do admin EXCETO a atual (troca de senha pelo
+// próprio usuário: força novo login nos demais dispositivos sem deslogá-lo).
+export async function destroyOtherSessions(adminId: string): Promise<void> {
+  const token = (await cookies()).get(COOKIE_NAME)?.value;
+  await prisma.session.deleteMany({
+    where: { adminId, ...(token ? { token: { not: token } } : {}) },
+  });
+}
+
 export async function destroySession(): Promise<void> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (token) {
