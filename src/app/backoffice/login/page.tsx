@@ -1,0 +1,19 @@
+import { redirect } from "next/navigation";
+import { isBackofficeSession } from "@/lib/backoffice";
+import { LoginForm } from "./LoginForm";
+
+export const metadata = {
+  title: "Backoffice",
+  robots: { index: false, follow: false },
+};
+
+export default async function BackofficeLoginPage() {
+  if (await isBackofficeSession()) redirect("/backoffice");
+  return (
+    <main className="container" style={{ maxWidth: 420, paddingTop: 80 }}>
+      <h1>Backoffice</h1>
+      <p className="muted">Área interna. Acesso restrito ao dono.</p>
+      <LoginForm />
+    </main>
+  );
+}

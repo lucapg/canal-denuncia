@@ -18,6 +18,8 @@ services:
       - APP_ENCRYPTION_KEY=${APP_ENCRYPTION_KEY}
       # E-mail transacional (boas-vindas, verificação, redefinição de senha).
       - BREVO_API_KEY=${BREVO_API_KEY}
+      # Área interna do dono (/backoffice). Sem a env, a área fica desabilitada.
+      - BACKOFFICE_PASSWORD=${BACKOFFICE_PASSWORD}
 
 networks:
   npm_default:
