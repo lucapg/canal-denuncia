@@ -45,8 +45,8 @@ export type SignupState = {
 };
 
 // Monta a URL pública base a partir do host da requisição (como em /divulgacao).
-function baseUrl(): string {
-  const h = headers();
+async function baseUrl(): Promise<string> {
+  const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? "http";
   return `${proto}://${host}`;
@@ -144,7 +144,7 @@ export async function submitSignup(
       origin: "self-service/comecar",
     });
 
-    const base = baseUrl();
+    const base = await baseUrl();
     const channelUrl = `${base}${result.channelUrlPath}`;
     const adminUrl = `${base}/admin/login`;
 
@@ -204,7 +204,7 @@ export async function submitSignup(
     },
   });
 
-  const base = baseUrl();
+  const base = await baseUrl();
   const confirmUrl = `${base}/comecar/confirmar?token=${token}`;
   await sendVerificationEmail({
     to: adminEmail,
@@ -221,7 +221,7 @@ export type ConfirmState = {
   result?: SignupResult;
 };
 
-// Wrapper para useFormState: o botão "Ativar meu canal" envia o token num campo
+// Wrapper para useActionState: o botão "Ativar meu canal" envia o token num campo
 // oculto do formulário. Isso mantém o provisionamento fora de GET/prefetch.
 export async function confirmSignupForm(
   _prev: ConfirmState,
@@ -312,7 +312,7 @@ export async function confirmSignup(token: string): Promise<ConfirmState> {
     data: { consumedAt: new Date() },
   });
 
-  const base = baseUrl();
+  const base = await baseUrl();
   const channelUrl = `${base}${result.channelUrlPath}`;
   const adminUrl = `${base}/admin/login`;
 

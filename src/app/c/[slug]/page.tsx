@@ -6,11 +6,12 @@ import { accentStyle } from "@/lib/color";
 import { BrandGlyph } from "@/components/BrandLogo";
 import { ReportForm } from "./ReportForm";
 
-export default async function ChannelPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export default async function ChannelPage(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   // O slug público identifica o CANAL (unidade); a empresa vem por relação.
   // Empresas antigas têm um canal "Principal" com o mesmo slug de antes.
   const channel = await prisma.channel.findUnique({
@@ -44,7 +45,7 @@ export default async function ChannelPage({
               // Logo em data: URI (permitido pela CSP). Fundo branco para
               // logos escuros não sumirem no hero escuro.
               // eslint-disable-next-line @next/next/no-img-element
-              <img
+              (<img
                 src={`data:${company.logoMime};base64,${company.logoData}`}
                 alt={`Logo de ${company.name}`}
                 style={{
@@ -57,7 +58,7 @@ export default async function ChannelPage({
                   padding: 5,
                   marginTop: 14,
                 }}
-              />
+              />)
             )}
             <h1>Canal de Denúncias — {displayName}</h1>
           </div>
@@ -67,7 +68,6 @@ export default async function ChannelPage({
           </p>
         </div>
       </header>
-
       <main className="container">
         <div className="privacy-seal">
           <div className="seal-head">

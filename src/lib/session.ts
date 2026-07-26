@@ -17,7 +17,7 @@ export async function createSession(adminId: string): Promise<void> {
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
   await prisma.session.create({ data: { token, adminId, expiresAt } });
 
-  cookies().set(COOKIE_NAME, token, {
+  (await cookies()).set(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -27,7 +27,7 @@ export async function createSession(adminId: string): Promise<void> {
 }
 
 export async function getSessionAdmin(): Promise<SessionAdmin | null> {
-  const token = cookies().get(COOKIE_NAME)?.value;
+  const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
 
   const session = await prisma.session.findUnique({
@@ -45,9 +45,9 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
 }
 
 export async function destroySession(): Promise<void> {
-  const token = cookies().get(COOKIE_NAME)?.value;
+  const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (token) {
     await prisma.session.deleteMany({ where: { token } });
   }
-  cookies().delete(COOKIE_NAME);
+  (await cookies()).delete(COOKIE_NAME);
 }

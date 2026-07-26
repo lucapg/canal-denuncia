@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/constants";
 import { validityMsg } from "@/lib/form-validation";
@@ -19,7 +19,7 @@ function SubmitButton() {
 
 export function ReportForm({ slug }: { slug: string }) {
   const action = submitReport.bind(null, slug);
-  const [state, formAction] = useFormState<SubmitState, FormData>(action, {
+  const [state, formAction] = useActionState<SubmitState, FormData>(action, {
     ok: false,
   });
   const [identify, setIdentify] = useState<"anonimo" | "identificar">("anonimo");

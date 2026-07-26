@@ -11,11 +11,12 @@ import {
 import { statusBadgeClass } from "@/lib/brand";
 import { AdminTopbar } from "./AdminTopbar";
 
-export default async function AdminHome({
-  searchParams,
-}: {
-  searchParams: { status?: string; category?: string; unidade?: string };
-}) {
+export default async function AdminHome(
+  props: {
+    searchParams: Promise<{ status?: string; category?: string; unidade?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
 
@@ -144,7 +145,7 @@ export default async function AdminHome({
                     {multiUnit && (
                       // Denúncias sem canal (anteriores ao backfill) contam
                       // como da unidade principal.
-                      <td>{r.channel?.name ?? "Principal"}</td>
+                      (<td>{r.channel?.name ?? "Principal"}</td>)
                     )}
                     <td>{categoryLabel(r.category)}</td>
                     <td>

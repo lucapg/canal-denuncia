@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useRef } from "react";
+import { useFormStatus } from "react-dom";
 import { validityMsg } from "@/lib/form-validation";
 import { createUnit, type UnitActionState } from "./actions";
 
@@ -15,7 +15,7 @@ function SubmitButton() {
 }
 
 export function UnitForm() {
-  const [state, action] = useFormState<UnitActionState, FormData>(createUnit, {});
+  const [state, action] = useActionState<UnitActionState, FormData>(createUnit, {});
   const formRef = useRef<HTMLFormElement>(null);
 
   // Limpa o formulário após criar com sucesso.

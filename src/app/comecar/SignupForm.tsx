@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
 import { isValidCnpj } from "@/lib/cnpj";
@@ -31,7 +31,7 @@ function maskCnpj(value: string): string {
 type LookupStatus = "idle" | "loading" | "found" | "notFound" | "unavailable";
 
 export function SignupForm() {
-  const [state, formAction] = useFormState<SignupState, FormData>(submitSignup, {
+  const [state, formAction] = useActionState<SignupState, FormData>(submitSignup, {
     ok: false,
   });
   const [cnpj, setCnpj] = useState("");

@@ -12,11 +12,12 @@ function fmt(d: Date) {
   return new Date(d).toLocaleString("pt-BR");
 }
 
-export default async function CaseDetail({
-  params,
-}: {
-  params: { id: string };
-}) {
+export default async function CaseDetail(
+  props: {
+    params: Promise<{ id: string }>;
+  }
+) {
+  const params = await props.params;
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
 

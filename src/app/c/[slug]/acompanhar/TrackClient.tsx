@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { statusLabel, categoryLabel } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
 import { validityMsg } from "@/lib/form-validation";
@@ -19,10 +20,10 @@ export function TrackClient({ slug }: { slug: string }) {
   const login = loadReport.bind(null, slug);
   const send = sendReporterMessage.bind(null, slug);
 
-  const [loginState, loginAction] = useFormState<TrackState, FormData>(login, {
+  const [loginState, loginAction] = useActionState<TrackState, FormData>(login, {
     ok: false,
   });
-  const [msgState, msgAction] = useFormState<TrackState, FormData>(send, {
+  const [msgState, msgAction] = useActionState<TrackState, FormData>(send, {
     ok: false,
   });
 

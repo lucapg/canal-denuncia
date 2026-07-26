@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { confirmSignupForm, type ConfirmState } from "../actions";
 import { SuccessPanel } from "../SuccessPanel";
@@ -23,7 +24,7 @@ export function ConfirmPanel({
   token: string;
   companyName: string;
 }) {
-  const [state, formAction] = useFormState<ConfirmState, FormData>(
+  const [state, formAction] = useActionState<ConfirmState, FormData>(
     confirmSignupForm,
     { ok: false },
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
 import { resetPassword, type ResetState } from "./actions";
@@ -15,7 +16,7 @@ function SubmitButton() {
 }
 
 export function RedefinirForm({ token }: { token: string }) {
-  const [state, action] = useFormState<ResetState, FormData>(resetPassword, {
+  const [state, action] = useActionState<ResetState, FormData>(resetPassword, {
     ok: false,
   });
 

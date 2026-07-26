@@ -6,11 +6,12 @@ import { accentStyle } from "@/lib/color";
 import { BrandGlyph } from "@/components/BrandLogo";
 import { TrackClient } from "./TrackClient";
 
-export default async function AcompanharPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export default async function AcompanharPage(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   // Resolução pelo canal (unidade), como na página principal do canal.
   const channel = await prisma.channel.findUnique({
     where: { slug: params.slug },
@@ -40,7 +41,7 @@ export default async function AcompanharPage({
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             {company.logoMime && company.logoData && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
+              (<img
                 src={`data:${company.logoMime};base64,${company.logoData}`}
                 alt={`Logo de ${company.name}`}
                 style={{
@@ -53,7 +54,7 @@ export default async function AcompanharPage({
                   padding: 5,
                   marginTop: 14,
                 }}
-              />
+              />)
             )}
             <h1>Acompanhar denúncia — {displayName}</h1>
           </div>

@@ -13,11 +13,12 @@ export const metadata: Metadata = {
 // Página de confirmação do double opt-in. Roda em GET: apenas VALIDA o token e,
 // se estiver ok, mostra o botão que dispara a server action de provisionamento.
 // Nunca provisiona no GET (evita ativação acidental por prefetch).
-export default async function ConfirmarPage({
-  searchParams,
-}: {
-  searchParams: { token?: string | string[] };
-}) {
+export default async function ConfirmarPage(
+  props: {
+    searchParams: Promise<{ token?: string | string[] }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const raw = searchParams.token;
   const token = Array.isArray(raw) ? raw[0] : raw;
 

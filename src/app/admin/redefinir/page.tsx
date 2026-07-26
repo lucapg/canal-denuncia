@@ -12,11 +12,12 @@ export const metadata: Metadata = {
 
 // Roda em GET: valida o token só para decidir se mostra o formulário ou uma
 // mensagem amigável. A redefinição em si acontece na server action (POST).
-export default async function RedefinirPage({
-  searchParams,
-}: {
-  searchParams: { token?: string | string[] };
-}) {
+export default async function RedefinirPage(
+  props: {
+    searchParams: Promise<{ token?: string | string[] }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const raw = searchParams.token;
   const token = Array.isArray(raw) ? raw[0] : raw;
 

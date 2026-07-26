@@ -29,7 +29,7 @@ export default async function DivulgacaoPage() {
   const multiUnit = channels.length > 1;
 
   // Monta a URL pública a partir do host da requisição.
-  const h = headers();
+  const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? "http";
   const base = `${proto}://${host}`;

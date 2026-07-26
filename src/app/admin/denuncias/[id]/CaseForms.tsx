@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { STATUSES } from "@/lib/constants";
 import { validityMsg } from "@/lib/form-validation";
 import {
@@ -26,7 +27,7 @@ export function StatusForm({
   reportId: string;
   current: string;
 }) {
-  const [state, action] = useFormState<ActionState, FormData>(changeStatus, {});
+  const [state, action] = useActionState<ActionState, FormData>(changeStatus, {});
   return (
     <form action={action} className="inline-actions">
       <input type="hidden" name="reportId" value={reportId} />
@@ -49,7 +50,7 @@ export function StatusForm({
 }
 
 export function NoteForm({ reportId }: { reportId: string }) {
-  const [state, action] = useFormState<ActionState, FormData>(addNote, {});
+  const [state, action] = useActionState<ActionState, FormData>(addNote, {});
   return (
     <form action={action}>
       <input type="hidden" name="reportId" value={reportId} />
@@ -69,7 +70,7 @@ export function NoteForm({ reportId }: { reportId: string }) {
 }
 
 export function ReplyForm({ reportId }: { reportId: string }) {
-  const [state, action] = useFormState<ActionState, FormData>(replyToReporter, {});
+  const [state, action] = useActionState<ActionState, FormData>(replyToReporter, {});
   return (
     <form action={action}>
       <input type="hidden" name="reportId" value={reportId} />

@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
 import { requestPasswordReset, type RecoverState } from "./actions";
@@ -15,7 +16,7 @@ function SubmitButton() {
 }
 
 export function RecuperarForm() {
-  const [state, action] = useFormState<RecoverState, FormData>(
+  const [state, action] = useActionState<RecoverState, FormData>(
     requestPasswordReset,
     { ok: false },
   );

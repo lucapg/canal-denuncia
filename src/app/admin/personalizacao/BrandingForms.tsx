@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import {
   updateAccentColor,
   uploadLogo,
@@ -20,7 +20,7 @@ function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: st
 // Cor de destaque: o seletor visual e o campo de texto ficam sincronizados;
 // o que é enviado ao servidor é o hex do campo de texto (validado por zod lá).
 export function ColorForm({ initialColor }: { initialColor: string | null }) {
-  const [state, action] = useFormState<BrandingState, FormData>(
+  const [state, action] = useActionState<BrandingState, FormData>(
     updateAccentColor,
     {},
   );
@@ -66,7 +66,7 @@ export function ColorForm({ initialColor }: { initialColor: string | null }) {
 }
 
 export function LogoForm() {
-  const [state, action] = useFormState<BrandingState, FormData>(uploadLogo, {});
+  const [state, action] = useActionState<BrandingState, FormData>(uploadLogo, {});
 
   return (
     <form action={action}>
