@@ -399,29 +399,29 @@ export default function Home() {
             </thead>
             <tbody>
               <tr>
-                <th scope="row">Preço na home</th>
-                <td className="col-us mark-yes">Sim</td>
-                <td className="mark-no">Só sob cotação</td>
+                <th scope="row">Quanto custa?</th>
+                <td className="col-us mark-yes">O preço está aqui no site</td>
+                <td className="mark-no">Só descobre pedindo orçamento</td>
               </tr>
               <tr>
-                <th scope="row">No ar em</th>
-                <td className="col-us mark-yes">Minutos</td>
-                <td className="mark-no">Semanas de projeto</td>
+                <th scope="row">Quando fica pronto?</th>
+                <td className="col-us mark-yes">Na hora — em minutos</td>
+                <td className="mark-no">Depois de semanas de projeto</td>
               </tr>
               <tr>
-                <th scope="row">Foco</th>
-                <td className="col-us mark-yes">Pequenas e médias</td>
-                <td className="mark-no">Grandes empresas</td>
+                <th scope="row">Para quem é?</th>
+                <td className="col-us mark-yes">Da pequena empresa à rede de filiais</td>
+                <td className="mark-no">Feito pensando nas gigantes</td>
               </tr>
               <tr>
-                <th scope="row">Anonimato verificável</th>
-                <td className="col-us mark-yes">Mostrado na tela</td>
-                <td className="mark-no">Prometido, não comprovado</td>
+                <th scope="row">Quem denuncia é rastreado?</th>
+                <td className="col-us mark-yes">Não — nem IP a gente registra</td>
+                <td className="mark-no">Dizem que não, mas não dá para conferir</td>
               </tr>
               <tr>
-                <th scope="row">Resposta ao denunciante</th>
-                <td className="col-us mark-yes">Chat integrado no painel</td>
-                <td className="mark-no">A denúncia costuma sumir</td>
+                <th scope="row">A denúncia tem resposta?</th>
+                <td className="col-us mark-yes">Sim, por chat, sem revelar quem é</td>
+                <td className="mark-no">Costuma ficar sem resposta</td>
               </tr>
             </tbody>
           </table>
