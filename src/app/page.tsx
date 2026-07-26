@@ -127,7 +127,7 @@ const PLANOS = [
     features: [
       "Todo o produto do Essencial",
       "Para equipes de até 200 colaboradores",
-      "Comitê e volume de casos maiores, mesmo preço fixo",
+      "Sem cobrança extra por usuário ou por denúncia",
     ],
     cta: { label: "Começar grátis", href: COMECAR, variant: "btn-beacon" },
     featured: true,
