@@ -9,6 +9,11 @@ export const BRAND = {
   descriptor: "Canal de denúncias para empresas de qualquer porte.",
   // E-mail de contato comercial (placeholder — troque pelo real).
   contactEmail: "contato@farolseguro.com.br",
+  // Pessoa jurídica operadora do produto. FarolSeguro é a marca/nome fantasia;
+  // a razão social é a software house dona do CNPJ. Preencher quando o CNPJ
+  // novo for constituído (ver docs/contrato-modelo-saas.md).
+  legalName: "[RAZÃO SOCIAL]",
+  legalCnpj: "[CNPJ]",
 } as const;
 
 // Marco legal com data — a fiscalização da NR-1 (riscos psicossociais) passou a

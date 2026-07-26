@@ -37,8 +37,9 @@ export default function TermosPage() {
           <p>
             Ao concluir o cadastro e assinalar o aceite, a empresa CONTRATANTE
             adere aos termos abaixo, que regem o uso do serviço {BRAND.name}{" "}
-            (canal de denúncias em modelo SaaS) prestado por [RAZÃO SOCIAL], CNPJ
-            [CNPJ], que opera o produto {BRAND.name} (marca) (CONTRATADA).
+            (canal de denúncias em modelo SaaS) prestado por {BRAND.legalName},
+            CNPJ {BRAND.legalCnpj}, que opera o produto {BRAND.name} (marca)
+            (CONTRATADA).
           </p>
 
           <h2>1. Objeto</h2>

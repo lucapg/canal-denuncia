@@ -69,6 +69,11 @@ export default function PrivacidadePage() {
               do painel), o {BRAND.name} é o controlador.
             </li>
           </ul>
+          <p className="muted">
+            {BRAND.name} é a marca do produto operado por {BRAND.legalName},
+            CNPJ {BRAND.legalCnpj}, responsável pelo tratamento nos papéis
+            descritos acima.
+          </p>
         </div>
 
         <div className="card">
