@@ -11,14 +11,32 @@ RUN apk add --no-cache --virtual .build-deps python3 make g++ \
     && npm ci \
     && apk del .build-deps
 COPY . .
-# build = prisma generate && next build (ver package.json)
+# build = prisma generate && next build (ver package.json); com
+# output: "standalone", o Next gera .next/standalone com server.js e só os
+# node_modules realmente usados (sem devDependencies)
 RUN npm run build
 
 FROM node:22-alpine
 WORKDIR /app
-ENV NODE_ENV=production
+# HOSTNAME=0.0.0.0: o server.js standalone precisa ouvir em todas as
+# interfaces para ser alcançável de fora do container
+ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 RUN apk add --no-cache openssl
-COPY --from=builder /app ./
+
+# Runtime enxuto: server.js + node_modules traçados pelo Next
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/public ./public
+
+# Prisma fora do trace do Next: o CLI (devDependency) e os engines são
+# necessários no startup para o `db push` que sincroniza o SQLite do volume
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
+COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
+COPY --from=builder /app/node_modules/prisma ./node_modules/prisma
+# argon2 por inteiro: quando compilado do fonte no builder (sem prebuild para
+# a plataforma), o binário fica em build/ e escapa do trace do Next
+COPY --from=builder /app/node_modules/argon2 ./node_modules/argon2
 
 RUN addgroup -g 1001 -S nodejs && \
     adduser -S nodejs -u 1001 && \
@@ -33,5 +51,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
   CMD node -e "require('http').get('http://localhost:3000',(r)=>{process.exit(r.statusCode<500?0:1)}).on('error',()=>process.exit(1))"
 
-# db push cria/sincroniza o schema no SQLite do volume antes de subir o Next
-CMD ["sh", "-c", "npx prisma db push --skip-generate && npm start"]
+# db push cria/sincroniza o schema no SQLite do volume antes de subir o Next;
+# o CLI do prisma é chamado direto (sem npx, que tentaria baixar da rede)
+CMD ["sh", "-c", "node node_modules/prisma/build/index.js db push --skip-generate && node server.js"]

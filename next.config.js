@@ -21,6 +21,9 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  // Build enxuto para o Docker: .next/standalone traz server.js + só os
+  // node_modules realmente usados (sem devDependencies).
+  output: "standalone",
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
