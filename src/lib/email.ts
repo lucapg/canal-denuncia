@@ -151,6 +151,34 @@ export async function sendVerificationEmail(input: {
   });
 }
 
+// Convite para um novo usuário do painel: quem cadastrou não conhece a senha —
+// a própria pessoa define a sua pelo link (uso único, 48h).
+export async function sendUserInviteEmail(input: {
+  to: string;
+  userName: string;
+  inviterName: string;
+  companyName: string;
+  inviteUrl: string;
+}): Promise<boolean> {
+  const html = `
+    <p>Olá, ${esc(input.userName)}!</p>
+    <p>${esc(input.inviterName)} cadastrou você na equipe de
+    <strong>${esc(input.companyName)}</strong> no painel ${BRAND.name}
+    (canal de denúncias). Para ativar seu acesso, defina a sua senha pelo
+    link abaixo:</p>
+    <p><a href="${input.inviteUrl}">Definir minha senha</a></p>
+    <p>Este link vale por 48 horas e só pode ser usado uma vez. Se ele expirar,
+    use a opção "Esqueci minha senha" na tela de login para receber um novo.</p>
+    <p>— Equipe ${BRAND.name}</p>
+  `;
+  return sendBrevoEmail({
+    to: input.to,
+    subject: `Você foi convidado para o painel ${BRAND.name}`,
+    html,
+    label: "convite de usuário",
+  });
+}
+
 // Redefinição de senha do painel admin. O link vale por 1h e é de uso único.
 export async function sendPasswordResetEmail(input: {
   to: string;

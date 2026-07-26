@@ -48,7 +48,7 @@ export default async function DivulgacaoPage() {
 
   return (
     <>
-      <AdminTopbar adminName={admin.name} />
+      <AdminTopbar adminName={admin.name} role={admin.role} />
       <main className="container-wide">
         <h1>Divulgação</h1>
         <p className="muted" style={{ marginTop: 0 }}>

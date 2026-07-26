@@ -10,6 +10,7 @@ export type SessionAdmin = {
   name: string;
   email: string;
   companyId: string;
+  role: string;
 };
 
 export async function createSession(adminId: string): Promise<void> {
@@ -41,6 +42,7 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
     name: session.admin.name,
     email: session.admin.email,
     companyId: session.admin.companyId,
+    role: session.admin.role,
   };
 }
 

@@ -53,7 +53,7 @@ export default async function CartazPage(
 
   return (
     <>
-      <AdminTopbar adminName={admin.name} />
+      <AdminTopbar adminName={admin.name} role={admin.role} />
       <main className="container-wide">
         <div className="report-actions no-print">
           <div>

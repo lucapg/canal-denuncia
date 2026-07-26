@@ -67,7 +67,7 @@ export default async function CaseDetail(
 
   return (
     <>
-      <AdminTopbar adminName={admin.name} />
+      <AdminTopbar adminName={admin.name} role={admin.role} />
       <main className="container-wide">
         <p>
           <Link href="/admin">← Voltar à lista</Link>

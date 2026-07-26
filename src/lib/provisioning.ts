@@ -97,6 +97,9 @@ export async function provisionCompany(
       companyId: company.id,
       email: adminEmail,
       name: adminName,
+      // O primeiro usuário da empresa é sempre administrador: é ele quem
+      // convida o restante do comitê pelo painel.
+      role: "ADMIN",
       passwordHash,
     },
   });

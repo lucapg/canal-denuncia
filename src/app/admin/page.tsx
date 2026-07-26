@@ -61,7 +61,7 @@ export default async function AdminHome(
 
   return (
     <>
-      <AdminTopbar adminName={admin.name} />
+      <AdminTopbar adminName={admin.name} role={admin.role} />
       <main className="container-wide">
         <h1>Denúncias</h1>
 

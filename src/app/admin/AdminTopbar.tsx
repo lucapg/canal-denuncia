@@ -2,7 +2,15 @@ import Link from "next/link";
 import { BrandMark } from "@/components/BrandLogo";
 import { logout } from "./actions";
 
-export function AdminTopbar({ adminName }: { adminName: string }) {
+export function AdminTopbar({
+  adminName,
+  role,
+}: {
+  adminName: string;
+  // Papel do usuário logado: o link "Usuários" só aparece para ADMIN (a
+  // página e as actions também são restritas no servidor).
+  role?: string;
+}) {
   return (
     <div className="topbar">
       <div className="topbar-inner">
@@ -15,12 +23,14 @@ export function AdminTopbar({ adminName }: { adminName: string }) {
               · Painel
             </span>
           </Link>
-          <Link
-            href="/admin/usuarios"
-            style={{ fontSize: "0.9rem", opacity: 0.9 }}
-          >
-            Usuários
-          </Link>
+          {role === "ADMIN" && (
+            <Link
+              href="/admin/usuarios"
+              style={{ fontSize: "0.9rem", opacity: 0.9 }}
+            >
+              Usuários
+            </Link>
+          )}
           <Link
             href="/admin/divulgacao"
             style={{ fontSize: "0.9rem", opacity: 0.9 }}

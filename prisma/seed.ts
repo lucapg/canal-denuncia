@@ -34,6 +34,7 @@ async function main() {
       companyId: company.id,
       email: "admin@demo.com",
       name: "Administrador Demo",
+      role: "ADMIN",
       passwordHash: await hashSecret("Demo@12345"),
     },
   });
@@ -44,6 +45,7 @@ async function main() {
       companyId: company.id,
       email: "maria@demo.com",
       name: "Maria Souza",
+      role: "GESTOR",
       passwordHash: await hashSecret("Demo@12345"),
     },
   });

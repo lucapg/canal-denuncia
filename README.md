@@ -30,8 +30,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 - Canal público da empresa demo: <http://localhost:3000/c/demo>
 - Painel administrativo: <http://localhost:3000/admin/login>
-  - E-mail: `admin@demo.com`
-  - Senha: `Demo@12345`
+  - Administrador (gerencia usuários): `admin@demo.com` / `Demo@12345`
+  - Gestor (só trata denúncias): `maria@demo.com` / `Demo@12345`
 
 O `npm run seed` também imprime no terminal o protocolo e a senha de acesso de
 cada denúncia de exemplo, para testar o acompanhamento anônimo em

@@ -26,7 +26,13 @@ export function UserForm() {
   return (
     <form ref={formRef} action={action}>
       {state.error && <p className="error">{state.error}</p>}
-      {state.ok && <p className="muted">Usuário cadastrado com sucesso.</p>}
+      {state.ok && !state.warn && (
+        <p className="muted">
+          Usuário cadastrado. Ele recebeu um e-mail com o link para definir a
+          própria senha.
+        </p>
+      )}
+      {state.ok && state.warn && <p className="error">{state.warn}</p>}
       <label htmlFor="name">Nome</label>
       <input
         id="name"
@@ -44,16 +50,17 @@ export function UserForm() {
         autoComplete="off"
         {...validityMsg("Informe um e-mail válido.")}
       />
-      <label htmlFor="password">Senha</label>
-      <input
-        id="password"
-        name="password"
-        type="password"
-        required
-        autoComplete="new-password"
-        minLength={8}
-        {...validityMsg("A senha deve ter pelo menos 8 caracteres.")}
-      />
+      <label htmlFor="role">Papel</label>
+      <select id="role" name="role" defaultValue="GESTOR" required>
+        <option value="GESTOR">Gestor — trata as denúncias</option>
+        <option value="ADMIN">
+          Administrador — trata denúncias e gerencia usuários
+        </option>
+      </select>
+      <p className="muted" style={{ fontSize: "0.88rem" }}>
+        A pessoa recebe um e-mail com um link (válido por 48h) para definir a
+        própria senha. Ninguém além dela conhece a senha.
+      </p>
       <p style={{ marginTop: 20 }}>
         <SubmitButton />
       </p>

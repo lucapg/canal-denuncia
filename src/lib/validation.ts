@@ -61,13 +61,12 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Informe a senha.").max(200),
 });
 
+// Sem campo de senha: quem cadastra nunca conhece a senha do novo usuário —
+// ele recebe um convite por e-mail e define a própria senha.
 export const userSchema = z.object({
   name: z.string().trim().min(2, "Informe o nome completo.").max(120),
   email: z.string().trim().toLowerCase().email("E-mail inválido.").max(200),
-  password: z
-    .string()
-    .min(8, "A senha deve ter pelo menos 8 caracteres.")
-    .max(200, "Senha muito longa."),
+  role: z.enum(["ADMIN", "GESTOR"]),
 });
 
 export const statusSchema = z.object({

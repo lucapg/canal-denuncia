@@ -237,7 +237,7 @@ export default async function RelatorioPage() {
 
   return (
     <>
-      <AdminTopbar adminName={admin.name} />
+      <AdminTopbar adminName={admin.name} role={admin.role} />
       <main className="container-wide report-doc">
         <div className="report-actions no-print">
           <div>

@@ -77,6 +77,9 @@ model Admin {
   email        String   @unique
   name         String
   passwordHash String
+  // Papel no painel: "ADMIN" gerencia usuários; "GESTOR" só trata denúncias.
+  // Default ADMIN preserva os poderes das contas criadas antes dos papéis.
+  role         String   @default("ADMIN")
   createdAt    DateTime @default(now())
 
   company     Company              @relation(fields: [companyId], references: [id])

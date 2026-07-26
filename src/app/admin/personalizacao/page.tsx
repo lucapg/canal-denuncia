@@ -21,7 +21,7 @@ export default async function PersonalizacaoPage() {
 
   return (
     <>
-      <AdminTopbar adminName={admin.name} />
+      <AdminTopbar adminName={admin.name} role={admin.role} />
       <main className="container-wide">
         <h1>Personalização</h1>
         <p className="muted">
