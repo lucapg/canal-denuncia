@@ -74,6 +74,11 @@ export const statusSchema = z.object({
   status: z.enum(STATUS_VALUES as [string, ...string[]]),
 });
 
+export const prioritySchema = z.object({
+  reportId: z.string().min(1),
+  priority: z.enum(["ALTA", "MEDIA", "BAIXA"]),
+});
+
 export const noteSchema = z.object({
   reportId: z.string().min(1),
   body: z.string().trim().min(1, "Escreva uma nota.").max(5000),

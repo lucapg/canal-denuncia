@@ -6,7 +6,13 @@ import { getSessionAdmin } from "@/lib/session";
 import { encrypt } from "@/lib/crypto";
 import { recordAudit } from "@/lib/audit";
 import { statusLabel } from "@/lib/constants";
-import { statusSchema, noteSchema, adminMessageSchema } from "@/lib/validation";
+import {
+  statusSchema,
+  prioritySchema,
+  noteSchema,
+  adminMessageSchema,
+} from "@/lib/validation";
+import { priorityLabel } from "@/lib/priority";
 
 export type ActionState = { error?: string; ok?: boolean };
 
@@ -47,6 +53,38 @@ export async function changeStatus(
   });
 
   revalidatePath(`/admin/denuncias/${parsed.data.reportId}`);
+  return { ok: true };
+}
+
+export async function changePriority(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const parsed = prioritySchema.safeParse({
+    reportId: formData.get("reportId"),
+    priority: formData.get("priority"),
+  });
+  if (!parsed.success) return { error: "Prioridade inválida." };
+
+  const ctx = await authorize(parsed.data.reportId);
+  if (!ctx) return { error: "Não autorizado." };
+
+  await prisma.report.update({
+    where: { id: parsed.data.reportId },
+    data: { priority: parsed.data.priority },
+  });
+  await recordAudit({
+    companyId: ctx.admin.companyId,
+    reportId: ctx.report.id,
+    actorType: "ADMIN",
+    actorId: ctx.admin.id,
+    actorLabel: ctx.admin.name,
+    action: "PRIORIDADE_ALTERADA",
+    detail: `${priorityLabel(ctx.report.priority) ?? "Sem prioridade"} → ${priorityLabel(parsed.data.priority)}`,
+  });
+
+  revalidatePath(`/admin/denuncias/${parsed.data.reportId}`);
+  revalidatePath("/admin");
   return { ok: true };
 }
 

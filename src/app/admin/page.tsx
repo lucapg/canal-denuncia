@@ -9,6 +9,7 @@ import {
   statusLabel,
 } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
+import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
 import { AdminTopbar } from "./AdminTopbar";
 
 export default async function AdminHome(
@@ -56,6 +57,12 @@ export default async function AdminHome(
     include: {
       _count: { select: { messages: true } },
       channel: { select: { name: true } },
+      // Basta saber SE o comitê já respondeu — uma mensagem ADMIN resolve.
+      messages: {
+        where: { sender: "ADMIN" },
+        select: { id: true },
+        take: 1,
+      },
     },
   });
 
@@ -131,6 +138,7 @@ export default async function AdminHome(
                   {multiUnit && <th>Unidade</th>}
                   <th>Categoria</th>
                   <th>Status</th>
+                  <th>Prioridade</th>
                   <th>Mensagens</th>
                   <th>Recebida em</th>
                   <th></th>
@@ -149,9 +157,39 @@ export default async function AdminHome(
                     )}
                     <td>{categoryLabel(r.category)}</td>
                     <td>
-                      <span className={`badge ${statusBadgeClass(r.status)}`}>
-                        {statusLabel(r.status)}
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          flexDirection: "column",
+                          gap: 4,
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        <span className={`badge ${statusBadgeClass(r.status)}`}>
+                          {statusLabel(r.status)}
+                        </span>
+                        {(() => {
+                          const flag = slaFlag({
+                            status: r.status,
+                            createdAt: r.createdAt,
+                            hasAdminReply: r.messages.length > 0,
+                          });
+                          return flag ? (
+                            <span className={`badge badge-sla-${flag.level}`}>
+                              {flag.label}
+                            </span>
+                          ) : null;
+                        })()}
                       </span>
+                    </td>
+                    <td>
+                      {r.priority ? (
+                        <span className={`badge ${priorityBadgeClass(r.priority)}`}>
+                          {priorityLabel(r.priority)}
+                        </span>
+                      ) : (
+                        <span className="muted">—</span>
+                      )}
                     </td>
                     <td>{r._count.messages}</td>
                     <td>{new Date(r.createdAt).toLocaleDateString("pt-BR")}</td>

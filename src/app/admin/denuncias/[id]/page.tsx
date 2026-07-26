@@ -5,8 +5,9 @@ import { getSessionAdmin } from "@/lib/session";
 import { decrypt, decryptNullable } from "@/lib/crypto";
 import { categoryLabel, statusLabel } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
+import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
 import { AdminTopbar } from "../../AdminTopbar";
-import { StatusForm, NoteForm, ReplyForm } from "./CaseForms";
+import { StatusForm, PriorityForm, NoteForm, ReplyForm } from "./CaseForms";
 
 function fmt(d: Date) {
   return new Date(d).toLocaleString("pt-BR");
@@ -77,10 +78,25 @@ export default async function CaseDetail(
         </h1>
 
         <div className="card">
-          <p>
+          <p style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
             <span className={`badge ${statusBadgeClass(report.status)}`}>
               {statusLabel(report.status)}
-            </span>{" "}
+            </span>
+            {report.priority && (
+              <span className={`badge ${priorityBadgeClass(report.priority)}`}>
+                Prioridade {priorityLabel(report.priority)?.toLowerCase()}
+              </span>
+            )}
+            {(() => {
+              const flag = slaFlag({
+                status: report.status,
+                createdAt: report.createdAt,
+                hasAdminReply: report.messages.some((m) => m.sender === "ADMIN"),
+              });
+              return flag ? (
+                <span className={`badge badge-sla-${flag.level}`}>{flag.label}</span>
+              ) : null;
+            })()}
             <span className="muted">{categoryLabel(report.category)}</span>
           </p>
           <p className="muted">Recebida em {fmt(report.createdAt)}</p>
@@ -143,6 +159,12 @@ export default async function CaseDetail(
         <div className="card">
           <h2>Status</h2>
           <StatusForm reportId={report.id} current={report.status} />
+          <PriorityForm reportId={report.id} current={report.priority} />
+          <p className="muted" style={{ fontSize: "0.88rem", marginBottom: 0 }}>
+            A lei não fixa prazo em dias para responder — vale a diligência. O
+            painel sinaliza casos sem 1ª resposta em 3 dias e abertos há mais
+            de 30 (boas práticas de compliance).
+          </p>
         </div>
 
         <div className="card">

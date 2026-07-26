@@ -3,9 +3,11 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { STATUSES } from "@/lib/constants";
+import { PRIORITIES } from "@/lib/priority";
 import { validityMsg } from "@/lib/form-validation";
 import {
   changeStatus,
+  changePriority,
   addNote,
   replyToReporter,
   type ActionState,
@@ -43,6 +45,39 @@ export function StatusForm({
       </div>
       <div style={{ flex: "0 0 auto" }}>
         <Submit>Atualizar</Submit>
+      </div>
+      {state.error && <p className="error">{state.error}</p>}
+    </form>
+  );
+}
+
+export function PriorityForm({
+  reportId,
+  current,
+}: {
+  reportId: string;
+  current: string | null;
+}) {
+  const [state, action] = useActionState<ActionState, FormData>(
+    changePriority,
+    {},
+  );
+  return (
+    <form action={action} className="inline-actions">
+      <input type="hidden" name="reportId" value={reportId} />
+      <div>
+        <label htmlFor="priority">Prioridade de tratamento</label>
+        <select id="priority" name="priority" defaultValue={current ?? ""}>
+          {!current && <option value="">Sem prioridade</option>}
+          {PRIORITIES.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div style={{ flex: "0 0 auto" }}>
+        <Submit>Salvar</Submit>
       </div>
       {state.error && <p className="error">{state.error}</p>}
     </form>

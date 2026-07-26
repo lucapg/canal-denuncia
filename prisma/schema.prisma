@@ -105,6 +105,9 @@ model Report {
   accessPasswordHash String
   category           String
   status             String   @default("RECEBIDA")
+  // Prioridade de tratamento definida pelo comitê: ALTA | MEDIA | BAIXA
+  // (nulo = ainda não classificada). Ver src/lib/priority.ts.
+  priority           String?
   // Conteúdo sensível criptografado em repouso:
   descriptionEnc     String
   locationEnc        String?

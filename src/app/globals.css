@@ -445,6 +445,35 @@ button:disabled {
   border-color: #dbe0e6;
 }
 
+/* Prioridade de tratamento (classificação manual do comitê) */
+.badge-prio-alta {
+  background: #fdeaea;
+  color: #a12a2a;
+  border-color: #f2c4c4;
+}
+.badge-prio-media {
+  background: #fef6e6;
+  color: #9a6206;
+  border-color: #f4dca6;
+}
+.badge-prio-baixa {
+  background: #eef1f4;
+  color: #56636f;
+  border-color: #dbe0e6;
+}
+
+/* Alerta automático de prazo de resposta (SLA de boas práticas) */
+.badge-sla-danger {
+  background: #a12a2a;
+  color: #fff;
+  border-color: #a12a2a;
+}
+.badge-sla-warn {
+  background: #fef6e6;
+  color: #9a6206;
+  border-color: #e8b95c;
+}
+
 /* ---- tabelas ---- */
 table {
   width: 100%;
