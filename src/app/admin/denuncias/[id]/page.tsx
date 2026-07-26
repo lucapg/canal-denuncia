@@ -1,0 +1,222 @@
+import { redirect, notFound } from "next/navigation";
+import Link from "next/link";
+import { prisma } from "@/lib/db";
+import { getSessionAdmin } from "@/lib/session";
+import { decrypt, decryptNullable } from "@/lib/crypto";
+import { categoryLabel, statusLabel } from "@/lib/constants";
+import { statusBadgeClass } from "@/lib/brand";
+import { AdminTopbar } from "../../AdminTopbar";
+import { StatusForm, NoteForm, ReplyForm } from "./CaseForms";
+
+function fmt(d: Date) {
+  return new Date(d).toLocaleString("pt-BR");
+}
+
+export default async function CaseDetail({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const admin = await getSessionAdmin();
+  if (!admin) redirect("/admin/login");
+
+  const report = await prisma.report.findUnique({
+    where: { id: params.id },
+    include: {
+      messages: { orderBy: { createdAt: "asc" } },
+      notes: { orderBy: { createdAt: "desc" } },
+      audits: { orderBy: { createdAt: "desc" } },
+    },
+  });
+  if (!report || report.companyId !== admin.companyId) notFound();
+
+  // Resolve os nomes dos autores (Admin) das mensagens e notas via authorId.
+  const authorIds = Array.from(
+    new Set(
+      [
+        ...report.messages.map((m) => m.authorId),
+        ...report.notes.map((n) => n.authorId),
+      ].filter((id): id is string => Boolean(id)),
+    ),
+  );
+  const authors = authorIds.length
+    ? await prisma.admin.findMany({
+        where: { id: { in: authorIds } },
+        select: { id: true, name: true },
+      })
+    : [];
+  const authorName = new Map(authors.map((a) => [a.id, a.name]));
+
+  const description = decrypt(report.descriptionEnc);
+  const location = decryptNullable(report.locationEnc);
+  const identity = decryptNullable(report.identityEnc);
+
+  // A identificação é armazenada como JSON estruturado {nome, email?, telefone?}.
+  // Registros antigos podem estar em texto livre — nesse caso, exibe-se cru.
+  type Contato = { nome?: string; email?: string; telefone?: string };
+  let contato: Contato | null = null;
+  if (identity) {
+    try {
+      const p = JSON.parse(identity);
+      if (p && typeof p === "object") contato = p as Contato;
+    } catch {
+      contato = null;
+    }
+  }
+
+  return (
+    <>
+      <AdminTopbar adminName={admin.name} />
+      <main className="container-wide">
+        <p>
+          <Link href="/admin">← Voltar à lista</Link>
+        </p>
+        <h1>
+          Denúncia <code>{report.protocol}</code>
+        </h1>
+
+        <div className="card">
+          <p>
+            <span className={`badge ${statusBadgeClass(report.status)}`}>
+              {statusLabel(report.status)}
+            </span>{" "}
+            <span className="muted">{categoryLabel(report.category)}</span>
+          </p>
+          <p className="muted">Recebida em {fmt(report.createdAt)}</p>
+          {report.incidentDate && (
+            <p>
+              <strong>Data aproximada:</strong> {report.incidentDate}
+            </p>
+          )}
+          {location && (
+            <p>
+              <strong>Local aproximado:</strong> {location}
+            </p>
+          )}
+          {report.isAnonymous ? (
+            <p>
+              <strong>Identificação:</strong>{" "}
+              <span className="muted">Anônima</span>
+            </p>
+          ) : contato ? (
+            <div>
+              <p style={{ marginBottom: 4 }}>
+                <strong>Identificação:</strong>
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong>Nome:</strong> {contato.nome}
+              </p>
+              {contato.email && (
+                <p style={{ margin: 0 }}>
+                  <strong>E-mail:</strong>{" "}
+                  <a href={`mailto:${contato.email}`}>{contato.email}</a>
+                </p>
+              )}
+              {contato.telefone && (
+                <p style={{ margin: 0 }}>
+                  <strong>Telefone:</strong> {contato.telefone}
+                </p>
+              )}
+            </div>
+          ) : (
+            <p>
+              <strong>Identificação:</strong> {identity}
+            </p>
+          )}
+          {/* Recomendação jurídica: denúncia identificada envolve dado pessoal
+              sensível (LGPD) — lembrete de sigilo funcional para a comissão. */}
+          {!report.isAnonymous && (
+            <div className="notice notice-warn">
+              Relato identificado: os dados do denunciante são pessoais e
+              sensíveis (LGPD). Trate-os com sigilo funcional — não os reproduza
+              fora do painel. Todo acesso e ação neste caso fica registrado na
+              trilha de auditoria.
+            </div>
+          )}
+          <p>
+            <strong>Descrição:</strong>
+          </p>
+          <p style={{ whiteSpace: "pre-wrap" }}>{description}</p>
+        </div>
+
+        <div className="card">
+          <h2>Status</h2>
+          <StatusForm reportId={report.id} current={report.status} />
+        </div>
+
+        <div className="card">
+          <h2>Conversa com o denunciante</h2>
+          {report.messages.length === 0 && (
+            <p className="muted">Nenhuma mensagem ainda.</p>
+          )}
+          <div className="chat">
+            {report.messages.map((m) => (
+              <div
+                key={m.id}
+                className={`msg ${m.sender === "ADMIN" ? "msg-admin" : "msg-reporter"}`}
+              >
+                <div>{decrypt(m.bodyEnc)}</div>
+                <time>
+                  {m.sender === "ADMIN"
+                    ? ((m.authorId && authorName.get(m.authorId)) ??
+                      "Responsável")
+                    : "Denunciante"}{" "}
+                  · {fmt(m.createdAt)}
+                </time>
+              </div>
+            ))}
+          </div>
+          <ReplyForm reportId={report.id} />
+        </div>
+
+        <div className="card">
+          <h2>Notas internas</h2>
+          <p className="muted">Visíveis apenas para a equipe. O denunciante não as vê.</p>
+          {report.notes.length === 0 && (
+            <p className="muted">Nenhuma nota registrada.</p>
+          )}
+          <div className="stack">
+            {report.notes.map((n) => (
+              <div key={n.id} className="notice">
+                <div style={{ whiteSpace: "pre-wrap" }}>{decrypt(n.bodyEnc)}</div>
+                <time className="muted">
+                  {(authorName.get(n.authorId) ?? "Responsável") + " · "}
+                  {fmt(n.createdAt)}
+                </time>
+              </div>
+            ))}
+          </div>
+          <NoteForm reportId={report.id} />
+        </div>
+
+        <div className="card">
+          <h2>Trilha de auditoria</h2>
+          <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Quando</th>
+                <th>Autor</th>
+                <th>Ação</th>
+                <th>Detalhe</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.audits.map((a) => (
+                <tr key={a.id}>
+                  <td>{fmt(a.createdAt)}</td>
+                  <td>{a.actorLabel ?? a.actorType}</td>
+                  <td>
+                    <code>{a.action}</code>
+                  </td>
+                  <td>{a.detail ?? ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}

@@ -1,0 +1,129 @@
+import { prisma } from "./db";
+import { encrypt, encryptNullable, decrypt, decryptNullable } from "./crypto";
+import { hashSecret, verifySecret } from "./hash";
+import { generateProtocol, generateAccessPassword, normalizeProtocol } from "./protocol";
+import { recordAudit } from "./audit";
+
+export type NewReportInput = {
+  companyId: string;
+  channelId?: string; // unidade (canal) em que a denúncia foi registrada
+  category: string;
+  description: string;
+  incidentDate?: string;
+  location?: string;
+  identity?: string; // se fornecido, denunciante optou por se identificar
+};
+
+export type NewReportResult = { protocol: string; password: string; reportId: string };
+
+export async function createReport(input: NewReportInput): Promise<NewReportResult> {
+  const password = generateAccessPassword();
+  const accessPasswordHash = await hashSecret(password);
+
+  // Garante protocolo unico (colisao e improvavel, mas verificamos).
+  let protocol = generateProtocol();
+  for (let i = 0; i < 5; i++) {
+    const exists = await prisma.report.findUnique({ where: { protocol } });
+    if (!exists) break;
+    protocol = generateProtocol();
+  }
+
+  const isAnonymous = !input.identity || input.identity.trim() === "";
+
+  const report = await prisma.report.create({
+    data: {
+      companyId: input.companyId,
+      channelId: input.channelId ?? null,
+      protocol,
+      accessPasswordHash,
+      category: input.category,
+      status: "RECEBIDA",
+      descriptionEnc: encrypt(input.description),
+      locationEnc: encryptNullable(input.location),
+      identityEnc: isAnonymous ? null : encrypt(input.identity as string),
+      isAnonymous,
+      incidentDate: input.incidentDate?.trim() || null,
+    },
+  });
+
+  await recordAudit({
+    companyId: input.companyId,
+    reportId: report.id,
+    actorType: "REPORTER",
+    actorLabel: "Denunciante",
+    action: "REPORT_CREATED",
+    detail: `Categoria: ${input.category}`,
+  });
+
+  return { protocol, password, reportId: report.id };
+}
+
+// Autentica o acesso do denunciante exigindo protocolo + senha juntos.
+export async function authenticateReport(
+  companyId: string,
+  protocolInput: string,
+  password: string,
+) {
+  const protocol = normalizeProtocol(protocolInput);
+  const report = await prisma.report.findUnique({ where: { protocol } });
+  if (!report || report.companyId !== companyId) return null;
+
+  const valid = await verifySecret(report.accessPasswordHash, password);
+  if (!valid) return null;
+
+  return report;
+}
+
+export async function addReporterMessage(
+  companyId: string,
+  reportId: string,
+  body: string,
+): Promise<void> {
+  await prisma.message.create({
+    data: { reportId, sender: "REPORTER", bodyEnc: encrypt(body) },
+  });
+  await recordAudit({
+    companyId,
+    reportId,
+    actorType: "REPORTER",
+    actorLabel: "Denunciante",
+    action: "REPORTER_MESSAGE",
+  });
+}
+
+export type ReporterView = {
+  protocol: string;
+  status: string;
+  category: string;
+  createdAt: Date;
+  description: string;
+  location: string | null;
+  incidentDate: string | null;
+  identity: string | null;
+  messages: { id: string; sender: string; body: string; createdAt: Date }[];
+};
+
+export async function buildReporterView(reportId: string): Promise<ReporterView | null> {
+  const report = await prisma.report.findUnique({
+    where: { id: reportId },
+    include: { messages: { orderBy: { createdAt: "asc" } } },
+  });
+  if (!report) return null;
+
+  return {
+    protocol: report.protocol,
+    status: report.status,
+    category: report.category,
+    createdAt: report.createdAt,
+    description: decrypt(report.descriptionEnc),
+    location: decryptNullable(report.locationEnc),
+    incidentDate: report.incidentDate,
+    identity: decryptNullable(report.identityEnc),
+    messages: report.messages.map((m) => ({
+      id: m.id,
+      sender: m.sender,
+      body: decrypt(m.bodyEnc),
+      createdAt: m.createdAt,
+    })),
+  };
+}

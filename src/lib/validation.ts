@@ -1,0 +1,128 @@
+import { z } from "zod";
+import { CATEGORY_VALUES, STATUS_VALUES } from "./constants";
+import { isValidCnpj } from "./cnpj";
+
+export const reportSchema = z
+  .object({
+    category: z.enum(CATEGORY_VALUES as [string, ...string[]]),
+    description: z
+      .string()
+      .trim()
+      .min(20, "Descreva o ocorrido com pelo menos 20 caracteres.")
+      .max(10000, "Descrição muito longa."),
+    incidentDate: z.string().trim().max(100).optional().or(z.literal("")),
+    location: z.string().trim().max(500).optional().or(z.literal("")),
+    identify: z.enum(["anonimo", "identificar"]),
+    // Identificação em subcampos: nome obrigatório, e-mail e telefone opcionais
+    // (só quando a pessoa opta por se identificar).
+    identityName: z.string().trim().max(200).optional().or(z.literal("")),
+    identityEmail: z.string().trim().max(200).optional().or(z.literal("")),
+    identityPhone: z.string().trim().max(50).optional().or(z.literal("")),
+  })
+  .superRefine((val, ctx) => {
+    if (val.identify !== "identificar") return;
+    if (!val.identityName || val.identityName.trim() === "") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["identityName"],
+        message: "Você optou por se identificar: informe seu nome.",
+      });
+    }
+    if (
+      val.identityEmail &&
+      val.identityEmail.trim() !== "" &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.identityEmail.trim())
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["identityEmail"],
+        message: "Informe um e-mail válido ou deixe em branco.",
+      });
+    }
+  });
+
+export const trackSchema = z.object({
+  protocol: z.string().trim().min(1, "Informe o protocolo.").max(50),
+  password: z.string().trim().min(1, "Informe a senha de acesso.").max(100),
+});
+
+export const trackMessageSchema = z.object({
+  protocol: z.string().trim().min(1).max(50),
+  password: z.string().trim().min(1).max(100),
+  body: z
+    .string()
+    .trim()
+    .min(1, "Escreva uma mensagem.")
+    .max(5000, "Mensagem muito longa."),
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email("E-mail inválido.").max(200),
+  password: z.string().min(1, "Informe a senha.").max(200),
+});
+
+export const userSchema = z.object({
+  name: z.string().trim().min(2, "Informe o nome completo.").max(120),
+  email: z.string().trim().toLowerCase().email("E-mail inválido.").max(200),
+  password: z
+    .string()
+    .min(8, "A senha deve ter pelo menos 8 caracteres.")
+    .max(200, "Senha muito longa."),
+});
+
+export const statusSchema = z.object({
+  reportId: z.string().min(1),
+  status: z.enum(STATUS_VALUES as [string, ...string[]]),
+});
+
+export const noteSchema = z.object({
+  reportId: z.string().min(1),
+  body: z.string().trim().min(1, "Escreva uma nota.").max(5000),
+});
+
+export const adminMessageSchema = z.object({
+  reportId: z.string().min(1),
+  body: z.string().trim().min(1, "Escreva uma mensagem.").max(5000),
+});
+
+// Cadastro self-service da EMPRESA contratante (/comecar). Coletar CNPJ, e-mail
+// e telefone da empresa aqui é legítimo — nada disso tem a ver com o
+// denunciante, que segue anônimo por desenho.
+export const signupSchema = z
+  .object({
+    companyName: z
+      .string()
+      .trim()
+      .min(2, "Informe a razão social da empresa.")
+      .max(200, "Razão social muito longa."),
+    cnpj: z.string().trim().min(1, "Informe o CNPJ."),
+    adminName: z
+      .string()
+      .trim()
+      .min(2, "Informe o nome do responsável.")
+      .max(200, "Nome muito longo."),
+    adminEmail: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email("Informe um e-mail válido.")
+      .max(200, "E-mail muito longo."),
+    phone: z.string().trim().max(50, "Telefone muito longo.").optional().or(z.literal("")),
+    headcount: z.coerce
+      .number({ invalid_type_error: "Informe o nº de colaboradores." })
+      .int("Informe um número inteiro de colaboradores.")
+      .min(1, "Informe pelo menos 1 colaborador.")
+      .max(1000000, "Número de colaboradores muito alto."),
+    acceptTerms: z.literal(true, {
+      errorMap: () => ({ message: "É preciso aceitar o Termo de Adesão." }),
+    }),
+  })
+  .superRefine((val, ctx) => {
+    if (!isValidCnpj(val.cnpj)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["cnpj"],
+        message: "CNPJ inválido. Confira os números.",
+      });
+    }
+  });

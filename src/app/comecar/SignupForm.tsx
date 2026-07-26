@@ -1,0 +1,248 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useFormState, useFormStatus } from "react-dom";
+import Link from "next/link";
+import { validityMsg } from "@/lib/form-validation";
+import { isValidCnpj } from "@/lib/cnpj";
+import { submitSignup, type SignupState } from "./actions";
+import { SuccessPanel } from "./SuccessPanel";
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className="btn-beacon" disabled={pending}>
+      {pending ? "Criando seu canal..." : "Criar meu canal grátis"}
+    </button>
+  );
+}
+
+// Máscara leve de CNPJ enquanto o usuário digita (só apresentação; o servidor
+// revalida e formata pelo formatCnpj/isValidCnpj).
+function maskCnpj(value: string): string {
+  const d = value.replace(/\D+/g, "").slice(0, 14);
+  return d
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1/$2")
+    .replace(/(\d{4})(\d)/, "$1-$2");
+}
+
+type LookupStatus = "idle" | "loading" | "found" | "notFound" | "unavailable";
+
+export function SignupForm() {
+  const [state, formAction] = useFormState<SignupState, FormData>(submitSignup, {
+    ok: false,
+  });
+  const [cnpj, setCnpj] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [lookupStatus, setLookupStatus] = useState<LookupStatus>("idle");
+  const [situacao, setSituacao] = useState<string | null>(null);
+  // Último valor autopreenchido: só sobrescrevemos a razão social se o campo
+  // estiver vazio ou ainda com o valor que nós mesmos colocamos.
+  const autoFilledRef = useRef<string | null>(null);
+
+  // Consulta a BrasilAPI assim que o CNPJ digitado fica válido e preenche a
+  // razão social automaticamente. Sem debounce: só dispara com CNPJ completo.
+  useEffect(() => {
+    if (!isValidCnpj(cnpj)) {
+      setLookupStatus("idle");
+      setSituacao(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    setLookupStatus("loading");
+    setSituacao(null);
+
+    fetch(`/api/cnpj?cnpj=${cnpj.replace(/\D+/g, "")}`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data: {
+        available?: boolean;
+        found?: boolean;
+        razaoSocial?: string;
+        situacao?: string | null;
+      }) => {
+        if (!data.available) {
+          setLookupStatus("unavailable");
+          return;
+        }
+        if (!data.found || !data.razaoSocial) {
+          setLookupStatus("notFound");
+          return;
+        }
+        setLookupStatus("found");
+        setSituacao(data.situacao ?? null);
+        setCompanyName((current) => {
+          const untouched =
+            current.trim() === "" || current === autoFilledRef.current;
+          if (!untouched) return current;
+          autoFilledRef.current = data.razaoSocial!;
+          return data.razaoSocial!;
+        });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLookupStatus("unavailable");
+      });
+
+    return () => controller.abort();
+  }, [cnpj]);
+
+  // Double opt-in: cadastro criado, aguardando o clique no link de verificação.
+  if (state.ok && state.pending) {
+    return (
+      <div className="card">
+        <h2>Verifique seu e-mail ✉️</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Enviamos um link de confirmação para{" "}
+          <strong>{state.email}</strong>. Clique nele para ativar o seu canal de
+          denúncias. O link vale por 24 horas.
+        </p>
+        <div className="notice">
+          Não recebeu? Confira a caixa de spam. Se precisar, você pode{" "}
+          <Link href="/comecar">refazer o cadastro</Link> para reenviar o link.
+        </div>
+      </div>
+    );
+  }
+
+  // Provisionamento direto (sem verificação de e-mail): mostra as credenciais.
+  if (state.ok && state.result) {
+    return <SuccessPanel r={state.result} />;
+  }
+
+  return (
+    <form className="card" action={formAction}>
+      <h2>Crie seu canal grátis</h2>
+      <p className="muted">
+        Sem cartão de crédito. O canal fica pronto na hora, com 1 mês grátis para
+        testar com o canal de verdade no ar.
+      </p>
+
+      {state.error && <p className="error">{state.error}</p>}
+
+      <label htmlFor="cnpj">CNPJ *</label>
+      <input
+        id="cnpj"
+        name="cnpj"
+        type="text"
+        required
+        inputMode="numeric"
+        value={cnpj}
+        onChange={(e) => setCnpj(maskCnpj(e.target.value))}
+        placeholder="00.000.000/0000-00"
+        {...validityMsg("Informe o CNPJ da empresa.")}
+      />
+      {lookupStatus === "loading" && (
+        <p className="muted" style={{ marginTop: 4 }}>
+          Consultando CNPJ na Receita Federal...
+        </p>
+      )}
+      {lookupStatus === "notFound" && (
+        <p className="error" style={{ marginTop: 4 }}>
+          CNPJ não encontrado na Receita Federal. Confira os números.
+        </p>
+      )}
+      {lookupStatus === "found" && situacao && situacao !== "ATIVA" && (
+        <p className="error" style={{ marginTop: 4 }}>
+          Este CNPJ consta como {situacao} na Receita Federal.
+        </p>
+      )}
+
+      <label htmlFor="companyName">Razão social *</label>
+      <input
+        id="companyName"
+        name="companyName"
+        type="text"
+        required
+        minLength={2}
+        maxLength={200}
+        value={companyName}
+        onChange={(e) => setCompanyName(e.target.value)}
+        placeholder="Preenchida automaticamente pelo CNPJ"
+        {...validityMsg("Informe a razão social da empresa.")}
+      />
+
+      <div className="row">
+        <div>
+          <label htmlFor="adminName">Nome do responsável *</label>
+          <input
+            id="adminName"
+            name="adminName"
+            type="text"
+            required
+            minLength={2}
+            maxLength={200}
+            placeholder="Quem vai gerir o canal"
+            {...validityMsg("Informe o nome do responsável.")}
+          />
+        </div>
+        <div>
+          <label htmlFor="adminEmail">E-mail do responsável *</label>
+          <input
+            id="adminEmail"
+            name="adminEmail"
+            type="email"
+            required
+            maxLength={200}
+            placeholder="responsavel@empresa.com"
+            {...validityMsg("Informe um e-mail válido.")}
+          />
+        </div>
+      </div>
+
+      <div className="row">
+        <div>
+          <label htmlFor="phone">Telefone (opcional)</label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            maxLength={50}
+            placeholder="(00) 00000-0000"
+          />
+        </div>
+        <div>
+          <label htmlFor="headcount">Nº de colaboradores *</label>
+          <input
+            id="headcount"
+            name="headcount"
+            type="number"
+            required
+            min={1}
+            max={1000000}
+            placeholder="Ex.: 42"
+            {...validityMsg("Informe o número de colaboradores.")}
+          />
+        </div>
+      </div>
+
+      <label className="confirm-check" style={{ marginTop: 16 }}>
+        <input type="checkbox" name="acceptTerms" required />{" "}
+        Li e aceito o{" "}
+        <Link
+          href="/termos"
+          target="_blank"
+          onClick={(e) => e.stopPropagation()}
+        >
+          Termo de Adesão
+        </Link>{" "}
+        e a{" "}
+        <Link
+          href="/privacidade"
+          target="_blank"
+          onClick={(e) => e.stopPropagation()}
+        >
+          Política de Privacidade
+        </Link>
+        .
+      </label>
+
+      <p style={{ marginTop: 20 }}>
+        <SubmitButton />
+      </p>
+    </form>
+  );
+}

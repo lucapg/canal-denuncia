@@ -1,0 +1,129 @@
+import { loadEnvConfig } from "@next/env";
+loadEnvConfig(process.cwd());
+
+import { PrismaClient } from "@prisma/client";
+import { hashSecret } from "../src/lib/hash";
+import { createReport } from "../src/lib/reports";
+import { encrypt } from "../src/lib/crypto";
+
+// Cria APENAS a empresa de demonstração (slug "demo") usada pelo botão "Ver
+// demonstração" da landing. Ao contrário de seed.ts, NÃO apaga nada — é seguro
+// rodar em produção ao lado de empresas reais. Idempotente: se o canal "demo"
+// já existir, encerra sem fazer nada.
+//
+// Uso:
+//   npx tsx prisma/seed-demo.ts
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const existing = await prisma.channel.findUnique({ where: { slug: "demo" } });
+  if (existing) {
+    console.log('Canal "demo" já existe — nada a fazer.');
+    return;
+  }
+
+  const company = await prisma.company.create({
+    data: { slug: "demo", name: "Empresa Demo", plan: "CRESCIMENTO" },
+  });
+
+  const channel = await prisma.channel.create({
+    data: { companyId: company.id, name: "Principal", slug: "demo" },
+  });
+
+  const admin = await prisma.admin.create({
+    data: {
+      companyId: company.id,
+      email: "admin@demo.com",
+      name: "Administrador Demo",
+      passwordHash: await hashSecret("Demo@12345"),
+    },
+  });
+
+  const maria = await prisma.admin.create({
+    data: {
+      companyId: company.id,
+      email: "maria@demo.com",
+      name: "Maria Souza",
+      passwordHash: await hashSecret("Demo@12345"),
+    },
+  });
+
+  const examples = [
+    {
+      category: "ASSEDIO_MORAL",
+      description:
+        "Meu supervisor faz comentários humilhantes na frente da equipe repetidamente e ameaça demitir quem reclama.",
+      incidentDate: "junho de 2026",
+      location: "setor administrativo",
+    },
+    {
+      category: "SEGURANCA_TRABALHO",
+      description:
+        "Os equipamentos de proteção individual na linha de produção estão vencidos e não há reposição há semanas.",
+      incidentDate: "julho de 2026",
+      location: "linha de produção 2",
+    },
+    {
+      category: "CORRUPCAO",
+      description:
+        "Suspeito de pagamento de propina a um fornecedor para aprovação de notas fiscais superfaturadas.",
+      incidentDate: "primeiro semestre de 2026",
+      location: "departamento de compras",
+      identity: JSON.stringify({ nome: "João da Silva", email: "joao.exemplo@email.com", telefone: "(11) 98888-7777" }),
+    },
+  ];
+
+  const created: { protocol: string; password: string }[] = [];
+  for (const ex of examples) {
+    const r = await createReport({
+      companyId: company.id,
+      channelId: channel.id,
+      ...ex,
+    });
+    created.push({ protocol: r.protocol, password: r.password });
+  }
+
+  const first = await prisma.report.findFirst({
+    where: { companyId: company.id },
+    orderBy: { createdAt: "asc" },
+  });
+  if (first) {
+    await prisma.message.create({
+      data: {
+        reportId: first.id,
+        sender: "ADMIN",
+        authorId: admin.id,
+        bodyEnc: encrypt(
+          "Recebemos sua denúncia e já iniciamos a apuração. Obrigado pelo relato.",
+        ),
+      },
+    });
+    await prisma.report.update({
+      where: { id: first.id },
+      data: { status: "EM_ANALISE" },
+    });
+    await prisma.message.create({
+      data: {
+        reportId: first.id,
+        sender: "ADMIN",
+        authorId: maria.id,
+        bodyEnc: encrypt(
+          "Olá, sou a Maria e vou dar continuidade à apuração. Em breve retornamos com mais informações.",
+        ),
+      },
+    });
+  }
+
+  console.log("Demo criada. Empresa Demo (slug: demo) -> /c/demo");
+  console.log("Admin: admin@demo.com / Demo@12345");
+  for (const c of created) console.log(`  ${c.protocol}   ${c.password}`);
+}
+
+main()
+  .then(() => prisma.$disconnect())
+  .catch(async (e) => {
+    console.error(e);
+    await prisma.$disconnect();
+    process.exit(1);
+  });

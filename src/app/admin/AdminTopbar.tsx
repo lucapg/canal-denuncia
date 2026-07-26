@@ -1,0 +1,60 @@
+import Link from "next/link";
+import { BrandMark } from "@/components/BrandLogo";
+import { logout } from "./actions";
+
+export function AdminTopbar({ adminName }: { adminName: string }) {
+  return (
+    <div className="topbar">
+      <div className="topbar-inner">
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 18 }}>
+          <Link href="/admin" className="brand-mark" style={{ color: "#fff" }}>
+            <BrandMark />
+            <span
+              style={{ opacity: 0.6, fontWeight: 500, fontSize: "0.85rem" }}
+            >
+              · Painel
+            </span>
+          </Link>
+          <Link
+            href="/admin/usuarios"
+            style={{ fontSize: "0.9rem", opacity: 0.9 }}
+          >
+            Usuários
+          </Link>
+          <Link
+            href="/admin/unidades"
+            style={{ fontSize: "0.9rem", opacity: 0.9 }}
+          >
+            Unidades
+          </Link>
+          <Link
+            href="/admin/divulgacao"
+            style={{ fontSize: "0.9rem", opacity: 0.9 }}
+          >
+            Divulgação
+          </Link>
+          <Link
+            href="/admin/personalizacao"
+            style={{ fontSize: "0.9rem", opacity: 0.9 }}
+          >
+            Personalização
+          </Link>
+          <Link
+            href="/admin/relatorio"
+            style={{ fontSize: "0.9rem", opacity: 0.9 }}
+          >
+            Relatório
+          </Link>
+        </span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
+          <span style={{ fontSize: "0.9rem", opacity: 0.9 }}>{adminName}</span>
+          <form action={logout} style={{ display: "inline" }}>
+            <button className="btn-secondary" style={{ padding: "7px 14px" }}>
+              Sair
+            </button>
+          </form>
+        </span>
+      </div>
+    </div>
+  );
+}

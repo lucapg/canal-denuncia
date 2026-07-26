@@ -1,0 +1,67 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { CopyField } from "@/components/CopyField";
+import type { SignupResult } from "./actions";
+
+// Tela de sucesso compartilhada entre o cadastro direto (SignupForm, quando
+// sem verificação de e-mail) e a confirmação por link (/comecar/confirmar).
+// Exibe as credenciais UMA vez e trava o botão de entrar até o gestor confirmar
+// que anotou a senha.
+export function SuccessPanel({ r }: { r: SignupResult }) {
+  const [credsSaved, setCredsSaved] = useState(false);
+
+  return (
+    <div className="card">
+      <h2>Seu canal está no ar ✓</h2>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Pronto, {r.companyName}! Seu canal de denúncias foi provisionado e o seu
+        1º mês é grátis. Guarde os acessos abaixo.
+      </p>
+
+      <div className="notice notice-warn">
+        <strong>⚠️ Atenção: a senha é exibida uma única vez.</strong> Anote ou
+        copie a senha agora. Por segurança, não conseguimos recuperá-la depois —
+        no máximo redefini-la.
+      </div>
+
+      <CopyField label="Link público do canal" value={r.channelUrl} />
+      <CopyField label="Painel do responsável" value={r.adminUrl} />
+      <CopyField label="E-mail de acesso" value={r.adminEmail} />
+      <CopyField label="Senha inicial" value={r.password} />
+
+      {r.emailSent && (
+        <p className="muted" style={{ marginTop: 12 }}>
+          Também enviamos estes acessos para <strong>{r.adminEmail}</strong>.
+        </p>
+      )}
+
+      <label className="confirm-check" style={{ marginTop: 18 }}>
+        <input
+          type="checkbox"
+          checked={credsSaved}
+          onChange={(e) => setCredsSaved(e.target.checked)}
+        />{" "}
+        Anotei a senha. Entendo que ela não será mostrada novamente.
+      </label>
+
+      <p className="stack" style={{ marginTop: 14 }}>
+        {credsSaved ? (
+          <Link className="btn btn-beacon" href="/admin/login">
+            Entrar no painel
+          </Link>
+        ) : (
+          <span className="btn btn-beacon btn-disabled" aria-disabled="true">
+            Entrar no painel
+          </span>
+        )}
+      </p>
+      {!credsSaved && (
+        <p className="muted" style={{ fontSize: "0.85rem", marginTop: 4 }}>
+          Marque a confirmação acima para continuar.
+        </p>
+      )}
+    </div>
+  );
+}

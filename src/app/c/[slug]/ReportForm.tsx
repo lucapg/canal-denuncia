@@ -1,0 +1,188 @@
+"use client";
+
+import { useState } from "react";
+import { useFormState, useFormStatus } from "react-dom";
+import Link from "next/link";
+import { CATEGORIES } from "@/lib/constants";
+import { validityMsg } from "@/lib/form-validation";
+import { CopyField } from "@/components/CopyField";
+import { submitReport, type SubmitState } from "./actions";
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className="btn-beacon" disabled={pending}>
+      {pending ? "Enviando..." : "Enviar denúncia"}
+    </button>
+  );
+}
+
+export function ReportForm({ slug }: { slug: string }) {
+  const action = submitReport.bind(null, slug);
+  const [state, formAction] = useFormState<SubmitState, FormData>(action, {
+    ok: false,
+  });
+  const [identify, setIdentify] = useState<"anonimo" | "identificar">("anonimo");
+  const [credsSaved, setCredsSaved] = useState(false);
+
+  if (state.ok && state.result) {
+    return (
+      <div className="card">
+        <h2>Denúncia registrada ✓</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Obrigado pelo relato. Agora guarde os dados abaixo — é com eles que você
+          acompanha o caso.
+        </p>
+
+        <div className="notice notice-warn">
+          <strong>⚠️ Atenção: estes dados são exibidos uma única vez.</strong>{" "}
+          Anote ou copie o protocolo e a senha agora. Sem eles não é possível
+          acompanhar a denúncia nem receber respostas — e, por segurança, não
+          conseguimos recuperá-los depois.
+        </div>
+
+        <CopyField label="Protocolo" value={state.result.protocol} />
+        <CopyField label="Senha de acesso" value={state.result.password} />
+
+        <label className="confirm-check" style={{ marginTop: 18 }}>
+          <input
+            type="checkbox"
+            checked={credsSaved}
+            onChange={(e) => setCredsSaved(e.target.checked)}
+          />{" "}
+          Anotei o protocolo e a senha. Entendo que eles não serão mostrados
+          novamente.
+        </label>
+
+        <p className="stack" style={{ marginTop: 14 }}>
+          {credsSaved ? (
+            <Link className="btn btn-beacon" href={`/c/${slug}/acompanhar`}>
+              Acompanhar minha denúncia
+            </Link>
+          ) : (
+            <span className="btn btn-beacon btn-disabled" aria-disabled="true">
+              Acompanhar minha denúncia
+            </span>
+          )}
+        </p>
+        {!credsSaved && (
+          <p className="muted" style={{ fontSize: "0.85rem", marginTop: 4 }}>
+            Marque a confirmação acima para continuar.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <form className="card" action={formAction}>
+      <h2>Registrar denúncia</h2>
+      <p className="muted">
+        Não coletamos seu IP nem qualquer dado que possa identificá-lo. O
+        preenchimento é totalmente anônimo, salvo se você optar por se identificar.
+      </p>
+
+      {state.error && <p className="error">{state.error}</p>}
+
+      <label htmlFor="category">Categoria *</label>
+      <select
+        id="category"
+        name="category"
+        required
+        defaultValue=""
+        {...validityMsg("Selecione uma categoria.")}
+      >
+        <option value="" disabled>
+          Selecione...
+        </option>
+        {CATEGORIES.map((c) => (
+          <option key={c.value} value={c.value}>
+            {c.label}
+          </option>
+        ))}
+      </select>
+
+      <label htmlFor="description">Descrição do ocorrido *</label>
+      <textarea
+        id="description"
+        name="description"
+        required
+        minLength={20}
+        placeholder="Descreva o que aconteceu, com o máximo de detalhes possível."
+        {...validityMsg("Descreva o ocorrido com pelo menos 20 caracteres.")}
+      />
+
+      <div className="row">
+        <div>
+          <label htmlFor="incidentDate">Data aproximada</label>
+          <input
+            id="incidentDate"
+            name="incidentDate"
+            type="text"
+            placeholder="Ex.: março de 2026"
+          />
+        </div>
+        <div>
+          <label htmlFor="location">Local aproximado</label>
+          <input
+            id="location"
+            name="location"
+            type="text"
+            placeholder="Ex.: setor de produção"
+          />
+        </div>
+      </div>
+
+      <label htmlFor="identify">Identificação</label>
+      <select
+        id="identify"
+        name="identify"
+        value={identify}
+        onChange={(e) => setIdentify(e.target.value as "anonimo" | "identificar")}
+      >
+        <option value="anonimo">Permanecer anônimo</option>
+        <option value="identificar">Quero me identificar</option>
+      </select>
+
+      {identify === "identificar" && (
+        <>
+          <label htmlFor="identityName">Nome *</label>
+          <input
+            id="identityName"
+            name="identityName"
+            type="text"
+            required
+            placeholder="Seu nome"
+            {...validityMsg("Informe seu nome.")}
+          />
+
+          <div className="row">
+            <div>
+              <label htmlFor="identityEmail">E-mail (opcional)</label>
+              <input
+                id="identityEmail"
+                name="identityEmail"
+                type="email"
+                placeholder="voce@exemplo.com"
+                {...validityMsg("Informe um e-mail válido.")}
+              />
+            </div>
+            <div>
+              <label htmlFor="identityPhone">Telefone (opcional)</label>
+              <input
+                id="identityPhone"
+                name="identityPhone"
+                type="tel"
+                placeholder="(00) 00000-0000"
+              />
+            </div>
+          </div>
+        </>
+      )}
+
+      <p style={{ marginTop: 20 }}>
+        <SubmitButton />
+      </p>
+    </form>
+  );
+}

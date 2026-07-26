@@ -1,0 +1,175 @@
+import { BRAND } from "./brand";
+
+// E-mail de boas-vindas do cadastro self-service. É best-effort: se a
+// integração de e-mail não estiver configurada (sem BREVO_API_KEY) ou falhar,
+// o cadastro NÃO pode quebrar — a senha também é exibida na tela de sucesso.
+// Nunca logamos a senha.
+
+type WelcomeInput = {
+  to: string;
+  companyName: string;
+  channelUrl: string;
+  adminUrl: string;
+  adminEmail: string;
+  password: string;
+};
+
+// Escapa o mínimo para inserir texto do usuário no corpo HTML do e-mail.
+function esc(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+export async function sendWelcomeEmail(input: WelcomeInput): Promise<void> {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) {
+    // Sem provedor configurado: seguimos sem enviar (a senha aparece na tela).
+    console.info(
+      "[email] BREVO_API_KEY ausente — e-mail de boas-vindas não enviado (cadastro segue normal).",
+    );
+    return;
+  }
+
+  const html = `
+    <p>Olá, ${esc(input.companyName)}!</p>
+    <p>Seu canal de denúncias ${BRAND.name} está no ar. Use os acessos abaixo:</p>
+    <ul>
+      <li><strong>Link público do canal:</strong> <a href="${input.channelUrl}">${input.channelUrl}</a></li>
+      <li><strong>Painel do responsável:</strong> <a href="${input.adminUrl}">${input.adminUrl}</a></li>
+      <li><strong>E-mail de acesso:</strong> ${esc(input.adminEmail)}</li>
+      <li><strong>Senha inicial:</strong> ${esc(input.password)}</li>
+    </ul>
+    <p>Por segurança, troque a senha no primeiro acesso ao painel.</p>
+    <p>Divulgue o link público para que colaboradores, fornecedores e terceiros
+    possam registrar denúncias — de forma anônima, se preferirem.</p>
+    <p>— Equipe ${BRAND.name}</p>
+  `;
+
+  // Timeout defensivo: o cadastro não pode ficar preso esperando o provedor.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": apiKey,
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender: { name: BRAND.name, email: BRAND.contactEmail },
+        to: [{ email: input.to }],
+        subject: "Seu canal FarolSeguro está no ar",
+        htmlContent: html,
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      // Não expõe corpo (pode conter dados); registra só o status.
+      console.warn(`[email] Envio de boas-vindas falhou: HTTP ${res.status}.`);
+    }
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : "erro desconhecido";
+    console.warn(`[email] Envio de boas-vindas falhou: ${reason}.`);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Helper interno: dispara um e-mail transacional pela Brevo, sempre best-effort.
+// Retorna true só quando a API respondeu 2xx. Nunca lança nem loga segredos.
+async function sendBrevoEmail(input: {
+  to: string;
+  subject: string;
+  html: string;
+  label: string;
+}): Promise<boolean> {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) {
+    console.info(
+      `[email] BREVO_API_KEY ausente — ${input.label} não enviado (fluxo segue normal).`,
+    );
+    return false;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": apiKey,
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender: { name: BRAND.name, email: BRAND.contactEmail },
+        to: [{ email: input.to }],
+        subject: input.subject,
+        htmlContent: input.html,
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      console.warn(`[email] Envio de ${input.label} falhou: HTTP ${res.status}.`);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : "erro desconhecido";
+    console.warn(`[email] Envio de ${input.label} falhou: ${reason}.`);
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Verificação de e-mail (double opt-in) do cadastro self-service. O link só é
+// válido por 24h. Best-effort: se não enviar, o chamador decide o fallback.
+export async function sendVerificationEmail(input: {
+  to: string;
+  companyName: string;
+  confirmUrl: string;
+}): Promise<boolean> {
+  const html = `
+    <p>Olá, ${esc(input.companyName)}!</p>
+    <p>Recebemos um pedido para ativar o seu canal de denúncias ${BRAND.name}.
+    Para confirmar o cadastro e provisionar o canal, clique no link abaixo:</p>
+    <p><a href="${input.confirmUrl}">Confirmar e ativar meu canal</a></p>
+    <p>Este link vale por 24 horas. Se você não solicitou este cadastro, pode
+    ignorar esta mensagem — nada será criado.</p>
+    <p>— Equipe ${BRAND.name}</p>
+  `;
+  return sendBrevoEmail({
+    to: input.to,
+    subject: `Confirme seu cadastro no ${BRAND.name}`,
+    html,
+    label: "verificação de e-mail",
+  });
+}
+
+// Redefinição de senha do painel admin. O link vale por 1h e é de uso único.
+export async function sendPasswordResetEmail(input: {
+  to: string;
+  adminName: string;
+  resetUrl: string;
+}): Promise<boolean> {
+  const html = `
+    <p>Olá, ${esc(input.adminName)}!</p>
+    <p>Recebemos um pedido para redefinir a senha do seu acesso ao painel
+    ${BRAND.name}. Para escolher uma nova senha, clique no link abaixo:</p>
+    <p><a href="${input.resetUrl}">Redefinir minha senha</a></p>
+    <p>Este link vale por 1 hora e só pode ser usado uma vez. Se você não pediu a
+    redefinição, ignore esta mensagem — sua senha atual continua valendo.</p>
+    <p>— Equipe ${BRAND.name}</p>
+  `;
+  return sendBrevoEmail({
+    to: input.to,
+    subject: `Redefinição de senha — ${BRAND.name}`,
+    html,
+    label: "redefinição de senha",
+  });
+}

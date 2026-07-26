@@ -1,0 +1,81 @@
+> **MODELO — revisar com advogado antes de publicar.** Termo de Adesão para
+> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v1.
+
+# Termo de Adesão — FarolSeguro
+
+Ao concluir o cadastro e assinalar o aceite, a empresa CONTRATANTE adere aos
+termos abaixo, que regem o uso do serviço FarolSeguro (canal de denúncias em
+modelo SaaS) prestado por [RAZÃO SOCIAL], CNPJ [CNPJ], que opera o produto FarolSeguro (marca)
+(CONTRATADA).
+
+## 1. Objeto
+
+Licença de uso, não exclusiva e intransferível, da plataforma FarolSeguro, que
+opera um canal de denúncias com recebimento, acompanhamento, tratamento e
+trilha de auditoria de relatos, preservando o anonimato do denunciante. A
+CONTRATADA fornece a ferramenta; a apuração e o desfecho de cada denúncia são
+de responsabilidade da CONTRATANTE.
+
+## 2. Período gratuito (trial)
+
+O primeiro mês de uso é **gratuito e sem necessidade de cartão**. O canal é
+provisionado imediatamente após o cadastro. Ao término do período, a
+continuidade depende da contratação de um plano pago (Cláusula 4); não havendo
+contratação, o acesso ao canal e ao painel poderá ser suspenso.
+
+## 3. Planos e valores
+
+Os planos e valores são os publicados em farolseguro.com.br. O plano é definido
+pelo número de colaboradores da CONTRATANTE. Todos os planos incluem o
+compliance completo (todas as categorias, inclusive assédio e riscos
+psicossociais); os planos maiores agregam escala e serviço.
+
+## 4. Contratação e formas de pagamento
+
+Para converter o trial em assinatura, a CONTRATANTE poderá optar por:
+**faturamento (boleto com nota fiscal de serviço)**, **Pix** ou **cartão de
+crédito**. A opção de faturamento estará sempre disponível. No faturamento,
+emite-se a NFS-e e o boleto com vencimento; a cobrança é recorrente
+(mensal ou anual, conforme escolhido).
+
+## 5. Reajuste e inadimplência
+
+Reajuste anual pela variação do IPCA/IBGE, a partir do 13º mês. O atraso no
+pagamento sujeita a CONTRATANTE a multa de 2%, juros de 1% ao mês e correção,
+podendo a CONTRATADA suspender o acesso até a regularização.
+
+## 6. Obrigações da CONTRATANTE
+
+Divulgar o canal; designar e treinar o comitê responsável quanto ao sigilo
+funcional (sobretudo em relatos identificados, que envolvem dados sensíveis);
+usar a plataforma conforme a lei e este termo, sem tentar quebrar o anonimato
+do denunciante; e responsabilizar-se pela apuração das denúncias.
+
+## 7. Proteção de dados (LGPD)
+
+Quanto aos dados das denúncias, a CONTRATANTE é **controladora** e a CONTRATADA
+é **operadora**, tratando-os exclusivamente conforme este termo e o Anexo de
+Tratamento de Dados (DPA), disponível em [LINK]. A CONTRATADA adota criptografia
+em repouso (AES-256-GCM) e em trânsito (TLS), armazena senhas apenas como hash
+(argon2) e **não registra IP, user-agent ou geolocalização** do denunciante.
+
+## 8. Vigência e cancelamento
+
+A assinatura vigora por prazo indeterminado após a conversão, renovando-se a
+cada ciclo. A CONTRATANTE pode cancelar a qualquer tempo, com efeito ao fim do
+ciclo vigente. Encerrado o contrato, os dados são disponibilizados para
+exportação por 30 dias e depois eliminados, salvo obrigação legal de guarda.
+
+## 9. Limitação de responsabilidade
+
+A CONTRATADA não responde pelo mérito ou desfecho das apurações. Ressalvado
+dolo, sua responsabilidade limita-se ao valor pago nos 12 meses anteriores ao
+evento.
+
+## 10. Disposições gerais
+
+Comunicações pelos e-mails cadastrados. Fica eleito o foro de [COMARCA/UF]. Para
+condições completas, consulte o Contrato de Prestação de Serviços e o DPA
+disponibilizados pela CONTRATADA.
+
+Versão v1 — [DATA].

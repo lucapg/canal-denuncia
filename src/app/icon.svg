@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Favicon do FarolSeguro: farol com facho âmbar sobre azul-marinho -->
+  <rect width="32" height="32" rx="7" fill="#0a1e30"/>
+  <path d="M13 9.6 3 5.9v7.4Z" fill="#f6a821" opacity="0.75"/>
+  <path d="M19 9.6 29 5.9v7.4Z" fill="#f6a821" opacity="0.75"/>
+  <circle cx="16" cy="9.6" r="2.9" fill="#f6a821"/>
+  <path d="M13.4 13.2h5.2v2.2h-5.2Z" fill="#ffffff"/>
+  <path d="M13.6 15.4h4.8L20.6 27h-9.2Z" fill="#ffffff"/>
+  <path d="M12.7 20.2h6.6l.5 2.2h-7.6Z" fill="#f6a821"/>
+  <rect x="8.6" y="27" width="14.8" height="2.6" rx="1.3" fill="#ffffff"/>
+</svg>

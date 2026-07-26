@@ -1,0 +1,182 @@
+// Prisma schema — SQLite, arquivo local. Campos sensíveis são armazenados
+// criptografados (AES-256-GCM) em colunas *Enc; nunca guardamos IP/user-agent.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  // Plano contratado: "ESSENCIAL" | "CRESCIMENTO" | "SOB_MEDIDA". Define limites
+  // de escala (ex.: múltiplas unidades só a partir de Crescimento).
+  plan      String   @default("ESSENCIAL")
+  createdAt DateTime @default(now())
+
+  // Ciclo de vida comercial da conta. Todas as empresas antigas ficam ACTIVE
+  // (default), sem backfill. O trial self-service nasce como TRIAL e expira em
+  // trialEndsAt; a conversão/cobrança (Fase 2) usará PAST_DUE/SUSPENDED/CANCELED.
+  // ACTIVE | TRIAL | PAST_DUE | SUSPENDED | CANCELED
+  status      String    @default("ACTIVE")
+  trialEndsAt DateTime?
+
+  // Dados comerciais/fiscais da CONTRATANTE, coletados no cadastro self-service
+  // (não têm relação com o denunciante — este segue anônimo por desenho).
+  cnpj         String?
+  billingEmail String?
+  billingPhone String?
+  headcount    Int?
+
+  // Registro do aceite do Termo de Adesão (marco temporal + versão do termo).
+  termsAcceptedAt DateTime?
+  termsVersion    String?
+
+  // Personalização de marca da página pública (opcional): cor de destaque em
+  // hex "#rrggbb" e logo armazenado inline em base64 (pequeno, <= 300 KB).
+  // SVG é proibido (risco de XSS); apenas png/jpeg/webp validados por magic bytes.
+  accentColor String?
+  logoMime    String?
+  logoData    String?
+
+  admins   Admin[]
+  reports  Report[]
+  audits   AuditLog[]
+  channels Channel[]
+}
+
+// Canal (unidade) de uma empresa: cada unidade tem seu próprio slug público
+// (ex.: Matriz, Filial Campinas). O backfill garante que toda empresa tenha ao
+// menos um canal "Principal" com o mesmo slug da empresa — assim as URLs
+// antigas /c/[slug] continuam válidas, agora resolvidas pelo canal.
+model Channel {
+  id        String   @id @default(cuid())
+  companyId String
+  slug      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+
+  company Company  @relation(fields: [companyId], references: [id])
+  reports Report[]
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  companyId    String
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  company     Company              @relation(fields: [companyId], references: [id])
+  sessions    Session[]
+  resetTokens PasswordResetToken[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  adminId   String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id                 String   @id @default(cuid())
+  companyId          String
+  channelId          String? // unidade em que a denúncia foi registrada (nulo apenas em dados antigos, antes do backfill)
+  protocol           String   @unique
+  accessPasswordHash String
+  category           String
+  status             String   @default("RECEBIDA")
+  // Conteúdo sensível criptografado em repouso:
+  descriptionEnc     String
+  locationEnc        String?
+  identityEnc        String? // preenchido apenas se o denunciante optou por se identificar
+  isAnonymous        Boolean  @default(true)
+  incidentDate       String? // data aproximada informada pelo denunciante (texto)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  company  Company        @relation(fields: [companyId], references: [id])
+  channel  Channel?       @relation(fields: [channelId], references: [id])
+  messages Message[]
+  notes    InternalNote[]
+  audits   AuditLog[]
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  reportId  String
+  sender    String // "REPORTER" ou "ADMIN"
+  authorId  String? // Admin.id quando sender = ADMIN; nulo para o denunciante anônimo
+  bodyEnc   String
+  createdAt DateTime @default(now())
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+model InternalNote {
+  id        String   @id @default(cuid())
+  reportId  String
+  authorId  String
+  bodyEnc   String
+  createdAt DateTime @default(now())
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  companyId  String
+  reportId   String?
+  actorType  String // "ADMIN" ou "REPORTER" ou "SYSTEM"
+  actorId    String?
+  actorLabel String?
+  action     String
+  detail     String?
+  createdAt  DateTime @default(now())
+
+  company Company @relation(fields: [companyId], references: [id])
+  report  Report? @relation(fields: [reportId], references: [id], onDelete: SetNull)
+}
+
+// Cadastro self-service PENDENTE de verificação de e-mail (double opt-in). Só
+// vira Company/Admin quando o link de confirmação é clicado. Guarda os dados do
+// cadastro (nada do denunciante) até o provisionamento. Expira em 24h; ao
+// confirmar, marca consumedAt e nunca mais é reutilizável.
+model PendingSignup {
+  id           String    @id @default(cuid())
+  token        String    @unique
+  companyName  String
+  cnpj         String
+  adminName    String
+  adminEmail   String
+  phone        String?
+  headcount    Int
+  plan         String
+  termsVersion String
+  createdAt    DateTime  @default(now())
+  expiresAt    DateTime
+  consumedAt   DateTime?
+}
+
+// Token de redefinição de senha do painel admin ("esqueci minha senha"). Expira
+// em 1h; single-use (usedAt). onDelete Cascade: some junto com o Admin.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  adminId   String
+  token     String    @unique
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,497 @@
+import Link from "next/link";
+import { BRAND, NR1_ENFORCEMENT_DATE } from "@/lib/brand";
+import { BrandMark } from "@/components/BrandLogo";
+import { PricingSection } from "@/components/PricingSection";
+
+// Cadastro self-service com trial de 1 mês grátis — CTA primário do funil.
+const COMECAR = "/comecar";
+// Jornada guiada, dos dois lados (denunciante x empresa).
+const DEMO = "/demo";
+// Canal de exemplo hands-on — o denunciante faz um relato de verdade.
+const DEMO_CHANNEL = "/c/demo";
+const CONTACT = `mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(
+  `Quero conhecer o ${BRAND.name}`,
+)}`;
+
+function nr1Status() {
+  const now = Date.now();
+  const day = 1000 * 60 * 60 * 24;
+  const diffDays = Math.round((now - NR1_ENFORCEMENT_DATE.getTime()) / day);
+  const dateLabel = NR1_ENFORCEMENT_DATE.toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+  if (diffDays >= 0) {
+    return {
+      inForce: true,
+      dateLabel,
+      lead: "NR-1 em vigor",
+      detail: `A fiscalização dos riscos psicossociais começou em ${dateLabel}.`,
+    };
+  }
+  return {
+    inForce: false,
+    dateLabel,
+    lead: `Faltam ${Math.abs(diffDays)} dias`,
+    detail: `A fiscalização da NR-1 começa em ${dateLabel}.`,
+  };
+}
+
+const DIFERENCIAIS = [
+  {
+    ico: "R$",
+    title: "Preço na própria home",
+    body: "Somos o único canal que publica o preço na própria home. Você sabe quanto custa sem pedir orçamento — sem cotação, sem enrolação.",
+  },
+  {
+    ico: "◷",
+    title: "Sem projeto de implantação",
+    body: "Nada de implantação de semanas como nos canais tradicionais. Configuramos o seu canal em minutos — ele fica pronto assim que a contratação é fechada.",
+  },
+  {
+    ico: "⊘",
+    title: "Anonimato que dá para verificar",
+    body: "Não registramos IP, navegador nem localização. A gente mostra na tela o que não é coletado.",
+  },
+  {
+    ico: "#",
+    title: "Protocolo em toda denúncia",
+    body: "Todo relato gera um protocolo e um chat próprio, onde a sua empresa trata e responde. Nada se perde: acaba o “a denúncia sumiu” que afasta quem quer relatar.",
+  },
+  {
+    ico: "⏱",
+    title: "Relato em menos de 2 minutos",
+    body: "Formulário curto e guiado, sem os 17 campos dos canais tradicionais. Mais gente conclui o relato.",
+  },
+  {
+    ico: "▤",
+    title: "Relatório pronto para o auditor",
+    body: "Trilha de auditoria e relatório de conformidade que você apresenta na fiscalização, sem montar planilha.",
+  },
+];
+
+const PASSOS = [
+  {
+    title: "A pessoa relata",
+    body: "Sem login, em menos de 2 minutos. Pode ficar anônima ou se identificar — a escolha é dela.",
+  },
+  {
+    title: "Recebe protocolo e senha",
+    body: "Exibidos uma única vez. Com eles, acompanha o caso e conversa com o comitê de forma anônima.",
+  },
+  {
+    title: "Sua equipe responde",
+    body: "O painel administrativo organiza status, mensagens, notas internas e a trilha de auditoria de cada caso.",
+  },
+];
+
+const LEIS = [
+  {
+    tag: "Lei 14.457/2022",
+    title: "Assédio e nova CIPA",
+    body: "Exige canal de recebimento e apuração de denúncias de assédio e violência. Nosso fluxo já nasce com essas categorias.",
+  },
+  {
+    tag: "NR-1",
+    title: "Denúncias e riscos psicossociais",
+    body: "O item 1.4.1.1 exige mecanismos de recebimento e tratamento de denúncias com anonimato garantido — inclusive sobre riscos psicossociais. O canal é exatamente esse mecanismo, com registro e evidência do tratamento de cada relato.",
+  },
+  {
+    tag: "Lei 12.846/2013",
+    title: "Anticorrupção",
+    body: "Programa de integridade pede um canal de denúncias efetivo. Corrupção e fraude são categorias nativas do relato.",
+  },
+];
+
+const PLANOS = [
+  {
+    name: "Essencial",
+    for: "Até 50 colaboradores",
+    price: "149",
+    features: [
+      "Canal público com a sua marca",
+      "Todas as categorias, inclusive assédio e riscos psicossociais",
+      "Anônimo ou identificado, com protocolo, senha e chat",
+      "Painel com status, notas e trilha de auditoria",
+      "Relatório de conformidade exportável",
+      "Vários responsáveis no comitê",
+    ],
+    cta: { label: "Começar grátis", href: COMECAR, variant: "btn-secondary" },
+    featured: false,
+  },
+  {
+    name: "Crescimento",
+    for: "Até 200 colaboradores",
+    price: "299",
+    features: [
+      "Todo o produto do Essencial",
+      "Para equipes de até 200 colaboradores",
+      "Vários canais por unidade ou filial",
+      "Relatório de conformidade com quebra por unidade",
+    ],
+    cta: { label: "Começar grátis", href: COMECAR, variant: "btn-beacon" },
+    featured: true,
+  },
+  {
+    name: "Sob medida",
+    for: "Mais de 200 colaboradores",
+    price: "599",
+    from: true,
+    features: [
+      "Todo o produto do Crescimento",
+      "Acima de 200 colaboradores",
+      "Onboarding acompanhado",
+      "Condições por volume",
+    ],
+    cta: { label: "Falar com a gente", href: CONTACT, variant: "btn-secondary" },
+    featured: false,
+  },
+];
+
+const FAQ = [
+  {
+    q: "O anonimato é mesmo garantido?",
+    a: "Sim, e você pode verificar. Na tela de relato não coletamos IP, navegador nem localização. Quem denuncia recebe um protocolo e uma senha e nunca precisa se identificar para acompanhar o caso.",
+  },
+  {
+    q: "Precisamos de canal de denúncias por lei?",
+    a: "A Lei 14.457/2022 exige canal para denúncias de assédio; a NR-1 (item 1.4.1.1) exige procedimentos de recebimento e acompanhamento de denúncias com anonimato garantido para empresas com CIPA, além da gestão de riscos psicossociais; e a Lei 12.846/2013 espera um canal efetivo no programa de integridade. Um único canal atende as três.",
+  },
+  {
+    q: "Quanto tempo leva para colocar no ar?",
+    a: "Muito pouco. Não há projeto de implantação: a configuração do canal leva minutos e o acesso é liberado assim que a contratação é formalizada — sem integração obrigatória com outros sistemas para começar. Você ainda pode testar tudo no primeiro mês grátis antes de pagar.",
+  },
+  {
+    q: "E se quem denuncia quiser uma resposta?",
+    a: "Toda denúncia gera protocolo e um chat próprio do caso. Quem trata e responde por ali é a equipe designada da empresa — o comitê responsável —, sempre pela plataforma e com rastreabilidade completa. A gente entrega a ferramenta; a resposta é da empresa. É o oposto do “a denúncia some” que afasta as pessoas dos canais tradicionais.",
+  },
+  {
+    q: "Os valores são finais?",
+    a: "Sim. O preço da página é o preço da assinatura: R$ 149/mês até 50 colaboradores, R$ 299/mês até 200, e a partir de R$ 599/mês acima disso. No plano anual, você paga 10 meses e usa 12. E todo plano começa com o primeiro mês grátis, sem pedir cartão — você testa com o canal de verdade no ar antes de pagar qualquer coisa.",
+  },
+  {
+    q: "A empresa consegue descobrir quem fez a denúncia?",
+    a: "Não — e isso é proposital. Não existe registro de IP, dispositivo ou horário vinculável a uma pessoa, e o acesso ao caso é feito apenas por protocolo e senha, que só o denunciante possui. Nem a empresa nem o FarolSeguro têm como identificar quem relatou, a menos que a própria pessoa decida se identificar no relato.",
+  },
+  {
+    q: "Onde ficam armazenados os dados? É compatível com a LGPD?",
+    a: "Os relatos, mensagens e qualquer identificação opcional são criptografados em repouso (AES-256-GCM) e não são compartilhados com terceiros. O canal segue o princípio de minimização da LGPD: só coleta o que o denunciante decide escrever — nada de IP, navegador ou localização.",
+  },
+  {
+    q: "Somos uma empresa pequena, sem equipe de compliance. Serve para nós?",
+    a: "É exatamente para você. O painel foi desenhado para quem nunca operou um canal: um único responsável já consegue receber, responder e concluir casos. Se houver comitê, dá para cadastrar mais usuários — cada ação fica registrada em nome de quem a fez.",
+  },
+  {
+    q: "Fornecedores, clientes e terceiros também podem denunciar?",
+    a: "Sim. O canal é uma página pública: qualquer pessoa com o link — colaborador, terceirizado, fornecedor ou cliente — pode registrar um relato, do próprio celular e fora da rede da empresa, se preferir.",
+  },
+  {
+    q: "Como provamos à fiscalização que o canal funciona?",
+    a: "O painel gera um relatório de conformidade pronto para apresentação: números do período, tempos de resposta, quebra por status e categoria e a trilha de auditoria completa — só metadados, sem expor relato ou identidade de ninguém. A própria geração do relatório fica registrada.",
+  },
+  {
+    q: "Como divulgamos o canal para a equipe?",
+    a: "O painel traz o link público pronto para copiar e um QR code para imprimir — refeitório, mural, holerite, intranet. Divulgação recorrente é o que faz canal ser usado, e a página de divulgação orienta onde e quando reforçar.",
+  },
+  {
+    q: "E se alguém usar o canal de má-fé?",
+    a: "O envio tem limite de frequência para conter abusos automatizados, e todo relato chega com categoria e protocolo para triagem do comitê. Casos improcedentes podem ser concluídos ou arquivados com justificativa — tudo rastreável na trilha de auditoria, o que também protege a empresa.",
+  },
+];
+
+export default function Home() {
+  const nr1 = nr1Status();
+
+  return (
+    <div className="lp">
+      {/* NAV */}
+      <nav className="lp-nav">
+        <div className="lp-nav-inner">
+          <Link href="/" className="brand-mark">
+            <BrandMark />
+          </Link>
+          <div className="lp-nav-links">
+            <span className="lp-nav-menu">
+              <a href="#como-funciona">Como funciona</a>
+              <a href="#conformidade">Conformidade</a>
+              <a href="#precos">Preços</a>
+              <a href="#faq">Dúvidas</a>
+            </span>
+            <Link className="btn" href={DEMO}>
+              Ver demonstração
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      {/* HERO */}
+      <header className="lp-hero">
+        <div className="lp-hero-inner">
+          <div className="lp-hero-grid">
+            <div>
+              <span className="lp-legal-flag">
+                <span className="pulse" aria-hidden="true" />
+                {nr1.inForce ? (
+                  <>
+                    <strong>{nr1.lead}</strong> desde {nr1.dateLabel}
+                  </>
+                ) : (
+                  <>
+                    <strong>{nr1.lead}</strong> para a fiscalização da NR-1
+                  </>
+                )}
+              </span>
+
+              <h1>
+                Canal de denúncias que a sua empresa{" "}
+                <span className="hl">ativa sem implantação</span>.
+              </h1>
+              <p className="lp-lede">
+                Simples, com preço transparente e anonimato que dá para verificar.
+                Feito para as pequenas e médias empresas que a lei agora cobra.
+              </p>
+
+              <div className="lp-hero-cta">
+                <Link className="btn btn-beacon" href={COMECAR}>
+                  Começar grátis
+                </Link>
+                <Link className="btn btn-secondary" href={DEMO}>
+                  Ver demonstração ao vivo
+                </Link>
+              </div>
+
+              <ul className="lp-trust">
+                <li>Não registramos IP</li>
+                <li>Protocolo e chat com a empresa</li>
+                <li>Relato em menos de 2 minutos</li>
+              </ul>
+            </div>
+
+            <aside className="lp-hero-card" aria-label="Resumo de preço">
+              <span className="eyebrow">Preço na home</span>
+              <div className="price-hint">
+                <span className="cur">R$</span> 149<small>/mês</small>
+              </div>
+              <span className="lp-hero-card-sub">
+                a partir de · 1º mês grátis, sem cartão
+              </span>
+              <p className="lp-hero-card-note">
+                O preço fica aqui, à vista — sem precisar pedir orçamento para
+                saber quanto custa.
+              </p>
+              <ul>
+                <li>Página com a marca da sua empresa</li>
+                <li>Denúncia anônima ou identificada</li>
+                <li>Painel com trilha de auditoria</li>
+              </ul>
+              <a className="lp-hero-card-cta" href="#precos">
+                Ver planos e preços →
+              </a>
+            </aside>
+          </div>
+        </div>
+      </header>
+
+      {/* DIFERENCIAIS */}
+      <section className="lp-section" id="diferenciais">
+        <div className="lp-section-head">
+          <span className="eyebrow">Por que o {BRAND.name}</span>
+          <h2>O que os canais tradicionais não entregam</h2>
+          <p>
+            Os grandes players são caros, opacos e feitos para gigantes. Nós viramos
+            o jogo em seis pontos.
+          </p>
+        </div>
+        <div className="lp-grid">
+          {DIFERENCIAIS.map((f) => (
+            <article className="feat" key={f.title}>
+              <div className="feat-ico" aria-hidden="true">
+                {f.ico}
+              </div>
+              <h3>{f.title}</h3>
+              <p>{f.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* COMO FUNCIONA */}
+      <section className="lp-band" id="como-funciona">
+        <div className="lp-section">
+          <div className="lp-section-head">
+            <span className="eyebrow">Como funciona</span>
+            <h2>Do relato à resposta, em três passos</h2>
+            <p>Uma sequência simples para quem denuncia e para quem apura.</p>
+          </div>
+          <div className="lp-steps">
+            {PASSOS.map((p, i) => (
+              <div className="step" key={p.title}>
+                <span className="step-n">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CONFORMIDADE */}
+      <section className="lp-section" id="conformidade">
+        <div className="lp-section-head">
+          <span className="eyebrow">Conformidade legal</span>
+          <h2>Conformidade como entregável, não como promessa</h2>
+          <p>{nr1.detail} Um único canal cobre as três frentes que a lei exige.</p>
+        </div>
+        <div className="lp-laws">
+          {LEIS.map((l) => (
+            <article className="law" key={l.tag}>
+              <span className="law-tag">{l.tag}</span>
+              <h3>{l.title}</h3>
+              <p>{l.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* PREÇOS */}
+      <section className="lp-band-paper" id="precos">
+        <div className="lp-section">
+          <div className="lp-section-head">
+            <span className="eyebrow">Preços</span>
+            <h2>Transparente, como deveria ser</h2>
+            <p>
+              Escolha pelo tamanho da sua equipe. Nenhum concorrente publica preço —
+              nós publicamos.
+            </p>
+            <p className="lp-plans-note">
+              Todos os planos incluem o compliance completo — todas as
+              categorias (inclusive assédio e riscos psicossociais), anonimato,
+              chat, trilha de auditoria e relatório. Os planos maiores agregam
+              escala (vários canais por unidade) e serviço.
+            </p>
+          </div>
+
+          <PricingSection plans={PLANOS} />
+        </div>
+      </section>
+
+      {/* COMPARATIVO */}
+      <section className="lp-section lp-section-tight">
+        <div className="lp-section-head">
+          <span className="eyebrow">Comparativo honesto</span>
+          <h2>{BRAND.name} x canais tradicionais</h2>
+        </div>
+        <div className="lp-compare">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col" className="col-us">
+                  {BRAND.name}
+                </th>
+                <th scope="col">Canais tradicionais</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Preço na home</th>
+                <td className="col-us mark-yes">Sim</td>
+                <td className="mark-no">Só sob cotação</td>
+              </tr>
+              <tr>
+                <th scope="row">No ar em</th>
+                <td className="col-us mark-yes">Minutos</td>
+                <td className="mark-no">Semanas de projeto</td>
+              </tr>
+              <tr>
+                <th scope="row">Foco</th>
+                <td className="col-us mark-yes">Pequenas e médias</td>
+                <td className="mark-no">Grandes empresas</td>
+              </tr>
+              <tr>
+                <th scope="row">Anonimato verificável</th>
+                <td className="col-us mark-yes">Mostrado na tela</td>
+                <td className="mark-no">Prometido, não comprovado</td>
+              </tr>
+              <tr>
+                <th scope="row">Resposta ao denunciante</th>
+                <td className="col-us mark-yes">Chat integrado no painel</td>
+                <td className="mark-no">A denúncia costuma sumir</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="lp-band-paper" id="faq">
+        <div className="lp-section">
+          <div className="lp-section-head">
+            <span className="eyebrow">Dúvidas</span>
+            <h2>Perguntas rápidas</h2>
+          </div>
+          <div className="lp-faq">
+            {FAQ.map((item) => (
+              <details className="faq-item" key={item.q}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA FINAL */}
+      <section className="lp-band">
+        <div className="lp-section">
+          <div className="lp-cta">
+            <span className="eyebrow">Comece agora</span>
+            <h2>Ative seu canal {BRAND.name} hoje</h2>
+            <p>
+              Crie seu canal em minutos e teste 1 mês grátis, sem cartão. Prefere
+              ver antes? Abra a demonstração e faça um relato de teste.
+            </p>
+            <div className="lp-cta-actions">
+              <Link className="btn btn-beacon" href={COMECAR}>
+                Começar grátis
+              </Link>
+              <Link className="btn btn-secondary" href={DEMO}>
+                Ver demonstração
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* RODAPÉ */}
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div>
+            <span className="brand-mark">
+              <BrandMark />
+            </span>
+            <p>{BRAND.descriptor} Preço transparente, anonimato verificável e chat integrado para a empresa responder cada denúncia.</p>
+          </div>
+          <div>
+            <p style={{ marginTop: 0 }}>
+              Demonstração guiada: <Link href={DEMO}>/demo</Link>
+              <br />
+              Canal de exemplo: <Link href={DEMO_CHANNEL}>/c/demo</Link>
+              <br />
+              Área do responsável: <Link href="/admin/login">/admin/login</Link>
+              <br />
+              Contato: <a href={CONTACT}>{BRAND.contactEmail}</a>
+              <br />
+              <Link href="/privacidade">Política de privacidade</Link>
+            </p>
+          </div>
+        </div>
+        <div className="site-footer-legal">
+          {BRAND.name} · {BRAND.domain}. Em conformidade com a Lei 14.457/2022,
+          a NR-1 e a Lei 12.846/2013.
+        </div>
+      </footer>
+    </div>
+  );
+}

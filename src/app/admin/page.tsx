@@ -1,0 +1,176 @@
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { prisma } from "@/lib/db";
+import { getSessionAdmin } from "@/lib/session";
+import {
+  CATEGORIES,
+  STATUSES,
+  categoryLabel,
+  statusLabel,
+} from "@/lib/constants";
+import { statusBadgeClass } from "@/lib/brand";
+import { AdminTopbar } from "./AdminTopbar";
+
+export default async function AdminHome({
+  searchParams,
+}: {
+  searchParams: { status?: string; category?: string; unidade?: string };
+}) {
+  const admin = await getSessionAdmin();
+  if (!admin) redirect("/admin/login");
+
+  // Canais (unidades) da empresa: com mais de um, o painel ganha filtro e
+  // coluna de unidade; com um só, nada muda visualmente.
+  const channels = await prisma.channel.findMany({
+    where: { companyId: admin.companyId },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, slug: true, name: true },
+  });
+  const multiUnit = channels.length > 1;
+
+  const where: {
+    companyId: string;
+    status?: string;
+    category?: string;
+    channelId?: string;
+  } = { companyId: admin.companyId };
+  if (searchParams.status && STATUSES.some((s) => s.value === searchParams.status)) {
+    where.status = searchParams.status;
+  }
+  if (
+    searchParams.category &&
+    CATEGORIES.some((c) => c.value === searchParams.category)
+  ) {
+    where.category = searchParams.category;
+  }
+  // O filtro só aceita slugs de canais da própria empresa (validação implícita).
+  const selectedChannel = channels.find((c) => c.slug === searchParams.unidade);
+  if (multiUnit && selectedChannel) {
+    where.channelId = selectedChannel.id;
+  }
+
+  const reports = await prisma.report.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    include: {
+      _count: { select: { messages: true } },
+      channel: { select: { name: true } },
+    },
+  });
+
+  return (
+    <>
+      <AdminTopbar adminName={admin.name} />
+      <main className="container-wide">
+        <h1>Denúncias</h1>
+
+        <form className="card inline-actions" method="get">
+          <div>
+            <label htmlFor="status">Status</label>
+            <select id="status" name="status" defaultValue={searchParams.status ?? ""}>
+              <option value="">Todos</option>
+              {STATUSES.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="category">Categoria</label>
+            <select
+              id="category"
+              name="category"
+              defaultValue={searchParams.category ?? ""}
+            >
+              <option value="">Todas</option>
+              {CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {multiUnit && (
+            <div>
+              <label htmlFor="unidade">Unidade</label>
+              <select
+                id="unidade"
+                name="unidade"
+                defaultValue={selectedChannel?.slug ?? ""}
+              >
+                <option value="">Todas</option>
+                {channels.map((c) => (
+                  <option key={c.id} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <div style={{ flex: "0 0 auto" }}>
+            <button type="submit">Filtrar</button>
+          </div>
+          <div style={{ flex: "0 0 auto" }}>
+            <Link className="btn btn-secondary" href="/admin">
+              Limpar
+            </Link>
+          </div>
+        </form>
+
+        <div className="card">
+          {reports.length === 0 ? (
+            <p className="muted">Nenhuma denúncia encontrada.</p>
+          ) : (
+            <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Protocolo</th>
+                  {multiUnit && <th>Unidade</th>}
+                  <th>Categoria</th>
+                  <th>Status</th>
+                  <th>Mensagens</th>
+                  <th>Recebida em</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {reports.map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      <code>{r.protocol}</code>
+                    </td>
+                    {multiUnit && (
+                      // Denúncias sem canal (anteriores ao backfill) contam
+                      // como da unidade principal.
+                      <td>{r.channel?.name ?? "Principal"}</td>
+                    )}
+                    <td>{categoryLabel(r.category)}</td>
+                    <td>
+                      <span className={`badge ${statusBadgeClass(r.status)}`}>
+                        {statusLabel(r.status)}
+                      </span>
+                    </td>
+                    <td>{r._count.messages}</td>
+                    <td>{new Date(r.createdAt).toLocaleDateString("pt-BR")}</td>
+                    <td>
+                      <Link
+                        className="btn btn-secondary"
+                        style={{ padding: "6px 14px" }}
+                        href={`/admin/denuncias/${r.id}`}
+                      >
+                        Abrir
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+          )}
+        </div>
+      </main>
+    </>
+  );
+}
