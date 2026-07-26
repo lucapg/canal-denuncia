@@ -474,6 +474,27 @@ button:disabled {
   border-color: #e8b95c;
 }
 
+/* ---- paginação de tabelas (relatório) ----
+   Na tela só a página atual aparece (.print-hide); o tbody completo
+   (.print-only) fica oculto e é o único exibido na impressão/PDF. */
+.print-only {
+  display: none;
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.pagination .btn-secondary {
+  padding: 7px 14px;
+}
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 /* ---- tabelas ---- */
 table {
   width: 100%;
@@ -1742,6 +1763,13 @@ tbody tr:hover {
   .topbar,
   .no-print {
     display: none !important;
+  }
+  /* Tabelas paginadas: no papel sai o conjunto completo de linhas. */
+  .print-hide {
+    display: none !important;
+  }
+  .print-only {
+    display: table-row-group !important;
   }
   .container-wide {
     max-width: none;

@@ -11,6 +11,7 @@ import {
 import { statusBadgeClass } from "@/lib/brand";
 import { AdminTopbar } from "../AdminTopbar";
 import { PrintButton } from "./PrintButton";
+import { PaginatedTable } from "./PaginatedTable";
 
 // O relatório NUNCA exibe conteúdo de denúncias (relatos, notas, mensagens são
 // criptografados). Apenas metadados: protocolo, categoria, status, datas e
@@ -53,6 +54,9 @@ const ACTION_LABELS: Record<string, string> = {
   EMPRESA_CRIADA: "Empresa criada",
   TERMO_ACEITO: "Termo de Adesão aceito",
   SENHA_REDEFINIDA: "Senha redefinida",
+  SENHA_ALTERADA: "Senha alterada",
+  USUARIO_EXCLUIDO: "Usuário excluído",
+  PRIORIDADE_ALTERADA: "Prioridade alterada",
   UNIDADE_CRIADA: "Unidade criada",
   PERSONALIZACAO_ALTERADA: "Personalização alterada",
 };
@@ -383,40 +387,37 @@ export default async function RelatorioPage() {
           {total === 0 ? (
             <p className="muted">Nenhuma denúncia no período.</p>
           ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Protocolo</th>
-                    <th>Categoria</th>
-                    <th>Status</th>
-                    <th>Identificação</th>
-                    <th>Recebida em</th>
-                    <th>Última atualização</th>
-                    <th>Mensagens</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {reports.map((r) => (
-                    <tr key={r.id}>
-                      <td>
-                        <code>{r.protocol}</code>
-                      </td>
-                      <td>{categoryLabel(r.category)}</td>
-                      <td>
-                        <span className={`badge ${statusBadgeClass(r.status)}`}>
-                          {statusLabel(r.status)}
-                        </span>
-                      </td>
-                      <td>{r.isAnonymous ? "Anônima" : "Identificada"}</td>
-                      <td>{fmtDateTime(r.createdAt)}</td>
-                      <td>{fmtDateTime(r.updatedAt)}</td>
-                      <td>{r._count.messages}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <PaginatedTable
+              itemLabel="denúncias"
+              head={
+                <tr>
+                  <th>Protocolo</th>
+                  <th>Categoria</th>
+                  <th>Status</th>
+                  <th>Identificação</th>
+                  <th>Recebida em</th>
+                  <th>Última atualização</th>
+                  <th>Mensagens</th>
+                </tr>
+              }
+              rows={reports.map((r) => (
+                <tr key={r.id}>
+                  <td>
+                    <code>{r.protocol}</code>
+                  </td>
+                  <td>{categoryLabel(r.category)}</td>
+                  <td>
+                    <span className={`badge ${statusBadgeClass(r.status)}`}>
+                      {statusLabel(r.status)}
+                    </span>
+                  </td>
+                  <td>{r.isAnonymous ? "Anônima" : "Identificada"}</td>
+                  <td>{fmtDateTime(r.createdAt)}</td>
+                  <td>{fmtDateTime(r.updatedAt)}</td>
+                  <td>{r._count.messages}</td>
+                </tr>
+              ))}
+            />
           )}
         </div>
 
@@ -430,36 +431,33 @@ export default async function RelatorioPage() {
           {audits.length === 0 ? (
             <p className="muted">Nenhum evento registrado.</p>
           ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Data e hora</th>
-                    <th>Ator</th>
-                    <th>Ação</th>
-                    <th>Protocolo</th>
-                    <th>Detalhe</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {audits.map((a) => (
-                    <tr key={a.id}>
-                      <td>{fmtDateTime(a.createdAt)}</td>
-                      <td>{resolveActor(a)}</td>
-                      <td>{actionLabel(a.action)}</td>
-                      <td>
-                        {a.report?.protocol ? (
-                          <code>{a.report.protocol}</code>
-                        ) : (
-                          <span className="muted">—</span>
-                        )}
-                      </td>
-                      <td>{a.detail ?? ""}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <PaginatedTable
+              itemLabel="eventos"
+              head={
+                <tr>
+                  <th>Data e hora</th>
+                  <th>Ator</th>
+                  <th>Ação</th>
+                  <th>Protocolo</th>
+                  <th>Detalhe</th>
+                </tr>
+              }
+              rows={audits.map((a) => (
+                <tr key={a.id}>
+                  <td>{fmtDateTime(a.createdAt)}</td>
+                  <td>{resolveActor(a)}</td>
+                  <td>{actionLabel(a.action)}</td>
+                  <td>
+                    {a.report?.protocol ? (
+                      <code>{a.report.protocol}</code>
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
+                  </td>
+                  <td>{a.detail ?? ""}</td>
+                </tr>
+              ))}
+            />
           )}
         </div>
 
