@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
-import { accentStyle } from "@/lib/color";
 import { BrandGlyph } from "@/components/BrandLogo";
 import { TrackClient } from "./TrackClient";
 
@@ -28,7 +27,7 @@ export default async function AcompanharPage(
       : company.name;
 
   return (
-    <div style={accentStyle(company.accentColor)}>
+    <div>
       <header className="channel-hero">
         <div className="channel-hero-inner">
           <Link href={`/c/${channel.slug}`} className="backlink">

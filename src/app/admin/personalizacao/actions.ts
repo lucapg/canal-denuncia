@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSessionAdmin } from "@/lib/session";
 import { recordAudit } from "@/lib/audit";
@@ -10,13 +9,6 @@ import { recordAudit } from "@/lib/audit";
 import { LOGO_MAX_BYTES, sniffImageMime } from "@/lib/image";
 
 export type BrandingState = { error?: string; ok?: boolean };
-
-const colorSchema = z.object({
-  accentColor: z
-    .string()
-    .trim()
-    .regex(/^#[0-9a-fA-F]{6}$/, 'Cor inválida. Use o formato "#rrggbb".'),
-});
 
 async function audit(admin: { companyId: string; id: string; name: string }, detail: string) {
   await recordAudit({
@@ -34,44 +26,6 @@ function revalidateBranding() {
   revalidatePath("/admin/personalizacao");
   revalidatePath("/c/[slug]", "page");
   revalidatePath("/c/[slug]/acompanhar", "page");
-}
-
-export async function updateAccentColor(
-  _prev: BrandingState,
-  formData: FormData,
-): Promise<BrandingState> {
-  const admin = await getSessionAdmin();
-  if (!admin) return { error: "Não autorizado." };
-
-  const parsed = colorSchema.safeParse({
-    accentColor: formData.get("accentColor"),
-  });
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
-  }
-  const accentColor = parsed.data.accentColor.toLowerCase();
-
-  await prisma.company.update({
-    where: { id: admin.companyId },
-    data: { accentColor },
-  });
-  await audit(admin, `Cor de destaque definida: ${accentColor}`);
-
-  revalidateBranding();
-  return { ok: true };
-}
-
-export async function resetAccentColor(): Promise<void> {
-  const admin = await getSessionAdmin();
-  if (!admin) return;
-
-  await prisma.company.update({
-    where: { id: admin.companyId },
-    data: { accentColor: null },
-  });
-  await audit(admin, "Cor de destaque restaurada para o padrão");
-
-  revalidateBranding();
 }
 
 export async function uploadLogo(

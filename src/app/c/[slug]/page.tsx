@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
-import { accentStyle } from "@/lib/color";
 import { BrandGlyph } from "@/components/BrandLogo";
 import { ReportForm } from "./ReportForm";
 
@@ -31,9 +30,7 @@ export default async function ChannelPage(
       : company.name;
 
   return (
-    // A cor de destaque da empresa (quando definida) sobrescreve as variáveis
-    // CSS do tema para toda a página — botões e foco herdam automaticamente.
-    <div style={accentStyle(company.accentColor)}>
+    <div>
       <header className="channel-hero">
         <div className="channel-hero-inner">
           <span className="channel-eyebrow">
