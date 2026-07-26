@@ -57,7 +57,7 @@ f) guardar as apurações concluídas em arquivo seguro pelo prazo legal aplicá
 
 ## 5. Preço, faturamento e pagamento
 
-5.1. **Plano contratado:** Crescimento — até 200 colaboradores — no valor de **R$ 299,00 (duzentos e noventa e nove reais) por mês**. *(Valores de exemplo — substituir pelo plano efetivamente contratado. Faixas vigentes: **Essencial**, até 50 colaboradores, R$ 149,00/mês; **Crescimento**, até 200 colaboradores, R$ 299,00/mês; **Sob medida**, acima de 200 colaboradores, a partir de R$ 599,00/mês. No plano anual, cobram-se 10 mensalidades por 12 meses de uso.)*
+5.1. **Plano contratado:** Crescimento — até 200 colaboradores — no valor de **R$ 99,00 (noventa e nove reais) por mês**. *(Valores de exemplo — substituir pelo plano efetivamente contratado. Faixas vigentes: **Essencial**, até 50 colaboradores, R$ 49,00/mês; **Crescimento**, até 200 colaboradores, R$ 99,00/mês; **Sob medida**, acima de 200 colaboradores, a partir de R$ 199,00/mês. No plano anual, cobram-se 10 mensalidades por 12 meses de uso. O plano vale por CNPJ: matriz e cada filial contratam o seu próprio canal.)*
 
 5.2. **Faturamento:** a CONTRATADA emitirá, no dia **1º (primeiro)** de cada ciclo *(exemplo)*, a **NFS-e** e o respectivo **boleto bancário** (admitido também Pix), com **vencimento em 15 (quinze) dias** *(exemplo)* contados da emissão, enviados ao e-mail do setor financeiro indicado pela CONTRATANTE.
 

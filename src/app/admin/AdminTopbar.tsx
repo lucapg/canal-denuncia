@@ -22,12 +22,6 @@ export function AdminTopbar({ adminName }: { adminName: string }) {
             Usuários
           </Link>
           <Link
-            href="/admin/unidades"
-            style={{ fontSize: "0.9rem", opacity: 0.9 }}
-          >
-            Unidades
-          </Link>
-          <Link
             href="/admin/divulgacao"
             style={{ fontSize: "0.9rem", opacity: 0.9 }}
           >

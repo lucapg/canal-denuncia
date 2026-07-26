@@ -1,6 +1,7 @@
 // Planos e o que cada um habilita. O compliance-core (categorias, anonimato,
 // protocolo, chat, auditoria, relatório) está em TODOS os planos — a empresa
-// pequena precisa disso por lei. Os planos maiores agregam escala e serviço.
+// pequena precisa disso por lei. O plano vale por CNPJ: matriz e cada filial
+// contratam o seu próprio canal (não existe multi-unidades).
 
 export const PLANS = {
   ESSENCIAL: "ESSENCIAL",
@@ -18,12 +19,6 @@ const PLAN_LABELS: Record<string, string> = {
 
 export function planLabel(plan: string): string {
   return PLAN_LABELS[plan] ?? plan;
-}
-
-// Múltiplas unidades (vários canais) são um recurso de escala: disponível a
-// partir do plano Crescimento.
-export function planAllowsMultiChannel(plan: string): boolean {
-  return plan === PLANS.CRESCIMENTO || plan === PLANS.SOB_MEDIDA;
 }
 
 // Deriva o plano pelo número de colaboradores (mesma faixa dos cards da home):

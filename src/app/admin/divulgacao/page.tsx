@@ -56,8 +56,7 @@ export default async function DivulgacaoPage() {
             <>
               Estes são os endereços públicos do canal de denúncias de{" "}
               <strong>{company.name}</strong> — um por unidade. Divulgue cada
-              link na unidade correspondente. Para criar outras, use a página{" "}
-              <Link href="/admin/unidades">Unidades</Link>.
+              link na unidade correspondente.
             </>
           ) : (
             <>

@@ -108,7 +108,7 @@ const PLANOS = [
   {
     name: "Essencial",
     for: "Até 50 colaboradores",
-    price: "149",
+    price: "49",
     features: [
       "Canal público com a sua marca",
       "Todas as categorias, inclusive assédio e riscos psicossociais",
@@ -123,12 +123,11 @@ const PLANOS = [
   {
     name: "Crescimento",
     for: "Até 200 colaboradores",
-    price: "299",
+    price: "99",
     features: [
       "Todo o produto do Essencial",
       "Para equipes de até 200 colaboradores",
-      "Vários canais por unidade ou filial",
-      "Relatório de conformidade com quebra por unidade",
+      "Comitê e volume de casos maiores, mesmo preço fixo",
     ],
     cta: { label: "Começar grátis", href: COMECAR, variant: "btn-beacon" },
     featured: true,
@@ -136,7 +135,7 @@ const PLANOS = [
   {
     name: "Sob medida",
     for: "Mais de 200 colaboradores",
-    price: "599",
+    price: "199",
     from: true,
     features: [
       "Todo o produto do Crescimento",
@@ -157,6 +156,10 @@ const FAQ = [
   {
     q: "Precisamos de canal de denúncias por lei?",
     a: "A Lei 14.457/2022 exige canal para denúncias de assédio; a NR-1 (item 1.4.1.1) exige procedimentos de recebimento e acompanhamento de denúncias com anonimato garantido para empresas com CIPA, além da gestão de riscos psicossociais; e a Lei 12.846/2013 espera um canal efetivo no programa de integridade. Um único canal atende as três.",
+  },
+  {
+    q: "Temos matriz e filiais. Como funciona?",
+    a: "Cada CNPJ — matriz ou filial — contrata o seu próprio canal, com plano dimensionado pelos colaboradores daquele estabelecimento. É como as obrigações legais funcionam (por estabelecimento) e mantém o relatório de conformidade de cada unidade separado. No cadastro, o canal já nasce vinculado ao CNPJ informado, com a razão social conferida na Receita Federal.",
   },
   {
     q: "Quanto tempo leva para colocar no ar?",
@@ -271,7 +274,7 @@ export default function Home() {
             <aside className="lp-hero-card" aria-label="Resumo de preço">
               <span className="eyebrow">Preço na home</span>
               <div className="price-hint">
-                <span className="cur">R$</span> 149<small>/mês</small>
+                <span className="cur">R$</span> 49<small>/mês</small>
               </div>
               <span className="lp-hero-card-sub">
                 a partir de · 1º mês grátis, sem cartão
@@ -367,8 +370,8 @@ export default function Home() {
             <p className="lp-plans-note">
               Todos os planos incluem o compliance completo — todas as
               categorias (inclusive assédio e riscos psicossociais), anonimato,
-              chat, trilha de auditoria e relatório. Os planos maiores agregam
-              escala (vários canais por unidade) e serviço.
+              chat, trilha de auditoria e relatório. O plano vale por CNPJ:
+              matriz e cada filial contratam o seu próprio canal.
             </p>
           </div>
 

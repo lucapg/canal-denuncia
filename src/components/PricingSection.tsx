@@ -103,7 +103,7 @@ export function PricingSection({ plans }: { plans: Plan[] }) {
                     </div>
                     <p className="plan-cycle">
                       {plan.from
-                        ? "valor final conforme volume e unidades"
+                        ? "valor final conforme o volume de colaboradores"
                         : "1º mês grátis, sem cartão · cancele quando quiser"}
                     </p>
                   </>

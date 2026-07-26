@@ -41,7 +41,7 @@ export default async function CartazPage(
     channels.find((c) => c.slug === searchParams.unidade) ??
     channels.find((c) => c.slug === company.slug) ??
     channels[0];
-  if (!channel) redirect("/admin/unidades");
+  if (!channel) redirect("/admin/divulgacao");
 
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
