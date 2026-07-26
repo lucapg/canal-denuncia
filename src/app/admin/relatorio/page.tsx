@@ -12,6 +12,7 @@ import { statusBadgeClass } from "@/lib/brand";
 import { AdminTopbar } from "../AdminTopbar";
 import { PrintButton } from "./PrintButton";
 import { PaginatedTable } from "./PaginatedTable";
+import { AuditTrail, type AuditRow } from "./AuditTrail";
 
 // O relatório NUNCA exibe conteúdo de denúncias (relatos, notas, mensagens são
 // criptografados). Apenas metadados: protocolo, categoria, status, datas e
@@ -239,6 +240,20 @@ export default async function RelatorioPage() {
 
   const periodStart = total > 0 ? reports[0].createdAt : null;
 
+  // Trilha exibida do mais recente para o mais antigo (a consulta permanece
+  // ascendente porque o cálculo de tempo até conclusão depende dessa ordem).
+  const auditRows: AuditRow[] = audits
+    .map((a) => ({
+      id: a.id,
+      when: fmtDateTime(a.createdAt),
+      actor: resolveActor(a),
+      action: a.action,
+      label: actionLabel(a.action),
+      protocol: a.report?.protocol ?? null,
+      detail: a.detail ?? "",
+    }))
+    .reverse();
+
   return (
     <>
       <AdminTopbar adminName={admin.name} role={admin.role} />
@@ -425,39 +440,14 @@ export default async function RelatorioPage() {
         <div className="card">
           <h2>Trilha de auditoria</h2>
           <p className="muted" style={{ marginTop: 0 }}>
-            Registro cronológico de todos os eventos do canal. Cada ação fica
-            associada a quem a realizou, garantindo rastreabilidade.
+            Registro dos eventos do canal, do mais recente para o mais antigo.
+            Cada ação fica associada a quem a realizou, garantindo
+            rastreabilidade.
           </p>
-          {audits.length === 0 ? (
+          {auditRows.length === 0 ? (
             <p className="muted">Nenhum evento registrado.</p>
           ) : (
-            <PaginatedTable
-              itemLabel="eventos"
-              head={
-                <tr>
-                  <th>Data e hora</th>
-                  <th>Ator</th>
-                  <th>Ação</th>
-                  <th>Protocolo</th>
-                  <th>Detalhe</th>
-                </tr>
-              }
-              rows={audits.map((a) => (
-                <tr key={a.id}>
-                  <td>{fmtDateTime(a.createdAt)}</td>
-                  <td>{resolveActor(a)}</td>
-                  <td>{actionLabel(a.action)}</td>
-                  <td>
-                    {a.report?.protocol ? (
-                      <code>{a.report.protocol}</code>
-                    ) : (
-                      <span className="muted">—</span>
-                    )}
-                  </td>
-                  <td>{a.detail ?? ""}</td>
-                </tr>
-              ))}
-            />
+            <AuditTrail rows={auditRows} />
           )}
         </div>
 

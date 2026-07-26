@@ -494,6 +494,24 @@ button:disabled {
   opacity: 0.45;
   cursor: default;
 }
+.audit-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 10px;
+}
+.audit-filter-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400;
+  margin: 0;
+  white-space: nowrap;
+}
+.audit-filter-item input {
+  width: auto;
+  margin: 0;
+}
 
 /* ---- tabelas ---- */
 table {
