@@ -261,7 +261,7 @@ export default function Home() {
                   Começar grátis
                 </Link>
                 <Link className="btn btn-secondary" href={DEMO}>
-                  Ver demonstração ao vivo
+                  Ver demonstração interativa
                 </Link>
               </div>
 
