@@ -121,6 +121,12 @@ export async function submitSignup(
         "CNPJ não encontrado na Receita Federal. Confira os números e tente novamente.",
     };
   }
+  // Porte e capital social da Receita: guardados no cadastro como sinal de
+  // auditoria (comparáveis depois com o headcount declarado).
+  const cnpjPorte = lookup?.found ? lookup.porte ?? undefined : undefined;
+  const cnpjCapitalSocial = lookup?.found
+    ? lookup.capitalSocial ?? undefined
+    : undefined;
 
   const plan = planFromHeadcount(data.headcount);
   const phone = data.phone?.trim() || undefined;
@@ -140,6 +146,8 @@ export async function submitSignup(
       billingEmail: adminEmail,
       billingPhone: phone,
       headcount: data.headcount,
+      cnpjPorte,
+      cnpjCapitalSocial,
       termsVersion: TERMS_VERSION,
       origin: "self-service/comecar",
     });
@@ -200,6 +208,8 @@ export async function submitSignup(
       headcount: data.headcount,
       plan,
       termsVersion: TERMS_VERSION,
+      cnpjPorte: cnpjPorte ?? null,
+      cnpjCapitalSocial: cnpjCapitalSocial ?? null,
       expiresAt,
     },
   });
@@ -302,6 +312,8 @@ export async function confirmSignup(token: string): Promise<ConfirmState> {
     billingEmail: pending.adminEmail,
     billingPhone: pending.phone ?? undefined,
     headcount: pending.headcount,
+    cnpjPorte: pending.cnpjPorte ?? undefined,
+    cnpjCapitalSocial: pending.cnpjCapitalSocial ?? undefined,
     termsVersion: pending.termsVersion,
     origin: "self-service/comecar (verificado)",
   });

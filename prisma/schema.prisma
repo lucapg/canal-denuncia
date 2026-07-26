@@ -33,6 +33,12 @@ model Company {
   billingPhone String?
   headcount    Int?
 
+  // Dados públicos da Receita (via BrasilAPI) capturados no cadastro. Servem
+  // de sinal de auditoria: um porte MICRO EMPRESA com headcount de 200 não
+  // fecha. Float no capital: valores podem passar do limite de Int (2^31).
+  cnpjPorte         String?
+  cnpjCapitalSocial Float?
+
   // Registro do aceite do Termo de Adesão (marco temporal + versão do termo).
   termsAcceptedAt DateTime?
   termsVersion    String?
@@ -163,6 +169,9 @@ model PendingSignup {
   headcount    Int
   plan         String
   termsVersion String
+  // Porte/capital da Receita no momento do cadastro (ver Company).
+  cnpjPorte         String?
+  cnpjCapitalSocial Float?
   createdAt    DateTime  @default(now())
   expiresAt    DateTime
   consumedAt   DateTime?

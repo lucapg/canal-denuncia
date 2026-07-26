@@ -22,6 +22,9 @@ export type ProvisionInput = {
   billingEmail?: string;
   billingPhone?: string;
   headcount?: number;
+  // Porte/capital social da Receita (BrasilAPI), quando a consulta respondeu.
+  cnpjPorte?: string;
+  cnpjCapitalSocial?: number;
   // Versão do Termo de Adesão aceita (só no self-service). Se informado,
   // registra o aceite (termsAcceptedAt=now + auditoria TERMO_ACEITO).
   termsVersion?: string;
@@ -76,6 +79,8 @@ export async function provisionCompany(
       billingEmail: input.billingEmail ?? null,
       billingPhone: input.billingPhone ?? null,
       headcount: input.headcount ?? null,
+      cnpjPorte: input.cnpjPorte ?? null,
+      cnpjCapitalSocial: input.cnpjCapitalSocial ?? null,
       termsAcceptedAt: acceptedTerms ? now : null,
       termsVersion: input.termsVersion ?? null,
     },

@@ -16,6 +16,10 @@ export type CnpjLookup =
       nomeFantasia: string | null;
       // Ex.: "ATIVA", "BAIXADA", "SUSPENSA". Pode vir vazio da API.
       situacao: string | null;
+      // Porte oficial: "MICRO EMPRESA" | "EMPRESA DE PEQUENO PORTE" | "DEMAIS".
+      // Guardado no cadastro como sinal de auditoria contra headcount declarado.
+      porte: string | null;
+      capitalSocial: number | null;
     }
   | {
       // A API respondeu e afirmou que o CNPJ não existe (404).
@@ -62,6 +66,8 @@ export async function lookupCnpj(raw: string): Promise<CnpjLookup> {
       razao_social?: string;
       nome_fantasia?: string;
       descricao_situacao_cadastral?: string;
+      porte?: string;
+      capital_social?: number;
     };
     if (!body.razao_social) return null;
 
@@ -70,6 +76,9 @@ export async function lookupCnpj(raw: string): Promise<CnpjLookup> {
       razaoSocial: body.razao_social,
       nomeFantasia: body.nome_fantasia?.trim() || null,
       situacao: body.descricao_situacao_cadastral?.trim() || null,
+      porte: body.porte?.trim() || null,
+      capitalSocial:
+        typeof body.capital_social === "number" ? body.capital_social : null,
     };
     cache.set(digits, { value, expiresAt: Date.now() + CACHE_TTL_MS });
     return value;

@@ -108,7 +108,7 @@ const PLANOS = [
   {
     name: "Essencial",
     for: "Até 50 colaboradores",
-    price: "49",
+    price: "59",
     features: [
       "Canal público com a sua marca",
       "Todas as categorias, inclusive assédio e riscos psicossociais",
@@ -123,7 +123,7 @@ const PLANOS = [
   {
     name: "Crescimento",
     for: "Até 200 colaboradores",
-    price: "99",
+    price: "129",
     features: [
       "Todo o produto do Essencial",
       "Para equipes de até 200 colaboradores",
@@ -135,7 +135,7 @@ const PLANOS = [
   {
     name: "Sob medida",
     for: "Mais de 200 colaboradores",
-    price: "199",
+    price: "299",
     from: true,
     features: [
       "Todo o produto do Crescimento",
@@ -274,7 +274,7 @@ export default function Home() {
             <aside className="lp-hero-card" aria-label="Resumo de preço">
               <span className="eyebrow">Preço na home</span>
               <div className="price-hint">
-                <span className="cur">R$</span> 49<small>/mês</small>
+                <span className="cur">R$</span> 59<small>/mês</small>
               </div>
               <span className="lp-hero-card-sub">
                 a partir de · 1º mês grátis, sem cartão

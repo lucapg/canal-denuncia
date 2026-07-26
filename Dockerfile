@@ -38,6 +38,9 @@ COPY --from=builder /app/node_modules/prisma ./node_modules/prisma
 # a plataforma), o binário fica em build/ e escapa do trace do Next
 COPY --from=builder /app/node_modules/argon2 ./node_modules/argon2
 
+# Scripts operacionais (rodam via docker exec, ex.: audita-porte.js)
+COPY --from=builder /app/scripts ./scripts
+
 RUN addgroup -g 1001 -S nodejs && \
     adduser -S nodejs -u 1001 && \
     mkdir -p /app/data && \
