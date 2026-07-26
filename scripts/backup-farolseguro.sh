@@ -11,6 +11,9 @@ DB_SRC="/home/ubuntu/farolseguro-app/data/prod.db"
 DEST="/home/ubuntu/farolseguro-app/backups"
 RETENTION_DAYS=14
 LOG="${DEST}/backup.log"
+# Fase 2 — cópia externa: bucket privado no Backblaze B2 (free tier 10 GB).
+# Credenciais ficam só em ~/.config/rclone/rclone.conf (remote "b2").
+B2_REMOTE="b2:farolseguro-backups/backups"
 
 TS="$(date -u +%Y-%m-%d_%H%MZ)"
 OUT="${DEST}/farolseguro_${TS}.db"
@@ -28,5 +31,18 @@ log "Backup: ${OUT}.gz ($(du -h "${OUT}.gz" | cut -f1))"
 # Rotação: remove backups com mais de RETENTION_DAYS dias
 DELETED="$(find "$DEST" -maxdepth 1 -name 'farolseguro_*.db.gz' -type f -mtime +"$RETENTION_DAYS" -print -delete | wc -l)"
 log "Rotação: ${DELETED} arquivo(s) antigos removidos."
+
+# Espelha as cópias no B2 (sync = a rotação local vale lá também). Se o
+# remote não estiver configurado ou o envio falhar, o backup local já está
+# feito — registra e segue, sem derrubar o script.
+if command -v rclone >/dev/null 2>&1 && rclone listremotes 2>/dev/null | grep -q '^b2:'; then
+  if rclone sync "$DEST" "$B2_REMOTE" --include 'farolseguro_*.db.gz' >>"$LOG" 2>&1; then
+    log "B2: espelhado em ${B2_REMOTE} ($(rclone ls "$B2_REMOTE" 2>/dev/null | wc -l) cópias remotas)."
+  else
+    log "B2: FALHA no espelhamento — backup local segue íntegro."
+  fi
+else
+  log "B2: remote não configurado — cópia externa pulada."
+fi
 
 log "Concluído ($(ls -1 "$DEST"/farolseguro_*.db.gz 2>/dev/null | wc -l) cópias mantidas)."
