@@ -171,7 +171,7 @@ const FAQ = [
   },
   {
     q: "Os valores são finais?",
-    a: "Sim. O preço da página é o preço da assinatura: R$ 149/mês até 50 colaboradores, R$ 299/mês até 200, e a partir de R$ 599/mês acima disso. No plano anual, você paga 10 meses e usa 12. E todo plano começa com o primeiro mês grátis, sem pedir cartão — você testa com o canal de verdade no ar antes de pagar qualquer coisa.",
+    a: "Sim. O preço da página é o preço da assinatura: R$ 59/mês até 50 colaboradores, R$ 129/mês até 200, e a partir de R$ 299/mês acima disso — sempre por CNPJ. No plano anual, você paga 10 meses e usa 12. E todo plano começa com o primeiro mês grátis, sem pedir cartão — você testa com o canal de verdade no ar antes de pagar qualquer coisa.",
   },
   {
     q: "A empresa consegue descobrir quem fez a denúncia?",
@@ -248,11 +248,12 @@ export default function Home() {
 
               <h1>
                 Canal de denúncias que a sua empresa{" "}
-                <span className="hl">ativa sem implantação</span>.
+                <span className="hl">ativa em minutos</span>.
               </h1>
               <p className="lp-lede">
                 Simples, com preço transparente e anonimato que dá para verificar.
-                Feito para as pequenas e médias empresas que a lei agora cobra.
+                Atende a lei do pequeno negócio à rede de filiais — com o 1º mês
+                grátis para testar.
               </p>
 
               <div className="lp-hero-cta">
