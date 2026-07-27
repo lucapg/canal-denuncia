@@ -74,7 +74,44 @@ O mercado brasileiro de canais de denúncia é maduro e competitivo, dominado po
 - **Argumento de venda:** "denúncias internas respondem por 57% da descoberta de fraudes".
 - **Preço:** **não divulgado**.
 
-### 2.7 Outros players identificados (menor presença / a monitorar)
+### 2.7 e-Ética (eetica.br) — CONCORRENTE DIRETO ⚠️
+> Adicionado em 27/07/2026 a partir de capturas do site (Lucas, em
+> /Volumes/arquivos/farolseguro/analise-concorrencia/). É o player mais
+> próximo do posicionamento do FarolSeguro encontrado até aqui.
+
+- **Posicionamento:** "Ética que protege. Tecnologia que simplifica!" — tom
+  humanizado ("Canal de Acolhimento", "pessoas não cabem em um protocolo"),
+  moderno, mirando empresas de todos os portes. Âncoras legais iguais às
+  nossas: Lei 14.457/2022, NR-1 e LGPD aparecem na home e no FAQ.
+- **Produto (pelo site):** dashboard administrativo com indicadores e
+  gráficos; três perfis — Administrador (gestão completa, usuários e
+  permissões), **Comitê de Ética com visão restrita ao próprio departamento**
+  e Usuário/Colaborador (registro anônimo, acompanhamento, chat). Menciona
+  **"IA aplicada ao Compliance"** e aparenta ter app mobile (mockup no site).
+- **Go-to-market:** "Agendar demonstração" em todos os CTAs — **sem preço
+  público e sem trial self-serve**. Blog de conteúdo (NR-1, 14.457, LGPD,
+  assédio) com todos os posts datados de 20/05/2026 (produção em lote,
+  SEO recente); newsletter; pedido de avaliações no Google.
+- **Fundadores:** "+35 anos de vivência corporativa" como credencial.
+- **Preço:** **não divulgado** (demo agendada).
+
+**Leitura estratégica para o FarolSeguro:**
+1. A tese central segue de pé: nem o concorrente direto mais moderno publica
+   preço nem oferece ativação imediata. Preço público + trial self-serve
+   continuam sendo o nosso contraste mais defensável.
+2. A visão por departamento do "Comitê de Ética" deles é estática
+   (permissão); a nossa triagem de conflito de interesse é **automática e por
+   conteúdo** (nome/setor citados no relato) — argumento de venda direto.
+3. "IA aplicada ao Compliance" deles vs. nossa posição: não usamos IA externa
+   sobre relatos **por privacidade** — transformar em argumento, não em
+   lacuna.
+4. Eles investem em SEO/conteúdo e prova social (Google Reviews). Nossos
+   ativos equivalentes são /base-legal e /diagnostico; avaliações Google
+   entram quando houver clientes.
+5. A monitorar: se publicarem preço ou self-serve, o nosso diferencial de
+   transparência precisa já estar consolidado (SEO + marca).
+
+### 2.8 Outros players identificados (menor presença / a monitorar)
 - **BCompliance&Law** (https://www.bcompliance.com.br/) — canal de denúncias + ouvidoria + canal LGPD num só ambiente; comunica explicitamente foco em **pequenas e médias empresas** e NR‑1.
 - **Anonify** (blog.anonify.com.br) — plataforma de canal de denúncia com posicionamento de confiabilidade/anonimato.
 - **MOBI Ouvidoria** (mobiouvidoriasst.com.br) — canal de denúncias + **gestão psicossocial voltada à NR‑1** (nicho SST).
