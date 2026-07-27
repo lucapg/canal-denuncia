@@ -11,6 +11,10 @@ export const metadata: Metadata = {
     "Cadastre sua empresa e ative o canal de denúncias na hora — 1 mês grátis, sem cartão de crédito.",
 };
 
+// Renderização em runtime (não estática): a site key do Turnstile vem do
+// ambiente do container, que não existe no momento do build da imagem.
+export const dynamic = "force-dynamic";
+
 // Cadastro self-service (Caminho B, Fase 1): a empresa se cadastra sozinha,
 // aceita o Termo de Adesão e recebe o canal provisionado na hora, em trial de
 // 1 mês grátis. A conversão/cobrança é escopo da Fase 2.
