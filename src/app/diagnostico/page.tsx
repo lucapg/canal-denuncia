@@ -41,7 +41,7 @@ export default function DiagnosticoPage() {
             <p className="lp-lede" style={{ maxWidth: "50ch" }}>
               Responda 3 perguntas e receba uma resposta honesta, com base na
               Lei 14.457/2022, na NR-1 e na NR-5 — inclusive se a resposta for
-              que você não precisa da gente.
+              que a sua empresa não precisa do serviço.
             </p>
           </div>
         </div>

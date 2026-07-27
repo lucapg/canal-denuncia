@@ -42,32 +42,32 @@ const DIFERENCIAIS = [
   {
     ico: "R$",
     title: "Preço na própria home",
-    body: "Somos o único canal que publica o preço na própria home. Você sabe quanto custa sem pedir orçamento — sem cotação, sem enrolação.",
+    body: "Somos o único canal que publica o preço na própria home. Você sabe quanto custa sem pedir orçamento — sem cotação, sem reunião comercial obrigatória.",
   },
   {
     ico: "◷",
     title: "Sem projeto de implantação",
-    body: "Nada de implantação de semanas como nos canais tradicionais. Configuramos o seu canal em minutos — ele fica pronto assim que a contratação é fechada.",
+    body: "Sem as semanas de projeto dos canais tradicionais: o canal é configurado em minutos e fica pronto assim que a contratação é concluída.",
   },
   {
     ico: "⊘",
-    title: "Anonimato que dá para verificar",
-    body: "Não registramos IP, navegador nem localização. A gente mostra na tela o que não é coletado.",
+    title: "Anonimato verificável",
+    body: "Não registramos IP, navegador nem localização — e mostramos na própria tela do relato o que não é coletado.",
   },
   {
     ico: "#",
     title: "Protocolo em toda denúncia",
-    body: "Todo relato gera um protocolo e um chat próprio, onde a sua empresa trata e responde. Nada se perde: acaba o “a denúncia sumiu” que afasta quem quer relatar.",
+    body: "Todo relato gera um protocolo e um chat próprio, onde a sua empresa trata e responde. Nenhum relato se perde — a falta de retorno é o principal motivo de descrédito dos canais entre os colaboradores.",
   },
   {
     ico: "⏱",
     title: "Relato em menos de 2 minutos",
-    body: "Formulário curto e guiado, sem os 17 campos dos canais tradicionais. Mais gente conclui o relato.",
+    body: "Formulário curto e guiado, sem os 17 campos dos canais tradicionais. Mais colaboradores concluem o relato.",
   },
   {
     ico: "▤",
     title: "Relatório pronto para o auditor",
-    body: "Trilha de auditoria e relatório de conformidade que você apresenta na fiscalização, sem montar planilha.",
+    body: "Trilha de auditoria e relatório de conformidade prontos para apresentar à fiscalização, sem retrabalho em planilhas.",
   },
 ];
 
@@ -153,11 +153,11 @@ const FAQ = [
   },
   {
     q: "E se quem denuncia quiser uma resposta?",
-    a: "Toda denúncia gera protocolo e um chat próprio do caso. Quem trata e responde por ali é a equipe designada da empresa — o comitê responsável —, sempre pela plataforma e com rastreabilidade completa. A gente entrega a ferramenta; a resposta é da empresa. É o oposto do “a denúncia some” que afasta as pessoas dos canais tradicionais.",
+    a: "Toda denúncia gera protocolo e um chat próprio do caso. Quem trata e responde por ali é a equipe designada da empresa — o comitê responsável —, sempre pela plataforma e com rastreabilidade completa. Nós entregamos a ferramenta; a resposta é da empresa. É o oposto da falta de retorno que afasta as pessoas dos canais tradicionais.",
   },
   {
     q: "Os valores são finais?",
-    a: "Sim. O preço da página é o preço da assinatura: R$ 59/mês para qualquer empresa, por CNPJ — não importa o porte. Na oferta anual, você paga 10 meses (R$ 590) e usa 12: equivale a R$ 49,17/mês. E toda assinatura começa com o primeiro mês grátis, sem pedir cartão — você testa com o canal de verdade no ar antes de pagar qualquer coisa.",
+    a: "Sim. O preço da página é o preço da assinatura: R$ 59/mês para qualquer empresa, por CNPJ — não importa o porte. Na oferta anual, você paga 10 meses (R$ 590) e usa 12: equivale a R$ 49,17/mês. E toda assinatura começa com o primeiro mês grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento.",
   },
   {
     q: "A empresa consegue descobrir quem fez a denúncia?",
@@ -237,7 +237,7 @@ export default function Home() {
                 <span className="hl">ativa em minutos</span>.
               </h1>
               <p className="lp-lede">
-                Simples, com preço transparente e anonimato que dá para verificar.
+                Simples, com preço transparente e anonimato verificável.
                 Atende a lei do pequeno negócio à rede de filiais — com o 1º mês
                 grátis para testar.
               </p>
@@ -250,6 +250,10 @@ export default function Home() {
                   Ver demonstração interativa
                 </Link>
               </div>
+              <p className="lp-hero-testlink">
+                Não sabe se a sua empresa é obrigada?{" "}
+                <Link href="/diagnostico">Faça o teste de 1 minuto →</Link>
+              </p>
 
               <ul className="lp-trust">
                 <li>Não registramos IP</li>
@@ -267,8 +271,7 @@ export default function Home() {
                 preço único, qualquer porte · 1º mês grátis, sem cartão
               </span>
               <p className="lp-hero-card-note">
-                O preço fica aqui, à vista — sem precisar pedir orçamento para
-                saber quanto custa.
+                O preço fica publicado aqui — nada de valores sob consulta.
               </p>
               <ul>
                 <li>Página com a marca da sua empresa</li>
@@ -289,8 +292,8 @@ export default function Home() {
           <span className="eyebrow">Por que o {BRAND.name}</span>
           <h2>O que os canais tradicionais não entregam</h2>
           <p>
-            Os grandes players são caros, opacos e feitos para gigantes. Nós viramos
-            o jogo em seis pontos.
+            As soluções tradicionais são caras, opacas e desenhadas para grandes
+            corporações. Invertemos essa lógica em seis pontos.
           </p>
         </div>
         <div className="lp-grid">
@@ -458,29 +461,43 @@ export default function Home() {
             </thead>
             <tbody>
               <tr>
-                <th scope="row">Quanto custa?</th>
-                <td className="col-us mark-yes">O preço está aqui no site</td>
-                <td className="mark-no">Só descobre pedindo orçamento</td>
+                <th scope="row">Preço</th>
+                <td className="col-us mark-yes">
+                  Público: R$ 59/mês, direto no site
+                </td>
+                <td className="mark-no">Sob cotação, após contato comercial</td>
               </tr>
               <tr>
-                <th scope="row">Quando fica pronto?</th>
-                <td className="col-us mark-yes">Na hora — em minutos</td>
-                <td className="mark-no">Depois de semanas de projeto</td>
+                <th scope="row">Prazo de implantação</th>
+                <td className="col-us mark-yes">
+                  Imediato — canal ativo em minutos
+                </td>
+                <td className="mark-no">Semanas, com projeto de implantação</td>
               </tr>
               <tr>
-                <th scope="row">Para quem é?</th>
-                <td className="col-us mark-yes">Da pequena empresa à rede de filiais</td>
-                <td className="mark-no">Feito pensando nas gigantes</td>
+                <th scope="row">Porte atendido</th>
+                <td className="col-us mark-yes">
+                  De PMEs a redes de filiais, com o mesmo produto
+                </td>
+                <td className="mark-no">Estruturados para grandes contas</td>
               </tr>
               <tr>
-                <th scope="row">Quem denuncia é rastreado?</th>
-                <td className="col-us mark-yes">Não — nem IP a gente registra</td>
-                <td className="mark-no">Dizem que não, mas não dá para conferir</td>
+                <th scope="row">Anonimato do denunciante</th>
+                <td className="col-us mark-yes">
+                  Verificável: IP e metadados não são coletados
+                </td>
+                <td className="mark-no">
+                  Declarado em contrato, sem verificação pública
+                </td>
               </tr>
               <tr>
-                <th scope="row">A denúncia tem resposta?</th>
-                <td className="col-us mark-yes">Sim, por chat, sem revelar quem é</td>
-                <td className="mark-no">Costuma ficar sem resposta</td>
+                <th scope="row">Retorno ao denunciante</th>
+                <td className="col-us mark-yes">
+                  Chat por protocolo, com anonimato preservado
+                </td>
+                <td className="mark-no">
+                  Relatos frequentes de demora e ausência de retorno
+                </td>
               </tr>
             </tbody>
           </table>

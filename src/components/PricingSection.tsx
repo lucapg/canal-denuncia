@@ -85,7 +85,7 @@ export function PricingSection({
 
       <p className="muted" style={{ textAlign: "center", marginTop: 18 }}>
         Precisa de onboarding acompanhado ou condições especiais?{" "}
-        <a href={contactHref}>Fale com a gente</a>.
+        <a href={contactHref}>Fale conosco</a>.
       </p>
     </div>
   );

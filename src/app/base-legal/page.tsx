@@ -81,7 +81,7 @@ const RISCOS = [
   {
     ico: "📉",
     title: "Pontos perdidos com clientes e licitações",
-    body: "Programas de integridade são avaliados na Lei Anticorrupção, na Lei 14.133/2021 e por grandes contratantes. Sem canal, sua empresa sai atrás.",
+    body: "Programas de integridade são avaliados na Lei Anticorrupção, na Lei 14.133/2021 e por grandes contratantes. Sem canal, sua empresa perde competitividade.",
   },
 ];
 
@@ -157,7 +157,7 @@ export default function BaseLegalPage() {
             <p style={{ marginBottom: 8 }}>
               As exigências valem para <strong>empresas com CIPA</strong> — em
               regra, estabelecimentos a partir de 20 empregados, conforme o
-              grau de risco (NR-5). E atenção à pegadinha do porte:
+              grau de risco (NR-5). E atenção a um detalhe do porte que costuma confundir:
             </p>
             <p className="muted" style={{ marginBottom: 0 }}>
               a dispensa do PGR para MEI e pequenas empresas de baixo risco

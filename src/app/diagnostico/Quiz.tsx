@@ -43,7 +43,7 @@ function computeVerdict(
         publico === "sim"
           ? "Como você atende órgãos públicos ou grandes clientes, um canal ainda pode contar pontos em programas de integridade (Lei 12.846/2013 e Lei 14.133/2021) — mas é escolha, não obrigação."
           : "A obrigação nasce quando você contratar — aí vale voltar aqui.",
-        "Sendo honestos: você não precisa do FarolSeguro por obrigação legal agora.",
+        "Com transparência: hoje não há obrigação legal que exija o FarolSeguro na sua operação.",
       ],
       ownChannelNote: false,
       cta: "demo",

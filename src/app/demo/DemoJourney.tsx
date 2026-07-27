@@ -478,14 +478,14 @@ export function DemoJourney() {
         <h2>Pronto para acender o seu?</h2>
         <p>
           Abra o canal de exemplo, faça um relato de teste e acompanhe o caso do
-          jeito que quiser. Depois, é só falar com a gente.
+          jeito que quiser. Depois, fale conosco.
         </p>
         <div className="demo-cta-actions">
           <Link className="btn btn-beacon" href="/c/demo">
             Experimente você mesmo
           </Link>
           <a className="btn btn-secondary" href={CONTACT}>
-            Falar com a gente
+            Falar conosco
           </a>
         </div>
       </div>

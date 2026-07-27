@@ -41,7 +41,7 @@ export default function ComecarPage() {
           <p className="muted">
             Preencha os dados da sua empresa. O canal é provisionado na hora — sem
             projeto de implantação, sem cartão de crédito. Você testa com o canal
-            de verdade no ar antes de pagar qualquer coisa.
+            em produção antes de qualquer pagamento.
           </p>
         </div>
 

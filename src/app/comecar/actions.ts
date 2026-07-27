@@ -113,7 +113,7 @@ export async function submitSignup(
     return {
       ok: false,
       error:
-        "Já existe uma conta para este CNPJ. Use a área do responsável para entrar ou fale com a gente.",
+        "Já existe uma conta para este CNPJ. Use a área do responsável para entrar ou fale conosco.",
     };
   }
 
@@ -303,7 +303,7 @@ export async function confirmSignup(token: string): Promise<ConfirmState> {
     return {
       ok: false,
       error:
-        "Já existe uma conta para este CNPJ. Use a área do responsável para entrar ou fale com a gente.",
+        "Já existe uma conta para este CNPJ. Use a área do responsável para entrar ou fale conosco.",
     };
   }
 

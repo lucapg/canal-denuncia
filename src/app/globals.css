@@ -1225,6 +1225,19 @@ tbody tr:hover {
   margin: 0 auto;
 }
 
+/* Link do teste de obrigatoriedade no hero */
+.lp-hero-testlink {
+  margin: 14px 0 0;
+  color: #c3d2de;
+  font-size: 0.95rem;
+}
+.lp-hero-testlink a {
+  color: var(--beacon);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Fotos da landing (credibilidade) */
 .lp-photo {
   width: 100%;
