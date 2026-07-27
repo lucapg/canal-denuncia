@@ -477,12 +477,12 @@ export function DemoJourney() {
       <div className="demo-cta">
         <h2>Pronto para acender o seu?</h2>
         <p>
-          Abra o canal de exemplo, faça um relato de teste e acompanhe o caso do
-          jeito que quiser. Depois, fale conosco.
+          Ative o canal da sua empresa em minutos, com 1 mês grátis e sem
+          cartão. Prefere conversar antes? Fale conosco.
         </p>
         <div className="demo-cta-actions">
-          <Link className="btn btn-beacon" href="/c/demo">
-            Experimente você mesmo
+          <Link className="btn btn-beacon" href="/comecar">
+            Começar grátis
           </Link>
           <a className="btn btn-secondary" href={CONTACT}>
             Falar conosco

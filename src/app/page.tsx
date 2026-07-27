@@ -7,8 +7,6 @@ import { PricingSection } from "@/components/PricingSection";
 const COMECAR = "/comecar";
 // Jornada guiada, dos dois lados (denunciante x empresa).
 const DEMO = "/demo";
-// Canal de exemplo hands-on — o denunciante faz um relato de verdade.
-const DEMO_CHANNEL = "/c/demo";
 const CONTACT = `mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(
   `Quero conhecer o ${BRAND.name}`,
 )}`;
@@ -569,8 +567,6 @@ export default function Home() {
           <div>
             <p style={{ marginTop: 0 }}>
               Demonstração guiada: <Link href={DEMO}>/demo</Link>
-              <br />
-              Canal de exemplo: <Link href={DEMO_CHANNEL}>/c/demo</Link>
               <br />
               Área do responsável: <Link href="/admin/login">/admin/login</Link>
               <br />

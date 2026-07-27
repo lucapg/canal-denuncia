@@ -66,8 +66,6 @@ export default function DemoPage() {
           </div>
           <div>
             <p style={{ marginTop: 0 }}>
-              Canal de exemplo: <Link href="/c/demo">/c/demo</Link>
-              <br />
               Área do responsável: <Link href="/admin/login">/admin/login</Link>
               <br />
               Contato: <a href={CONTACT}>{BRAND.contactEmail}</a>
