@@ -1216,6 +1216,15 @@ tbody tr:hover {
 .lp-grid-2 {
   grid-template-columns: repeat(2, 1fr);
 }
+/* Com 7 cards (3+3+1), centraliza o último órfão na coluna do meio. */
+.lp-grid > .feat:last-child:nth-child(3n + 1) {
+  grid-column: 2;
+}
+@media (max-width: 960px) {
+  .lp-grid > .feat:last-child:nth-child(3n + 1) {
+    grid-column: auto;
+  }
+}
 /* Duas ofertas (preço único): grade 2 colunas centrada. O seletor composto
    vence o .lp-prices base e o .lp-prices-wrap .lp-prices. */
 .lp-prices-wrap .lp-prices.lp-prices-2 {

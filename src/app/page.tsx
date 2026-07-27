@@ -68,6 +68,11 @@ const DIFERENCIAIS = [
     title: "Relatório pronto para o auditor",
     body: "Trilha de auditoria e relatório de conformidade prontos para apresentar à fiscalização, sem retrabalho em planilhas.",
   },
+  {
+    ico: "⊗",
+    title: "Investigado não vê o próprio caso",
+    body: "Triagem automática de conflito de interesse: a denúncia que cita o nome ou o setor de um avaliador fica invisível para ele — antes mesmo de chegar ao comitê. Nos canais tradicionais, isso depende de permissões configuradas à mão.",
+  },
 ];
 
 // Resultados de negócio (além da conformidade). Cada card traz a âncora que
@@ -292,7 +297,7 @@ export default function Home() {
           <h2>O que os canais tradicionais não entregam</h2>
           <p>
             As soluções tradicionais são caras, opacas e desenhadas para grandes
-            corporações. Invertemos essa lógica em seis pontos.
+            corporações. Invertemos essa lógica em sete pontos.
           </p>
         </div>
         <div className="lp-grid">
@@ -487,6 +492,15 @@ export default function Home() {
                 </td>
                 <td className="mark-no">
                   Declarado em contrato, sem verificação pública
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Conflito de interesse</th>
+                <td className="col-us mark-yes">
+                  Triagem automática: quem é citado no relato não acessa o caso
+                </td>
+                <td className="mark-no">
+                  Permissões manuais por departamento, quando existem
                 </td>
               </tr>
               <tr>
