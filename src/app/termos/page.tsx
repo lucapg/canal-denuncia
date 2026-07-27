@@ -108,7 +108,12 @@ export default function TermosPage() {
             CONTRATADA adota criptografia em repouso (AES-256-GCM) e em trânsito
             (TLS), armazena senhas apenas como hash (argon2) e{" "}
             <strong>não registra IP, user-agent ou geolocalização</strong> do
-            denunciante.
+            denunciante. Arquivos anexados ao relato pelo denunciante (JPG, PNG
+            ou PDF, até 5 arquivos de 5 MB) são armazenados criptografados e{" "}
+            <strong>excluídos automaticamente 12 (doze) meses após o envio</strong>
+            — retenção informada ao denunciante no momento do envio. A
+            CONTRATANTE deve baixar e guardar em arquivo próprio os anexos de
+            que precisar além desse prazo.
           </p>
 
           <h2>8. Vigência e cancelamento</h2>

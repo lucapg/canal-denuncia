@@ -13,6 +13,7 @@ import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
 import { isBlockedForAdmin } from "@/lib/screening";
 import { AdminTopbar } from "./AdminTopbar";
 import { Dashboard } from "./Dashboard";
+import { purgeExpiredAttachments } from "@/lib/attachments";
 
 export default async function AdminHome(
   props: {
@@ -22,6 +23,9 @@ export default async function AdminHome(
   const searchParams = await props.searchParams;
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
+
+  // Expurgo oportunista dos anexos vencidos (retenção de 1 ano).
+  await purgeExpiredAttachments();
 
   // Canais (unidades) da empresa: com mais de um, o painel ganha filtro e
   // coluna de unidade; com um só, nada muda visualmente.

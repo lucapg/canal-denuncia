@@ -31,6 +31,14 @@ na anual, cobram-se 10 (dez) mensalidades por 12 (doze) meses de uso. Todos os
 recursos estão incluídos (todas as categorias, inclusive assédio e riscos
 psicossociais), sem cobrança adicional por usuário ou por denúncia.
 
+### Anexos de denúncias
+
+Arquivos anexados ao relato pelo denunciante (JPG, PNG ou PDF, até 5 arquivos
+de 5 MB cada) são armazenados criptografados e excluídos automaticamente 12
+(doze) meses após o envio — retenção informada ao denunciante no momento do
+envio. A CONTRATANTE deve baixar e guardar em arquivo próprio os anexos de que
+precisar além desse prazo.
+
 ## 4. Contratação e formas de pagamento
 
 Para converter o trial em assinatura, a CONTRATANTE poderá optar por:

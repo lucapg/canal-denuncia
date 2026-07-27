@@ -5,6 +5,13 @@ import { reportSchema } from "@/lib/validation";
 import { createReport } from "@/lib/reports";
 import { rateLimit } from "@/lib/ratelimit";
 import { verifyTurnstile } from "@/lib/turnstile";
+import {
+  MAX_FILES,
+  MAX_FILE_BYTES,
+  sniffAttachmentMime,
+  saveAttachments,
+  purgeExpiredAttachments,
+} from "@/lib/attachments";
 
 export type SubmitState = {
   ok: boolean;
@@ -57,6 +64,36 @@ export async function submitReport(
 
   const data = parsed.data;
 
+  // Anexos (opcionais): valida quantidade, tamanho e tipo REAL (magic bytes)
+  // antes de criar o relato — nada é gravado se algum arquivo for inválido.
+  const rawFiles = formData
+    .getAll("attachments")
+    .filter((f): f is File => f instanceof File && f.size > 0);
+  if (rawFiles.length > MAX_FILES) {
+    return {
+      ok: false,
+      error: `Envie no máximo ${MAX_FILES} arquivos.`,
+    };
+  }
+  const files: { name: string; mime: string; data: Buffer }[] = [];
+  for (const f of rawFiles) {
+    if (f.size > MAX_FILE_BYTES) {
+      return {
+        ok: false,
+        error: `Cada arquivo pode ter no máximo 5 MB (${f.name} excede o limite).`,
+      };
+    }
+    const buf = Buffer.from(await f.arrayBuffer());
+    const mime = sniffAttachmentMime(buf);
+    if (!mime) {
+      return {
+        ok: false,
+        error: `Formato não aceito (${f.name}). Envie JPG, JPEG, PNG ou PDF.`,
+      };
+    }
+    files.push({ name: f.name, mime, data: buf });
+  }
+
   // Identificação estruturada: guardamos como JSON (criptografado) apenas os
   // campos preenchidos, com o nome sempre presente. Anônimo → nada.
   let identity: string | undefined;
@@ -67,7 +104,7 @@ export async function submitReport(
     identity = JSON.stringify(contato);
   }
 
-  const { protocol, password } = await createReport({
+  const { protocol, password, reportId } = await createReport({
     companyId: channel.companyId,
     channelId: channel.id,
     category: data.category,
@@ -78,7 +115,15 @@ export async function submitReport(
     witnesses: data.witnesses || undefined,
     evidence: data.evidence || undefined,
     identity,
+    // Nomes dos anexos entram na triagem de conflito de interesse.
+    attachmentNames: files.map((f) => f.name),
   });
+
+  if (files.length > 0) {
+    await saveAttachments(reportId, files);
+  }
+  // Expurgo oportunista da retenção de 1 ano.
+  await purgeExpiredAttachments();
 
   return { ok: true, result: { protocol, password } };
 }

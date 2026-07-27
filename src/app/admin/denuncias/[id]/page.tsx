@@ -29,6 +29,7 @@ export default async function CaseDetail(
       messages: { orderBy: { createdAt: "asc" } },
       notes: { orderBy: { createdAt: "desc" } },
       audits: { orderBy: { createdAt: "desc" } },
+      attachments: { orderBy: { createdAt: "asc" } },
     },
   });
   if (!report || report.companyId !== admin.companyId) notFound();
@@ -189,6 +190,28 @@ export default async function CaseDetail(
                 <strong>Evidências indicadas:</strong>
               </p>
               <p style={{ whiteSpace: "pre-wrap" }}>{evidence}</p>
+            </>
+          )}
+          {report.attachments.length > 0 && (
+            <>
+              <p>
+                <strong>Anexos do denunciante:</strong>
+              </p>
+              <ul style={{ marginTop: 4 }}>
+                {report.attachments.map((a) => (
+                  <li key={a.id}>
+                    <a href={`/admin/anexos/${a.id}`}>{a.filename}</a>{" "}
+                    <span className="muted">
+                      ({Math.max(1, Math.round(a.size / 1024))} KB · disponível
+                      até {new Date(a.expiresAt).toLocaleDateString("pt-BR")})
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="muted" style={{ fontSize: "0.85rem" }}>
+                Anexos são excluídos automaticamente 1 ano após o envio
+                (retenção informada ao denunciante e prevista no termo).
+              </p>
             </>
           )}
         </div>

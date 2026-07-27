@@ -182,6 +182,15 @@ export default function PrivacidadePage() {
             contrato, são excluídos de forma definitiva mediante solicitação da
             controladora.
           </p>
+          <p>
+            <strong>Anexos de denúncias</strong> (arquivos enviados
+            voluntariamente pelo denunciante junto ao relato) são armazenados
+            criptografados e{" "}
+            <strong>excluídos automaticamente 12 meses após o envio</strong> —
+            essa retenção é informada na própria tela de envio. A empresa
+            contratante é orientada a baixar e conservar em arquivo próprio os
+            anexos necessários à apuração além desse prazo.
+          </p>
           <p className="muted">
             Orientação à empresa contratante: por recomendação jurídica, as
             apurações concluídas devem ser conservadas em arquivo seguro pelo

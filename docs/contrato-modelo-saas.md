@@ -179,7 +179,9 @@ A7.2. **Denúncias anônimas:** por concepção do serviço, não há vínculo e
 
 A8.1. Os dados são mantidos enquanto vigente o contrato ou enquanto houver obrigação legal de guarda.
 
-A8.2. Encerrado o contrato e transcorrido o prazo de exportação (Cláusula 7.3 do Contrato), a CONTRATADA **eliminará definitivamente** os dados, salvo obrigação legal de retenção. Recomenda-se à Controladora conservar as apurações concluídas pelo **prazo prescricional trabalhista** (5 anos na vigência do contrato de trabalho e até 2 anos após o desligamento — art. 7º, XXIX, da CF/88).
+A8.2. **Anexos de denúncias:** arquivos anexados pelo denunciante ao relato (JPG, PNG ou PDF, limitados em quantidade e tamanho) são armazenados criptografados e **eliminados automaticamente 12 (doze) meses após o envio**, retenção informada ao denunciante no momento do envio. Cabe à CONTRATANTE (Controladora) baixar e conservar em arquivo próprio os anexos necessários à apuração além desse prazo.
+
+A8.3. Encerrado o contrato e transcorrido o prazo de exportação (Cláusula 7.3 do Contrato), a CONTRATADA **eliminará definitivamente** os dados, salvo obrigação legal de retenção. Recomenda-se à Controladora conservar as apurações concluídas pelo **prazo prescricional trabalhista** (5 anos na vigência do contrato de trabalho e até 2 anos após o desligamento — art. 7º, XXIX, da CF/88).
 
 ## A9. Transferência internacional
 

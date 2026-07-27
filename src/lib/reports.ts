@@ -16,6 +16,7 @@ export type NewReportInput = {
   witnesses?: string; // testemunhas indicadas (opcional)
   evidence?: string; // onde encontrar evidências (opcional)
   identity?: string; // se fornecido, denunciante optou por se identificar
+  attachmentNames?: string[]; // nomes de anexos — só para a triagem de conflito
 };
 
 export type NewReportResult = { protocol: string; password: string; reportId: string };
@@ -69,7 +70,13 @@ export async function createReport(input: NewReportInput): Promise<NewReportResu
     select: { id: true, name: true, sector: true },
   });
   const blocked = screenMembers(
-    [input.description, input.location, input.witnesses, input.evidence],
+    [
+      input.description,
+      input.location,
+      input.witnesses,
+      input.evidence,
+      ...(input.attachmentNames ?? []),
+    ],
     members,
   );
   if (blocked.length > 0) {

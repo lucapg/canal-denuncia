@@ -130,11 +130,27 @@ model Report {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  company  Company        @relation(fields: [companyId], references: [id])
-  channel  Channel?       @relation(fields: [channelId], references: [id])
-  messages Message[]
-  notes    InternalNote[]
-  audits   AuditLog[]
+  company     Company        @relation(fields: [companyId], references: [id])
+  channel     Channel?       @relation(fields: [channelId], references: [id])
+  messages    Message[]
+  notes       InternalNote[]
+  audits      AuditLog[]
+  attachments Attachment[]
+}
+
+// Anexo enviado pelo denunciante no relato. O arquivo fica CRIPTOGRAFADO em
+// disco (data/anexos/<reportId>/<id>.bin) e é excluído automaticamente após
+// o prazo de retenção (1 ano) — ver src/lib/attachments.ts.
+model Attachment {
+  id        String   @id @default(cuid())
+  reportId  String
+  filename  String // nome original sanitizado (exibição/download)
+  mime      String // image/jpeg | image/png | application/pdf
+  size      Int // bytes do arquivo original
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
 }
 
 model Message {

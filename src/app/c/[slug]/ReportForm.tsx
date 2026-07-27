@@ -182,6 +182,21 @@ export function ReportForm({
           Importante: não remova nem manuseie provas — apenas indique onde
           estão. Isso preserva a apuração.
         </p>
+        <label htmlFor="attachments">Arquivos (prints, fotos, documentos)</label>
+        <input
+          id="attachments"
+          name="attachments"
+          type="file"
+          multiple
+          accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+        />
+        <p className="muted" style={{ fontSize: "0.85rem" }}>
+          Até 5 arquivos de 5 MB cada (JPG, PNG ou PDF), guardados
+          criptografados e <strong>excluídos automaticamente após 1 ano</strong>.
+          Atenção: fotos podem conter metadados (como localização) — se quiser
+          anonimato total, prefira prints ou remova os metadados antes de
+          enviar.
+        </p>
       </details>
 
       <label htmlFor="identify">Identificação</label>

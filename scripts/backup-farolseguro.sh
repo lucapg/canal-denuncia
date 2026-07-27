@@ -32,11 +32,21 @@ log "Backup: ${OUT}.gz ($(du -h "${OUT}.gz" | cut -f1))"
 DELETED="$(find "$DEST" -maxdepth 1 -name 'farolseguro_*.db.gz' -type f -mtime +"$RETENTION_DAYS" -print -delete | wc -l)"
 log "Rotação: ${DELETED} arquivo(s) antigos removidos."
 
+# Anexos de denúncias (data/anexos, já criptografados em disco): tar junto
+# com o banco, mesma rotação. Sem anexos, não gera arquivo.
+ANEXOS_SRC="/home/ubuntu/farolseguro-app/data/anexos"
+if [ -d "$ANEXOS_SRC" ] && [ -n "$(ls -A "$ANEXOS_SRC" 2>/dev/null)" ]; then
+  TAR_OUT="${DEST}/farolseguro-anexos_${TS}.tar.gz"
+  tar -czf "$TAR_OUT" -C "$(dirname "$ANEXOS_SRC")" anexos
+  log "Anexos: ${TAR_OUT} ($(du -h "$TAR_OUT" | cut -f1))"
+  find "$DEST" -maxdepth 1 -name 'farolseguro-anexos_*.tar.gz' -type f -mtime +"$RETENTION_DAYS" -delete
+fi
+
 # Espelha as cópias no B2 (sync = a rotação local vale lá também). Se o
 # remote não estiver configurado ou o envio falhar, o backup local já está
 # feito — registra e segue, sem derrubar o script.
 if command -v rclone >/dev/null 2>&1 && rclone listremotes 2>/dev/null | grep -q '^b2:'; then
-  if rclone sync "$DEST" "$B2_REMOTE" --include 'farolseguro_*.db.gz' >>"$LOG" 2>&1; then
+  if rclone sync "$DEST" "$B2_REMOTE" --include 'farolseguro_*.db.gz' --include 'farolseguro-anexos_*.tar.gz' >>"$LOG" 2>&1; then
     log "B2: espelhado em ${B2_REMOTE} ($(rclone ls "$B2_REMOTE" 2>/dev/null | wc -l) cópias remotas)."
   else
     log "B2: FALHA no espelhamento — backup local segue íntegro."

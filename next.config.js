@@ -23,6 +23,11 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  // Anexos do relato (até 5 x 5 MB): o limite padrão de 1 MB das server
+  // actions não comporta o upload.
+  experimental: {
+    serverActions: { bodySizeLimit: "30mb" },
+  },
   // Build enxuto para o Docker: .next/standalone traz server.js + só os
   // node_modules realmente usados (sem devDependencies).
   output: "standalone",
