@@ -513,6 +513,22 @@ button:disabled {
   margin: 0;
 }
 
+/* Bloco opcional recolhido do formulário de denúncia */
+.optional-details {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.optional-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+.optional-details[open] summary {
+  margin-bottom: 8px;
+}
+
 /* ---- tabelas ---- */
 table {
   width: 100%;

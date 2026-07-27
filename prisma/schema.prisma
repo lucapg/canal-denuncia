@@ -108,9 +108,14 @@ model Report {
   // Prioridade de tratamento definida pelo comitê: ALTA | MEDIA | BAIXA
   // (nulo = ainda não classificada). Ver src/lib/priority.ts.
   priority           String?
+  // Relação do denunciante com a empresa (opcional, autodeclarada e propositalmente
+  // grosseira — colaborador/fornecedor/etc. — para não permitir identificação).
+  reporterRelation   String?
   // Conteúdo sensível criptografado em repouso:
   descriptionEnc     String
   locationEnc        String?
+  witnessesEnc       String? // testemunhas indicadas (opcional)
+  evidenceEnc        String? // onde encontrar evidências (opcional)
   identityEnc        String? // preenchido apenas se o denunciante optou por se identificar
   isAnonymous        Boolean  @default(true)
   incidentDate       String? // data aproximada informada pelo denunciante (texto)

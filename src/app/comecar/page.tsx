@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/BrandLogo";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { SignupForm } from "./SignupForm";
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ export default function ComecarPage() {
           </p>
         </div>
 
-        <SignupForm />
+        <SignupForm turnstileSiteKey={turnstileSiteKey()} />
 
         <p className="muted" style={{ margin: "20px 0 48px", fontSize: "0.9rem" }}>
           Ao criar o canal, você concorda com o{" "}

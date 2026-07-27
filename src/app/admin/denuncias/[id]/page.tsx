@@ -51,7 +51,17 @@ export default async function CaseDetail(
 
   const description = decrypt(report.descriptionEnc);
   const location = decryptNullable(report.locationEnc);
+  const witnesses = decryptNullable(report.witnessesEnc);
+  const evidence = decryptNullable(report.evidenceEnc);
   const identity = decryptNullable(report.identityEnc);
+
+  const RELATION_LABELS: Record<string, string> = {
+    COLABORADOR: "Colaborador(a)",
+    EX_COLABORADOR: "Ex-colaborador(a)",
+    FORNECEDOR: "Fornecedor / prestador de serviço",
+    CLIENTE: "Cliente",
+    OUTRO: "Outro",
+  };
 
   // A identificação é armazenada como JSON estruturado {nome, email?, telefone?}.
   // Registros antigos podem estar em texto livre — nesse caso, exibe-se cru.
@@ -110,6 +120,13 @@ export default async function CaseDetail(
               <strong>Local aproximado:</strong> {location}
             </p>
           )}
+          {report.reporterRelation && (
+            <p>
+              <strong>Relação com a empresa:</strong>{" "}
+              {RELATION_LABELS[report.reporterRelation] ??
+                report.reporterRelation}
+            </p>
+          )}
           {report.isAnonymous ? (
             <p>
               <strong>Identificação:</strong>{" "}
@@ -154,6 +171,22 @@ export default async function CaseDetail(
             <strong>Descrição:</strong>
           </p>
           <p style={{ whiteSpace: "pre-wrap" }}>{description}</p>
+          {witnesses && (
+            <>
+              <p>
+                <strong>Testemunhas indicadas:</strong>
+              </p>
+              <p style={{ whiteSpace: "pre-wrap" }}>{witnesses}</p>
+            </>
+          )}
+          {evidence && (
+            <>
+              <p>
+                <strong>Evidências indicadas:</strong>
+              </p>
+              <p style={{ whiteSpace: "pre-wrap" }}>{evidence}</p>
+            </>
+          )}
         </div>
 
         <div className="card">

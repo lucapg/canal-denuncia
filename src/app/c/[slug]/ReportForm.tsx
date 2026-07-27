@@ -6,7 +6,16 @@ import Link from "next/link";
 import { CATEGORIES } from "@/lib/constants";
 import { validityMsg } from "@/lib/form-validation";
 import { CopyField } from "@/components/CopyField";
+import { Turnstile } from "@/components/Turnstile";
 import { submitReport, type SubmitState } from "./actions";
+
+const RELATIONS = [
+  { value: "COLABORADOR", label: "Colaborador(a)" },
+  { value: "EX_COLABORADOR", label: "Ex-colaborador(a)" },
+  { value: "FORNECEDOR", label: "Fornecedor / prestador de serviço" },
+  { value: "CLIENTE", label: "Cliente" },
+  { value: "OUTRO", label: "Outro" },
+];
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -17,7 +26,13 @@ function SubmitButton() {
   );
 }
 
-export function ReportForm({ slug }: { slug: string }) {
+export function ReportForm({
+  slug,
+  turnstileSiteKey = null,
+}: {
+  slug: string;
+  turnstileSiteKey?: string | null;
+}) {
   const action = submitReport.bind(null, slug);
   const [state, formAction] = useActionState<SubmitState, FormData>(action, {
     ok: false,
@@ -133,6 +148,42 @@ export function ReportForm({ slug }: { slug: string }) {
         </div>
       </div>
 
+      <label htmlFor="relation">Qual a sua relação com a empresa? (opcional)</label>
+      <select id="relation" name="relation" defaultValue="">
+        <option value="">Prefiro não informar</option>
+        {RELATIONS.map((r) => (
+          <option key={r.value} value={r.value}>
+            {r.label}
+          </option>
+        ))}
+      </select>
+
+      {/* Detalhes opcionais, recolhidos por padrão: o formulário continua
+          curto para quem só quer relatar, sem perder quem tem mais a dizer. */}
+      <details className="optional-details">
+        <summary>Detalhes que ajudam a apuração (opcional)</summary>
+        <label htmlFor="witnesses">Testemunhas</label>
+        <textarea
+          id="witnesses"
+          name="witnesses"
+          rows={2}
+          maxLength={2000}
+          placeholder="Quem presenciou ou pode confirmar o ocorrido?"
+        />
+        <label htmlFor="evidence">Evidências</label>
+        <textarea
+          id="evidence"
+          name="evidence"
+          rows={2}
+          maxLength={2000}
+          placeholder="Existem documentos, mensagens ou registros? Onde podem ser encontrados?"
+        />
+        <p className="muted" style={{ fontSize: "0.85rem" }}>
+          Importante: não remova nem manuseie provas — apenas indique onde
+          estão. Isso preserva a apuração.
+        </p>
+      </details>
+
       <label htmlFor="identify">Identificação</label>
       <select
         id="identify"
@@ -179,6 +230,8 @@ export function ReportForm({ slug }: { slug: string }) {
           </div>
         </>
       )}
+
+      <Turnstile siteKey={turnstileSiteKey} />
 
       <p style={{ marginTop: 20 }}>
         <SubmitButton />

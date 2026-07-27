@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { prisma } from "@/lib/db";
 import { signupSchema } from "@/lib/validation";
 import { rateLimit } from "@/lib/ratelimit";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { provisionCompany } from "@/lib/provisioning";
 import { planFromHeadcount } from "@/lib/plans";
 import { formatCnpj } from "@/lib/cnpj";
@@ -63,6 +64,12 @@ export async function submitSignup(
       ok: false,
       error: "Muitas tentativas de cadastro. Tente novamente em instantes.",
     };
+  }
+
+  // Anti-bot (quando configurado).
+  const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
+  if (!human) {
+    return { ok: false, error: "Confirme que você é humano e tente de novo." };
   }
 
   const parsed = signupSchema.safeParse({

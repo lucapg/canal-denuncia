@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
 import { isValidCnpj } from "@/lib/cnpj";
+import { Turnstile } from "@/components/Turnstile";
 import { submitSignup, type SignupState } from "./actions";
 import { SuccessPanel } from "./SuccessPanel";
 
@@ -30,7 +31,11 @@ function maskCnpj(value: string): string {
 
 type LookupStatus = "idle" | "loading" | "found" | "notFound" | "unavailable";
 
-export function SignupForm() {
+export function SignupForm({
+  turnstileSiteKey = null,
+}: {
+  turnstileSiteKey?: string | null;
+}) {
   const [state, formAction] = useActionState<SignupState, FormData>(submitSignup, {
     ok: false,
   });
@@ -239,6 +244,8 @@ export function SignupForm() {
         </Link>
         .
       </label>
+
+      <Turnstile siteKey={turnstileSiteKey} />
 
       <p style={{ marginTop: 20 }}>
         <SubmitButton />

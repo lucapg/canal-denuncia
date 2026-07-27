@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { reportSchema } from "@/lib/validation";
 import { createReport } from "@/lib/reports";
 import { rateLimit } from "@/lib/ratelimit";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export type SubmitState = {
   ok: boolean;
@@ -27,11 +28,20 @@ export async function submitReport(
   const channel = await prisma.channel.findUnique({ where: { slug } });
   if (!channel) return { ok: false, error: "Canal não encontrado." };
 
+  // Anti-bot (quando configurado). Não coleta dados do denunciante.
+  const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
+  if (!human) {
+    return { ok: false, error: 'Confirme que você é humano e tente de novo.' };
+  }
+
   const parsed = reportSchema.safeParse({
     category: formData.get("category"),
     description: formData.get("description"),
     incidentDate: formData.get("incidentDate") ?? "",
     location: formData.get("location") ?? "",
+    relation: formData.get("relation") ?? "",
+    witnesses: formData.get("witnesses") ?? "",
+    evidence: formData.get("evidence") ?? "",
     identify: formData.get("identify"),
     identityName: formData.get("identityName") ?? "",
     identityEmail: formData.get("identityEmail") ?? "",
@@ -64,6 +74,9 @@ export async function submitReport(
     description: data.description,
     incidentDate: data.incidentDate || undefined,
     location: data.location || undefined,
+    relation: data.relation || undefined,
+    witnesses: data.witnesses || undefined,
+    evidence: data.evidence || undefined,
     identity,
   });
 

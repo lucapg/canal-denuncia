@@ -12,6 +12,13 @@ export const reportSchema = z
       .max(10000, "Descrição muito longa."),
     incidentDate: z.string().trim().max(100).optional().or(z.literal("")),
     location: z.string().trim().max(500).optional().or(z.literal("")),
+    // Relação com a empresa: opcional e de baixa granularidade.
+    relation: z
+      .enum(["COLABORADOR", "EX_COLABORADOR", "FORNECEDOR", "CLIENTE", "OUTRO"])
+      .optional()
+      .or(z.literal("")),
+    witnesses: z.string().trim().max(2000, "Texto muito longo.").optional().or(z.literal("")),
+    evidence: z.string().trim().max(2000, "Texto muito longo.").optional().or(z.literal("")),
     identify: z.enum(["anonimo", "identificar"]),
     // Identificação em subcampos: nome obrigatório, e-mail e telefone opcionais
     // (só quando a pessoa opta por se identificar).

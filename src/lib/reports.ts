@@ -11,6 +11,9 @@ export type NewReportInput = {
   description: string;
   incidentDate?: string;
   location?: string;
+  relation?: string; // relação autodeclarada com a empresa (opcional)
+  witnesses?: string; // testemunhas indicadas (opcional)
+  evidence?: string; // onde encontrar evidências (opcional)
   identity?: string; // se fornecido, denunciante optou por se identificar
 };
 
@@ -40,8 +43,11 @@ export async function createReport(input: NewReportInput): Promise<NewReportResu
       status: "RECEBIDA",
       descriptionEnc: encrypt(input.description),
       locationEnc: encryptNullable(input.location),
+      witnessesEnc: encryptNullable(input.witnesses),
+      evidenceEnc: encryptNullable(input.evidence),
       identityEnc: isAnonymous ? null : encrypt(input.identity as string),
       isAnonymous,
+      reporterRelation: input.relation?.trim() || null,
       incidentDate: input.incidentDate?.trim() || null,
     },
   });

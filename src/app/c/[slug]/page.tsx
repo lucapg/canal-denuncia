@@ -3,6 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { BrandGlyph } from "@/components/BrandLogo";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { ReportForm } from "./ReportForm";
 
 export default async function ChannelPage(
@@ -110,7 +111,34 @@ export default async function ChannelPage(
           </Link>
         </p>
 
-        <ReportForm slug={channel.slug} />
+        {/* Orientação pré-relato: melhora a qualidade do relato e registra as
+            regras de boa-fé, sem adicionar fricção de campos. */}
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h2 style={{ fontSize: "1.05rem" }}>Antes de começar</h2>
+          <ul style={{ margin: 0, paddingLeft: 20 }}>
+            <li>Você pode relatar de forma 100% anônima.</li>
+            <li>
+              Ao enviar, você recebe um <strong>protocolo e uma senha</strong>,
+              mostrados uma única vez — guarde-os. Sem eles não é possível
+              acompanhar o caso, e não conseguimos recuperá-los.
+            </li>
+            <li>
+              Relate com verdade e boa-fé. Quanto mais detalhes (datas, locais,
+              testemunhas, evidências), melhor a apuração. Relatos de má-fé
+              podem ser encerrados sem resposta conclusiva.
+            </li>
+            <li className="muted">
+              Este canal é para condutas inadequadas — reclamações sobre
+              produtos ou serviços devem ir aos canais de atendimento da
+              empresa.
+            </li>
+          </ul>
+        </div>
+
+        <ReportForm
+          slug={channel.slug}
+          turnstileSiteKey={turnstileSiteKey()}
+        />
       </main>
     </div>
   );
