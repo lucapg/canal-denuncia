@@ -35,6 +35,7 @@ async function main() {
       email: "admin@demo.com",
       name: "Administrador Demo",
       role: "ADMIN",
+      sector: "Diretoria",
       passwordHash: await hashSecret("Demo@12345"),
     },
   });
@@ -46,6 +47,7 @@ async function main() {
       email: "maria@demo.com",
       name: "Maria Souza",
       role: "GESTOR",
+      sector: "Recursos Humanos",
       passwordHash: await hashSecret("Demo@12345"),
     },
   });

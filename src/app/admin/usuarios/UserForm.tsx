@@ -50,6 +50,21 @@ export function UserForm() {
         autoComplete="off"
         {...validityMsg("Informe um e-mail válido.")}
       />
+      <label htmlFor="sector">Setor em que trabalha</label>
+      <input
+        id="sector"
+        name="sector"
+        required
+        minLength={2}
+        maxLength={80}
+        placeholder="Ex.: Recursos Humanos, Financeiro, Produção"
+        {...validityMsg("Informe o setor em que a pessoa trabalha.")}
+      />
+      <p className="muted" style={{ fontSize: "0.88rem" }}>
+        O setor alimenta a triagem de conflito de interesse: denúncias que
+        citarem o nome ou o setor deste avaliador não ficarão visíveis para
+        ele.
+      </p>
       <label htmlFor="role">Papel</label>
       <select id="role" name="role" defaultValue="GESTOR" required>
         <option value="GESTOR">Gestor — trata as denúncias</option>

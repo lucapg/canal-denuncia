@@ -13,15 +13,18 @@ import {
   adminMessageSchema,
 } from "@/lib/validation";
 import { priorityLabel } from "@/lib/priority";
+import { isBlockedForAdmin } from "@/lib/screening";
 
 export type ActionState = { error?: string; ok?: boolean };
 
-// Garante que o admin logado so opera em denuncias da propria empresa.
+// Garante que o admin logado so opera em denuncias da propria empresa e que
+// não está impedido pela triagem de conflito de interesse.
 async function authorize(reportId: string) {
   const admin = await getSessionAdmin();
   if (!admin) return null;
   const report = await prisma.report.findUnique({ where: { id: reportId } });
   if (!report || report.companyId !== admin.companyId) return null;
+  if (isBlockedForAdmin(report.screeningBlockedIds, admin.id)) return null;
   return { admin, report };
 }
 

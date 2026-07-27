@@ -9,6 +9,8 @@ import { hashSecret } from "@/lib/hash";
 import { recordAudit } from "@/lib/audit";
 import { userSchema } from "@/lib/validation";
 import { sendUserInviteEmail } from "@/lib/email";
+import { decrypt, decryptNullable } from "@/lib/crypto";
+import { textMentionsMember, parseBlockedIds } from "@/lib/screening";
 
 // Validade do link de convite (definição da primeira senha): 48h.
 const INVITE_TTL_MS = 48 * 60 * 60 * 1000;
@@ -29,12 +31,13 @@ export async function createUser(
     name: formData.get("name"),
     email: formData.get("email"),
     role: formData.get("role"),
+    sector: formData.get("sector"),
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
 
-  const { name, email, role } = parsed.data;
+  const { name, email, role, sector } = parsed.data;
 
   // E-mail é único globalmente; evita colisão com usuários de qualquer empresa.
   const existing = await prisma.admin.findUnique({ where: { email } });
@@ -55,9 +58,56 @@ export async function createUser(
       email,
       name,
       role,
+      sector,
       passwordHash: await hashSecret(unusablePassword),
     },
   });
+
+  // Re-triagem de conflito: o avaliador novo também não pode ver casos já
+  // existentes que citem o nome ou o setor dele. (É esta mesma checagem que
+  // libera casos em stand-by para avaliadores sem conflito.)
+  const openReports = await prisma.report.findMany({
+    where: { companyId: admin.companyId },
+    select: {
+      id: true,
+      screeningBlockedIds: true,
+      descriptionEnc: true,
+      locationEnc: true,
+      witnessesEnc: true,
+      evidenceEnc: true,
+    },
+  });
+  let rescreened = 0;
+  for (const r of openReports) {
+    const texts = [
+      decrypt(r.descriptionEnc),
+      decryptNullable(r.locationEnc),
+      decryptNullable(r.witnessesEnc),
+      decryptNullable(r.evidenceEnc),
+    ];
+    if (
+      textMentionsMember(texts, { id: user.id, name, sector })
+    ) {
+      const blocked = parseBlockedIds(r.screeningBlockedIds);
+      if (!blocked.includes(user.id)) {
+        blocked.push(user.id);
+        await prisma.report.update({
+          where: { id: r.id },
+          data: { screeningBlockedIds: JSON.stringify(blocked) },
+        });
+        rescreened++;
+      }
+    }
+  }
+  if (rescreened > 0) {
+    await recordAudit({
+      companyId: admin.companyId,
+      actorType: "SYSTEM",
+      actorLabel: "Triagem automática",
+      action: "TRIAGEM_CONFLITO",
+      detail: `Novo avaliador impedido de acessar ${rescreened} caso(s) existente(s) por possível conflito de interesse.`,
+    });
+  }
 
   // O convite reaproveita o fluxo de redefinição de senha (/admin/redefinir),
   // que já valida o token, exige confirmação e marca o link como usado.

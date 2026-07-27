@@ -75,6 +75,12 @@ export const userSchema = z.object({
   name: z.string().trim().min(2, "Informe o nome completo.").max(120),
   email: z.string().trim().toLowerCase().email("E-mail inválido.").max(200),
   role: z.enum(["ADMIN", "GESTOR"]),
+  // Setor do avaliador: insumo da triagem de conflito de interesse.
+  sector: z
+    .string()
+    .trim()
+    .min(2, "Informe o setor em que a pessoa trabalha.")
+    .max(80, "Setor muito longo."),
 });
 
 export const statusSchema = z.object({

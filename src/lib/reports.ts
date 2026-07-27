@@ -3,6 +3,7 @@ import { encrypt, encryptNullable, decrypt, decryptNullable } from "./crypto";
 import { hashSecret, verifySecret } from "./hash";
 import { generateProtocol, generateAccessPassword, normalizeProtocol } from "./protocol";
 import { recordAudit } from "./audit";
+import { screenMembers } from "./screening";
 
 export type NewReportInput = {
   companyId: string;
@@ -60,6 +61,36 @@ export async function createReport(input: NewReportInput): Promise<NewReportResu
     action: "REPORT_CREATED",
     detail: `Categoria: ${input.category}`,
   });
+
+  // Triagem de conflito de interesse ANTES de o caso chegar à equipe:
+  // avaliadores citados no relato (nome/setor) ficam impedidos de vê-lo.
+  const members = await prisma.admin.findMany({
+    where: { companyId: input.companyId },
+    select: { id: true, name: true, sector: true },
+  });
+  const blocked = screenMembers(
+    [input.description, input.location, input.witnesses, input.evidence],
+    members,
+  );
+  if (blocked.length > 0) {
+    await prisma.report.update({
+      where: { id: report.id },
+      data: { screeningBlockedIds: JSON.stringify(blocked) },
+    });
+    // Detalhe propositalmente genérico: não nomeia os impedidos (a própria
+    // trilha é visível a quem acessa o caso).
+    const standby = blocked.length === members.length;
+    await recordAudit({
+      companyId: input.companyId,
+      reportId: report.id,
+      actorType: "SYSTEM",
+      actorLabel: "Triagem automática",
+      action: "TRIAGEM_CONFLITO",
+      detail: standby
+        ? `Todos os ${members.length} avaliador(es) atuais foram impedidos por possível conflito de interesse — caso em stand-by até haver avaliador sem conflito.`
+        : `${blocked.length} de ${members.length} avaliador(es) impedido(s) de acessar o caso por possível conflito de interesse.`,
+    });
+  }
 
   return { protocol, password, reportId: report.id };
 }

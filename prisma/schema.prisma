@@ -80,6 +80,10 @@ model Admin {
   // Papel no painel: "ADMIN" gerencia usuários; "GESTOR" só trata denúncias.
   // Default ADMIN preserva os poderes das contas criadas antes dos papéis.
   role         String   @default("ADMIN")
+  // Setor onde o avaliador trabalha — insumo da triagem de conflito de
+  // interesse (denúncia que menciona o setor não chega a ele). Nulo apenas
+  // em contas anteriores ao recurso.
+  sector       String?
   createdAt    DateTime @default(now())
 
   company     Company              @relation(fields: [companyId], references: [id])
@@ -108,6 +112,10 @@ model Report {
   // Prioridade de tratamento definida pelo comitê: ALTA | MEDIA | BAIXA
   // (nulo = ainda não classificada). Ver src/lib/priority.ts.
   priority           String?
+  // Triagem de conflito de interesse (src/lib/screening.ts): JSON com os IDs
+  // dos avaliadores impedidos de ver este caso por serem citados (nome/setor)
+  // no relato. Calculado na criação e atualizado quando entra avaliador novo.
+  screeningBlockedIds String?
   // Relação do denunciante com a empresa (opcional, autodeclarada e propositalmente
   // grosseira — colaborador/fornecedor/etc. — para não permitir identificação).
   reporterRelation   String?

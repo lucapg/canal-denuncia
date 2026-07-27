@@ -10,6 +10,7 @@ import {
 } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
 import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
+import { isBlockedForAdmin } from "@/lib/screening";
 import { AdminTopbar } from "./AdminTopbar";
 
 export default async function AdminHome(
@@ -51,7 +52,7 @@ export default async function AdminHome(
     where.channelId = selectedChannel.id;
   }
 
-  const reports = await prisma.report.findMany({
+  const allReports = await prisma.report.findMany({
     where,
     orderBy: { createdAt: "desc" },
     include: {
@@ -65,6 +66,11 @@ export default async function AdminHome(
       },
     },
   });
+  // Triagem de conflito de interesse: casos que citam este avaliador
+  // (nome/setor) não aparecem para ele.
+  const reports = allReports.filter(
+    (r) => !isBlockedForAdmin(r.screeningBlockedIds, admin.id),
+  );
 
   return (
     <>

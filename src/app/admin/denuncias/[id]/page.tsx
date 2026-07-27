@@ -6,6 +6,7 @@ import { decrypt, decryptNullable } from "@/lib/crypto";
 import { categoryLabel, statusLabel } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
 import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
+import { isBlockedForAdmin } from "@/lib/screening";
 import { AdminTopbar } from "../../AdminTopbar";
 import { StatusForm, PriorityForm, NoteForm, ReplyForm } from "./CaseForms";
 
@@ -31,6 +32,9 @@ export default async function CaseDetail(
     },
   });
   if (!report || report.companyId !== admin.companyId) notFound();
+  // Conflito de interesse: avaliador citado no relato não acessa o caso —
+  // para ele, é como se não existisse.
+  if (isBlockedForAdmin(report.screeningBlockedIds, admin.id)) notFound();
 
   // Resolve os nomes dos autores (Admin) das mensagens e notas via authorId.
   const authorIds = Array.from(

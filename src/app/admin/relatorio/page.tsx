@@ -9,6 +9,7 @@ import {
   statusLabel,
 } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
+import { isBlockedForAdmin } from "@/lib/screening";
 import { AdminTopbar } from "../AdminTopbar";
 import { PrintButton } from "./PrintButton";
 import { PaginatedTable } from "./PaginatedTable";
@@ -56,6 +57,7 @@ const ACTION_LABELS: Record<string, string> = {
   TERMO_ACEITO: "Termo de Adesão aceito",
   SENHA_REDEFINIDA: "Senha redefinida",
   SENHA_ALTERADA: "Senha alterada",
+  TRIAGEM_CONFLITO: "Triagem de conflito de interesses",
   USUARIO_EXCLUIDO: "Usuário excluído",
   PRIORIDADE_ALTERADA: "Prioridade alterada",
   UNIDADE_CRIADA: "Unidade criada",
@@ -102,7 +104,7 @@ export default async function RelatorioPage() {
   });
   const multiUnit = channels.length > 1;
 
-  const reports = await prisma.report.findMany({
+  const allReports = await prisma.report.findMany({
     where: { companyId: admin.companyId },
     orderBy: { createdAt: "asc" },
     select: {
@@ -111,6 +113,7 @@ export default async function RelatorioPage() {
       category: true,
       status: true,
       channelId: true,
+      screeningBlockedIds: true,
       isAnonymous: true,
       createdAt: true,
       updatedAt: true,
@@ -124,12 +127,23 @@ export default async function RelatorioPage() {
     },
   });
 
+  // Triagem de conflito de interesse: o relatório reflete apenas os casos
+  // acessíveis a quem o gera — um avaliador citado num relato não pode vê-lo
+  // nem aqui.
+  const blockedReportIds = new Set(
+    allReports
+      .filter((r) => isBlockedForAdmin(r.screeningBlockedIds, admin.id))
+      .map((r) => r.id),
+  );
+  const reports = allReports.filter((r) => !blockedReportIds.has(r.id));
+
   // Trilha de auditoria consolidada da empresa (ordem cronológica).
-  const audits = await prisma.auditLog.findMany({
+  const allAudits = await prisma.auditLog.findMany({
     where: { companyId: admin.companyId },
     orderBy: { createdAt: "asc" },
     select: {
       id: true,
+      reportId: true,
       actorType: true,
       actorId: true,
       actorLabel: true,
@@ -139,6 +153,9 @@ export default async function RelatorioPage() {
       report: { select: { protocol: true } },
     },
   });
+  const audits = allAudits.filter(
+    (a) => !a.reportId || !blockedReportIds.has(a.reportId),
+  );
 
   // Resolve nomes atuais dos admins que aparecem na trilha (actorType=ADMIN).
   const adminIds = Array.from(
