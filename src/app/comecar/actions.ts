@@ -135,6 +135,13 @@ export async function submitSignup(
     ? lookup.capitalSocial ?? undefined
     : undefined;
 
+  // Razão social é a OFICIAL da Receita sempre que a consulta funciona — o
+  // campo do formulário é somente leitura e este é o reforço no servidor.
+  // O valor digitado só vale no fallback de indisponibilidade da BrasilAPI.
+  if (lookup?.found && lookup.razaoSocial) {
+    data.companyName = lookup.razaoSocial;
+  }
+
   const plan = planFromHeadcount(data.headcount);
   const phone = data.phone?.trim() || undefined;
 

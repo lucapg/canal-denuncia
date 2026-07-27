@@ -158,6 +158,10 @@ export function SignupForm({
       )}
 
       <label htmlFor="companyName">Razão social *</label>
+      {/* Preenchida automaticamente pela Receita (via CNPJ) e somente leitura.
+          Só libera edição se a consulta estiver indisponível — sem isso, uma
+          queda da BrasilAPI travaria todo cadastro. O servidor sobrescreve
+          com a razão social oficial sempre que a consulta funciona. */}
       <input
         id="companyName"
         name="companyName"
@@ -166,10 +170,22 @@ export function SignupForm({
         minLength={2}
         maxLength={200}
         value={companyName}
+        readOnly={lookupStatus !== "unavailable"}
         onChange={(e) => setCompanyName(e.target.value)}
         placeholder="Preenchida automaticamente pelo CNPJ"
+        style={
+          lookupStatus !== "unavailable"
+            ? { background: "#f4f6f8", cursor: "default" }
+            : undefined
+        }
         {...validityMsg("Informe a razão social da empresa.")}
       />
+      {lookupStatus === "unavailable" && (
+        <p className="muted" style={{ marginTop: 4 }}>
+          Consulta à Receita indisponível no momento — digite a razão social
+          exatamente como no cartão CNPJ.
+        </p>
+      )}
 
       <div className="row">
         <div>
