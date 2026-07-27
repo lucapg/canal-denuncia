@@ -32,6 +32,9 @@ const MSG_COMITE =
 const MSG_DENUNCIANTE =
   "Obrigado. Fico à disposição para prestar mais detalhes se precisarem.";
 const NOTA_INTERNA = "Encaminhado ao comitê de ética para apuração.";
+const ANEXO_NOME = "comprovante-conversa.png";
+const ANEXO_INFO = "180 KB · disponível por 1 ano";
+const PRIORIDADE_EM = "Hoje, 09:35";
 
 type ActiveSide = "left" | "right" | "both";
 
@@ -56,7 +59,7 @@ const STEPS: {
     title: "Em análise",
     active: "right",
     legend:
-      "O comitê abre o caso e cada ação fica registrada. Quem acompanha vê o status mudar — sem precisar cobrar ninguém.",
+      "O comitê abre o caso, define a prioridade e cada ação fica registrada. Casos parados ganham alerta de prazo automaticamente.",
   },
   {
     title: "Resposta",
@@ -122,6 +125,12 @@ function LeftForm({ onSend }: { onSend: () => void }) {
         value={DESCRICAO}
         aria-label="Descrição da denúncia (exemplo)"
       />
+
+      <label className="demo-flabel">Arquivos (opcional)</label>
+      <div className="demo-file" role="img" aria-label={`Anexo: ${ANEXO_NOME}`}>
+        <span aria-hidden="true">📎</span> {ANEXO_NOME}
+        <span className="muted"> · criptografado, excluído após 1 ano</span>
+      </div>
 
       <div className="confirm-check demo-anon">
         <input type="checkbox" checked readOnly aria-hidden="true" tabIndex={-1} />
@@ -262,6 +271,7 @@ function RightList() {
               <th>Protocolo</th>
               <th>Categoria</th>
               <th>Status</th>
+              <th>Prioridade</th>
               <th>Recebida em</th>
             </tr>
           </thead>
@@ -274,10 +284,18 @@ function RightList() {
               <td>
                 <StatusBadge status="RECEBIDA" />
               </td>
+              <td>
+                <span className="muted">—</span>
+              </td>
               <td>{RECEBIDA_EM}</td>
             </tr>
           </tbody>
         </table>
+      </div>
+      <div className="notice" style={{ marginTop: 12 }}>
+        <strong>Triagem de conflito de interesse executada</strong> — o relato
+        não cita nome nem setor de nenhum avaliador: caso visível para todo o
+        comitê. Se citasse, o avaliador envolvido simplesmente não o veria.
       </div>
     </div>
   );
@@ -298,7 +316,7 @@ function RightCase({ step }: { step: number }) {
         <StatusBadge status={status} />
       </div>
       <p className="muted demo-case-meta">
-        {CATEGORIA} · Recebida em {RECEBIDA_EM} · Identificação:{" "}
+        {CATEGORIA} · Recebida em {RECEBIDA_EM} · 1 anexo · Identificação:{" "}
         <span className="muted">Anônima</span>
       </p>
 
@@ -306,6 +324,27 @@ function RightCase({ step }: { step: number }) {
         <span className="demo-block-label">Status</span>
         <StatusBadge status={status} />
       </div>
+
+      {showNote && (
+        <div className="demo-block">
+          <span className="demo-block-label">Prioridade de tratamento</span>
+          <span className="badge badge-prio-alta">Alta</span>
+          <p className="muted demo-hint">
+            Definida pelo comitê e registrada na trilha. Sem resposta em 3
+            dias, o painel sinaliza o caso automaticamente.
+          </p>
+        </div>
+      )}
+
+      {showNote && (
+        <div className="demo-block">
+          <span className="demo-block-label">Anexos do denunciante</span>
+          <div className="demo-file">
+            <span aria-hidden="true">📎</span> {ANEXO_NOME}
+            <span className="muted"> ({ANEXO_INFO})</span>
+          </div>
+        </div>
+      )}
 
       {showNote && (
         <div className="demo-block">
@@ -359,9 +398,19 @@ function RightCase({ step }: { step: number }) {
                   <td>Denúncia registrada</td>
                 </tr>
                 <tr>
+                  <td>{RECEBIDA_EM}</td>
+                  <td>Triagem automática</td>
+                  <td>Conflito de interesse: nenhum impedimento</td>
+                </tr>
+                <tr>
                   <td>{ANALISE_EM}</td>
                   <td>{ADMIN}</td>
                   <td>Status: Em análise</td>
+                </tr>
+                <tr>
+                  <td>{PRIORIDADE_EM}</td>
+                  <td>{ADMIN}</td>
+                  <td>Prioridade definida: Alta</td>
                 </tr>
                 <tr>
                   <td>{NOTA_EM}</td>
