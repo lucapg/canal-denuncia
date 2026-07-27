@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
 import { isValidCnpj } from "@/lib/cnpj";
+import { HEADCOUNT_RANGES } from "@/lib/plans";
 import { Turnstile } from "@/components/Turnstile";
 import { submitSignup, type SignupState } from "./actions";
 import { SuccessPanel } from "./SuccessPanel";
@@ -200,27 +201,36 @@ export function SignupForm({
 
       <div className="row">
         <div>
-          <label htmlFor="phone">Telefone (opcional)</label>
+          <label htmlFor="phone">Telefone *</label>
           <input
             id="phone"
             name="phone"
             type="tel"
+            required
+            minLength={8}
             maxLength={50}
             placeholder="(00) 00000-0000"
+            {...validityMsg("Informe um telefone de contato.")}
           />
         </div>
         <div>
           <label htmlFor="headcount">Nº de colaboradores *</label>
-          <input
+          <select
             id="headcount"
             name="headcount"
-            type="number"
             required
-            min={1}
-            max={1000000}
-            placeholder="Ex.: 42"
-            {...validityMsg("Informe o número de colaboradores.")}
-          />
+            defaultValue=""
+            {...validityMsg("Selecione a faixa de colaboradores.")}
+          >
+            <option value="" disabled>
+              Selecione a faixa...
+            </option>
+            {HEADCOUNT_RANGES.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

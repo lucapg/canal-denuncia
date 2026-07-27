@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CATEGORY_VALUES, STATUS_VALUES } from "./constants";
+import { HEADCOUNT_RANGE_VALUES } from "./plans";
 import { isValidCnpj } from "./cnpj";
 
 export const reportSchema = z
@@ -118,12 +119,19 @@ export const signupSchema = z
       .toLowerCase()
       .email("Informe um e-mail válido.")
       .max(200, "E-mail muito longo."),
-    phone: z.string().trim().max(50, "Telefone muito longo.").optional().or(z.literal("")),
+    phone: z
+      .string()
+      .trim()
+      .min(8, "Informe um telefone de contato.")
+      .max(50, "Telefone muito longo."),
+    // Faixa de colaboradores: o formulário envia o teto da faixa escolhida
+    // (ver HEADCOUNT_RANGES em src/lib/plans.ts) — só esses valores valem.
     headcount: z.coerce
-      .number({ invalid_type_error: "Informe o nº de colaboradores." })
-      .int("Informe um número inteiro de colaboradores.")
-      .min(1, "Informe pelo menos 1 colaborador.")
-      .max(1000000, "Número de colaboradores muito alto."),
+      .number({ invalid_type_error: "Selecione a faixa de colaboradores." })
+      .int()
+      .refine((n) => HEADCOUNT_RANGE_VALUES.includes(n), {
+        message: "Selecione a faixa de colaboradores.",
+      }),
     acceptTerms: z.literal(true, {
       errorMap: () => ({ message: "É preciso aceitar o Termo de Adesão." }),
     }),

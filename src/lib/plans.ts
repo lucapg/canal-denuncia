@@ -39,6 +39,29 @@ export const PLAN_PRICES: Record<string, number> = {
   SOB_MEDIDA: MONTHLY_PRICE,
 };
 
+// Faixas de colaboradores do cadastro (/comecar). O value é o TETO da faixa —
+// número representativo gravado em Company.headcount (Int), o que mantém a
+// auditoria de porte abaixo (limiares 50/200) e o backoffice sem migração.
+export const HEADCOUNT_RANGES = [
+  { value: 19, label: "1 a 19" },
+  { value: 49, label: "20 a 49" },
+  { value: 99, label: "50 a 99" },
+  { value: 200, label: "100 a 200" },
+  { value: 250, label: "Mais de 200" },
+] as const;
+
+export const HEADCOUNT_RANGE_VALUES: number[] = HEADCOUNT_RANGES.map(
+  (r) => r.value,
+);
+
+// Rótulo da faixa a partir do valor gravado (para exibição, ex.: backoffice).
+export function headcountRangeLabel(n: number | null | undefined): string {
+  if (n == null) return "—";
+  const range = HEADCOUNT_RANGES.find((r) => r.value === n);
+  // Valores fora das faixas são cadastros antigos com número livre.
+  return range ? `${range.label} colaboradores` : String(n);
+}
+
 // Sinal de auditoria: porte oficial da Receita incompatível com o headcount
 // declarado. MICRO EMPRESA fatura até R$ 360 mil/ano (não sustenta folha de
 // 50+); EPP até R$ 4,8 mi (não sustenta 200+). Limiares generosos de propósito.

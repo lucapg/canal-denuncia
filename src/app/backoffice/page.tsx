@@ -5,6 +5,7 @@ import {
   PLAN_PRICES,
   planLabel,
   porteConflitaComHeadcount,
+  headcountRangeLabel,
 } from "@/lib/plans";
 import { logoutBackoffice } from "./actions";
 
@@ -364,7 +365,7 @@ export default async function BackofficePage() {
                     <td>{c.name}</td>
                     <td>{c.cnpj}</td>
                     <td>{c.cnpjPorte}</td>
-                    <td>{c.headcount} colaboradores</td>
+                    <td>{headcountRangeLabel(c.headcount)}</td>
                     <td>{planLabel(c.plan)}</td>
                   </tr>
                 ))}
@@ -395,7 +396,7 @@ export default async function BackofficePage() {
                   <td>{c.name}</td>
                   <td>{c.cnpj ?? "—"}</td>
                   <td>{planLabel(c.plan)}</td>
-                  <td>{c.headcount ?? "—"}</td>
+                  <td>{headcountRangeLabel(c.headcount)}</td>
                   <td>{c.cnpjPorte ?? "—"}</td>
                   <td>{c.status}</td>
                   <td>
