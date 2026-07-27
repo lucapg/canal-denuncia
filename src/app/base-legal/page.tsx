@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/BrandLogo";
+import { SiteFooter } from "@/components/SiteFooter";
+import { Quiz } from "../diagnostico/Quiz";
 
 export const metadata: Metadata = {
   title: `Por que a lei exige um canal de denúncias — ${BRAND.name}`,
@@ -240,6 +242,21 @@ export default function BaseLegalPage() {
         </div>
       </section>
 
+      {/* TESTE DE OBRIGATORIEDADE — o mesmo quiz do /diagnostico */}
+      <section className="lp-section" id="teste">
+        <div className="lp-section-head">
+          <span className="eyebrow">Teste em 1 minuto</span>
+          <h2>E a sua empresa — é obrigada?</h2>
+          <p>
+            Responda 3 perguntas e receba a resposta na hora, com base nas
+            normas acima. Nada é enviado: a análise acontece no seu navegador.
+          </p>
+        </div>
+        <div style={{ maxWidth: 760, margin: "0 auto" }}>
+          <Quiz />
+        </div>
+      </section>
+
       {/* EXIGÊNCIA -> ENTREGA */}
       <section className="lp-section">
         <div className="lp-section-head">
@@ -287,13 +304,7 @@ export default function BaseLegalPage() {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <div className="site-footer-legal">
-          {BRAND.name} · {BRAND.domain}. Este guia é informativo e não
-          substitui aconselhamento jurídico. Fontes: Lei 14.457/2022, NR-01
-          (texto atualizado, MTE), Lei 12.846/2013 e Lei 14.133/2021.
-        </div>
-      </footer>
+      <SiteFooter note="Este guia é informativo e não substitui aconselhamento jurídico. Fontes: Lei 14.457/2022, NR-01 (texto atualizado, MTE), Lei 12.846/2013 e Lei 14.133/2021." />
     </div>
   );
 }

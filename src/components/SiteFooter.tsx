@@ -1,0 +1,43 @@
+import Link from "next/link";
+import { BRAND } from "@/lib/brand";
+import { BrandMark } from "./BrandLogo";
+
+// Rodapé único do site (landing e páginas institucionais). `note` acrescenta
+// uma linha específica da página à faixa legal (ex.: aviso de guia informativo).
+export function SiteFooter({ note }: { note?: string }) {
+  return (
+    <footer className="site-footer">
+      <div className="site-footer-inner">
+        <div>
+          <span className="brand-mark">
+            <BrandMark />
+          </span>
+          <p>
+            {BRAND.descriptor} Preço transparente, anonimato verificável e chat
+            integrado para a empresa responder cada denúncia.
+          </p>
+        </div>
+        <div>
+          <p style={{ marginTop: 0 }}>
+            Demonstração guiada: <Link href="/demo">/demo</Link>
+            <br />
+            Área do responsável: <Link href="/admin/login">/admin/login</Link>
+            <br />
+            Contato:{" "}
+            <a href={`mailto:${BRAND.contactEmail}`}>{BRAND.contactEmail}</a>
+            <br />
+            <Link href="/diagnostico">Minha empresa precisa de canal?</Link>
+            <br />
+            <Link href="/base-legal">Base legal do canal de denúncias</Link>
+            <br />
+            <Link href="/privacidade">Política de privacidade</Link>
+          </p>
+        </div>
+      </div>
+      <div className="site-footer-legal">
+        {BRAND.name} · {BRAND.domain}. Em conformidade com a Lei 14.457/2022, a
+        NR-1 e a Lei 12.846/2013.{note ? ` ${note}` : ""}
+      </div>
+    </footer>
+  );
+}

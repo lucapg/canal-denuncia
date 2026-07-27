@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/BrandLogo";
+import { SiteFooter } from "@/components/SiteFooter";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { SignupForm } from "./SignupForm";
 
@@ -54,6 +55,7 @@ export default function ComecarPage() {
           <Link href="/admin/login">Entrar no painel</Link>.
         </p>
       </main>
+      <SiteFooter />
     </div>
   );
 }

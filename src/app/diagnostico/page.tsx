@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/BrandLogo";
+import { SiteFooter } from "@/components/SiteFooter";
 import { Quiz } from "./Quiz";
 
 export const metadata: Metadata = {
@@ -55,12 +56,7 @@ export default function DiagnosticoPage() {
         </p>
       </main>
 
-      <footer className="site-footer">
-        <div className="site-footer-legal">
-          {BRAND.name} · {BRAND.domain}. Diagnóstico informativo — não
-          substitui aconselhamento jurídico.
-        </div>
-      </footer>
+      <SiteFooter note="Diagnóstico informativo — não substitui aconselhamento jurídico." />
     </div>
   );
 }

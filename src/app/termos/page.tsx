@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/BrandLogo";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: `Termo de Adesão — ${BRAND.name}`,
@@ -144,6 +145,7 @@ export default function TermosPage() {
           <Link href="/comecar">começar grátis</Link>.
         </p>
       </main>
+      <SiteFooter />
     </div>
   );
 }

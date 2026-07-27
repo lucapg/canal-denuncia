@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/BrandLogo";
+import { SiteFooter } from "@/components/SiteFooter";
 import { DemoJourney } from "./DemoJourney";
 
 const CONTACT = `mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(
@@ -56,29 +57,7 @@ export default function DemoPage() {
       </main>
 
       {/* RODAPÉ */}
-      <footer className="site-footer">
-        <div className="site-footer-inner">
-          <div>
-            <span className="brand-mark">
-              <BrandMark />
-            </span>
-            <p>{BRAND.descriptor} Anonimato verificável, protocolo em toda denúncia e trilha de auditoria pronta para a fiscalização.</p>
-          </div>
-          <div>
-            <p style={{ marginTop: 0 }}>
-              Área do responsável: <Link href="/admin/login">/admin/login</Link>
-              <br />
-              Contato: <a href={CONTACT}>{BRAND.contactEmail}</a>
-              <br />
-              <Link href="/">← Voltar para a página inicial</Link>
-            </p>
-          </div>
-        </div>
-        <div className="site-footer-legal">
-          {BRAND.name} · {BRAND.domain}. Demonstração simulada — dados fictícios,
-          nenhum caso real.
-        </div>
-      </footer>
+      <SiteFooter note="Demonstração simulada — dados fictícios, nenhum caso real." />
     </div>
   );
 }

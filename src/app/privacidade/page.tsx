@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/BrandLogo";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: `Política de Privacidade — ${BRAND.name}`,
@@ -234,6 +235,7 @@ export default function PrivacidadePage() {
           verificável.
         </p>
       </main>
+      <SiteFooter />
     </div>
   );
 }
