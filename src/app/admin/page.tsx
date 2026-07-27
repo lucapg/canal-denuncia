@@ -12,6 +12,7 @@ import { statusBadgeClass } from "@/lib/brand";
 import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
 import { isBlockedForAdmin } from "@/lib/screening";
 import { AdminTopbar } from "./AdminTopbar";
+import { Dashboard } from "./Dashboard";
 
 export default async function AdminHome(
   props: {
@@ -72,11 +73,48 @@ export default async function AdminHome(
     (r) => !isBlockedForAdmin(r.screeningBlockedIds, admin.id),
   );
 
+  // Dados do dashboard: TODOS os casos visíveis da empresa (ignora os filtros
+  // da lista, respeita a triagem). A 1ª mensagem ADMIN dá o tempo de resposta.
+  const dashAll = await prisma.report.findMany({
+    where: { companyId: admin.companyId },
+    select: {
+      createdAt: true,
+      category: true,
+      status: true,
+      screeningBlockedIds: true,
+      messages: {
+        where: { sender: "ADMIN" },
+        orderBy: { createdAt: "asc" },
+        take: 1,
+        select: { createdAt: true },
+      },
+    },
+  });
+  const dashVisible = dashAll.filter(
+    (r) => !isBlockedForAdmin(r.screeningBlockedIds, admin.id),
+  );
+  const firstResponses = dashVisible
+    .filter((r) => r.messages.length > 0)
+    .map((r) => r.messages[0].createdAt.getTime() - r.createdAt.getTime())
+    .filter((ms) => ms >= 0);
+  const avgFirstResponseMs =
+    firstResponses.length > 0
+      ? firstResponses.reduce((a, b) => a + b, 0) / firstResponses.length
+      : null;
+  const dashReports = dashVisible.map((r) => ({
+    createdAt: r.createdAt,
+    category: r.category,
+    status: r.status,
+    hasAdminReply: r.messages.length > 0,
+  }));
+
   return (
     <>
       <AdminTopbar adminName={admin.name} role={admin.role} />
       <main className="container-wide">
         <h1>Denúncias</h1>
+
+        <Dashboard reports={dashReports} avgFirstResponseMs={avgFirstResponseMs} />
 
         <form className="card inline-actions" method="get">
           <div>

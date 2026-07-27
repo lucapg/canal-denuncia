@@ -26,6 +26,8 @@ export function SiteFooter({ note }: { note?: string }) {
             Contato:{" "}
             <a href={`mailto:${BRAND.contactEmail}`}>{BRAND.contactEmail}</a>
             <br />
+            <Link href="/blog">Blog</Link>
+            <br />
             <Link href="/diagnostico">Minha empresa precisa de canal?</Link>
             <br />
             <Link href="/base-legal">Base legal do canal de denúncias</Link>

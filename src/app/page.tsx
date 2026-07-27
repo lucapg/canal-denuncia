@@ -210,6 +210,7 @@ export default function Home() {
               <a href="#conformidade">Conformidade</a>
               <a href="#precos">Preços</a>
               <a href="#faq">Dúvidas</a>
+              <Link href="/blog">Blog</Link>
             </span>
             <Link className="btn" href={DEMO}>
               Ver demonstração

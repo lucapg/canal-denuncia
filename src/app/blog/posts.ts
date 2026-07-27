@@ -1,0 +1,163 @@
+// Posts do blog como dados estáticos (sem CMS): SEO com custo zero de
+// infraestrutura. Para publicar um artigo novo, acrescente um objeto aqui —
+// a listagem e a página do artigo são geradas a partir desta lista.
+
+export type PostBlock =
+  | { type: "p"; text: string }
+  | { type: "h2"; text: string }
+  | { type: "ul"; items: string[] };
+
+export type Post = {
+  slug: string;
+  title: string;
+  description: string;
+  date: string; // ISO (YYYY-MM-DD)
+  tags: string[];
+  blocks: PostBlock[];
+};
+
+export const POSTS: Post[] = [
+  {
+    slug: "canal-de-denuncias-obrigatorio-lei-14457-nr1",
+    title:
+      "Canal de denúncias é obrigatório? O que dizem a Lei 14.457/2022 e a NR-1",
+    description:
+      "Quem é obrigado, desde quando e o que a fiscalização pode cobrar — sem juridiquês e com os artigos para conferir na fonte.",
+    date: "2026-07-27",
+    tags: ["Lei 14.457", "NR-1", "Conformidade"],
+    blocks: [
+      {
+        type: "p",
+        text: "A resposta curta: se a sua empresa tem CIPA — em regra, a partir de 20 empregados, conforme o grau de risco (NR-5) —, sim, o canal é obrigatório. A Lei 14.457/2022 (art. 23) exige canal de denúncias e procedimentos de recebimento e acompanhamento para prevenir e combater o assédio sexual e outras formas de violência, com anonimato garantido a quem denuncia.",
+      },
+      {
+        type: "p",
+        text: "O prazo de adequação venceu em março de 2023. Ou seja: não se trata de uma exigência futura — é obrigação corrente, e a ausência do canal é um passivo que já existe hoje.",
+      },
+      { type: "h2", text: "O que a NR-1 acrescenta" },
+      {
+        type: "p",
+        text: "O item 1.4.1.1 da NR-1 (incluído pela Portaria MTP 4.219/2022) detalha o que a empresa precisa adotar: regras de conduta amplamente divulgadas, procedimentos para recebimento, acompanhamento e apuração de denúncias — com anonimato — e ações de capacitação a cada 12 meses, em todos os níveis.",
+      },
+      {
+        type: "p",
+        text: "E desde 26/05/2026 a fiscalização cobre também os riscos psicossociais (item 1.5.3.1.4): o auditor-fiscal pode pedir evidência de como a empresa recebe e trata relatos. Um canal com trilha de auditoria e relatório exportável é a forma mais direta de apresentar essa evidência.",
+      },
+      { type: "h2", text: "Um detalhe que costuma confundir" },
+      {
+        type: "p",
+        text: "A dispensa do PGR para MEI e pequenas empresas de baixo risco (NR-1, seção 1.8) não dispensa os procedimentos de denúncia do item 1.4.1.1 — eles valem para qualquer porte com CIPA. Confirme a sua situação com o contador ou o SESMT.",
+      },
+      {
+        type: "p",
+        text: "Quer uma resposta específica para a sua empresa? Nosso diagnóstico de 1 minuto responde com base na lei — inclusive quando a resposta é que você não precisa de canal: farolseguro.com.br/diagnostico.",
+      },
+    ],
+  },
+  {
+    slug: "riscos-psicossociais-nr1-fiscalizacao-2026",
+    title: "Riscos psicossociais na NR-1: o que mudou com a fiscalização de 2026",
+    description:
+      "Desde 26 de maio de 2026 o auditor-fiscal pode cobrar a gestão dos fatores psicossociais. Entenda o que isso significa na prática.",
+    date: "2026-07-27",
+    tags: ["NR-1", "Riscos psicossociais", "SST"],
+    blocks: [
+      {
+        type: "p",
+        text: "A atualização da NR-1 incluiu os fatores de risco psicossociais relacionados ao trabalho no gerenciamento de riscos ocupacionais (GRO). A Portaria MTE 765/2025 marcou o início da fiscalização desse item: 26 de maio de 2026. Desde então, assédio, sobrecarga, conflitos e clima organizacional deixaram de ser um tema apenas de RH — viraram item de auditoria.",
+      },
+      { type: "h2", text: "O que o auditor pode pedir" },
+      {
+        type: "ul",
+        items: [
+          "Evidência de que a empresa identifica e gerencia fatores psicossociais no PGR/GRO;",
+          "Procedimentos de recebimento e acompanhamento de denúncias, com anonimato (item 1.4.1.1);",
+          "Registro do tratamento dado a cada relato — quem fez o quê, e quando.",
+        ],
+      },
+      {
+        type: "p",
+        text: "É aqui que a maioria das PMEs está descoberta: mesmo quando existe um canal informal (e-mail do RH, urna), não há como demonstrar anonimato nem registro do tratamento. Sem trilha, não há evidência; sem evidência, a diligência da empresa vira palavra contra palavra.",
+      },
+      { type: "h2", text: "O caminho mínimo para a conformidade" },
+      {
+        type: "p",
+        text: "Um canal com anonimato verificável, protocolo para cada relato, chat para acompanhamento e trilha de auditoria exportável cobre o núcleo do que a fiscalização espera — e vira insumo direto do PGR. A capacitação anual da equipe (também exigida pelo 1.4.1.1) segue sendo papel da empresa; o canal fornece a evidência do tratamento.",
+      },
+      {
+        type: "p",
+        text: "O FarolSeguro entrega exatamente esse núcleo, por R$ 59/mês, com o primeiro mês grátis: farolseguro.com.br.",
+      },
+    ],
+  },
+  {
+    slug: "anonimato-real-canal-de-denuncias",
+    title: "Anonimato de verdade em canal de denúncias: como verificar",
+    description:
+      "Quase metade das pessoas não denuncia por medo. 'Garantimos o anonimato' não basta — veja o que checar antes de confiar.",
+    date: "2026-07-27",
+    tags: ["Anonimato", "Privacidade", "LGPD"],
+    blocks: [
+      {
+        type: "p",
+        text: "Pesquisas do próprio setor apontam que quase metade das pessoas não denuncia por medo de retaliação — e a maioria prefere não se identificar. O anonimato é a condição para o canal funcionar. O problema: quase todo canal 'garante' anonimato em contrato, mas pouquíssimos permitem verificar essa garantia.",
+      },
+      { type: "h2", text: "O que perguntar a qualquer fornecedor (inclusive a nós)" },
+      {
+        type: "ul",
+        items: [
+          "O canal registra endereço IP, dispositivo ou localização de quem relata?",
+          "Há cookies de rastreamento ou analytics de terceiros na página do relato?",
+          "O relato é criptografado em repouso? Quem consegue lê-lo?",
+          "O acompanhamento exige cadastro, e-mail ou telefone do denunciante?",
+          "O conteúdo do relato passa por alguma IA externa?",
+        ],
+      },
+      {
+        type: "p",
+        text: "No FarolSeguro, as respostas estão publicadas na política de privacidade e na própria tela do relato: não registramos IP, navegador nem localização; não há rastreadores; o relato é criptografado (AES-256-GCM); o acompanhamento usa apenas protocolo e senha; e nenhum conteúdo de relato passa por IA externa — por decisão de arquitetura, não de marketing.",
+      },
+      {
+        type: "p",
+        text: "Anonimato que dá para auditar gera confiança de quem denuncia — e denúncia que chega cedo é a que evita o processo trabalhista, a fraude prolongada e a saída silenciosa de bons profissionais.",
+      },
+    ],
+  },
+  {
+    slug: "conflito-de-interesse-investigado-nao-ve-o-caso",
+    title:
+      "Conflito de interesse: por que o investigado não pode ver a própria denúncia",
+    description:
+      "Se o denunciado participa do comitê que apura, o canal falhou. Como a triagem automática resolve isso antes de o caso chegar à equipe.",
+    date: "2026-07-27",
+    tags: ["Conflito de interesse", "Comitê de ética", "Boas práticas"],
+    blocks: [
+      {
+        type: "p",
+        text: "Imagine: um colaborador denuncia o gestor de RH por assédio — e quem recebe a denúncia no painel é exatamente o gestor de RH. O caso morre ali, e junto com ele a confiança de toda a equipe no canal. Esse é o risco de conflito de interesse, e a maioria dos canais trata dele com permissões configuradas à mão, quando trata.",
+      },
+      { type: "h2", text: "Como funciona a triagem automática" },
+      {
+        type: "p",
+        text: "No FarolSeguro, cada avaliador é cadastrado com nome e setor. Quando uma denúncia chega, antes de aparecer para qualquer pessoa, o sistema verifica se o relato cita o nome ou o setor de algum avaliador. Quem é citado simplesmente não vê o caso — nem na lista, nem no relatório de conformidade. A triagem fica registrada na trilha de auditoria, sem expor os impedidos.",
+      },
+      {
+        type: "p",
+        text: "E se todos os avaliadores forem citados? O caso fica protegido em stand-by, e o painel orienta a empresa a cadastrar um avaliador de outro setor — só então o conteúdo é liberado, e apenas para quem não tem conflito.",
+      },
+      { type: "h2", text: "Por que sem IA externa" },
+      {
+        type: "p",
+        text: "A verificação é feita por correspondência local de nomes e setores, com critério conservador: na dúvida, bloqueia. Não enviamos o conteúdo de relatos a serviços de IA externos — o ganho de detecção não compensaria abrir mão da promessa de privacidade que sustenta o canal.",
+      },
+      {
+        type: "p",
+        text: "Governança que protege o denunciante e a própria empresa — automática, auditável e incluída no preço único de R$ 59/mês.",
+      },
+    ],
+  },
+];
+
+export function getPost(slug: string): Post | undefined {
+  return POSTS.find((p) => p.slug === slug);
+}
