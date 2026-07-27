@@ -528,6 +528,112 @@ button:disabled {
   padding-top: 8px;
 }
 
+/* =========================================================================
+   Página /base-legal — guia ilustrado da obrigação legal
+   ========================================================================= */
+.bl-callout {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--beacon);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 26px 28px;
+}
+.bl-callout-ico {
+  font-size: 2rem;
+  line-height: 1;
+  background: var(--beacon-tint, #fdf1dc);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  flex: 0 0 auto;
+}
+.bl-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.bl-timeline li {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 20px 16px;
+  border-top: 4px solid var(--line);
+}
+.bl-timeline li.bl-timeline-highlight {
+  border-top-color: var(--beacon);
+  box-shadow: var(--shadow-md);
+}
+.bl-timeline-date {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-600);
+  margin-bottom: 8px;
+}
+.bl-timeline h3 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+}
+.bl-timeline p {
+  font-size: 0.92rem;
+  margin: 0;
+  color: var(--ink-600);
+}
+.bl-check {
+  display: grid;
+  gap: 12px;
+}
+.bl-check-row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.bl-check-req,
+.bl-check-res {
+  padding: 16px 18px;
+}
+.bl-check-req {
+  background: #f4f6f8;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+.bl-check-req span,
+.bl-check-res span {
+  font-weight: 700;
+  margin-right: 8px;
+}
+.bl-check-req span {
+  color: var(--ink-600);
+}
+.bl-check-res span {
+  color: #1f7a4d;
+}
+@media (max-width: 960px) {
+  .bl-timeline {
+    grid-template-columns: 1fr;
+  }
+  .bl-check-row {
+    grid-template-columns: 1fr;
+  }
+  .bl-callout {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
 /* Bloco opcional recolhido do formulário de denúncia */
 .optional-details {
   margin-top: 16px;

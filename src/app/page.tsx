@@ -372,6 +372,11 @@ export default function Home() {
             </article>
           ))}
         </div>
+        <p style={{ textAlign: "center", marginTop: 22 }}>
+          <Link className="btn btn-secondary" href="/base-legal">
+            Entenda a base legal completa →
+          </Link>
+        </p>
       </section>
 
       {/* BENEFÍCIOS — resultado de negócio, além da conformidade */}
@@ -541,6 +546,8 @@ export default function Home() {
               Área do responsável: <Link href="/admin/login">/admin/login</Link>
               <br />
               Contato: <a href={CONTACT}>{BRAND.contactEmail}</a>
+              <br />
+              <Link href="/base-legal">Base legal do canal de denúncias</Link>
               <br />
               <Link href="/privacidade">Política de privacidade</Link>
             </p>
