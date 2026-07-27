@@ -3,7 +3,12 @@
 // pequena precisa disso por lei. O plano vale por CNPJ: matriz e cada filial
 // contratam o seu próprio canal (não existe multi-unidades).
 
+// Preço ÚNICO desde 26/07/2026: R$ 59/mês por CNPJ, qualquer porte (anual =
+// 10 mensalidades por 12 meses de uso). Os planos antigos (ESSENCIAL/
+// CRESCIMENTO/SOB_MEDIDA) permanecem como rótulos legados das empresas já
+// gravadas no banco — todas passam a valer o preço único.
 export const PLANS = {
+  UNICO: "UNICO",
   ESSENCIAL: "ESSENCIAL",
   CRESCIMENTO: "CRESCIMENTO",
   SOB_MEDIDA: "SOB_MEDIDA",
@@ -11,22 +16,27 @@ export const PLANS = {
 
 export type Plan = (typeof PLANS)[keyof typeof PLANS];
 
+// Preço único (R$/mês). Fonte única para a home, termo e métricas (MRR).
+export const MONTHLY_PRICE = 59;
+export const ANNUAL_MONTHS_CHARGED = 10; // anual: paga 10, usa 12
+
 const PLAN_LABELS: Record<string, string> = {
-  ESSENCIAL: "Essencial",
-  CRESCIMENTO: "Crescimento",
-  SOB_MEDIDA: "Sob medida",
+  UNICO: "Único",
+  ESSENCIAL: "Essencial (legado)",
+  CRESCIMENTO: "Crescimento (legado)",
+  SOB_MEDIDA: "Sob medida (legado)",
 };
 
 export function planLabel(plan: string): string {
   return PLAN_LABELS[plan] ?? plan;
 }
 
-// Preço mensal por plano (R$). Fonte única para métricas internas (MRR);
-// os cards da home têm os mesmos valores em src/app/page.tsx (PLANOS).
+// Todos os planos (inclusive legados) valem o preço único.
 export const PLAN_PRICES: Record<string, number> = {
-  ESSENCIAL: 59,
-  CRESCIMENTO: 129,
-  SOB_MEDIDA: 299,
+  UNICO: MONTHLY_PRICE,
+  ESSENCIAL: MONTHLY_PRICE,
+  CRESCIMENTO: MONTHLY_PRICE,
+  SOB_MEDIDA: MONTHLY_PRICE,
 };
 
 // Sinal de auditoria: porte oficial da Receita incompatível com o headcount
@@ -43,10 +53,8 @@ export function porteConflitaComHeadcount(
   return false;
 }
 
-// Deriva o plano pelo número de colaboradores (mesma faixa dos cards da home):
-// até 50 -> Essencial, até 200 -> Crescimento, acima -> Sob medida.
-export function planFromHeadcount(n: number): Plan {
-  if (n <= 50) return PLANS.ESSENCIAL;
-  if (n <= 200) return PLANS.CRESCIMENTO;
-  return PLANS.SOB_MEDIDA;
+// Com o preço único, todo cadastro entra no mesmo plano. O headcount continua
+// sendo coletado: alimenta a auditoria de porte acima e métricas.
+export function planFromHeadcount(_n: number): Plan {
+  return PLANS.UNICO;
 }

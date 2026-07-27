@@ -992,6 +992,51 @@ tbody tr:hover {
 .lp-grid-2 {
   grid-template-columns: repeat(2, 1fr);
 }
+/* Duas ofertas (preço único): grade 2 colunas centrada. O seletor composto
+   vence o .lp-prices base e o .lp-prices-wrap .lp-prices. */
+.lp-prices-wrap .lp-prices.lp-prices-2 {
+  grid-template-columns: repeat(2, 1fr);
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* Fotos da landing (credibilidade) */
+.lp-photo {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  display: block;
+}
+.lp-photo-band {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 44px;
+  align-items: center;
+}
+.lp-photo-band h2 {
+  margin-top: 10px;
+}
+.lp-cta-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 44px;
+  align-items: center;
+}
+@media (max-width: 960px) {
+  .lp-photo-band,
+  .lp-cta-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .lp-cta-grid .lp-photo {
+    order: -1;
+  }
+  .lp-prices-wrap .lp-prices.lp-prices-2 {
+    grid-template-columns: 1fr;
+  }
+}
 .feat {
   background: #fff;
   border: 1px solid var(--line);

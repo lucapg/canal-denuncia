@@ -1,139 +1,92 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
+import { MONTHLY_PRICE, ANNUAL_MONTHS_CHARGED } from "@/lib/plans";
 
-type Plan = {
-  name: string;
-  for: string;
-  price: string | null;
-  // Preço "a partir de" (plano negociado por volume): mantém o número na
-  // página — promessa da marca — mesmo quando o valor final é conversado.
-  from?: boolean;
-  features: string[];
-  cta: { label: string; href: string; variant: string };
-  featured: boolean;
-};
+// Preço único, duas ofertas: Mensal e Anual (2 meses grátis, com o
+// equivalente mensal à vista). Tudo incluído nas duas — não existe plano
+// maior nem menor. Server component: sem estado, sem toggle.
 
-type Billing = "mensal" | "anual";
+const FEATURES = [
+  "Canal público com a sua marca",
+  "Todas as categorias, inclusive assédio e riscos psicossociais",
+  "Anônimo ou identificado, com protocolo, senha e chat",
+  "Painel com status, prioridades, notas e trilha de auditoria",
+  "Relatório de conformidade exportável",
+  "Comitê com vários usuários e papéis",
+];
 
-// Preço anual = 10x a mensalidade (2 meses grátis).
-const ANNUAL_MULTIPLIER = 10;
-
-function toNumber(price: string): number {
-  return Number(price);
+function brl(value: number): string {
+  return value.toLocaleString("pt-BR", {
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
 }
 
-function formatBRL(value: number): string {
-  return value.toLocaleString("pt-BR");
-}
-
-export function PricingSection({ plans }: { plans: Plan[] }) {
-  const [billing, setBilling] = useState<Billing>("mensal");
-  const anual = billing === "anual";
+export function PricingSection({
+  comecarHref,
+  contactHref,
+}: {
+  comecarHref: string;
+  contactHref: string;
+}) {
+  const annual = MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED;
+  const equivalent = annual / 12;
 
   return (
     <div className="lp-prices-wrap">
-      <div
-        className="billing-toggle"
-        role="group"
-        aria-label="Escolha o ciclo de cobrança"
-      >
-        <button
-          type="button"
-          className="billing-opt"
-          aria-pressed={!anual}
-          onClick={() => setBilling("mensal")}
-        >
-          Mensal
-        </button>
-        <button
-          type="button"
-          className="billing-opt"
-          aria-pressed={anual}
-          onClick={() => setBilling("anual")}
-        >
-          Anual
-          <span className="billing-save">2 meses grátis</span>
-        </button>
-      </div>
-
       <p className="lp-trial-note">
-        Todo plano começa com o <strong>1º mês grátis</strong> — sem cartão de
-        crédito, sem compromisso.
+        Preço único para qualquer empresa, por CNPJ. Toda assinatura começa com
+        o <strong>1º mês grátis</strong> — sem cartão de crédito, sem
+        compromisso.
       </p>
 
-      <div className="lp-prices">
-        {plans.map((plan) => {
-          const monthly = plan.price ? toNumber(plan.price) : null;
-          const annual = monthly !== null ? monthly * ANNUAL_MULTIPLIER : null;
-          const monthlyEquivalent =
-            annual !== null ? Math.round(annual / 12) : null;
+      <div className="lp-prices lp-prices-2">
+        <div className="plan">
+          <h3>Mensal</h3>
+          <p className="plan-for">Flexibilidade total</p>
+          <div className="plan-price">
+            <span className="cur">R$ </span>
+            {brl(MONTHLY_PRICE)}
+            <small>/mês</small>
+          </div>
+          <p className="plan-cycle">1º mês grátis, sem cartão · cancele quando quiser</p>
+          <ul>
+            {FEATURES.map((feat) => (
+              <li key={feat}>{feat}</li>
+            ))}
+          </ul>
+          <Link className="btn btn-secondary" href={comecarHref}>
+            Começar grátis
+          </Link>
+        </div>
 
-          return (
-            <div
-              className={`plan${plan.featured ? " plan-featured" : ""}`}
-              key={plan.name}
-            >
-              {plan.featured && <span className="plan-flag">Mais escolhido</span>}
-              <h3>{plan.name}</h3>
-              <p className="plan-for">{plan.for}</p>
-
-              {monthly !== null ? (
-                anual ? (
-                  <>
-                    <div className="plan-price">
-                      {plan.from && <span className="cur">a partir de </span>}
-                      <span className="cur">R$ </span>
-                      {formatBRL(annual!)}
-                      <small>/ano</small>
-                    </div>
-                    <p className="plan-cycle">
-                      equivale a R$ {formatBRL(monthlyEquivalent!)}/mês · 2 meses
-                      grátis
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <div className="plan-price">
-                      {plan.from && <span className="cur">a partir de </span>}
-                      <span className="cur">R$ </span>
-                      {formatBRL(monthly)}
-                      <small>/mês</small>
-                    </div>
-                    <p className="plan-cycle">
-                      {plan.from
-                        ? "valor final conforme o volume de colaboradores"
-                        : "1º mês grátis, sem cartão · cancele quando quiser"}
-                    </p>
-                  </>
-                )
-              ) : (
-                <>
-                  <div className="plan-price">Sob consulta</div>
-                  <p className="plan-cycle">condições por volume</p>
-                </>
-              )}
-
-              <ul>
-                {plan.features.map((feat) => (
-                  <li key={feat}>{feat}</li>
-                ))}
-              </ul>
-
-              {plan.cta.href.startsWith("mailto:") ? (
-                <a className={`btn ${plan.cta.variant}`} href={plan.cta.href}>
-                  {plan.cta.label}
-                </a>
-              ) : (
-                <Link className={`btn ${plan.cta.variant}`} href={plan.cta.href}>
-                  {plan.cta.label}
-                </Link>
-              )}
-            </div>
-          );
-        })}
+        <div className="plan plan-featured">
+          <span className="plan-flag">2 meses grátis</span>
+          <h3>Anual</h3>
+          <p className="plan-for">Melhor valor</p>
+          <div className="plan-price">
+            <span className="cur">R$ </span>
+            {brl(annual)}
+            <small>/ano</small>
+          </div>
+          <p className="plan-cycle">
+            equivale a R$ {brl(equivalent)}/mês · você paga{" "}
+            {ANNUAL_MONTHS_CHARGED} meses e usa 12
+          </p>
+          <ul>
+            {FEATURES.map((feat) => (
+              <li key={feat}>{feat}</li>
+            ))}
+          </ul>
+          <Link className="btn btn-beacon" href={comecarHref}>
+            Começar grátis
+          </Link>
+        </div>
       </div>
+
+      <p className="muted" style={{ textAlign: "center", marginTop: 18 }}>
+        Precisa de onboarding acompanhado ou condições especiais?{" "}
+        <a href={contactHref}>Fale com a gente</a>.
+      </p>
     </div>
   );
 }

@@ -61,12 +61,14 @@ export default function TermosPage() {
             acesso ao canal e ao painel poderá ser suspenso.
           </p>
 
-          <h2>3. Planos e valores</h2>
+          <h2>3. Preço e ofertas</h2>
           <p>
-            Os planos e valores são os publicados em {BRAND.domain}. O plano é
-            definido pelo número de colaboradores da CONTRATANTE. Todos os planos
-            incluem o compliance completo (todas as categorias, inclusive assédio
-            e riscos psicossociais); os planos maiores agregam escala e serviço.
+            O serviço tem preço único, publicado em {BRAND.domain}, válido para
+            qualquer porte de empresa e cobrado por CNPJ. Há duas ofertas:
+            mensal e anual — na anual, cobram-se 10 (dez) mensalidades por 12
+            (doze) meses de uso. Todos os recursos estão incluídos (todas as
+            categorias, inclusive assédio e riscos psicossociais), sem cobrança
+            adicional por usuário ou por denúncia.
           </p>
 
           <h2>4. Contratação e formas de pagamento</h2>

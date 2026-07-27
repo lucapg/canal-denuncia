@@ -57,7 +57,7 @@ f) guardar as apurações concluídas em arquivo seguro pelo prazo legal aplicá
 
 ## 5. Preço, faturamento e pagamento
 
-5.1. **Plano contratado:** Crescimento — até 200 colaboradores — no valor de **R$ 129,00 (cento e vinte e nove reais) por mês**. *(Valores de exemplo — substituir pelo plano efetivamente contratado. Faixas vigentes: **Essencial**, até 50 colaboradores, R$ 59,00/mês; **Crescimento**, até 200 colaboradores, R$ 129,00/mês; **Sob medida**, acima de 200 colaboradores, a partir de R$ 299,00/mês. No plano anual, cobram-se 10 mensalidades por 12 meses de uso. O plano vale por CNPJ: matriz e cada filial contratam o seu próprio canal.)*
+5.1. **Preço:** o serviço tem **preço único**, independente do porte da CONTRATANTE: **R$ 59,00 (cinquenta e nove reais) por mês**, na oferta mensal, ou **R$ 590,00 (quinhentos e noventa reais) por ano** na oferta anual — em que se cobram 10 (dez) mensalidades por 12 (doze) meses de uso. O preço vale por CNPJ: matriz e cada filial contratam o seu próprio canal. *(Marcar a oferta contratada: mensal ☐ / anual ☐.)*
 
 5.2. **Faturamento:** a CONTRATADA emitirá, no dia **1º (primeiro)** de cada ciclo *(exemplo)*, a **NFS-e** e o respectivo **boleto bancário** (admitido também Pix), com **vencimento em 15 (quinze) dias** *(exemplo)* contados da emissão, enviados ao e-mail do setor financeiro indicado pela CONTRATANTE.
 
@@ -65,7 +65,7 @@ f) guardar as apurações concluídas em arquivo seguro pelo prazo legal aplicá
 
 5.4. **Reajuste:** os valores serão reajustados anualmente pela variação do **IPCA/IBGE** (ou índice que o substitua), a partir do 13º mês de vigência. A CONTRATADA **comunicará o reajuste à CONTRATANTE com antecedência mínima de 30 (trinta) dias** de sua aplicação.
 
-5.5. **Revisão de faixa (upgrade):** caso o número de colaboradores da CONTRATANTE ultrapasse o limite do Plano contratado, o serviço será enquadrado na **faixa imediatamente superior a partir do ciclo de faturamento seguinte**, com o valor correspondente, mediante comunicação prévia à CONTRATANTE. A eventual redução de faixa observará o mesmo critério, a pedido da CONTRATANTE.
+5.5. **Sem faixas por porte:** o preço único independe do número de colaboradores da CONTRATANTE; alterações de quadro não geram revisão de valor. Eventuais serviços adicionais (ex.: onboarding acompanhado) serão objeto de proposta à parte.
 
 5.6. **Inadimplência:** o atraso no pagamento sujeitará a CONTRATANTE a **multa de 2% (dois por cento)** sobre o valor devido, **juros de mora de 1% (um por cento) ao mês** e correção monetária. Persistindo o atraso por mais de **10 (dez) dias após o vencimento** *(exemplo)*, a CONTRATADA poderá **suspender o acesso ao Canal e ao Painel** até a regularização, sem prejuízo da cobrança e de eventual rescisão.
 

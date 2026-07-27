@@ -133,48 +133,6 @@ const LEIS = [
   },
 ];
 
-const PLANOS = [
-  {
-    name: "Essencial",
-    for: "Até 50 colaboradores",
-    price: "59",
-    features: [
-      "Canal público com a sua marca",
-      "Todas as categorias, inclusive assédio e riscos psicossociais",
-      "Anônimo ou identificado, com protocolo, senha e chat",
-      "Painel com status, notas e trilha de auditoria",
-      "Relatório de conformidade exportável",
-      "Vários responsáveis no comitê",
-    ],
-    cta: { label: "Começar grátis", href: COMECAR, variant: "btn-secondary" },
-    featured: false,
-  },
-  {
-    name: "Crescimento",
-    for: "Até 200 colaboradores",
-    price: "129",
-    features: [
-      "Todo o produto do Essencial",
-      "Para equipes de até 200 colaboradores",
-    ],
-    cta: { label: "Começar grátis", href: COMECAR, variant: "btn-beacon" },
-    featured: true,
-  },
-  {
-    name: "Sob medida",
-    for: "Mais de 200 colaboradores",
-    price: "299",
-    from: true,
-    features: [
-      "Todo o produto do Crescimento",
-      "Acima de 200 colaboradores",
-      "Onboarding acompanhado",
-      "Condições por volume",
-    ],
-    cta: { label: "Falar com a gente", href: CONTACT, variant: "btn-secondary" },
-    featured: false,
-  },
-];
 
 const FAQ = [
   {
@@ -187,7 +145,7 @@ const FAQ = [
   },
   {
     q: "Temos matriz e filiais. Como funciona?",
-    a: "Cada CNPJ — matriz ou filial — contrata o seu próprio canal, com plano dimensionado pelos colaboradores daquele estabelecimento. É como as obrigações legais funcionam (por estabelecimento) e mantém o relatório de conformidade de cada unidade separado. No cadastro, o canal já nasce vinculado ao CNPJ informado, com a razão social conferida na Receita Federal.",
+    a: "Cada CNPJ — matriz ou filial — contrata o seu próprio canal, pelo mesmo preço único. É como as obrigações legais funcionam (por estabelecimento) e mantém o relatório de conformidade de cada unidade separado. No cadastro, o canal já nasce vinculado ao CNPJ informado, com a razão social conferida na Receita Federal.",
   },
   {
     q: "Quanto tempo leva para colocar no ar?",
@@ -199,7 +157,7 @@ const FAQ = [
   },
   {
     q: "Os valores são finais?",
-    a: "Sim. O preço da página é o preço da assinatura: R$ 59/mês até 50 colaboradores, R$ 129/mês até 200, e a partir de R$ 299/mês acima disso — sempre por CNPJ. No plano anual, você paga 10 meses e usa 12. E todo plano começa com o primeiro mês grátis, sem pedir cartão — você testa com o canal de verdade no ar antes de pagar qualquer coisa.",
+    a: "Sim. O preço da página é o preço da assinatura: R$ 59/mês para qualquer empresa, por CNPJ — não importa o porte. Na oferta anual, você paga 10 meses (R$ 590) e usa 12: equivale a R$ 49,17/mês. E toda assinatura começa com o primeiro mês grátis, sem pedir cartão — você testa com o canal de verdade no ar antes de pagar qualquer coisa.",
   },
   {
     q: "A empresa consegue descobrir quem fez a denúncia?",
@@ -306,7 +264,7 @@ export default function Home() {
                 <span className="cur">R$</span> 59<small>/mês</small>
               </div>
               <span className="lp-hero-card-sub">
-                a partir de · 1º mês grátis, sem cartão
+                preço único, qualquer porte · 1º mês grátis, sem cartão
               </span>
               <p className="lp-hero-card-note">
                 O preço fica aqui, à vista — sem precisar pedir orçamento para
@@ -368,6 +326,36 @@ export default function Home() {
         </div>
       </section>
 
+      {/* FAIXA HUMANA — credibilidade: gente cuidando de gente */}
+      <section className="lp-section">
+        <div className="lp-photo-band">
+          {/* Foto: Pexels (licença livre para uso comercial, sem atribuição) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="lp-photo"
+            src="/img/comite-conversa.jpg"
+            alt="Duas profissionais conversando em um escritório"
+            width={1200}
+            height={800}
+            loading="lazy"
+          />
+          <div>
+            <span className="eyebrow">Gente cuidando de gente</span>
+            <h2>Por trás do canal, pessoas</h2>
+            <p>
+              Quem relata é protegido pelo anonimato de ponta a ponta. Quem
+              apura — o comitê da sua empresa — recebe cada caso organizado,
+              com protocolo, prazo e um chat para responder com respeito.
+            </p>
+            <p>
+              O canal não substitui a escuta: ele garante que nenhum relato se
+              perca e que cada resposta fique registrada. É assim que a
+              confiança se constrói — dos dois lados.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* CONFORMIDADE */}
       <section className="lp-section" id="conformidade">
         <div className="lp-section-head">
@@ -419,19 +407,18 @@ export default function Home() {
             <span className="eyebrow">Preços</span>
             <h2>Transparente, como deveria ser</h2>
             <p>
-              Escolha pelo tamanho da sua equipe. Nenhum concorrente publica preço —
-              nós publicamos.
+              Um preço só, para qualquer empresa. Nenhum concorrente publica
+              preço — nós publicamos.
             </p>
             <p className="lp-plans-note">
-              Todos os planos incluem o compliance completo — todas as
-              categorias (inclusive assédio e riscos psicossociais), anonimato,
-              chat, trilha de auditoria e relatório. Sem cobrança extra por
-              usuário ou por denúncia, em nenhum plano. O plano vale por CNPJ:
-              matriz e cada filial contratam o seu próprio canal.
+              Tudo incluído: todas as categorias (inclusive assédio e riscos
+              psicossociais), anonimato, chat, trilha de auditoria e relatório.
+              Sem cobrança extra por usuário ou por denúncia. O preço vale por
+              CNPJ: matriz e cada filial contratam o seu próprio canal.
             </p>
           </div>
 
-          <PricingSection plans={PLANOS} />
+          <PricingSection comecarHref={COMECAR} contactHref={CONTACT} />
         </div>
       </section>
 
@@ -504,21 +491,34 @@ export default function Home() {
       {/* CTA FINAL */}
       <section className="lp-band">
         <div className="lp-section">
-          <div className="lp-cta">
-            <span className="eyebrow">Comece agora</span>
-            <h2>Ative seu canal {BRAND.name} hoje</h2>
-            <p>
-              Crie seu canal em minutos e teste 1 mês grátis, sem cartão. Prefere
-              ver antes? Abra a demonstração e faça um relato de teste.
-            </p>
-            <div className="lp-cta-actions">
-              <Link className="btn btn-beacon" href={COMECAR}>
-                Começar grátis
-              </Link>
-              <Link className="btn btn-secondary" href={DEMO}>
-                Ver demonstração
-              </Link>
+          <div className="lp-cta-grid">
+            <div className="lp-cta">
+              <span className="eyebrow">Comece agora</span>
+              <h2>Ative seu canal {BRAND.name} hoje</h2>
+              <p>
+                Crie seu canal em minutos e teste 1 mês grátis, sem cartão.
+                Prefere ver antes? Abra a demonstração e faça um relato de
+                teste.
+              </p>
+              <div className="lp-cta-actions">
+                <Link className="btn btn-beacon" href={COMECAR}>
+                  Começar grátis
+                </Link>
+                <Link className="btn btn-secondary" href={DEMO}>
+                  Ver demonstração
+                </Link>
+              </div>
             </div>
+            {/* Foto: Pexels (licença livre para uso comercial, sem atribuição) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="lp-photo"
+              src="/img/equipe-acordo.jpg"
+              alt="Equipe de trabalho fechando um acordo em reunião"
+              width={1200}
+              height={800}
+              loading="lazy"
+            />
           </div>
         </div>
       </section>

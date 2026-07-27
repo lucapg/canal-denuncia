@@ -23,12 +23,13 @@ provisionado imediatamente após o cadastro. Ao término do período, a
 continuidade depende da contratação de um plano pago (Cláusula 4); não havendo
 contratação, o acesso ao canal e ao painel poderá ser suspenso.
 
-## 3. Planos e valores
+## 3. Preço e ofertas
 
-Os planos e valores são os publicados em farolseguro.com.br. O plano é definido
-pelo número de colaboradores da CONTRATANTE. Todos os planos incluem o
-compliance completo (todas as categorias, inclusive assédio e riscos
-psicossociais); os planos maiores agregam escala e serviço.
+O serviço tem preço único, publicado em farolseguro.com.br, válido para
+qualquer porte de empresa e cobrado por CNPJ. Há duas ofertas: mensal e anual —
+na anual, cobram-se 10 (dez) mensalidades por 12 (doze) meses de uso. Todos os
+recursos estão incluídos (todas as categorias, inclusive assédio e riscos
+psicossociais), sem cobrança adicional por usuário ou por denúncia.
 
 ## 4. Contratação e formas de pagamento
 
