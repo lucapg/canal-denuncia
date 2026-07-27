@@ -372,9 +372,21 @@ export default function Home() {
             </article>
           ))}
         </div>
-        <p style={{ textAlign: "center", marginTop: 22 }}>
+        <p
+          style={{
+            textAlign: "center",
+            marginTop: 22,
+            display: "flex",
+            gap: 12,
+            justifyContent: "center",
+            flexWrap: "wrap",
+          }}
+        >
+          <Link className="btn btn-beacon" href="/diagnostico">
+            Minha empresa é obrigada? Faça o teste →
+          </Link>
           <Link className="btn btn-secondary" href="/base-legal">
-            Entenda a base legal completa →
+            Entenda a base legal completa
           </Link>
         </p>
       </section>
@@ -546,6 +558,8 @@ export default function Home() {
               Área do responsável: <Link href="/admin/login">/admin/login</Link>
               <br />
               Contato: <a href={CONTACT}>{BRAND.contactEmail}</a>
+              <br />
+              <Link href="/diagnostico">Minha empresa precisa de canal?</Link>
               <br />
               <Link href="/base-legal">Base legal do canal de denúncias</Link>
               <br />

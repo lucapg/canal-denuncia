@@ -634,6 +634,124 @@ button:disabled {
   }
 }
 
+/* =========================================================================
+   Página /diagnostico — questionário "minha empresa precisa?"
+   ========================================================================= */
+.quiz-q {
+  border: none;
+  margin: 0 0 20px;
+  padding: 0;
+}
+.quiz-q legend {
+  font-weight: 700;
+  color: var(--ink-700);
+  margin-bottom: 10px;
+  padding: 0;
+}
+.quiz-opt {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 400;
+  margin: 0 0 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  background: #fff;
+}
+.quiz-opt:has(input:checked) {
+  border-color: var(--beacon);
+  background: var(--beacon-tint);
+}
+.quiz-opt input {
+  width: auto;
+  margin: 0;
+  flex: 0 0 auto;
+}
+.quiz-processing {
+  text-align: center;
+  padding: 56px 24px;
+}
+.quiz-processing p {
+  margin: 18px 0 0;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+.quiz-spinner {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 4px solid var(--beacon-tint);
+  border-top-color: var(--beacon);
+  animation: quiz-spin 0.8s linear infinite;
+}
+@keyframes quiz-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.quiz-verdict {
+  border-top: 5px solid var(--line);
+  animation: quiz-reveal 0.35s ease-out;
+}
+@keyframes quiz-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.quiz-verdict-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.quiz-verdict-obrigada {
+  border-top-color: #a12a2a;
+}
+.quiz-verdict-obrigada .quiz-verdict-badge {
+  background: #fdeaea;
+  color: #a12a2a;
+}
+.quiz-verdict-recomendada {
+  border-top-color: #d98b06;
+}
+.quiz-verdict-recomendada .quiz-verdict-badge {
+  background: #fef6e6;
+  color: #9a6206;
+}
+.quiz-verdict-coberta {
+  border-top-color: #1f7a4d;
+}
+.quiz-verdict-coberta .quiz-verdict-badge {
+  background: #e6f4ec;
+  color: #1f7a4d;
+}
+.quiz-verdict-dispensada {
+  border-top-color: #56636f;
+}
+.quiz-verdict-dispensada .quiz-verdict-badge {
+  background: #eef1f4;
+  color: #56636f;
+}
+.quiz-verdict ul {
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+.quiz-verdict li {
+  margin-bottom: 8px;
+}
+
 /* Bloco opcional recolhido do formulário de denúncia */
 .optional-details {
   margin-top: 16px;
