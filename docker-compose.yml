@@ -3,6 +3,9 @@ services:
     build: .
     container_name: farolseguro-app
     restart: unless-stopped
+    # PID 1 correto (repassa sinais e colhe zumbis) — estava aplicado direto
+    # no VPS; absorvido aqui para o git pull ficar limpo.
+    init: true
     volumes:
       - ./data:/app/data
     expose:
@@ -20,6 +23,10 @@ services:
       - BREVO_API_KEY=${BREVO_API_KEY}
       # Área interna do dono (/backoffice). Sem a env, a área fica desabilitada.
       - BACKOFFICE_PASSWORD=${BACKOFFICE_PASSWORD}
+      # Anti-bot (Cloudflare Turnstile) nos formulários públicos. Sem as
+      # chaves, o recurso fica desligado (nada quebra).
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY}
 
 networks:
   npm_default:
