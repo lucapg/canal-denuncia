@@ -906,6 +906,204 @@ button:disabled {
   }
 }
 
+/* =========================================================================
+   Mockup do painel na landing (#painel) — CSS puro, sem imagem
+   ========================================================================= */
+.mock-wrap {
+  perspective: 1400px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.mock-frame {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 30px 60px -24px rgba(10, 30, 48, 0.35),
+    0 8px 20px -10px rgba(10, 30, 48, 0.18);
+  transform: rotateX(4deg);
+  transform-origin: center top;
+  transition: transform 0.45s ease, box-shadow 0.45s ease;
+  overflow: hidden;
+}
+.mock-wrap:hover .mock-frame {
+  transform: rotateX(0deg);
+}
+.mock-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ink);
+  padding: 10px 14px;
+}
+.mock-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+.mock-url {
+  margin-left: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #c3d2de;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+.mock-body {
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+.mock-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.mock-kpi {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.mock-kpi strong {
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+.mock-kpi span {
+  font-size: 0.72rem;
+  color: #6b7683;
+}
+.mock-cols {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 14px;
+}
+.mock-chart {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+.mock-chart-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-700);
+  margin-bottom: 10px;
+}
+.mock-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 90px;
+  border-bottom: 1px solid #e3ded6;
+  padding-bottom: 1px;
+}
+.mock-bars span {
+  flex: 1;
+  background: #1d4361;
+  border-radius: 4px 4px 0 0;
+}
+.mock-list {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.mock-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  flex-wrap: wrap;
+}
+.mock-row code {
+  font-size: 0.75rem;
+}
+.mock-row .badge {
+  font-size: 0.68rem;
+  padding: 2px 8px;
+}
+.mock-chip {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 7px 14px;
+  box-shadow: var(--shadow-md);
+}
+@media (max-width: 960px) {
+  .mock-cols,
+  .mock-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mock-chip {
+    position: static;
+    display: inline-block;
+    margin: 0 18px 14px;
+  }
+  .mock-frame {
+    transform: none;
+  }
+}
+
+/* Profundidade e microinterações da landing */
+.feat,
+.law,
+.plan {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.feat:hover,
+.law:hover,
+.plan:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.btn {
+  transition: transform 0.15s ease, background 0.15s ease,
+    border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.lp-nav-menu a {
+  position: relative;
+}
+.lp-nav-menu a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: -4px;
+  height: 2px;
+  background: var(--beacon);
+  transition: right 0.2s ease;
+}
+.lp-nav-menu a:hover::after {
+  right: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mock-frame,
+  .feat,
+  .law,
+  .plan,
+  .btn,
+  .blog-card {
+    transition: none !important;
+    transform: none !important;
+  }
+  .lp-hero::before {
+    animation: none !important;
+  }
+}
+
 /* Bloco opcional recolhido do formulário de denúncia */
 .optional-details {
   margin-top: 16px;
