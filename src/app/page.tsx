@@ -71,6 +71,35 @@ const DIFERENCIAIS = [
   },
 ];
 
+// Resultados de negócio (além da conformidade). Cada card traz a âncora que
+// sustenta a afirmação — sem estatística que não temos como comprovar.
+const BENEFICIOS = [
+  {
+    ico: "⚖",
+    title: "Menos passivo trabalhista",
+    body: "Cada relato tratado vira evidência datada de diligência. Na Justiça do Trabalho ou na fiscalização, a trilha de auditoria mostra quem fez o quê, e quando.",
+    anchor: "Trilha de auditoria + relatório de conformidade exportável.",
+  },
+  {
+    ico: "◎",
+    title: "Fraudes descobertas mais cedo",
+    body: "Denúncias internas são o principal meio de detecção de fraudes nas empresas — na frente de auditorias e controles. Quanto antes o relato chega, menor a perda.",
+    anchor: "ACFE, Report to the Nations: ~43% das fraudes são descobertas por denúncias.",
+  },
+  {
+    ico: "◈",
+    title: "Pontos em licitações e grandes clientes",
+    body: "Programa de integridade conta na nova Lei de Licitações e é exigido por leis estaduais e por grandes empresas na cadeia de fornecedores. Um canal ativo é a base dele.",
+    anchor: "Lei 14.133/2021 (critério de desempate; obrigatório em contratos de grande vulto).",
+  },
+  {
+    ico: "☀",
+    title: "Clima melhor, gente que fica",
+    body: "Quem tem onde relatar com segurança não precisa sair da empresa para se proteger. O canal previne conflitos e apoia a gestão dos riscos psicossociais.",
+    anchor: "Suporte direto ao gerenciamento exigido pela NR-1.",
+  },
+];
+
 const PASSOS = [
   {
     title: "A pessoa relata",
@@ -354,6 +383,32 @@ export default function Home() {
               <p>{l.body}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* BENEFÍCIOS — resultado de negócio, além da conformidade */}
+      <section className="lp-band" id="beneficios">
+        <div className="lp-section">
+          <div className="lp-section-head">
+            <span className="eyebrow">Além da conformidade</span>
+            <h2>O que a sua empresa ganha</h2>
+            <p>
+              Cumprir a lei é o ponto de partida. Um canal que funciona devolve
+              o investimento em quatro frentes.
+            </p>
+          </div>
+          <div className="lp-grid lp-grid-2">
+            {BENEFICIOS.map((b) => (
+              <article className="feat" key={b.title}>
+                <div className="feat-ico" aria-hidden="true">
+                  {b.ico}
+                </div>
+                <h3>{b.title}</h3>
+                <p>{b.body}</p>
+                <p className="feat-anchor">{b.anchor}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 

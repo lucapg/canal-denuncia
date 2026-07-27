@@ -513,6 +513,21 @@ button:disabled {
   margin: 0;
 }
 
+/* Cards .feat dentro de banda escura: o título volta à cor de tinta
+   (o .lp-band pinta h3 de branco, invisível no card claro). */
+.lp-band .feat h3 {
+  color: var(--ink);
+}
+
+/* Âncora (base legal/fonte) dos cards de benefícios da landing */
+.feat-anchor {
+  font-size: 0.8rem;
+  color: var(--ink-500, #6b7683);
+  margin-top: 10px;
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+
 /* Bloco opcional recolhido do formulário de denúncia */
 .optional-details {
   margin-top: 16px;
@@ -973,6 +988,9 @@ tbody tr:hover {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 18px;
+}
+.lp-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
 }
 .feat {
   background: #fff;
