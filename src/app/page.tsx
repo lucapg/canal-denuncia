@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { BRAND, NR1_ENFORCEMENT_DATE } from "@/lib/brand";
 import { MONTHLY_PRICE, ANNUAL_MONTHS_CHARGED } from "@/lib/plans";
-import { BrandMark } from "@/components/BrandLogo";
 import { PricingSection } from "@/components/PricingSection";
+import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 
 // Cadastro self-service com trial de 7 dias grátis — CTA primário do funil.
@@ -200,25 +200,7 @@ export default function Home() {
   return (
     <div className="lp">
       {/* NAV */}
-      <nav className="lp-nav">
-        <div className="lp-nav-inner">
-          <Link href="/" className="brand-mark">
-            <BrandMark />
-          </Link>
-          <div className="lp-nav-links">
-            <span className="lp-nav-menu">
-              <a href="#como-funciona">Como funciona</a>
-              <a href="#conformidade">Conformidade</a>
-              <a href="#precos">Preços</a>
-              <a href="#faq">Dúvidas</a>
-              <Link href="/blog">Blog</Link>
-            </span>
-            <Link className="btn" href={DEMO}>
-              Ver demonstração
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <SiteNav />
 
       {/* HERO */}
       <header className="lp-hero">

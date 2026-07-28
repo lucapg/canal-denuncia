@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { BrandMark } from "@/components/BrandLogo";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SiteNav } from "@/components/SiteNav";
 import { POSTS } from "./posts";
 
 export const metadata: Metadata = {
@@ -23,20 +23,7 @@ export default function BlogPage() {
   const posts = [...POSTS].sort((a, b) => (a.date < b.date ? 1 : -1));
   return (
     <div className="lp">
-      <nav className="lp-nav">
-        <div className="lp-nav-inner">
-          <Link href="/" className="brand-mark">
-            <BrandMark />
-          </Link>
-          <div className="lp-nav-links">
-            <Link href="/base-legal">Base legal</Link>
-            <Link href="/#precos">Preços</Link>
-            <Link className="btn btn-beacon" href="/comecar">
-              Começar grátis
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <SiteNav />
 
       <header className="lp-hero" style={{ paddingBottom: 40 }}>
         <div className="lp-section">

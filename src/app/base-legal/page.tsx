@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { BrandMark } from "@/components/BrandLogo";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SiteNav } from "@/components/SiteNav";
 import { Quiz } from "../diagnostico/Quiz";
 
 export const metadata: Metadata = {
@@ -113,20 +113,7 @@ const CHECKLIST = [
 export default function BaseLegalPage() {
   return (
     <div className="lp">
-      <nav className="lp-nav">
-        <div className="lp-nav-inner">
-          <Link href="/" className="brand-mark">
-            <BrandMark />
-          </Link>
-          <div className="lp-nav-links">
-            <Link href="/#precos">Preços</Link>
-            <Link href={DEMO}>Demonstração</Link>
-            <Link className="btn btn-beacon" href={COMECAR}>
-              Começar grátis
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <SiteNav />
 
       {/* HERO */}
       <header className="lp-hero" style={{ paddingBottom: 46 }}>

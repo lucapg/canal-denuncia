@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { BrandMark } from "@/components/BrandLogo";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SiteNav } from "@/components/SiteNav";
 
 export const metadata: Metadata = {
   title: `Política de Privacidade — ${BRAND.name}`,
@@ -17,16 +16,7 @@ export const metadata: Metadata = {
 export default function PrivacidadePage() {
   return (
     <div className="lp">
-      <nav className="lp-nav">
-        <div className="lp-nav-inner">
-          <Link href="/" className="brand-mark">
-            <BrandMark />
-          </Link>
-          <div className="lp-nav-links">
-            <Link href="/">← Voltar ao site</Link>
-          </div>
-        </div>
-      </nav>
+      <SiteNav />
 
       <main className="container-wide" style={{ maxWidth: 860 }}>
         <h1 style={{ marginTop: 32 }}>Política de Privacidade</h1>

@@ -1358,6 +1358,30 @@ tbody tr:hover {
 .lp-nav-menu {
   display: contents;
 }
+/* menu retrátil (mobile): botão e painel só aparecem abaixo do breakpoint
+   em que .lp-nav-menu some — ver o bloco Responsivo. */
+.lp-nav-burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 40px;
+  height: 36px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.lp-nav-burger span {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink-700);
+}
+.lp-nav-panel {
+  display: none;
+}
 
 /* hero */
 .lp-hero {
@@ -2172,6 +2196,40 @@ tbody tr:hover {
 @media (max-width: 640px) {
   .lp-nav-menu {
     display: none;
+  }
+  /* barra enxuta: marca + hambúrguer; menu e ações vão para o painel */
+  .lp-nav-links > .btn {
+    display: none;
+  }
+  .lp-nav-burger {
+    display: flex;
+  }
+  /* dropdown de largura total ancorado no .lp-nav (sticky) */
+  .lp-nav-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 20px 16px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-md);
+  }
+  .lp-nav-panel > a {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1rem;
+  }
+  .lp-nav-panel-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 14px;
+  }
+  .lp-nav-panel-actions .btn {
+    text-align: center;
   }
   .lp-section {
     padding: 52px 20px;

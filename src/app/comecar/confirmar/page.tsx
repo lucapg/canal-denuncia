@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
-import { BrandMark } from "@/components/BrandLogo";
+import { SiteNav } from "@/components/SiteNav";
 import { ConfirmPanel } from "./ConfirmPanel";
 
 export const metadata: Metadata = {
@@ -53,16 +53,8 @@ export default async function ConfirmarPage(
 
   return (
     <div className="lp">
-      <nav className="lp-nav">
-        <div className="lp-nav-inner">
-          <Link href="/" className="brand-mark">
-            <BrandMark />
-          </Link>
-          <div className="lp-nav-links">
-            <Link href="/">← Voltar ao site</Link>
-          </div>
-        </div>
-      </nav>
+      {/* Sem o CTA "Começar grátis": página do próprio funil de cadastro. */}
+      <SiteNav cta={false} />
 
       <main className="container-wide" style={{ maxWidth: 720 }}>
         <div style={{ margin: "32px 0 8px" }}>

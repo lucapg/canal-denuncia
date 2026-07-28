@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BRAND } from "@/lib/brand";
-import { BrandMark } from "@/components/BrandLogo";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SiteNav } from "@/components/SiteNav";
 import { POSTS, getPost } from "../posts";
 
 export function generateStaticParams() {
@@ -39,22 +39,15 @@ export default async function BlogPostPage(props: {
 
   return (
     <div className="lp">
-      <nav className="lp-nav">
-        <div className="lp-nav-inner">
-          <Link href="/" className="brand-mark">
-            <BrandMark />
-          </Link>
-          <div className="lp-nav-links">
-            <Link href="/blog">← Todos os artigos</Link>
-            <Link className="btn btn-beacon" href="/comecar">
-              Começar grátis
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <SiteNav />
 
       <main className="lp-section blog-article">
-        <p className="blog-card-date" style={{ marginTop: 24 }}>
+        {/* Volta para a lista — antes ficava no nav; movido para o conteúdo
+            para o cabeçalho ficar padrão em todo o site. */}
+        <p style={{ marginTop: 24, marginBottom: 0 }}>
+          <Link href="/blog">← Todos os artigos</Link>
+        </p>
+        <p className="blog-card-date" style={{ marginTop: 16 }}>
           {fmtDate(post.date)}
         </p>
         <h1>{post.title}</h1>

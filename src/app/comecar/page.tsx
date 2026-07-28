@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { BrandMark } from "@/components/BrandLogo";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SiteNav } from "@/components/SiteNav";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { SignupForm } from "./SignupForm";
 
@@ -22,16 +22,8 @@ export const dynamic = "force-dynamic";
 export default function ComecarPage() {
   return (
     <div className="lp">
-      <nav className="lp-nav">
-        <div className="lp-nav-inner">
-          <Link href="/" className="brand-mark">
-            <BrandMark />
-          </Link>
-          <div className="lp-nav-links">
-            <Link href="/">← Voltar ao site</Link>
-          </div>
-        </div>
-      </nav>
+      {/* Sem o CTA "Começar grátis": apontaria para esta própria página. */}
+      <SiteNav cta={false} />
 
       <main className="container-wide" style={{ maxWidth: 720 }}>
         <div style={{ margin: "32px 0 8px" }}>
