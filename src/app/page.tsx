@@ -26,7 +26,7 @@ function nr1Status() {
     return {
       inForce: true,
       dateLabel,
-      lead: "NR-1 em vigor",
+      lead: "Fiscalização da NR-1 (riscos psicossociais) em vigor",
       detail: `A fiscalização dos riscos psicossociais começou em ${dateLabel}.`,
     };
   }
@@ -271,11 +271,16 @@ export default function Home() {
             <aside className="lp-hero-card" aria-label="Resumo de preço">
               <span className="eyebrow">Preço na home</span>
               <div className="price-hint">
-                <span className="cur">R$</span> {MONTHLY_PRICE}
+                <span className="cur">R$</span>{" "}
+                {((MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED) / 12).toLocaleString(
+                  "pt-BR",
+                  { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                )}
                 <small>/mês</small>
               </div>
               <span className="lp-hero-card-sub">
-                preço único até 2000 colaboradores · 7 dias grátis, sem cartão
+                no plano anual · preço único até 2000 colaboradores · 7 dias
+                grátis, sem cartão
               </span>
               <p className="lp-hero-card-note">
                 O preço fica publicado aqui — nada de valores sob consulta.
