@@ -13,6 +13,13 @@ import {
   purgeExpiredAttachments,
 } from "@/lib/attachments";
 
+// O <input type="date"> envia "YYYY-MM-DD"; guardamos em pt-BR (dd/mm/aaaa),
+// que é como o admin e o acompanhamento exibem o texto livre já existente.
+function formatIncidentDate(value: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : value;
+}
+
 export type SubmitState = {
   ok: boolean;
   error?: string;
@@ -109,7 +116,9 @@ export async function submitReport(
     channelId: channel.id,
     category: data.category,
     description: data.description,
-    incidentDate: data.incidentDate || undefined,
+    incidentDate: data.incidentDate
+      ? formatIncidentDate(data.incidentDate)
+      : undefined,
     location: data.location || undefined,
     relation: data.relation || undefined,
     witnesses: data.witnesses || undefined,

@@ -40,6 +40,23 @@ export function ReportForm({
   const [identify, setIdentify] = useState<"anonimo" | "identificar">("anonimo");
   const [credsSaved, setCredsSaved] = useState(false);
 
+  // Data máxima = hoje (fuso local do denunciante): o acontecimento não pode
+  // estar no futuro. Evita toISOString(), que usa UTC e erraria perto da meia-noite.
+  const now = new Date();
+  const maxDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+  // Chrome/Android só abrem o calendário ao clicar exatamente no ícone;
+  // showPicker() garante que clicar em qualquer parte do campo abra.
+  // (No iOS o comportamento nativo já abre; a chamada pode lançar em
+  // contextos sem gesto do usuário, por isso o try/catch.)
+  const openDatePicker = (e: React.MouseEvent<HTMLInputElement>) => {
+    try {
+      e.currentTarget.showPicker?.();
+    } catch {
+      // sem suporte ou sem gesto — o comportamento padrão do input resolve
+    }
+  };
+
   if (state.ok && state.result) {
     return (
       <div className="card">
@@ -133,8 +150,9 @@ export function ReportForm({
           <input
             id="incidentDate"
             name="incidentDate"
-            type="text"
-            placeholder="Ex.: março de 2026"
+            type="date"
+            max={maxDate}
+            onClick={openDatePicker}
           />
         </div>
         <div>

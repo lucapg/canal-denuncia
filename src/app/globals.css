@@ -166,6 +166,15 @@ textarea {
   min-height: 150px;
   resize: vertical;
 }
+/* Campo de data: iOS/Safari aplica aparência própria e encolhe a altura;
+   normaliza para ficar igual aos demais inputs. Cursor de ponteiro reforça
+   que clicar em qualquer parte abre o calendário. */
+input[type="date"] {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 46px;
+  cursor: pointer;
+}
 
 /* ---- botões ---- */
 button,
