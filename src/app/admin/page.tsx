@@ -17,7 +17,7 @@ import { purgeExpiredAttachments } from "@/lib/attachments";
 
 export default async function AdminHome(
   props: {
-    searchParams: Promise<{ status?: string; category?: string; unidade?: string }>;
+    searchParams: Promise<{ status?: string; category?: string; unidade?: string; pagina?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -76,6 +76,26 @@ export default async function AdminHome(
   const reports = allReports.filter(
     (r) => !isBlockedForAdmin(r.screeningBlockedIds, admin.id),
   );
+
+  // Paginação da lista (10 por página), preservando os filtros na URL.
+  const PAGE_SIZE = 10;
+  const totalReports = reports.length;
+  const totalPages = Math.max(1, Math.ceil(totalReports / PAGE_SIZE));
+  const pageParam = Number.parseInt(searchParams.pagina ?? "1", 10);
+  const page = Math.min(
+    totalPages,
+    Math.max(1, Number.isNaN(pageParam) ? 1 : pageParam),
+  );
+  const pageReports = reports.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageHref = (p: number) => {
+    const q = new URLSearchParams();
+    if (searchParams.status) q.set("status", searchParams.status);
+    if (searchParams.category) q.set("category", searchParams.category);
+    if (searchParams.unidade) q.set("unidade", searchParams.unidade);
+    if (p > 1) q.set("pagina", String(p));
+    const qs = q.toString();
+    return qs ? `/admin?${qs}` : "/admin";
+  };
 
   // Dados do dashboard: TODOS os casos visíveis da empresa (ignora os filtros
   // da lista, respeita a triagem). A 1ª mensagem ADMIN dá o tempo de resposta.
@@ -193,7 +213,7 @@ export default async function AdminHome(
                 </tr>
               </thead>
               <tbody>
-                {reports.map((r) => (
+                {pageReports.map((r) => (
                   <tr key={r.id}>
                     <td>
                       <code>{r.protocol}</code>
@@ -255,6 +275,33 @@ export default async function AdminHome(
               </tbody>
             </table>
             </div>
+          )}
+          {totalPages > 1 && (
+            <nav className="admin-pagination" aria-label="Paginação de denúncias">
+              {page > 1 ? (
+                <Link className="btn btn-secondary" href={pageHref(page - 1)}>
+                  ← Anteriores
+                </Link>
+              ) : (
+                <span className="btn btn-secondary btn-disabled" aria-disabled="true">
+                  ← Anteriores
+                </span>
+              )}
+              <span className="muted">
+                {(page - 1) * PAGE_SIZE + 1}–
+                {Math.min(page * PAGE_SIZE, totalReports)} de {totalReports}{" "}
+                denúncias · página {page} de {totalPages}
+              </span>
+              {page < totalPages ? (
+                <Link className="btn btn-secondary" href={pageHref(page + 1)}>
+                  Próximas →
+                </Link>
+              ) : (
+                <span className="btn btn-secondary btn-disabled" aria-disabled="true">
+                  Próximas →
+                </span>
+              )}
+            </nav>
           )}
         </div>
       </main>
