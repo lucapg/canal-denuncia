@@ -10,8 +10,6 @@ services:
       - ./data:/app/data
     expose:
       - "3000"
-    networks:
-      - npm_default
     security_opt:
       - no-new-privileges:true
     environment:
@@ -29,7 +27,53 @@ services:
       # apenas uma das duas variáveis bloqueiam os formulários em produção.
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY}
+      # Refino por IA LOCAL da triagem de conflito (opcional). IA 100% local
+      # via Ollama — o relato nunca sai do servidor, compatível com a promessa
+      # de privacidade. Sem OLLAMA_TRIAGE_MODEL o recurso fica desligado.
+      # Fail-conservative: o refino só REMOVE bloqueios com "não" claro do
+      # modelo; qualquer falha mantém o bloqueio conservador por termos.
+      # Para usar o serviço "ollama" abaixo: OLLAMA_URL=http://ollama:11434 e
+      # suba com --profile ia (o serviço não inicia por padrão).
+      - OLLAMA_TRIAGE_MODEL=${OLLAMA_TRIAGE_MODEL}
+      - OLLAMA_URL=${OLLAMA_URL}
+    networks:
+      - npm_default
+      - ia_interna
+
+  # Ollama para o refino da triagem. Sandbox de rede: só a rede interna
+  # ia_interna (sem acesso à internet e sem porta publicada) — o único cliente
+  # possível é o app, e o modelo não tem como "sair". Por isso o pull do
+  # modelo não funciona daqui de dentro: baixe uma única vez com rede normal
+  #   docker run --rm -v ./data/ollama:/root/.ollama ollama/ollama pull <modelo>
+  # (mesmo volume — o modelo fica persistido para o serviço). Só inicia com
+  # --profile ia.
+  ollama:
+    image: ollama/ollama:latest
+    container_name: farolseguro-ollama
+    profiles: ["ia"]
+    restart: unless-stopped
+    volumes:
+      - ./data/ollama:/root/.ollama
+    networks:
+      - ia_interna
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - TZ=America/Sao_Paulo
+      # Uma geração por vez: a fila do refino já é sequencial no app; isso
+      # limita a RAM/CPU a um modelo carregado e uma inferência.
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=1
+      # Descarrega o modelo após ociosidade, devolvendo RAM à VPS.
+      - OLLAMA_KEEP_ALIVE=10m
+    deploy:
+      resources:
+        limits:
+          memory: 10g
 
 networks:
   npm_default:
     external: true
+  # Rede interna app<->ollama: sem saída para fora (internal: true).
+  ia_interna:
+    internal: true

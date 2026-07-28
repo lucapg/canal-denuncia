@@ -3,7 +3,9 @@ import { encrypt, encryptNullable, decrypt, decryptNullable } from "./crypto";
 import { hashSecret, verifySecret } from "./hash";
 import { generateProtocol, generateAccessPassword, normalizeProtocol } from "./protocol";
 import { recordAudit } from "./audit";
-import { screenMembers } from "./screening";
+import { screenMembersDetailed, parseBlockedIds } from "./screening";
+import { refineScreeningInBackground } from "./ai-triage";
+import { appendScreeningEvents, type ScreeningInfoEvent } from "./screening-info";
 
 export type NewReportInput = {
   companyId: string;
@@ -69,21 +71,37 @@ export async function createReport(input: NewReportInput): Promise<NewReportResu
     where: { companyId: input.companyId },
     select: { id: true, name: true, sector: true },
   });
-  const blocked = screenMembers(
-    [
-      input.description,
-      input.location,
-      input.witnesses,
-      input.evidence,
-      ...(input.attachmentNames ?? []),
-    ],
-    members,
-  );
-  if (blocked.length > 0) {
+  // A identidade opcional do denunciante também é varrida: ela pode citar
+  // vínculo direto com um avaliador (ex.: "sou assistente da Maria Souza").
+  const screenedTexts = [
+    input.description,
+    input.location,
+    input.witnesses,
+    input.evidence,
+    isAnonymous ? null : input.identity,
+    ...(input.attachmentNames ?? []),
+  ];
+  const screened = screenMembersDetailed(screenedTexts, members);
+  if (screened.length > 0) {
+    const blocked = screened.map((s) => s.member.id);
     await prisma.report.update({
       where: { id: report.id },
       data: { screeningBlockedIds: JSON.stringify(blocked) },
     });
+    // Explicabilidade (criptografada): quais termos bloquearam cada avaliador.
+    const now = new Date().toISOString();
+    await appendScreeningEvents(
+      report.id,
+      screened.map(
+        (s): ScreeningInfoEvent => ({
+          tipo: "bloqueio",
+          adminId: s.member.id,
+          origem: "criacao",
+          termos: s.terms,
+          em: now,
+        }),
+      ),
+    );
     // Detalhe propositalmente genérico: não nomeia os impedidos (a própria
     // trilha é visível a quem acessa o caso).
     const standby = blocked.length === members.length;
@@ -97,6 +115,16 @@ export async function createReport(input: NewReportInput): Promise<NewReportResu
         ? `Todos os ${members.length} avaliador(es) atuais foram impedidos por possível conflito de interesse — caso em stand-by até haver avaliador sem conflito.`
         : `${blocked.length} de ${members.length} avaliador(es) impedido(s) de acessar o caso por possível conflito de interesse.`,
     });
+    // Refino por IA local (opcional, fire-and-forget): reavalia os bloqueios
+    // sem segurar a resposta ao denunciante e SÓ remove com "não" claro.
+    refineScreeningInBackground([
+      {
+        reportId: report.id,
+        companyId: input.companyId,
+        candidates: screened.map((s) => ({ id: s.member.id, terms: s.terms })),
+        reportText: screenedTexts.filter(Boolean).join("\n"),
+      },
+    ]);
   }
 
   return { protocol, password, reportId: report.id };
@@ -133,6 +161,68 @@ export async function addReporterMessage(
     actorLabel: "Denunciante",
     action: "REPORTER_MESSAGE",
   });
+
+  // A triagem de conflito também vale para o acompanhamento: a mensagem nova
+  // pode citar um avaliador que o relato original não citava (ex.: "quem me
+  // assediou foi o João, do Financeiro"). O merge é APENAS ADITIVO — bloqueios
+  // existentes nunca são removidos aqui; só o refino por IA local pode
+  // liberar, e apenas com veredito "não" claro.
+  const report = await prisma.report.findUnique({
+    where: { id: reportId },
+    select: { screeningBlockedIds: true, descriptionEnc: true },
+  });
+  if (!report) return;
+  const members = await prisma.admin.findMany({
+    where: { companyId },
+    select: { id: true, name: true, sector: true },
+  });
+  const screened = screenMembersDetailed([body], members);
+  const existing = parseBlockedIds(report.screeningBlockedIds);
+  const added = screened.filter((s) => !existing.includes(s.member.id));
+  if (added.length === 0) return;
+
+  await prisma.report.update({
+    where: { id: reportId },
+    data: {
+      screeningBlockedIds: JSON.stringify([
+        ...existing,
+        ...added.map((s) => s.member.id),
+      ]),
+    },
+  });
+  const now = new Date().toISOString();
+  await appendScreeningEvents(
+    reportId,
+    added.map(
+      (s): ScreeningInfoEvent => ({
+        tipo: "bloqueio",
+        adminId: s.member.id,
+        origem: "mensagem",
+        termos: s.terms,
+        em: now,
+      }),
+    ),
+  );
+  // Mesmo detalhe genérico da criação: a trilha não nomeia os impedidos.
+  await recordAudit({
+    companyId,
+    reportId,
+    actorType: "SYSTEM",
+    actorLabel: "Triagem automática",
+    action: "TRIAGEM_CONFLITO",
+    detail: `${added.length} avaliador(es) impedido(s) de acessar o caso por possível conflito de interesse citado em nova mensagem do denunciante.`,
+  });
+  // Refino por IA local só para os ids recém-adicionados. O modelo avalia a
+  // mensagem nova junto com a descrição original — a mensagem sozinha pode
+  // não ter contexto suficiente ("foi a Maria mesmo").
+  refineScreeningInBackground([
+    {
+      reportId,
+      companyId,
+      candidates: added.map((s) => ({ id: s.member.id, terms: s.terms })),
+      reportText: [decrypt(report.descriptionEnc), body].join("\n"),
+    },
+  ]);
 }
 
 export type ReporterView = {

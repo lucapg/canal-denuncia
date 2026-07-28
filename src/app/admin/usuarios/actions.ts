@@ -10,7 +10,9 @@ import { recordAudit } from "@/lib/audit";
 import { userSchema } from "@/lib/validation";
 import { sendUserInviteEmail } from "@/lib/email";
 import { decrypt, decryptNullable } from "@/lib/crypto";
-import { textMentionsMember, parseBlockedIds } from "@/lib/screening";
+import { memberMatchedTerms, parseBlockedIds } from "@/lib/screening";
+import { refineScreeningInBackground, type AiTriageJob } from "@/lib/ai-triage";
+import { appendScreeningEvents } from "@/lib/screening-info";
 
 // Validade do link de convite (definição da primeira senha): 48h.
 const INVITE_TTL_MS = 48 * 60 * 60 * 1000;
@@ -75,29 +77,47 @@ export async function createUser(
       locationEnc: true,
       witnessesEnc: true,
       evidenceEnc: true,
+      identityEnc: true,
     },
   });
   let rescreened = 0;
+  const aiJobs: AiTriageJob[] = [];
   for (const r of openReports) {
     const texts = [
       decrypt(r.descriptionEnc),
       decryptNullable(r.locationEnc),
       decryptNullable(r.witnessesEnc),
       decryptNullable(r.evidenceEnc),
+      // A identidade opcional do denunciante também conta (mesma regra da
+      // triagem feita na criação do relato).
+      decryptNullable(r.identityEnc),
     ];
-    if (
-      textMentionsMember(texts, { id: user.id, name, sector })
-    ) {
-      const blocked = parseBlockedIds(r.screeningBlockedIds);
-      if (!blocked.includes(user.id)) {
-        blocked.push(user.id);
-        await prisma.report.update({
-          where: { id: r.id },
-          data: { screeningBlockedIds: JSON.stringify(blocked) },
-        });
-        rescreened++;
-      }
-    }
+    const terms = memberMatchedTerms(texts, { id: user.id, name, sector });
+    if (terms.length === 0) continue;
+    const blocked = parseBlockedIds(r.screeningBlockedIds);
+    if (blocked.includes(user.id)) continue;
+    blocked.push(user.id);
+    await prisma.report.update({
+      where: { id: r.id },
+      data: { screeningBlockedIds: JSON.stringify(blocked) },
+    });
+    // Explicabilidade (criptografada): quais termos bloquearam o novo usuário.
+    await appendScreeningEvents(r.id, [
+      {
+        tipo: "bloqueio",
+        adminId: user.id,
+        origem: "novo-avaliador",
+        termos: terms,
+        em: new Date().toISOString(),
+      },
+    ]);
+    rescreened++;
+    aiJobs.push({
+      reportId: r.id,
+      companyId: admin.companyId,
+      candidates: [{ id: user.id, terms }],
+      reportText: texts.filter(Boolean).join("\n"),
+    });
   }
   if (rescreened > 0) {
     await recordAudit({
@@ -108,6 +128,9 @@ export async function createUser(
       detail: `Novo avaliador impedido de acessar ${rescreened} caso(s) existente(s) por possível conflito de interesse.`,
     });
   }
+  // Refino por IA local (opcional, fire-and-forget): reavalia os bloqueios do
+  // novo usuário em série — só remove com veredito "não" claro do modelo.
+  refineScreeningInBackground(aiJobs);
 
   // O convite reaproveita o fluxo de redefinição de senha (/admin/redefinir),
   // que já valida o token, exige confirmação e marca o link como usado.

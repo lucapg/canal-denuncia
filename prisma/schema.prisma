@@ -114,8 +114,16 @@ model Report {
   priority           String?
   // Triagem de conflito de interesse (src/lib/screening.ts): JSON com os IDs
   // dos avaliadores impedidos de ver este caso por serem citados (nome/setor)
-  // no relato. Calculado na criação e atualizado quando entra avaliador novo.
+  // no relato. Calculado na criação, em mensagens novas do denunciante e
+  // quando entra avaliador novo. O refino por IA local (src/lib/ai-triage.ts)
+  // pode REMOVER ids daqui quando conclui com clareza que não há conflito.
   screeningBlockedIds String?
+  // Explicabilidade da triagem (criptografada como os demais campos sensíveis,
+  // pois os termos casados revelam trechos do relato): JSON com o histórico de
+  // eventos — por avaliador, termos que casaram, origem (criacao | mensagem |
+  // novo-avaliador) e veredito do refino por IA, se rodou. Para revisão humana
+  // futura; ainda sem UI. Ver src/lib/screening-info.ts.
+  screeningInfoEnc   String?
   // Relação do denunciante com a empresa (opcional, autodeclarada e propositalmente
   // grosseira — colaborador/fornecedor/etc. — para não permitir identificação).
   reporterRelation   String?
