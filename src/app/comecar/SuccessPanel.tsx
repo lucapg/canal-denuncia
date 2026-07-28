@@ -16,8 +16,8 @@ export function SuccessPanel({ r }: { r: SignupResult }) {
     <div className="card">
       <h2>Seu canal está no ar ✓</h2>
       <p className="muted" style={{ marginTop: 0 }}>
-        Pronto, {r.companyName}! Seu canal de denúncias foi provisionado e o seu
-        1º mês é grátis. Guarde os acessos abaixo.
+        Pronto, {r.companyName}! Seu canal de denúncias foi provisionado e os
+        seus 7 primeiros dias são grátis. Guarde os acessos abaixo.
       </p>
 
       {r.password && (

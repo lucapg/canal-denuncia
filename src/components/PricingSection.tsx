@@ -35,7 +35,7 @@ export function PricingSection({
     <div className="lp-prices-wrap">
       <p className="lp-trial-note">
         Preço único para qualquer empresa, por CNPJ. Toda assinatura começa com
-        o <strong>1º mês grátis</strong> — sem cartão de crédito, sem
+        <strong> 7 dias grátis</strong> — sem cartão de crédito, sem
         compromisso.
       </p>
 
@@ -48,7 +48,7 @@ export function PricingSection({
             {brl(MONTHLY_PRICE)}
             <small>/mês</small>
           </div>
-          <p className="plan-cycle">1º mês grátis, sem cartão · cancele quando quiser</p>
+          <p className="plan-cycle">7 dias grátis, sem cartão · cancele quando quiser</p>
           <ul>
             {FEATURES.map((feat) => (
               <li key={feat}>{feat}</li>

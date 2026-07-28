@@ -61,7 +61,7 @@ f) guardar as apurações concluídas em arquivo seguro pelo prazo legal aplicá
 
 5.2. **Faturamento:** a CONTRATADA emitirá, no dia **1º (primeiro)** de cada ciclo *(exemplo)*, a **NFS-e** e o respectivo **boleto bancário** (admitido também Pix), com **vencimento em 15 (quinze) dias** *(exemplo)* contados da emissão, enviados ao e-mail do setor financeiro indicado pela CONTRATANTE.
 
-5.3. **Primeiro período gratuito:** o primeiro mês de uso é gratuito, sem necessidade de cartão; a primeira cobrança ocorre ao término desse período, salvo cancelamento antes.
+5.3. **Primeiro período gratuito:** os 7 (sete) primeiros dias de uso são gratuitos, sem necessidade de cartão; a primeira cobrança ocorre ao término desse período, salvo cancelamento antes.
 
 5.4. **Reajuste:** os valores serão reajustados anualmente pela variação do **IPCA/IBGE** (ou índice que o substitua), a partir do 13º mês de vigência. A CONTRATADA **comunicará o reajuste à CONTRATANTE com antecedência mínima de 30 (trinta) dias** de sua aplicação.
 

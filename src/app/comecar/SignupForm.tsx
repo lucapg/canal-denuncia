@@ -126,7 +126,7 @@ export function SignupForm({
     <form className="card" action={formAction}>
       <h2>Crie seu canal grátis</h2>
       <p className="muted">
-        Sem cartão de crédito. O canal fica pronto na hora, com 1 mês grátis para
+        Sem cartão de crédito. O canal fica pronto na hora, com 7 dias grátis para
         testar com o canal de verdade no ar.
       </p>
 

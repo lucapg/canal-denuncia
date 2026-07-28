@@ -42,8 +42,8 @@ export function ConfirmPanel({
       <h2>Defina sua senha e ative o canal</h2>
       <p className="muted" style={{ marginTop: 0 }}>
         Tudo certo, {companyName}! Escolha a senha do seu acesso ao painel —
-        você vai entrar sempre com o e-mail cadastrado e esta senha. Seu 1º mês
-        é grátis.
+        você vai entrar sempre com o e-mail cadastrado e esta senha. Seus 7
+        primeiros dias são grátis.
       </p>
 
       {state.error && <p className="error">{state.error}</p>}

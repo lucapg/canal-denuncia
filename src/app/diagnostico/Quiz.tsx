@@ -193,7 +193,7 @@ export function Quiz() {
           {verdict.cta === "comecar" && (
             <>
               <Link className="btn btn-beacon" href="/comecar">
-                Regularizar agora — 1 mês grátis
+                Regularizar agora — 7 dias grátis
               </Link>
               <Link className="btn btn-secondary" href="/demo">
                 Ver demonstração

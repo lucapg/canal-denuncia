@@ -286,7 +286,7 @@ export default function BaseLegalPage() {
         <div className="lp-section">
           <div className="lp-cta">
             <span className="eyebrow">Regularize hoje</span>
-            <h2>Seu canal no ar em minutos, com 1 mês grátis</h2>
+            <h2>Seu canal no ar em minutos, com 7 dias grátis</h2>
             <p>
               R$ 147/mês para qualquer empresa, sem cartão para testar. A
               conformidade vira um entregável: canal, trilha de auditoria e

@@ -5,7 +5,7 @@ import { BrandMark } from "@/components/BrandLogo";
 import { PricingSection } from "@/components/PricingSection";
 import { SiteFooter } from "@/components/SiteFooter";
 
-// Cadastro self-service com trial de 1 mês grátis — CTA primário do funil.
+// Cadastro self-service com trial de 7 dias grátis — CTA primário do funil.
 const COMECAR = "/comecar";
 // Jornada guiada, dos dois lados (denunciante x empresa).
 const DEMO = "/demo";
@@ -154,7 +154,7 @@ const FAQ = [
   },
   {
     q: "Quanto tempo leva para colocar no ar?",
-    a: "Muito pouco. Não há projeto de implantação: a configuração do canal leva minutos e o acesso é liberado assim que a contratação é formalizada — sem integração obrigatória com outros sistemas para começar. Você ainda pode testar tudo no primeiro mês grátis antes de pagar.",
+    a: "Muito pouco. Não há projeto de implantação: a configuração do canal leva minutos e o acesso é liberado assim que a contratação é formalizada — sem integração obrigatória com outros sistemas para começar. Você ainda pode testar tudo nos 7 dias grátis antes de pagar.",
   },
   {
     q: "E se quem denuncia quiser uma resposta?",
@@ -162,7 +162,7 @@ const FAQ = [
   },
   {
     q: "Os valores são finais?",
-    a: `Sim. O preço da página é o preço da assinatura: R$ ${MONTHLY_PRICE}/mês para qualquer empresa, por CNPJ — não importa o porte. Na oferta anual, você paga ${ANNUAL_MONTHS_CHARGED} meses (R$ ${(MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED).toLocaleString("pt-BR")}) e usa 12: equivale a R$ ${((MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED) / 12).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mês. E toda assinatura começa com o primeiro mês grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com mais de 2000 colaboradores têm atendimento dedicado: fale conosco.`,
+    a: `Sim. O preço da página é o preço da assinatura: R$ ${MONTHLY_PRICE}/mês para qualquer empresa, por CNPJ — não importa o porte. Na oferta anual, você paga ${ANNUAL_MONTHS_CHARGED} meses (R$ ${(MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED).toLocaleString("pt-BR")}) e usa 12: equivale a R$ ${((MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED) / 12).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mês. E toda assinatura começa com 7 dias grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com mais de 2000 colaboradores têm atendimento dedicado: fale conosco.`,
   },
   {
     q: "A empresa consegue descobrir quem fez a denúncia?",
@@ -244,7 +244,7 @@ export default function Home() {
               </h1>
               <p className="lp-lede">
                 Simples, com preço transparente e anonimato verificável.
-                Atende a lei do pequeno negócio à rede de filiais — com o 1º mês
+                Atende a lei do pequeno negócio à rede de filiais — com 7 dias
                 grátis para testar.
               </p>
 
@@ -275,7 +275,7 @@ export default function Home() {
                 <small>/mês</small>
               </div>
               <span className="lp-hero-card-sub">
-                preço único, qualquer porte · 1º mês grátis, sem cartão
+                preço único, qualquer porte · 7 dias grátis, sem cartão
               </span>
               <p className="lp-hero-card-note">
                 O preço fica publicado aqui — nada de valores sob consulta.
@@ -624,7 +624,7 @@ export default function Home() {
               <span className="eyebrow">Comece agora</span>
               <h2>Ative seu canal {BRAND.name} hoje</h2>
               <p>
-                Crie seu canal em minutos e teste 1 mês grátis, sem cartão.
+                Crie seu canal em minutos e teste 7 dias grátis, sem cartão.
                 Prefere ver antes? Abra a demonstração e faça um relato de
                 teste.
               </p>
