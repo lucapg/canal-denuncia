@@ -284,7 +284,20 @@ export default async function RelatorioPage() {
               exibido.
             </p>
           </div>
-          <PrintButton />
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 10,
+              flex: "0 0 auto",
+              minWidth: "auto",
+            }}
+          >
+            <a className="btn btn-secondary" href="/admin/relatorio/csv">
+              Exportar CSV
+            </a>
+            <PrintButton />
+          </div>
         </div>
 
         {/* ---- Cabeçalho do relatório (aparece na impressão) ---- */}
