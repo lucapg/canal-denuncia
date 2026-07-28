@@ -17,7 +17,7 @@ import {
 
 // Versão vigente do Termo de Adesão (docs/termo-de-adesao.md). Suba junto com o
 // texto sempre que o termo mudar — fica gravado no aceite de cada empresa.
-const TERMS_VERSION = "v2";
+const TERMS_VERSION = "v3";
 
 // Duração do trial gratuito: 7 dias corridos a partir do provisionamento.
 const TRIAL_DAYS = 7;

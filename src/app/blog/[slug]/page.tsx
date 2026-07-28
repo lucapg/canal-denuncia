@@ -83,8 +83,8 @@ export default async function BlogPostPage(props: {
             Coloque seu canal em conformidade hoje
           </h2>
           <p className="muted">
-            R$ 147/mês para qualquer empresa, 7 dias grátis, sem cartão. Não
-            sabe se é obrigado?{" "}
+            R$ 147/mês para empresas com até 2000 colaboradores, 7 dias grátis,
+            sem cartão. Não sabe se é obrigado?{" "}
             <Link href="/diagnostico">Faça o teste de 1 minuto</Link>.
           </p>
           <Link className="btn btn-beacon" href="/comecar">

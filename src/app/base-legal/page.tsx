@@ -288,8 +288,8 @@ export default function BaseLegalPage() {
             <span className="eyebrow">Regularize hoje</span>
             <h2>Seu canal no ar em minutos, com 7 dias grátis</h2>
             <p>
-              R$ 147/mês para qualquer empresa, sem cartão para testar. A
-              conformidade vira um entregável: canal, trilha de auditoria e
+              R$ 147/mês para empresas com até 2000 colaboradores, sem cartão
+              para testar. A conformidade vira um entregável: canal, trilha de auditoria e
               relatório pronto para a fiscalização.
             </p>
             <div className="lp-cta-actions">

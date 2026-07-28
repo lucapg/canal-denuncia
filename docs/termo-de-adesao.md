@@ -1,5 +1,5 @@
 > **MODELO — revisar com advogado antes de publicar.** Termo de Adesão para
-> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v2.
+> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v3.
 
 # Termo de Adesão — FarolSeguro
 
@@ -26,7 +26,9 @@ contratação, o acesso ao canal e ao painel poderá ser suspenso.
 ## 3. Preço e ofertas
 
 O serviço tem preço único, publicado em farolseguro.com.br, válido para
-qualquer porte de empresa e cobrado por CNPJ. Há duas ofertas: mensal e anual —
+empresas com até 2000 (dois mil) colaboradores e cobrado por CNPJ. Empresas com
+mais de 2000 colaboradores contratam mediante proposta dedicada (fale conosco),
+fora deste termo. Há duas ofertas: mensal e anual —
 na anual, cobram-se 10 (dez) mensalidades por 12 (doze) meses de uso. Todos os
 recursos estão incluídos (todas as categorias, inclusive assédio e riscos
 psicossociais), sem cobrança adicional por usuário ou por denúncia.
@@ -87,4 +89,4 @@ Comunicações pelos e-mails cadastrados. Fica eleito o foro de [COMARCA/UF]. Pa
 condições completas, consulte o Contrato de Prestação de Serviços e o DPA
 disponibilizados pela CONTRATADA.
 
-Versão v2 — [DATA].
+Versão v3 — [DATA].

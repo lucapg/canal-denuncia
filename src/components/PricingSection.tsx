@@ -34,7 +34,8 @@ export function PricingSection({
   return (
     <div className="lp-prices-wrap">
       <p className="lp-trial-note">
-        Preço único para qualquer empresa, por CNPJ. Toda assinatura começa com
+        Preço único para empresas com até 2000 colaboradores, por CNPJ. Toda
+        assinatura começa com
         <strong> 7 dias grátis</strong> — sem cartão de crédito, sem
         compromisso.
       </p>

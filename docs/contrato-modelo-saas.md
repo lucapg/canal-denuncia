@@ -57,7 +57,7 @@ f) guardar as apurações concluídas em arquivo seguro pelo prazo legal aplicá
 
 ## 5. Preço, faturamento e pagamento
 
-5.1. **Preço:** o serviço tem **preço único**, independente do porte da CONTRATANTE: **R$ 147,00 (cento e quarenta e sete reais) por mês**, na oferta mensal, ou **R$ 1.470,00 (um mil, quatrocentos e setenta reais) por ano** na oferta anual — em que se cobram 10 (dez) mensalidades por 12 (doze) meses de uso. O preço vale por CNPJ: matriz e cada filial contratam o seu próprio canal. *(Marcar a oferta contratada: mensal ☐ / anual ☐.)*
+5.1. **Preço:** o serviço tem **preço único**, válido para CONTRATANTES com até 2000 (dois mil) colaboradores (acima disso, a contratação se dá mediante proposta dedicada): **R$ 147,00 (cento e quarenta e sete reais) por mês**, na oferta mensal, ou **R$ 1.470,00 (um mil, quatrocentos e setenta reais) por ano** na oferta anual — em que se cobram 10 (dez) mensalidades por 12 (doze) meses de uso. O preço vale por CNPJ: matriz e cada filial contratam o seu próprio canal. *(Marcar a oferta contratada: mensal ☐ / anual ☐.)*
 
 5.2. **Faturamento:** a CONTRATADA emitirá, no dia **1º (primeiro)** de cada ciclo *(exemplo)*, a **NFS-e** e o respectivo **boleto bancário** (admitido também Pix), com **vencimento em 15 (quinze) dias** *(exemplo)* contados da emissão, enviados ao e-mail do setor financeiro indicado pela CONTRATANTE.
 

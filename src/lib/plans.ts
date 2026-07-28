@@ -4,7 +4,8 @@
 // contratam o seu próprio canal (não existe multi-unidades).
 
 // Preço ÚNICO (R$ 147/mês desde 28/07/2026; era R$ 59 desde 26/07/2026) por
-// CNPJ, qualquer porte (anual = 10 mensalidades por 12 meses de uso). Os
+// CNPJ, para empresas com até 2000 colaboradores (anual = 10 mensalidades por
+// 12 meses de uso). Os
 // planos antigos (ESSENCIAL/CRESCIMENTO/SOB_MEDIDA) permanecem como rótulos
 // legados das empresas já gravadas no banco — todas passam a valer o preço
 // único. Empresas com mais de 2000 colaboradores não entram pelo self-service:

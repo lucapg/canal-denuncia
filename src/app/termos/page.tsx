@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Termo de Adesão do FarolSeguro: trial gratuito de 7 dias, planos, contratação, LGPD e cancelamento.",
 };
 
-// Termo de Adesão (versão v2) — transcrição de docs/termo-de-adesao.md em JSX
+// Termo de Adesão (versão v3) — transcrição de docs/termo-de-adesao.md em JSX
 // estático. Ao atualizar o texto, suba a versão aqui e em TERMS_VERSION
 // (src/app/comecar/actions.ts), pois a versão fica gravada no aceite de cada
 // empresa. MODELO — revisar com advogado antes de publicar em produção.
@@ -31,7 +31,7 @@ export default function TermosPage() {
       <main className="container-wide" style={{ maxWidth: 860 }}>
         <h1 style={{ marginTop: 32 }}>Termo de Adesão — {BRAND.name}</h1>
         <p className="muted">
-          Versão v2 · {BRAND.name} · {BRAND.domain}
+          Versão v3 · {BRAND.name} · {BRAND.domain}
         </p>
 
         <div className="card">
@@ -65,7 +65,9 @@ export default function TermosPage() {
           <h2>3. Preço e ofertas</h2>
           <p>
             O serviço tem preço único, publicado em {BRAND.domain}, válido para
-            qualquer porte de empresa e cobrado por CNPJ. Há duas ofertas:
+            empresas com até 2000 (dois mil) colaboradores e cobrado por CNPJ.
+            Empresas com mais de 2000 colaboradores contratam mediante proposta
+            dedicada (fale conosco), fora deste termo. Há duas ofertas:
             mensal e anual — na anual, cobram-se 10 (dez) mensalidades por 12
             (doze) meses de uso. Todos os recursos estão incluídos (todas as
             categorias, inclusive assédio e riscos psicossociais), sem cobrança
@@ -140,7 +142,7 @@ export default function TermosPage() {
           </p>
 
           <p className="muted" style={{ marginBottom: 0 }}>
-            Versão v2 — [DATA]. Documento modelo; revise com assessoria jurídica
+            Versão v3 — [DATA]. Documento modelo; revise com assessoria jurídica
             antes da publicação definitiva.
           </p>
         </div>

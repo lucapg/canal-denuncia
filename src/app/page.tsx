@@ -162,7 +162,7 @@ const FAQ = [
   },
   {
     q: "Os valores são finais?",
-    a: `Sim. O preço da página é o preço da assinatura: R$ ${MONTHLY_PRICE}/mês para qualquer empresa, por CNPJ — não importa o porte. Na oferta anual, você paga ${ANNUAL_MONTHS_CHARGED} meses (R$ ${(MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED).toLocaleString("pt-BR")}) e usa 12: equivale a R$ ${((MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED) / 12).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mês. E toda assinatura começa com 7 dias grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com mais de 2000 colaboradores têm atendimento dedicado: fale conosco.`,
+    a: `Sim. O preço da página é o preço da assinatura: R$ ${MONTHLY_PRICE}/mês para empresas com até 2000 colaboradores, por CNPJ. Na oferta anual, você paga ${ANNUAL_MONTHS_CHARGED} meses (R$ ${(MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED).toLocaleString("pt-BR")}) e usa 12: equivale a R$ ${((MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED) / 12).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mês. E toda assinatura começa com 7 dias grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com mais de 2000 colaboradores têm atendimento dedicado: fale conosco.`,
   },
   {
     q: "A empresa consegue descobrir quem fez a denúncia?",
@@ -275,7 +275,7 @@ export default function Home() {
                 <small>/mês</small>
               </div>
               <span className="lp-hero-card-sub">
-                preço único, qualquer porte · 7 dias grátis, sem cartão
+                preço único até 2000 colaboradores · 7 dias grátis, sem cartão
               </span>
               <p className="lp-hero-card-note">
                 O preço fica publicado aqui — nada de valores sob consulta.
@@ -512,8 +512,8 @@ export default function Home() {
             <span className="eyebrow">Preços</span>
             <h2>Transparente, como deveria ser</h2>
             <p>
-              Um preço só, para qualquer empresa. Nenhum concorrente publica
-              preço — nós publicamos.
+              Um preço só para empresas com até 2000 colaboradores. Nenhum
+              concorrente publica preço — nós publicamos.
             </p>
             <p className="lp-plans-note">
               Tudo incluído: todas as categorias (inclusive assédio e riscos
