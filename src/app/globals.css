@@ -1105,6 +1105,27 @@ button:disabled {
 }
 
 
+/* Medidor de força de senha (barrinhas) */
+.pw-meter {
+  margin: 6px 0 4px;
+}
+.pw-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.pw-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: #e3ded6;
+  transition: background 0.2s ease;
+}
+.pw-label {
+  font-size: 0.8rem;
+  color: #6b7683;
+}
+
 /* Chip de anexo na demonstração guiada */
 .demo-file {
   display: inline-flex;

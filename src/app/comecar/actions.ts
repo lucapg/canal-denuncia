@@ -29,7 +29,9 @@ export type SignupResult = {
   channelUrl: string;
   adminUrl: string;
   adminEmail: string;
-  password: string;
+  // Presente só quando a senha foi GERADA (fluxo dev sem verificação de
+  // e-mail). No fluxo normal a pessoa define a própria senha na ativação.
+  password?: string;
   companyName: string;
   emailSent: boolean;
 };
@@ -180,7 +182,6 @@ export async function submitSignup(
         channelUrl,
         adminUrl,
         adminEmail,
-        password: result.password,
       });
       emailSent = Boolean(process.env.BREVO_API_KEY);
     } catch {
@@ -251,13 +252,29 @@ export async function confirmSignupForm(
   _prev: ConfirmState,
   formData: FormData,
 ): Promise<ConfirmState> {
-  return confirmSignup(String(formData.get("token") ?? ""));
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < 8) {
+    return { ok: false, error: "A senha deve ter pelo menos 8 caracteres." };
+  }
+  if (password.length > 200) {
+    return { ok: false, error: "Senha muito longa." };
+  }
+  if (password !== confirm) {
+    return { ok: false, error: "As senhas não conferem." };
+  }
+  return confirmSignup(String(formData.get("token") ?? ""), password);
 }
 
 // Confirmação do cadastro pendente: chamada pela página /comecar/confirmar via
 // botão "Ativar meu canal" (nunca em GET/prefetch, para não provisionar por
 // acidente). Valida o token, provisiona a empresa e devolve as credenciais.
-export async function confirmSignup(token: string): Promise<ConfirmState> {
+export async function confirmSignup(
+  token: string,
+  // Senha definida pela pessoa na ativação. Sem ela (ex.: chamadas legadas),
+  // o provisionamento gera uma — mantida por compatibilidade.
+  password?: string,
+): Promise<ConfirmState> {
   if (!token || typeof token !== "string") {
     return { ok: false, error: "Link inválido." };
   }
@@ -329,6 +346,7 @@ export async function confirmSignup(token: string): Promise<ConfirmState> {
     cnpjPorte: pending.cnpjPorte ?? undefined,
     cnpjCapitalSocial: pending.cnpjCapitalSocial ?? undefined,
     termsVersion: pending.termsVersion,
+    password,
     origin: "self-service/comecar (verificado)",
   });
 
@@ -342,7 +360,8 @@ export async function confirmSignup(token: string): Promise<ConfirmState> {
   const channelUrl = `${base}${result.channelUrlPath}`;
   const adminUrl = `${base}/admin/login`;
 
-  // Boas-vindas com as credenciais: best-effort, jamais quebra a ativação.
+  // Boas-vindas SEM senha (a pessoa acabou de definir a dela): best-effort,
+  // jamais quebra a ativação.
   let emailSent = false;
   try {
     await sendWelcomeEmail({
@@ -351,7 +370,6 @@ export async function confirmSignup(token: string): Promise<ConfirmState> {
       channelUrl,
       adminUrl,
       adminEmail: pending.adminEmail,
-      password: result.password,
     });
     emailSent = Boolean(process.env.BREVO_API_KEY);
   } catch {
@@ -364,7 +382,8 @@ export async function confirmSignup(token: string): Promise<ConfirmState> {
       channelUrl,
       adminUrl,
       adminEmail: pending.adminEmail,
-      password: result.password,
+      // Sem senha no retorno: quem ativou definiu a própria.
+      password: password ? undefined : result.password,
       companyName: pending.companyName,
       emailSent,
     },

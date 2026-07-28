@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
+import { PasswordStrength } from "@/components/PasswordStrength";
 import { resetPassword, type ResetState } from "./actions";
 
 function SubmitButton() {
@@ -19,6 +20,7 @@ export function RedefinirForm({ token }: { token: string }) {
   const [state, action] = useActionState<ResetState, FormData>(resetPassword, {
     ok: false,
   });
+  const [password, setPassword] = useState("");
 
   if (state.ok) {
     return (
@@ -70,7 +72,10 @@ export function RedefinirForm({ token }: { token: string }) {
         maxLength={200}
         autoComplete="new-password"
         {...validityMsg("A senha deve ter pelo menos 8 caracteres.")}
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
       />
+      <PasswordStrength password={password} />
       <label htmlFor="confirm">Confirme a nova senha</label>
       <input
         id="confirm"

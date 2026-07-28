@@ -11,7 +11,6 @@ type WelcomeInput = {
   channelUrl: string;
   adminUrl: string;
   adminEmail: string;
-  password: string;
 };
 
 // Escapa o mínimo para inserir texto do usuário no corpo HTML do e-mail.
@@ -39,9 +38,9 @@ export async function sendWelcomeEmail(input: WelcomeInput): Promise<void> {
       <li><strong>Link público do canal:</strong> <a href="${input.channelUrl}">${input.channelUrl}</a></li>
       <li><strong>Painel do responsável:</strong> <a href="${input.adminUrl}">${input.adminUrl}</a></li>
       <li><strong>E-mail de acesso:</strong> ${esc(input.adminEmail)}</li>
-      <li><strong>Senha inicial:</strong> ${esc(input.password)}</li>
     </ul>
-    <p>Por segurança, troque a senha no primeiro acesso ao painel.</p>
+    <p>O acesso ao painel usa a senha que você definiu na ativação. Se
+    esquecer, use "Esqueci minha senha" na tela de login.</p>
     <p>Divulgue o link público para que colaboradores, fornecedores e terceiros
     possam registrar denúncias — de forma anônima, se preferirem.</p>
     <p>— Equipe ${BRAND.name}</p>

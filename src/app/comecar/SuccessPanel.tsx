@@ -20,16 +20,25 @@ export function SuccessPanel({ r }: { r: SignupResult }) {
         1º mês é grátis. Guarde os acessos abaixo.
       </p>
 
-      <div className="notice notice-warn">
-        <strong>⚠️ Atenção: a senha é exibida uma única vez.</strong> Anote ou
-        copie a senha agora. Por segurança, não conseguimos recuperá-la depois —
-        no máximo redefini-la.
-      </div>
+      {r.password && (
+        <div className="notice notice-warn">
+          <strong>⚠️ Atenção: a senha é exibida uma única vez.</strong> Anote ou
+          copie a senha agora. Por segurança, não conseguimos recuperá-la depois —
+          no máximo redefini-la.
+        </div>
+      )}
 
       <CopyField label="Link público do canal" value={r.channelUrl} />
       <CopyField label="Painel do responsável" value={r.adminUrl} />
       <CopyField label="E-mail de acesso" value={r.adminEmail} />
-      <CopyField label="Senha inicial" value={r.password} />
+      {r.password ? (
+        <CopyField label="Senha inicial" value={r.password} />
+      ) : (
+        <p className="muted" style={{ marginTop: 10 }}>
+          O acesso usa a <strong>senha que você acabou de definir</strong> na
+          ativação.
+        </p>
+      )}
 
       {r.emailSent && (
         <p className="muted" style={{ marginTop: 12 }}>
@@ -37,17 +46,19 @@ export function SuccessPanel({ r }: { r: SignupResult }) {
         </p>
       )}
 
-      <label className="confirm-check" style={{ marginTop: 18 }}>
-        <input
-          type="checkbox"
-          checked={credsSaved}
-          onChange={(e) => setCredsSaved(e.target.checked)}
-        />{" "}
-        Anotei a senha. Entendo que ela não será mostrada novamente.
-      </label>
+      {r.password && (
+        <label className="confirm-check" style={{ marginTop: 18 }}>
+          <input
+            type="checkbox"
+            checked={credsSaved}
+            onChange={(e) => setCredsSaved(e.target.checked)}
+          />{" "}
+          Anotei a senha. Entendo que ela não será mostrada novamente.
+        </label>
+      )}
 
       <p className="stack" style={{ marginTop: 14 }}>
-        {credsSaved ? (
+        {credsSaved || !r.password ? (
           <Link className="btn btn-beacon" href="/admin/login">
             Entrar no painel
           </Link>
@@ -57,7 +68,7 @@ export function SuccessPanel({ r }: { r: SignupResult }) {
           </span>
         )}
       </p>
-      {!credsSaved && (
+      {r.password && !credsSaved && (
         <p className="muted" style={{ fontSize: "0.85rem", marginTop: 4 }}>
           Marque a confirmação acima para continuar.
         </p>

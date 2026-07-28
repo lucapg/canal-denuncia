@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
+import { validityMsg } from "@/lib/form-validation";
+import { PasswordStrength } from "@/components/PasswordStrength";
 import { confirmSignupForm, type ConfirmState } from "../actions";
 import { SuccessPanel } from "../SuccessPanel";
 
@@ -10,13 +12,14 @@ function ActivateButton() {
   const { pending } = useFormStatus();
   return (
     <button type="submit" className="btn-beacon" disabled={pending}>
-      {pending ? "Ativando seu canal..." : "Ativar meu canal"}
+      {pending ? "Ativando seu canal..." : "Definir senha e ativar meu canal"}
     </button>
   );
 }
 
-// Confirmação da ativação: o provisionamento só acontece quando o gestor clica
-// no botão (POST via server action), nunca no GET/prefetch da página.
+// Confirmação da ativação: a pessoa DEFINE a própria senha aqui (nada de senha
+// gerada viajando por e-mail) e o provisionamento só acontece no POST via
+// server action — nunca no GET/prefetch da página.
 export function ConfirmPanel({
   token,
   companyName,
@@ -28,6 +31,7 @@ export function ConfirmPanel({
     confirmSignupForm,
     { ok: false },
   );
+  const [password, setPassword] = useState("");
 
   if (state.ok && state.result) {
     return <SuccessPanel r={state.result} />;
@@ -35,15 +39,44 @@ export function ConfirmPanel({
 
   return (
     <form className="card" action={formAction}>
-      <h2>Confirmar ativação</h2>
+      <h2>Defina sua senha e ative o canal</h2>
       <p className="muted" style={{ marginTop: 0 }}>
-        Tudo certo, {companyName}! Confirme abaixo para provisionar o seu canal
-        de denúncias e receber os acessos. Seu 1º mês é grátis.
+        Tudo certo, {companyName}! Escolha a senha do seu acesso ao painel —
+        você vai entrar sempre com o e-mail cadastrado e esta senha. Seu 1º mês
+        é grátis.
       </p>
 
       {state.error && <p className="error">{state.error}</p>}
 
       <input type="hidden" name="token" value={token} />
+
+      <label htmlFor="password">Senha do painel</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        required
+        minLength={8}
+        maxLength={200}
+        autoComplete="new-password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        {...validityMsg("A senha deve ter pelo menos 8 caracteres.")}
+      />
+      <PasswordStrength password={password} />
+
+      <label htmlFor="confirm">Confirme a senha</label>
+      <input
+        id="confirm"
+        name="confirm"
+        type="password"
+        required
+        minLength={8}
+        maxLength={200}
+        autoComplete="new-password"
+        {...validityMsg("Repita a senha.")}
+      />
+
       <p style={{ marginTop: 16 }}>
         <ActivateButton />
       </p>

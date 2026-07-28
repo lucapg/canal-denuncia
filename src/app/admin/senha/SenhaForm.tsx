@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { validityMsg } from "@/lib/form-validation";
+import { PasswordStrength } from "@/components/PasswordStrength";
 import { changeOwnPassword, type ChangePasswordState } from "./actions";
 
 function SubmitButton() {
@@ -20,9 +21,13 @@ export function SenhaForm() {
     { ok: false },
   );
   const formRef = useRef<HTMLFormElement>(null);
+  const [newPassword, setNewPassword] = useState("");
 
   useEffect(() => {
-    if (state.ok) formRef.current?.reset();
+    if (state.ok) {
+      formRef.current?.reset();
+      setNewPassword("");
+    }
   }, [state.ok]);
 
   return (
@@ -52,7 +57,10 @@ export function SenhaForm() {
         autoComplete="new-password"
         minLength={8}
         {...validityMsg("A nova senha deve ter pelo menos 8 caracteres.")}
+        value={newPassword}
+        onChange={(e) => setNewPassword(e.target.value)}
       />
+      <PasswordStrength password={newPassword} />
       <label htmlFor="confirm">Confirme a nova senha</label>
       <input
         id="confirm"
