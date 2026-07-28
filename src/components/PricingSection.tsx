@@ -83,7 +83,13 @@ export function PricingSection({
         </div>
       </div>
 
-      <p className="muted" style={{ textAlign: "center", marginTop: 18 }}>
+      <p className="lp-trial-note" style={{ marginTop: 18 }}>
+        <strong>Mais de 2000 colaboradores?</strong> Empresas desse porte têm
+        atendimento com proposta e onboarding dedicados.{" "}
+        <a href={contactHref}>Fale conosco</a>.
+      </p>
+
+      <p className="muted" style={{ textAlign: "center", marginTop: 12 }}>
         Precisa de onboarding acompanhado ou condições especiais?{" "}
         <a href={contactHref}>Fale conosco</a>.
       </p>

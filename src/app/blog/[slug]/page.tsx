@@ -83,7 +83,7 @@ export default async function BlogPostPage(props: {
             Coloque seu canal em conformidade hoje
           </h2>
           <p className="muted">
-            R$ 59/mês para qualquer empresa, 1º mês grátis, sem cartão. Não
+            R$ 147/mês para qualquer empresa, 1º mês grátis, sem cartão. Não
             sabe se é obrigado?{" "}
             <Link href="/diagnostico">Faça o teste de 1 minuto</Link>.
           </p>

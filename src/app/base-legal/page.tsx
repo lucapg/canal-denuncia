@@ -288,7 +288,7 @@ export default function BaseLegalPage() {
             <span className="eyebrow">Regularize hoje</span>
             <h2>Seu canal no ar em minutos, com 1 mês grátis</h2>
             <p>
-              R$ 59/mês para qualquer empresa, sem cartão para testar. A
+              R$ 147/mês para qualquer empresa, sem cartão para testar. A
               conformidade vira um entregável: canal, trilha de auditoria e
               relatório pronto para a fiscalização.
             </p>

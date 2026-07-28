@@ -95,7 +95,8 @@ O mercado brasileiro de canais de denúncia é maduro e competitivo, dominado po
 - **Fundadores:** "+35 anos de vivência corporativa" como credencial.
 - **Preço:** não publicado no site, mas há uma COTAÇÃO REAL: em 27/07/2026 a
   e-Ética ligou para a Econew (23 colaboradores) oferecendo o serviço por
-  **R$ 650/mês** — 11x o preço único do FarolSeguro (R$ 59) na mesma faixa.
+  **R$ 650/mês** — 11x o preço único do FarolSeguro à época (R$ 59; hoje
+  R$ 147, ainda ~4,4x mais barato) na mesma faixa.
   Primeiro dado concreto de preço de concorrente em toda a pesquisa; confirma
   a ordem de grandeza estimada e a força do nosso posicionamento de preço.
   (Também mostra que eles prospectam PMEs pequenas por telefone.)

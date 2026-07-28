@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BRAND, NR1_ENFORCEMENT_DATE } from "@/lib/brand";
+import { MONTHLY_PRICE, ANNUAL_MONTHS_CHARGED } from "@/lib/plans";
 import { BrandMark } from "@/components/BrandLogo";
 import { PricingSection } from "@/components/PricingSection";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -161,7 +162,7 @@ const FAQ = [
   },
   {
     q: "Os valores são finais?",
-    a: "Sim. O preço da página é o preço da assinatura: R$ 59/mês para qualquer empresa, por CNPJ — não importa o porte. Na oferta anual, você paga 10 meses (R$ 590) e usa 12: equivale a R$ 49,17/mês. E toda assinatura começa com o primeiro mês grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento.",
+    a: `Sim. O preço da página é o preço da assinatura: R$ ${MONTHLY_PRICE}/mês para qualquer empresa, por CNPJ — não importa o porte. Na oferta anual, você paga ${ANNUAL_MONTHS_CHARGED} meses (R$ ${(MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED).toLocaleString("pt-BR")}) e usa 12: equivale a R$ ${((MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED) / 12).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mês. E toda assinatura começa com o primeiro mês grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com mais de 2000 colaboradores têm atendimento dedicado: fale conosco.`,
   },
   {
     q: "A empresa consegue descobrir quem fez a denúncia?",
@@ -270,7 +271,8 @@ export default function Home() {
             <aside className="lp-hero-card" aria-label="Resumo de preço">
               <span className="eyebrow">Preço na home</span>
               <div className="price-hint">
-                <span className="cur">R$</span> 59<small>/mês</small>
+                <span className="cur">R$</span> {MONTHLY_PRICE}
+                <small>/mês</small>
               </div>
               <span className="lp-hero-card-sub">
                 preço único, qualquer porte · 1º mês grátis, sem cartão
@@ -546,7 +548,7 @@ export default function Home() {
               <tr>
                 <th scope="row">Preço</th>
                 <td className="col-us mark-yes">
-                  Público: R$ 59/mês, direto no site
+                  Público: R$ {MONTHLY_PRICE}/mês, direto no site
                 </td>
                 <td className="mark-no">Sob cotação, após contato comercial</td>
               </tr>

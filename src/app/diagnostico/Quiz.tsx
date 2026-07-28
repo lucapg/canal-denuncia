@@ -59,7 +59,7 @@ function computeVerdict(
           ? "Com 20 ou mais empregados, sua empresa em regra tem CIPA — e o canal é obrigatório (Lei 14.457/2022 + NR-1 1.4.1.1)."
           : "Mesmo sem CIPA obrigatória em regra, manter um canal já cobre as boas práticas da NR-1.",
         "Se o seu canal externo garante anonimato real, protocolo, apuração e registro do tratamento, a exigência está atendida — não importa o fornecedor.",
-        "O que vale comparar: preço (o nosso é público: R$ 59/mês), anonimato verificável e relatório pronto para a fiscalização.",
+        "O que vale comparar: preço (o nosso é público: R$ 147/mês), anonimato verificável e relatório pronto para a fiscalização.",
       ],
       ownChannelNote: false,
       cta: "demo",

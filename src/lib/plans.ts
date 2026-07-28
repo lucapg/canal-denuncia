@@ -3,10 +3,12 @@
 // pequena precisa disso por lei. O plano vale por CNPJ: matriz e cada filial
 // contratam o seu próprio canal (não existe multi-unidades).
 
-// Preço ÚNICO desde 26/07/2026: R$ 59/mês por CNPJ, qualquer porte (anual =
-// 10 mensalidades por 12 meses de uso). Os planos antigos (ESSENCIAL/
-// CRESCIMENTO/SOB_MEDIDA) permanecem como rótulos legados das empresas já
-// gravadas no banco — todas passam a valer o preço único.
+// Preço ÚNICO (R$ 147/mês desde 28/07/2026; era R$ 59 desde 26/07/2026) por
+// CNPJ, qualquer porte (anual = 10 mensalidades por 12 meses de uso). Os
+// planos antigos (ESSENCIAL/CRESCIMENTO/SOB_MEDIDA) permanecem como rótulos
+// legados das empresas já gravadas no banco — todas passam a valer o preço
+// único. Empresas com mais de 2000 colaboradores não entram pelo self-service:
+// vão para o "fale conosco" (ver ENTERPRISE_HEADCOUNT).
 export const PLANS = {
   UNICO: "UNICO",
   ESSENCIAL: "ESSENCIAL",
@@ -17,7 +19,7 @@ export const PLANS = {
 export type Plan = (typeof PLANS)[keyof typeof PLANS];
 
 // Preço único (R$/mês). Fonte única para a home, termo e métricas (MRR).
-export const MONTHLY_PRICE = 59;
+export const MONTHLY_PRICE = 147;
 export const ANNUAL_MONTHS_CHARGED = 10; // anual: paga 10, usa 12
 
 const PLAN_LABELS: Record<string, string> = {
@@ -47,8 +49,19 @@ export const HEADCOUNT_RANGES = [
   { value: 49, label: "20 a 49" },
   { value: 99, label: "50 a 99" },
   { value: 200, label: "100 a 200" },
-  { value: 250, label: "Mais de 200" },
+  // O value 250 é o mesmo do antigo rótulo "Mais de 200" — empresas já
+  // gravadas continuam caindo nesta faixa sem migração.
+  { value: 250, label: "201 a 2000" },
 ] as const;
+
+// Acima de 2000 colaboradores não há self-service: a opção aparece no
+// cadastro, mas leva ao "fale conosco" (proposta e onboarding dedicados).
+// O value fica FORA de HEADCOUNT_RANGE_VALUES de propósito — o servidor
+// rejeita cadastros com ele.
+export const ENTERPRISE_HEADCOUNT = {
+  value: 2500,
+  label: "Mais de 2000",
+} as const;
 
 export const HEADCOUNT_RANGE_VALUES: number[] = HEADCOUNT_RANGES.map(
   (r) => r.value,
@@ -57,6 +70,8 @@ export const HEADCOUNT_RANGE_VALUES: number[] = HEADCOUNT_RANGES.map(
 // Rótulo da faixa a partir do valor gravado (para exibição, ex.: backoffice).
 export function headcountRangeLabel(n: number | null | undefined): string {
   if (n == null) return "—";
+  if (n === ENTERPRISE_HEADCOUNT.value)
+    return `${ENTERPRISE_HEADCOUNT.label} colaboradores`;
   const range = HEADCOUNT_RANGES.find((r) => r.value === n);
   // Valores fora das faixas são cadastros antigos com número livre.
   return range ? `${range.label} colaboradores` : String(n);

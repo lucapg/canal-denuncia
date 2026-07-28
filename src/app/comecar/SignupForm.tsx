@@ -5,7 +5,8 @@ import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
 import { isValidCnpj } from "@/lib/cnpj";
-import { HEADCOUNT_RANGES } from "@/lib/plans";
+import { HEADCOUNT_RANGES, ENTERPRISE_HEADCOUNT } from "@/lib/plans";
+import { BRAND } from "@/lib/brand";
 import { Turnstile } from "@/components/Turnstile";
 import { submitSignup, type SignupState } from "./actions";
 import { SuccessPanel } from "./SuccessPanel";
@@ -44,6 +45,8 @@ export function SignupForm({
   const [companyName, setCompanyName] = useState("");
   const [lookupStatus, setLookupStatus] = useState<LookupStatus>("idle");
   const [situacao, setSituacao] = useState<string | null>(null);
+  // "Mais de 2000" não tem self-service: troca o envio pelo fale conosco.
+  const [isEnterprise, setIsEnterprise] = useState(false);
   // Último valor autopreenchido: só sobrescrevemos a razão social se o campo
   // estiver vazio ou ainda com o valor que nós mesmos colocamos.
   const autoFilledRef = useRef<string | null>(null);
@@ -236,6 +239,11 @@ export function SignupForm({
             name="headcount"
             required
             defaultValue=""
+            onChange={(e) =>
+              setIsEnterprise(
+                e.target.value === String(ENTERPRISE_HEADCOUNT.value),
+              )
+            }
             {...validityMsg("Selecione a faixa de colaboradores.")}
           >
             <option value="" disabled>
@@ -246,36 +254,60 @@ export function SignupForm({
                 {r.label}
               </option>
             ))}
+            <option value={ENTERPRISE_HEADCOUNT.value}>
+              {ENTERPRISE_HEADCOUNT.label}
+            </option>
           </select>
         </div>
       </div>
 
-      <label className="confirm-check" style={{ marginTop: 16 }}>
-        <input type="checkbox" name="acceptTerms" required />{" "}
-        Li e aceito o{" "}
-        <Link
-          href="/termos"
-          target="_blank"
-          onClick={(e) => e.stopPropagation()}
-        >
-          Termo de Adesão
-        </Link>{" "}
-        e a{" "}
-        <Link
-          href="/privacidade"
-          target="_blank"
-          onClick={(e) => e.stopPropagation()}
-        >
-          Política de Privacidade
-        </Link>
-        .
-      </label>
+      {isEnterprise ? (
+        // Sem self-service acima de 2000 colaboradores: o servidor também
+        // rejeita esse valor (fora de HEADCOUNT_RANGE_VALUES).
+        <div className="card" style={{ marginTop: 16 }}>
+          <p style={{ marginTop: 0 }}>
+            Para empresas com mais de 2000 colaboradores, fazemos uma proposta
+            com onboarding dedicado — fale com a gente e retornamos rápido.
+          </p>
+          <a
+            className="btn btn-beacon"
+            href={`mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(
+              "Canal para empresa com mais de 2000 colaboradores",
+            )}`}
+          >
+            Fale conosco
+          </a>
+        </div>
+      ) : (
+        <>
+          <label className="confirm-check" style={{ marginTop: 16 }}>
+            <input type="checkbox" name="acceptTerms" required />{" "}
+            Li e aceito o{" "}
+            <Link
+              href="/termos"
+              target="_blank"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Termo de Adesão
+            </Link>{" "}
+            e a{" "}
+            <Link
+              href="/privacidade"
+              target="_blank"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Política de Privacidade
+            </Link>
+            .
+          </label>
 
-      <Turnstile siteKey={turnstileSiteKey} />
+          <Turnstile siteKey={turnstileSiteKey} />
 
-      <p style={{ marginTop: 20 }}>
-        <SubmitButton />
-      </p>
+          <p style={{ marginTop: 20 }}>
+            <SubmitButton />
+          </p>
+        </>
+      )}
     </form>
   );
 }

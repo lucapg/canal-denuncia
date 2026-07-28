@@ -86,7 +86,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "O FarolSeguro entrega exatamente esse núcleo, por R$ 59/mês, com o primeiro mês grátis: farolseguro.com.br.",
+        text: "O FarolSeguro entrega exatamente esse núcleo, por R$ 147/mês, com o primeiro mês grátis: farolseguro.com.br.",
       },
     ],
   },
@@ -152,7 +152,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Governança que protege o denunciante e a própria empresa — automática, auditável e incluída no preço único de R$ 59/mês.",
+        text: "Governança que protege o denunciante e a própria empresa — automática, auditável e incluída no preço único de R$ 147/mês.",
       },
     ],
   },
