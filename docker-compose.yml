@@ -24,7 +24,9 @@ services:
       # Área interna do dono (/backoffice). Sem a env, a área fica desabilitada.
       - BACKOFFICE_PASSWORD=${BACKOFFICE_PASSWORD}
       # Anti-bot (Cloudflare Turnstile) nos formulários públicos. Sem as
-      # chaves, o recurso fica desligado (nada quebra).
+      # duas chaves, o recurso fica desligado (nada quebra). Use as chaves
+      # REAIS do widget (começam com "0x"): chaves de teste (1x…/2x…/3x…) ou
+      # apenas uma das duas variáveis bloqueiam os formulários em produção.
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY}
 
