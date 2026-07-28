@@ -2704,6 +2704,12 @@ tbody tr:hover {
 .demo-side {
   position: relative;
   transition: opacity 0.35s ease, filter 0.35s ease;
+  /* Item de grid encolhe de verdade: sem isto, tabelas/códigos largos
+     forçam o card além da viewport no mobile (overflow da página). */
+  min-width: 0;
+}
+.demo-card {
+  min-width: 0;
 }
 .demo-side.is-dim {
   opacity: 0.42;
@@ -2927,6 +2933,17 @@ tbody tr:hover {
      largura da página e empurra o botão "Próximo" para fora da tela. */
   .demo-progress-label {
     white-space: normal;
+  }
+  /* Protocolo/senha em mono: reduz para caber sem rolagem interna. */
+  .cred-block .cred-value {
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+  }
+  /* Tabelas da demo compactas no celular (a rolagem fica no .table-wrap). */
+  .demo-card table th,
+  .demo-card table td {
+    padding: 8px 10px;
+    font-size: 0.85rem;
   }
   .demo-nav-btns {
     flex-wrap: nowrap;
