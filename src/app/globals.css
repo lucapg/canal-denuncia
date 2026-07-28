@@ -1368,25 +1368,48 @@ tbody tr:hover {
   display: contents;
 }
 /* menu retrátil (mobile): botão e painel só aparecem abaixo do breakpoint
-   em que .lp-nav-menu some — ver o bloco Responsivo. */
+   em que .lp-nav-menu some — ver o bloco Responsivo. Pílula sólida navy no
+   molde do .btn primário: contrasta com a barra clara e com o hero escuro,
+   e o rótulo "Menu" deixa explícito que é um menu. */
 .lp-nav-burger {
   display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: #fff;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.lp-nav-burger-icon {
+  display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 4px;
-  width: 40px;
-  height: 36px;
-  padding: 8px 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
+  width: 16px;
 }
-.lp-nav-burger span {
+.lp-nav-burger-icon span {
   display: block;
   height: 2px;
   border-radius: 1px;
-  background: var(--ink-700);
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.15s ease;
+}
+/* aberto: as barras viram um "X" (o rótulo "Menu" fica, sem saltos de
+   layout; o estado é anunciado por aria-label/aria-expanded) */
+.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(2) {
+  opacity: 0;
+}
+.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
 }
 .lp-nav-panel {
   display: none;
@@ -2203,6 +2226,12 @@ tbody tr:hover {
 }
 
 @media (max-width: 640px) {
+  /* barra mais opaca no mobile: sobre o hero escuro, a versão translúcida
+     deixava marca e botão se perderem na imagem de fundo */
+  .lp-nav {
+    background: rgba(251, 248, 243, 0.96);
+    box-shadow: var(--shadow-sm);
+  }
   .lp-nav-menu {
     display: none;
   }
@@ -2211,7 +2240,7 @@ tbody tr:hover {
     display: none;
   }
   .lp-nav-burger {
-    display: flex;
+    display: inline-flex;
   }
   /* dropdown de largura total ancorado no .lp-nav (sticky) */
   .lp-nav-panel {

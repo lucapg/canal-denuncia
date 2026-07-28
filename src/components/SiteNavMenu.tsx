@@ -27,9 +27,12 @@ export function SiteNavMenu({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span aria-hidden="true" />
-        <span aria-hidden="true" />
-        <span aria-hidden="true" />
+        <span className="lp-nav-burger-icon" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+        Menu
       </button>
       {open && (
         <div className="lp-nav-panel">
