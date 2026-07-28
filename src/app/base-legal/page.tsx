@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { STARTING_MONTHLY_PRICE } from "@/lib/plans";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { Quiz } from "../diagnostico/Quiz";
@@ -275,9 +276,10 @@ export default function BaseLegalPage() {
             <span className="eyebrow">Regularize hoje</span>
             <h2>Seu canal no ar em minutos, com 7 dias grátis</h2>
             <p>
-              R$ 147/mês para empresas com até 2000 colaboradores, sem cartão
-              para testar. A conformidade vira um entregável: canal, trilha de auditoria e
-              relatório pronto para a fiscalização.
+              A partir de R$ {STARTING_MONTHLY_PRICE}/mês, conforme o número de
+              colaboradores, sem cartão para testar. A conformidade vira um
+              entregável: canal, trilha de auditoria e relatório pronto para a
+              fiscalização.
             </p>
             <div className="lp-cta-actions">
               <Link className="btn btn-beacon" href={COMECAR}>

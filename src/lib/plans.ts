@@ -3,12 +3,12 @@
 // pequena precisa disso por lei. O plano vale por CNPJ: matriz e cada filial
 // contratam o seu próprio canal (não existe multi-unidades).
 
-// Preço ÚNICO (R$ 147/mês desde 28/07/2026; era R$ 59 desde 26/07/2026) por
-// CNPJ, para empresas com até 2000 colaboradores (anual = 10 mensalidades por
-// 12 meses de uso). Os
-// planos antigos (ESSENCIAL/CRESCIMENTO/SOB_MEDIDA) permanecem como rótulos
-// legados das empresas já gravadas no banco — todas passam a valer o preço
-// único. Empresas com mais de 2000 colaboradores não entram pelo self-service:
+// Preço por FAIXA de colaboradores (desde 28/07/2026; antes era preço único de
+// R$ 147/mês), cobrado por CNPJ. O anual mantém a mecânica de sempre: paga 10
+// mensalidades e usa 12 meses, em qualquer faixa. Os planos antigos
+// (ESSENCIAL/CRESCIMENTO/SOB_MEDIDA) permanecem como rótulos legados das
+// empresas já gravadas no banco — o preço vem sempre da faixa de colaboradores.
+// Empresas com 2000 ou mais colaboradores não entram pelo self-service:
 // vão para o "fale conosco" (ver ENTERPRISE_HEADCOUNT).
 export const PLANS = {
   UNICO: "UNICO",
@@ -19,9 +19,33 @@ export const PLANS = {
 
 export type Plan = (typeof PLANS)[keyof typeof PLANS];
 
-// Preço único (R$/mês). Fonte única para a home, termo e métricas (MRR).
-export const MONTHLY_PRICE = 147;
+// Faixas de preço por número de colaboradores (R$/mês). Fonte única para a
+// home, termo e métricas (MRR). `upTo` é o teto de colaboradores da faixa.
+export const PRICE_TIERS = [
+  { upTo: 19, label: "1 a 19", monthly: 49 },
+  { upTo: 99, label: "20 a 99", monthly: 99 },
+  { upTo: 499, label: "100 a 499", monthly: 197 },
+  { upTo: 1999, label: "500 a 1999", monthly: 499 },
+] as const;
+
+export type PriceTier = (typeof PRICE_TIERS)[number];
+
+// Menor mensalidade — para o "a partir de R$ X/mês" da home, blog e CTAs.
+export const STARTING_MONTHLY_PRICE = PRICE_TIERS[0].monthly;
+
 export const ANNUAL_MONTHS_CHARGED = 10; // anual: paga 10, usa 12
+
+// Preço mensal a partir do headcount gravado (teto da faixa do cadastro ou
+// número livre dos cadastros antigos). Sem headcount, assume a menor faixa —
+// conservador para MRR. Valores acima de 1999 (não deveriam existir no
+// self-service) caem na maior faixa.
+export function monthlyPriceForHeadcount(
+  n: number | null | undefined,
+): number {
+  if (n == null) return STARTING_MONTHLY_PRICE;
+  const tier = PRICE_TIERS.find((t) => n <= t.upTo);
+  return tier ? tier.monthly : PRICE_TIERS[PRICE_TIERS.length - 1].monthly;
+}
 
 const PLAN_LABELS: Record<string, string> = {
   UNICO: "Único",
@@ -34,34 +58,35 @@ export function planLabel(plan: string): string {
   return PLAN_LABELS[plan] ?? plan;
 }
 
-// Todos os planos (inclusive legados) valem o preço único.
-export const PLAN_PRICES: Record<string, number> = {
-  UNICO: MONTHLY_PRICE,
-  ESSENCIAL: MONTHLY_PRICE,
-  CRESCIMENTO: MONTHLY_PRICE,
-  SOB_MEDIDA: MONTHLY_PRICE,
-};
-
 // Faixas de colaboradores do cadastro (/comecar). O value é o TETO da faixa —
 // número representativo gravado em Company.headcount (Int), o que mantém a
-// auditoria de porte abaixo (limiares 50/200) e o backoffice sem migração.
+// auditoria de porte abaixo (limiares 50/200), o preço por faixa
+// (monthlyPriceForHeadcount) e o backoffice sem migração. As subdivisões
+// 20-49/50-99 e 100-200/201-499 têm o mesmo preço, mas preservam os limiares
+// da auditoria de porte e os values já gravados no banco.
 export const HEADCOUNT_RANGES = [
   { value: 19, label: "1 a 19" },
   { value: 49, label: "20 a 49" },
   { value: 99, label: "50 a 99" },
   { value: 200, label: "100 a 200" },
-  // O value 250 é o mesmo do antigo rótulo "Mais de 200" — empresas já
-  // gravadas continuam caindo nesta faixa sem migração.
-  { value: 250, label: "201 a 2000" },
+  { value: 499, label: "201 a 499" },
+  { value: 1999, label: "500 a 1999" },
 ] as const;
 
-// Acima de 2000 colaboradores não há self-service: a opção aparece no
+// Value 250 era o antigo rótulo "201 a 2000" (removido do cadastro quando o
+// preço passou a ter faixas). Empresas já gravadas com ele continuam exibindo
+// o rótulo antigo e caem na faixa de preço de 100 a 499.
+const LEGACY_HEADCOUNT_LABELS: Record<number, string> = {
+  250: "201 a 2000 (faixa antiga)",
+};
+
+// A partir de 2000 colaboradores não há self-service: a opção aparece no
 // cadastro, mas leva ao "fale conosco" (proposta e onboarding dedicados).
 // O value fica FORA de HEADCOUNT_RANGE_VALUES de propósito — o servidor
 // rejeita cadastros com ele.
 export const ENTERPRISE_HEADCOUNT = {
   value: 2500,
-  label: "Mais de 2000",
+  label: "2000 ou mais",
 } as const;
 
 export const HEADCOUNT_RANGE_VALUES: number[] = HEADCOUNT_RANGES.map(
@@ -73,6 +98,8 @@ export function headcountRangeLabel(n: number | null | undefined): string {
   if (n == null) return "—";
   if (n === ENTERPRISE_HEADCOUNT.value)
     return `${ENTERPRISE_HEADCOUNT.label} colaboradores`;
+  const legacy = LEGACY_HEADCOUNT_LABELS[n];
+  if (legacy) return `${legacy} colaboradores`;
   const range = HEADCOUNT_RANGES.find((r) => r.value === n);
   // Valores fora das faixas são cadastros antigos com número livre.
   return range ? `${range.label} colaboradores` : String(n);
@@ -92,8 +119,9 @@ export function porteConflitaComHeadcount(
   return false;
 }
 
-// Com o preço único, todo cadastro entra no mesmo plano. O headcount continua
-// sendo coletado: alimenta a auditoria de porte acima e métricas.
+// Todo cadastro entra no mesmo plano (tudo incluído) — o que varia com o
+// headcount é o preço (monthlyPriceForHeadcount), não o plano. O headcount
+// também alimenta a auditoria de porte acima e métricas.
 export function planFromHeadcount(_n: number): Plan {
   return PLANS.UNICO;
 }

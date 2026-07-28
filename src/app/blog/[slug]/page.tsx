@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BRAND } from "@/lib/brand";
+import { STARTING_MONTHLY_PRICE } from "@/lib/plans";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { POSTS, getPost } from "../posts";
@@ -76,8 +77,8 @@ export default async function BlogPostPage(props: {
             Coloque seu canal em conformidade hoje
           </h2>
           <p className="muted">
-            R$ 147/mês para empresas com até 2000 colaboradores, 7 dias grátis,
-            sem cartão. Não sabe se é obrigado?{" "}
+            A partir de R$ {STARTING_MONTHLY_PRICE}/mês, conforme o número de
+            colaboradores, 7 dias grátis, sem cartão. Não sabe se é obrigado?{" "}
             <Link href="/diagnostico">Faça o teste de 1 minuto</Link>.
           </p>
           <Link className="btn btn-beacon" href="/comecar">

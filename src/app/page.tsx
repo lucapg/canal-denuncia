@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { BRAND, NR1_ENFORCEMENT_DATE } from "@/lib/brand";
-import { MONTHLY_PRICE, ANNUAL_MONTHS_CHARGED } from "@/lib/plans";
+import {
+  PRICE_TIERS,
+  STARTING_MONTHLY_PRICE,
+  ANNUAL_MONTHS_CHARGED,
+} from "@/lib/plans";
 import { PricingSection } from "@/components/PricingSection";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -150,7 +154,7 @@ const FAQ = [
   },
   {
     q: "Temos matriz e filiais. Como funciona?",
-    a: "Cada CNPJ — matriz ou filial — contrata o seu próprio canal, pelo mesmo preço único. É como as obrigações legais funcionam (por estabelecimento) e mantém o relatório de conformidade de cada unidade separado. No cadastro, o canal já nasce vinculado ao CNPJ informado, com a razão social conferida na Receita Federal.",
+    a: "Cada CNPJ — matriz ou filial — contrata o seu próprio canal, pela faixa de colaboradores daquele CNPJ. É como as obrigações legais funcionam (por estabelecimento) e mantém o relatório de conformidade de cada unidade separado. No cadastro, o canal já nasce vinculado ao CNPJ informado, com a razão social conferida na Receita Federal.",
   },
   {
     q: "Quanto tempo leva para colocar no ar?",
@@ -162,7 +166,7 @@ const FAQ = [
   },
   {
     q: "Os valores são finais?",
-    a: `Sim. O preço da página é o preço da assinatura: R$ ${MONTHLY_PRICE}/mês para empresas com até 2000 colaboradores, por CNPJ. Na oferta anual, você paga ${ANNUAL_MONTHS_CHARGED} meses (R$ ${(MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED).toLocaleString("pt-BR")}) e usa 12: equivale a R$ ${((MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED) / 12).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mês. E toda assinatura começa com 7 dias grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com mais de 2000 colaboradores têm atendimento dedicado: fale conosco.`,
+    a: `Sim. O preço da página é o preço da assinatura, definido pela faixa de colaboradores e cobrado por CNPJ: ${PRICE_TIERS.map((t) => `R$ ${t.monthly}/mês (${t.label})`).join(", ")}. Na oferta anual, em qualquer faixa, você paga ${ANNUAL_MONTHS_CHARGED} meses e usa 12 — o equivalente a 2 meses grátis. E toda assinatura começa com 7 dias grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com 2000 ou mais colaboradores têm atendimento dedicado: fale conosco.`,
   },
   {
     q: "A empresa consegue descobrir quem fez a denúncia?",
@@ -253,15 +257,18 @@ export default function Home() {
             <aside className="lp-hero-card" aria-label="Resumo de preço">
               <span className="eyebrow">Preço na home</span>
               <div className="price-hint">
-                <span className="cur">R$</span>{" "}
-                {((MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED) / 12).toLocaleString(
-                  "pt-BR",
-                  { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-                )}
+                <span className="cur">a partir de R$</span>{" "}
+                {(
+                  (STARTING_MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED) /
+                  12
+                ).toLocaleString("pt-BR", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
                 <small>/mês</small>
               </div>
               <span className="lp-hero-card-sub">
-                no plano anual · preço único até 2000 colaboradores · 7 dias
+                no plano anual · preço por faixa de colaboradores · 7 dias
                 grátis, sem cartão
               </span>
               <p className="lp-hero-card-note">
@@ -499,7 +506,7 @@ export default function Home() {
             <span className="eyebrow">Preços</span>
             <h2>Transparente, como deveria ser</h2>
             <p>
-              Um preço só para empresas com até 2000 colaboradores. Nenhum
+              Preço por faixa de colaboradores, publicado aqui no site. Nenhum
               concorrente publica preço — nós publicamos.
             </p>
             <p className="lp-plans-note">
@@ -535,7 +542,8 @@ export default function Home() {
               <tr>
                 <th scope="row">Preço</th>
                 <td className="col-us mark-yes">
-                  Público: R$ {MONTHLY_PRICE}/mês, direto no site
+                  Público: a partir de R$ {STARTING_MONTHLY_PRICE}/mês, direto
+                  no site
                 </td>
                 <td className="mark-no">Sob cotação, após contato comercial</td>
               </tr>

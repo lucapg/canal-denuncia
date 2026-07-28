@@ -2,6 +2,8 @@
 // infraestrutura. Para publicar um artigo novo, acrescente um objeto aqui —
 // a listagem e a página do artigo são geradas a partir desta lista.
 
+import { STARTING_MONTHLY_PRICE } from "@/lib/plans";
+
 export type PostBlock =
   | { type: "p"; text: string }
   | { type: "h2"; text: string }
@@ -86,7 +88,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "O FarolSeguro entrega exatamente esse núcleo, por R$ 147/mês, com 7 dias grátis: farolseguro.com.br.",
+        text: `O FarolSeguro entrega exatamente esse núcleo, a partir de R$ ${STARTING_MONTHLY_PRICE}/mês conforme o número de colaboradores, com 7 dias grátis: farolseguro.com.br.`,
       },
     ],
   },
@@ -152,7 +154,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Governança que protege o denunciante e a própria empresa — automática, auditável e incluída no preço único de R$ 147/mês.",
+        text: "Governança que protege o denunciante e a própria empresa — automática, auditável e incluída na assinatura, em qualquer faixa de preço.",
       },
     ],
   },

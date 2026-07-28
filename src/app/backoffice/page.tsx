@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { isBackofficeSession } from "@/lib/backoffice";
 import {
-  PLAN_PRICES,
+  monthlyPriceForHeadcount,
   planLabel,
   porteConflitaComHeadcount,
   headcountRangeLabel,
@@ -196,12 +196,13 @@ export default async function BackofficePage() {
     (c) =>
       c.trialEndsAt && c.trialEndsAt.getTime() > now && c.trialEndsAt <= d7fwd,
   );
+  // Preço vem da faixa de colaboradores (não do plano, que é único).
   const mrrAtivo = ativas.reduce(
-    (s, c) => s + (PLAN_PRICES[c.plan] ?? 0),
+    (s, c) => s + monthlyPriceForHeadcount(c.headcount),
     0,
   );
   const mrrPotencial = trials.reduce(
-    (s, c) => s + (PLAN_PRICES[c.plan] ?? 0),
+    (s, c) => s + monthlyPriceForHeadcount(c.headcount),
     0,
   );
   const denuncias30 = reports.filter((r) => r.createdAt >= d30).length;

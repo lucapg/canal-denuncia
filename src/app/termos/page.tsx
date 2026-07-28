@@ -55,14 +55,16 @@ export default function TermosPage() {
 
           <h2>3. Preço e ofertas</h2>
           <p>
-            O serviço tem preço único, publicado em {BRAND.domain}, válido para
-            empresas com até 2000 (dois mil) colaboradores e cobrado por CNPJ.
-            Empresas com mais de 2000 colaboradores contratam mediante proposta
-            dedicada (fale conosco), fora deste termo. Há duas ofertas:
-            mensal e anual — na anual, cobram-se 10 (dez) mensalidades por 12
-            (doze) meses de uso. Todos os recursos estão incluídos (todas as
-            categorias, inclusive assédio e riscos psicossociais), sem cobrança
-            adicional por usuário ou por denúncia.
+            O serviço tem preço definido por faixa de número de colaboradores,
+            publicado em {BRAND.domain} e cobrado por CNPJ, para empresas com
+            até 1999 (mil novecentos e noventa e nove) colaboradores. Empresas
+            com 2000 (dois mil) ou mais colaboradores contratam mediante
+            proposta dedicada (fale conosco), fora deste termo. Há duas
+            ofertas: mensal e anual — na anual, em qualquer faixa, cobram-se 10
+            (dez) mensalidades por 12 (doze) meses de uso. Todos os recursos
+            estão incluídos em todas as faixas (todas as categorias, inclusive
+            assédio e riscos psicossociais), sem cobrança adicional por usuário
+            ou por denúncia.
           </p>
 
           <h2>4. Contratação e formas de pagamento</h2>

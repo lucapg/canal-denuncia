@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { STARTING_MONTHLY_PRICE } from "@/lib/plans";
 
 // Diagnóstico honesto: as regras abaixo seguem docs/nr1-ancoras-legais.md.
 // - Lei 14.457/2022 (art. 23) + NR-1 1.4.1.1: canal obrigatório para empresas
@@ -59,7 +60,7 @@ function computeVerdict(
           ? "Com 20 ou mais empregados, sua empresa em regra tem CIPA — e o canal é obrigatório (Lei 14.457/2022 + NR-1 1.4.1.1)."
           : "Mesmo sem CIPA obrigatória em regra, manter um canal já cobre as boas práticas da NR-1.",
         "Se o seu canal externo garante anonimato real, protocolo, apuração e registro do tratamento, a exigência está atendida — não importa o fornecedor.",
-        "O que vale comparar: preço (o nosso é público: R$ 147/mês), anonimato verificável e relatório pronto para a fiscalização.",
+        `O que vale comparar: preço (o nosso é público: a partir de R$ ${STARTING_MONTHLY_PRICE}/mês, por faixa de colaboradores), anonimato verificável e relatório pronto para a fiscalização.`,
       ],
       ownChannelNote: false,
       cta: "demo",

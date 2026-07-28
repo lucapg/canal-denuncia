@@ -45,7 +45,7 @@ export function SignupForm({
   const [companyName, setCompanyName] = useState("");
   const [lookupStatus, setLookupStatus] = useState<LookupStatus>("idle");
   const [situacao, setSituacao] = useState<string | null>(null);
-  // "Mais de 2000" não tem self-service: troca o envio pelo fale conosco.
+  // "2000 ou mais" não tem self-service: troca o envio pelo fale conosco.
   const [isEnterprise, setIsEnterprise] = useState(false);
   // Último valor autopreenchido: só sobrescrevemos a razão social se o campo
   // estiver vazio ou ainda com o valor que nós mesmos colocamos.
@@ -262,17 +262,17 @@ export function SignupForm({
       </div>
 
       {isEnterprise ? (
-        // Sem self-service acima de 2000 colaboradores: o servidor também
+        // Sem self-service a partir de 2000 colaboradores: o servidor também
         // rejeita esse valor (fora de HEADCOUNT_RANGE_VALUES).
         <div className="card" style={{ marginTop: 16 }}>
           <p style={{ marginTop: 0 }}>
-            Para empresas com mais de 2000 colaboradores, fazemos uma proposta
+            Para empresas com 2000 ou mais colaboradores, fazemos uma proposta
             com onboarding dedicado — fale com a gente e retornamos rápido.
           </p>
           <a
             className="btn btn-beacon"
             href={`mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(
-              "Canal para empresa com mais de 2000 colaboradores",
+              "Canal para empresa com 2000 ou mais colaboradores",
             )}`}
           >
             Fale conosco
