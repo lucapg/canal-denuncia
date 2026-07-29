@@ -1,5 +1,5 @@
 > **MODELO — revisar com advogado antes de publicar.** Termo de Adesão para
-> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v4.
+> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v5.
 
 # Termo de Adesão — FarolSeguro
 
@@ -20,18 +20,19 @@ de responsabilidade da CONTRATANTE.
 
 Os 30 (trinta) primeiros dias de uso são **gratuitos e sem necessidade de
 cartão**. O canal é provisionado imediatamente após o cadastro. Ao término do período, a
-continuidade depende da contratação de um plano pago (Cláusula 4); não havendo
+continuidade depende da contratação de um plano pago (Cláusula 5); não havendo
 contratação, o acesso ao canal e ao painel poderá ser suspenso.
 
 ## 3. Preço e ofertas
 
-O serviço tem preço único, publicado em farolseguro.com.br, válido para
-empresas com até 2000 (dois mil) colaboradores e cobrado por CNPJ. Empresas com
-mais de 2000 colaboradores contratam mediante proposta dedicada (fale conosco),
-fora deste termo. Há duas ofertas: mensal e anual —
-na anual, cobram-se 10 (dez) mensalidades por 12 (doze) meses de uso. Todos os
-recursos estão incluídos (todas as categorias, inclusive assédio e riscos
-psicossociais), sem cobrança adicional por usuário ou por denúncia.
+O serviço tem preço definido por faixa de número de colaboradores, publicado
+em farolseguro.com.br e cobrado por CNPJ, para empresas com até 1999 (mil
+novecentos e noventa e nove) colaboradores. Empresas com 2000 (dois mil) ou
+mais colaboradores contratam mediante proposta dedicada (fale conosco), fora
+deste termo. Há duas ofertas: mensal e anual — na anual, em qualquer faixa,
+cobram-se 10 (dez) mensalidades por 12 (doze) meses de uso. Todos os recursos
+estão incluídos em todas as faixas (todas as categorias, inclusive assédio e
+riscos psicossociais), sem cobrança adicional por usuário ou por denúncia.
 
 ### Anexos de denúncias
 
@@ -41,7 +42,17 @@ de 5 MB cada) são armazenados criptografados e excluídos automaticamente 12
 envio. A CONTRATANTE deve baixar e guardar em arquivo próprio os anexos de que
 precisar além desse prazo.
 
-## 4. Contratação e formas de pagamento
+## 4. Veracidade das informações e faixa declarada
+
+A CONTRATANTE se compromete com a **veracidade de todas as informações
+fornecidas no cadastro** — inclusive a **faixa de número de colaboradores**
+declarada, que determina o plano e o preço aplicáveis ao término do período
+gratuito (Cláusula 3). Constatada declaração incorreta da faixa, a CONTRATADA
+fica autorizada a **reenquadrar a CONTRATANTE na faixa correta**, com efeito
+sobre as cobranças a partir do reenquadramento, sem prejuízo das demais
+medidas previstas neste termo.
+
+## 5. Contratação e formas de pagamento
 
 Para converter o trial em assinatura, a CONTRATANTE poderá optar por:
 **faturamento (boleto com nota fiscal de serviço)**, **Pix** ou **cartão de
@@ -49,20 +60,20 @@ crédito**. A opção de faturamento estará sempre disponível. No faturamento,
 emite-se a NFS-e e o boleto com vencimento; a cobrança é recorrente
 (mensal ou anual, conforme escolhido).
 
-## 5. Reajuste e inadimplência
+## 6. Reajuste e inadimplência
 
 Reajuste anual pela variação do IPCA/IBGE, a partir do 13º mês. O atraso no
 pagamento sujeita a CONTRATANTE a multa de 2%, juros de 1% ao mês e correção,
 podendo a CONTRATADA suspender o acesso até a regularização.
 
-## 6. Obrigações da CONTRATANTE
+## 7. Obrigações da CONTRATANTE
 
 Divulgar o canal; designar e treinar o comitê responsável quanto ao sigilo
 funcional (sobretudo em relatos identificados, que envolvem dados sensíveis);
 usar a plataforma conforme a lei e este termo, sem tentar quebrar o anonimato
 do denunciante; e responsabilizar-se pela apuração das denúncias.
 
-## 7. Proteção de dados (LGPD)
+## 8. Proteção de dados (LGPD)
 
 Quanto aos dados das denúncias, a CONTRATANTE é **controladora** e a CONTRATADA
 é **operadora**, tratando-os exclusivamente conforme este termo e o Anexo de
@@ -70,23 +81,23 @@ Tratamento de Dados (DPA), disponível em [LINK]. A CONTRATADA adota criptografi
 em repouso (AES-256-GCM) e em trânsito (TLS), armazena senhas apenas como hash
 (argon2) e **não registra IP, user-agent ou geolocalização** do denunciante.
 
-## 8. Vigência e cancelamento
+## 9. Vigência e cancelamento
 
 A assinatura vigora por prazo indeterminado após a conversão, renovando-se a
 cada ciclo. A CONTRATANTE pode cancelar a qualquer tempo, com efeito ao fim do
 ciclo vigente. Encerrado o contrato, os dados são disponibilizados para
 exportação por 30 dias e depois eliminados, salvo obrigação legal de guarda.
 
-## 9. Limitação de responsabilidade
+## 10. Limitação de responsabilidade
 
 A CONTRATADA não responde pelo mérito ou desfecho das apurações. Ressalvado
 dolo, sua responsabilidade limita-se ao valor pago nos 12 meses anteriores ao
 evento.
 
-## 10. Disposições gerais
+## 11. Disposições gerais
 
 Comunicações pelos e-mails cadastrados. Fica eleito o foro de [COMARCA/UF]. Para
 condições completas, consulte o Contrato de Prestação de Serviços e o DPA
 disponibilizados pela CONTRATADA.
 
-Versão v3 — [DATA].
+Versão v5 — [DATA].

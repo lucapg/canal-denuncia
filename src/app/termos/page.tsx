@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Termo de Adesão do FarolSeguro: trial gratuito de 30 dias, planos, contratação, LGPD e cancelamento.",
 };
 
-// Termo de Adesão (versão v4) — transcrição de docs/termo-de-adesao.md em JSX
+// Termo de Adesão (versão v5) — transcrição de docs/termo-de-adesao.md em JSX
 // estático. Ao atualizar o texto, suba a versão aqui e em TERMS_VERSION
 // (src/app/comecar/actions.ts), pois a versão fica gravada no aceite de cada
 // empresa. MODELO — revisar com advogado antes de publicar em produção.
@@ -22,7 +22,7 @@ export default function TermosPage() {
       <main className="container-wide" style={{ maxWidth: 860 }}>
         <h1 style={{ marginTop: 32 }}>Termo de Adesão — {BRAND.name}</h1>
         <p className="muted">
-          Versão v4 · {BRAND.name} · {BRAND.domain}
+          Versão v5 · {BRAND.name} · {BRAND.domain}
         </p>
 
         <div className="card">
@@ -49,7 +49,7 @@ export default function TermosPage() {
             Os 30 (trinta) primeiros dias de uso são <strong>gratuitos e sem
             necessidade de cartão</strong>. O canal é provisionado
             imediatamente após o cadastro. Ao término do período, a continuidade depende da
-            contratação de um plano pago (Cláusula 4); não havendo contratação, o
+            contratação de um plano pago (Cláusula 5); não havendo contratação, o
             acesso ao canal e ao painel poderá ser suspenso.
           </p>
 
@@ -67,7 +67,20 @@ export default function TermosPage() {
             ou por denúncia.
           </p>
 
-          <h2>4. Contratação e formas de pagamento</h2>
+          <h2>4. Veracidade das informações e faixa declarada</h2>
+          <p>
+            A CONTRATANTE se compromete com a <strong>veracidade de todas as
+            informações fornecidas no cadastro</strong> — inclusive a{" "}
+            <strong>faixa de número de colaboradores</strong> declarada, que
+            determina o plano e o preço aplicáveis ao término do período
+            gratuito (Cláusula 3). Constatada declaração incorreta da faixa, a
+            CONTRATADA fica autorizada a <strong>reenquadrar a CONTRATANTE na
+            faixa correta</strong>, com efeito sobre as cobranças a partir do
+            reenquadramento, sem prejuízo das demais medidas previstas neste
+            termo.
+          </p>
+
+          <h2>5. Contratação e formas de pagamento</h2>
           <p>
             Para converter o trial em assinatura, a CONTRATANTE poderá optar por:{" "}
             <strong>faturamento (boleto com nota fiscal de serviço)</strong>,{" "}
@@ -77,7 +90,7 @@ export default function TermosPage() {
             anual, conforme escolhido).
           </p>
 
-          <h2>5. Reajuste e inadimplência</h2>
+          <h2>6. Reajuste e inadimplência</h2>
           <p>
             Reajuste anual pela variação do IPCA/IBGE, a partir do 13º mês. O
             atraso no pagamento sujeita a CONTRATANTE a multa de 2%, juros de 1%
@@ -85,7 +98,7 @@ export default function TermosPage() {
             regularização.
           </p>
 
-          <h2>6. Obrigações da CONTRATANTE</h2>
+          <h2>7. Obrigações da CONTRATANTE</h2>
           <p>
             Divulgar o canal; designar e treinar o comitê responsável quanto ao
             sigilo funcional (sobretudo em relatos identificados, que envolvem
@@ -94,7 +107,7 @@ export default function TermosPage() {
             apuração das denúncias.
           </p>
 
-          <h2>7. Proteção de dados (LGPD)</h2>
+          <h2>8. Proteção de dados (LGPD)</h2>
           <p>
             Quanto aos dados das denúncias, a CONTRATANTE é{" "}
             <strong>controladora</strong> e a CONTRATADA é{" "}
@@ -111,7 +124,7 @@ export default function TermosPage() {
             que precisar além desse prazo.
           </p>
 
-          <h2>8. Vigência e cancelamento</h2>
+          <h2>9. Vigência e cancelamento</h2>
           <p>
             A assinatura vigora por prazo indeterminado após a conversão,
             renovando-se a cada ciclo. A CONTRATANTE pode cancelar a qualquer
@@ -120,14 +133,14 @@ export default function TermosPage() {
             eliminados, salvo obrigação legal de guarda.
           </p>
 
-          <h2>9. Limitação de responsabilidade</h2>
+          <h2>10. Limitação de responsabilidade</h2>
           <p>
             A CONTRATADA não responde pelo mérito ou desfecho das apurações.
             Ressalvado dolo, sua responsabilidade limita-se ao valor pago nos 12
             meses anteriores ao evento.
           </p>
 
-          <h2>10. Disposições gerais</h2>
+          <h2>11. Disposições gerais</h2>
           <p>
             Comunicações pelos e-mails cadastrados. Fica eleito o foro de
             [COMARCA/UF]. Para condições completas, consulte o Contrato de
@@ -135,7 +148,7 @@ export default function TermosPage() {
           </p>
 
           <p className="muted" style={{ marginBottom: 0 }}>
-            Versão v4 — [DATA]. Documento modelo; revise com assessoria jurídica
+            Versão v5 — [DATA]. Documento modelo; revise com assessoria jurídica
             antes da publicação definitiva.
           </p>
         </div>
