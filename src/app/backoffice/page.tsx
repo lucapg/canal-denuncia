@@ -6,7 +6,37 @@ import {
   planLabel,
   porteConflitaComHeadcount,
   headcountRangeLabel,
+  PRICE_TIERS,
 } from "@/lib/plans";
+import {
+  discoInfo,
+  cargaInfo,
+  memoriaInfo,
+  fmtGB,
+  DISCO_ATENCAO_PCT,
+  CARGA_ATENCAO,
+  MEM_ATENCAO_PCT,
+} from "@/lib/infra";
+import {
+  churn,
+  acumuladoPorMes,
+  diasRestantes,
+  proximoAniversario,
+  histogramaPorHora,
+  histogramaPorDiaSemana,
+} from "@/lib/backoffice-metrics";
+import {
+  BarChart,
+  LineChart,
+  HBars,
+  Tile,
+  InfraTile,
+  TrialBar,
+  COLOR_EMPRESAS,
+  COLOR_DENUNCIAS,
+  COLOR_ATIVIDADE,
+  COLOR_RECEITA,
+} from "./charts";
 import { logoutBackoffice } from "./actions";
 
 export const metadata = {
@@ -21,14 +51,8 @@ export const dynamic = "force-dynamic";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEKS = 12;
-
-// Paleta do dashboard (referência dataviz): 1 série por gráfico, cada métrica
-// com a sua cor fixa. Texto sempre em tinta neutra, nunca na cor da série.
-const COLOR_EMPRESAS = "#2a78d6";
-const COLOR_DENUNCIAS = "#eb6834";
-const INK_MUTED = "#898781";
-const INK_SECONDARY = "#52514e";
-const BASELINE = "#c3c2b7";
+// Janela de "renovação próxima": aniversários de contrato nos próximos 45 dias.
+const RENOVACAO_DIAS = 45;
 
 // Segunda-feira 00:00 da semana de uma data (semanas do gráfico).
 function weekStart(d: Date): Date {
@@ -59,135 +83,55 @@ function weeklyBuckets(dates: Date[]): { label: string; value: number }[] {
   return buckets.map(({ label, value }) => ({ label, value }));
 }
 
-// Barras SVG server-side: topo arredondado ancorado na baseline, rótulos
-// diretos seletivos (máximo e última semana) e <title> nativo por barra.
-function BarChart({
-  data,
-  color,
-  title,
-}: {
-  data: { label: string; value: number }[];
-  color: string;
-  title: string;
-}) {
-  const W = 560;
-  const H = 170;
-  const padB = 22;
-  const padT = 18;
-  const max = Math.max(1, ...data.map((d) => d.value));
-  const bw = W / data.length;
-  const maxIdx = data.findIndex((d) => d.value === max);
-  return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label={title}
-      style={{ width: "100%", height: "auto", display: "block" }}
-    >
-      {data.map((d, i) => {
-        const h = Math.round(((H - padB - padT) * d.value) / max);
-        const x = i * bw + 4;
-        const w = bw - 8;
-        const y = H - padB - h;
-        const r = Math.min(4, h);
-        const showValue = d.value > 0 && (i === maxIdx || i === data.length - 1);
-        return (
-          <g key={d.label}>
-            {h > 0 && (
-              <path
-                d={`M ${x} ${H - padB} v ${-(h - r)} q 0 ${-r} ${r} ${-r} h ${w - 2 * r} q ${r} 0 ${r} ${r} v ${h - r} z`}
-                fill={color}
-              >
-                <title>{`Semana de ${d.label}: ${d.value}`}</title>
-              </path>
-            )}
-            {showValue && (
-              <text
-                x={x + w / 2}
-                y={y - 5}
-                textAnchor="middle"
-                fontSize="11"
-                fill={INK_SECONDARY}
-              >
-                {d.value}
-              </text>
-            )}
-            {i % 2 === 0 && (
-              <text
-                x={x + w / 2}
-                y={H - 7}
-                textAnchor="middle"
-                fontSize="10"
-                fill={INK_MUTED}
-              >
-                {d.label}
-              </text>
-            )}
-          </g>
-        );
-      })}
-      <line
-        x1="0"
-        y1={H - padB}
-        x2={W}
-        y2={H - padB}
-        stroke={BASELINE}
-        strokeWidth="1"
-      />
-    </svg>
-  );
-}
-
-function Tile({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-}) {
-  return (
-    <div className="card" style={{ margin: 0, padding: "14px 18px" }}>
-      <div style={{ fontSize: "0.8rem", color: INK_MUTED }}>{label}</div>
-      <div style={{ fontSize: "1.7rem", fontWeight: 700 }}>{value}</div>
-      {hint && (
-        <div style={{ fontSize: "0.78rem", color: INK_SECONDARY }}>{hint}</div>
-      )}
-    </div>
-  );
-}
-
 function fmtBRL(v: number): string {
   return `R$ ${v.toLocaleString("pt-BR")}`;
+}
+
+function fmtData(d: Date): string {
+  return d.toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+  });
 }
 
 export default async function BackofficePage() {
   if (!(await isBackofficeSession())) redirect("/backoffice/login");
 
-  const [companies, reports, pendings] = await Promise.all([
-    prisma.company.findMany({
-      select: {
-        name: true,
-        cnpj: true,
-        plan: true,
-        status: true,
-        headcount: true,
-        cnpjPorte: true,
-        trialEndsAt: true,
-        createdAt: true,
-      },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.report.findMany({ select: { createdAt: true } }),
-    prisma.pendingSignup.findMany({
-      select: { createdAt: true, consumedAt: true },
-    }),
-  ]);
-
   const now = Date.now();
   const d30 = new Date(now - 30 * DAY_MS);
   const d7fwd = new Date(now + 7 * DAY_MS);
+
+  const [companies, reports, pendings, auditoria30, disco, memoria] =
+    await Promise.all([
+      prisma.company.findMany({
+        select: {
+          name: true,
+          cnpj: true,
+          plan: true,
+          status: true,
+          headcount: true,
+          cnpjPorte: true,
+          trialEndsAt: true,
+          termsAcceptedAt: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.report.findMany({ select: { createdAt: true } }),
+      prisma.pendingSignup.findMany({
+        select: { createdAt: true, consumedAt: true },
+      }),
+      // Histograma de acessos: reaproveita a trilha de auditoria que o produto
+      // já grava (sem IP/user-agent por desenho) — nenhuma coleta nova.
+      prisma.auditLog.findMany({
+        where: { createdAt: { gte: d30 } },
+        select: { createdAt: true },
+      }),
+      discoInfo(),
+      memoriaInfo(),
+    ]);
+  const carga = cargaInfo();
 
   const novas30 = companies.filter((c) => c.createdAt >= d30).length;
   const trials = companies.filter((c) => c.status === "TRIAL");
@@ -207,6 +151,12 @@ export default async function BackofficePage() {
   );
   const denuncias30 = reports.filter((r) => r.createdAt >= d30).length;
 
+  // Churn (definição em src/lib/backoffice-metrics.ts, resumida no tooltip).
+  const ch = churn(companies, new Date(now));
+  const churnTooltip =
+    "Perdida = empresa cancelada/suspensa ou trial que venceu sem virar pagante. " +
+    "Taxa = perdidas ÷ (ativas + perdidas); trials em andamento ficam fora da conta.";
+
   // Funil do double opt-in (30 dias): iniciados x confirmados.
   const pend30 = pendings.filter((p) => p.createdAt >= d30);
   const confirmados30 = pend30.filter((p) => p.consumedAt).length;
@@ -215,16 +165,52 @@ export default async function BackofficePage() {
       ? `${Math.round((confirmados30 / pend30.length) * 100)}%`
       : "—";
 
-  const porPlano = ["ESSENCIAL", "CRESCIMENTO", "SOB_MEDIDA"].map((p) => ({
-    plan: p,
-    count: companies.filter((c) => c.plan === p).length,
-  }));
-  const maxPlano = Math.max(1, ...porPlano.map((p) => p.count));
+  // MRR por faixa de colaboradores (só pagantes).
+  const mrrPorFaixa = PRICE_TIERS.map((t) => {
+    const doTier = ativas.filter(
+      (c) => monthlyPriceForHeadcount(c.headcount) === t.monthly,
+    );
+    return {
+      label: `${t.label} (${doTier.length})`,
+      value: doTier.length * t.monthly,
+    };
+  });
+
+  const porPlano = ["UNICO", "ESSENCIAL", "CRESCIMENTO", "SOB_MEDIDA"]
+    .map((p) => ({
+      label: planLabel(p),
+      value: companies.filter((c) => c.plan === p).length,
+    }))
+    .filter((p) => p.value > 0);
+
+  // Trials com contagem regressiva (inclui vencidos ainda não convertidos).
+  const trialsDetalhe = trials
+    .filter((c) => c.trialEndsAt)
+    .map((c) => ({
+      ...c,
+      fim: c.trialEndsAt as Date,
+      dias: diasRestantes(c.trialEndsAt as Date, new Date(now)),
+    }))
+    .sort((a, b) => a.dias - b.dias);
+
+  // Renovações próximas: aniversário do contrato (aceite do termo, ou cadastro
+  // nas contas antigas) das empresas ativas — o sistema não guarda ciclo de
+  // cobrança por empresa, então o aniversário é a aproximação disponível.
+  const renovacoes = ativas
+    .map((c) => {
+      const base = c.termsAcceptedAt ?? c.createdAt;
+      const renovaEm = proximoAniversario(base, new Date(now));
+      return { ...c, base, renovaEm, dias: diasRestantes(renovaEm, new Date(now)) };
+    })
+    .filter((c) => c.dias <= RENOVACAO_DIAS)
+    .sort((a, b) => a.dias - b.dias);
 
   const divergentes = companies.filter((c) =>
     porteConflitaComHeadcount(c.cnpjPorte, c.headcount),
   );
   const recentes = companies.slice(0, 10);
+
+  const datasAuditoria = auditoria30.map((a) => a.createdAt);
 
   return (
     <main className="container-wide" style={{ paddingTop: 24 }}>
@@ -243,12 +229,52 @@ export default async function BackofficePage() {
         </form>
       </div>
 
+      {/* Saúde da VPS (o backoffice roda na própria máquina de produção). */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: 12,
+          marginTop: 8,
+        }}
+      >
+        <InfraTile
+          label="Disco (volume dos dados)"
+          value={
+            disco
+              ? `${disco.livrePct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% livre`
+              : "sem leitura"
+          }
+          nivel={disco?.nivel ?? "atencao"}
+          detail={
+            disco
+              ? `${fmtGB(disco.livreBytes)} livres de ${fmtGB(disco.totalBytes)} em ${disco.caminho}`
+              : "statfs indisponível nesta plataforma"
+          }
+          tooltip={`Atenção abaixo de ${DISCO_ATENCAO_PCT}% livre no volume do banco e dos anexos.`}
+        />
+        <InfraTile
+          label="Carga da CPU (load 5 min)"
+          value={`${carga.load5.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} / ${carga.cpus} CPU${carga.cpus > 1 ? "s" : ""}`}
+          nivel={carga.nivel}
+          detail={`1 min ${carga.load1.toFixed(2)} · 15 min ${carga.load15.toFixed(2)}`}
+          tooltip={`Atenção quando o load de 5 min passa de ${CARGA_ATENCAO} por CPU (fila de processamento).`}
+        />
+        <InfraTile
+          label="Memória em uso"
+          value={`${memoria.usadaPct.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%`}
+          nivel={memoria.nivel}
+          detail={`${fmtGB(memoria.disponivelBytes)} disponíveis de ${fmtGB(memoria.totalBytes)}`}
+          tooltip={`Atenção acima de ${MEM_ATENCAO_PCT}% em uso (MemAvailable do kernel, conta o cache liberável).`}
+        />
+      </div>
+
       <div
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
           gap: 12,
-          marginTop: 8,
+          marginTop: 12,
         }}
       >
         <Tile
@@ -259,7 +285,7 @@ export default async function BackofficePage() {
         <Tile
           label="MRR ativo"
           value={fmtBRL(mrrAtivo)}
-          hint={`${ativas.length} empresa(s) pagante(s)`}
+          hint={`faturamento mensal contratado · ${ativas.length} pagante(s)`}
         />
         <Tile
           label="MRR potencial (trials)"
@@ -270,6 +296,12 @@ export default async function BackofficePage() {
           label="Trials expirando em 7 dias"
           value={String(trialsExpirando.length)}
           hint="hora de conversar sobre conversão"
+        />
+        <Tile
+          label="Churn"
+          value={ch.taxa != null ? `${Math.round(ch.taxa * 100)}%` : "—"}
+          hint={`${ch.perdidas} perdida(s) de ${ch.base} com desfecho (passe o mouse p/ definição)`}
+          tooltip={churnTooltip}
         />
         <Tile
           label="Denúncias (total)"
@@ -292,11 +324,25 @@ export default async function BackofficePage() {
         }}
       >
         <div className="card" style={{ margin: 0 }}>
+          <h2 style={{ marginTop: 0 }}>Empresas — total acumulado</h2>
+          <LineChart
+            data={acumuladoPorMes(
+              companies.map((c) => c.createdAt),
+              12,
+              new Date(now),
+            )}
+            color={COLOR_EMPRESAS}
+            title="Total acumulado de empresas cadastradas por mês, últimos 12 meses"
+            titlePrefix="Até "
+          />
+        </div>
+        <div className="card" style={{ margin: 0 }}>
           <h2 style={{ marginTop: 0 }}>Cadastros por semana</h2>
           <BarChart
             data={weeklyBuckets(companies.map((c) => c.createdAt))}
             color={COLOR_EMPRESAS}
             title="Empresas cadastradas por semana, últimas 12 semanas"
+            titlePrefix="Semana de "
           />
         </div>
         <div className="card" style={{ margin: 0 }}>
@@ -305,40 +351,153 @@ export default async function BackofficePage() {
             data={weeklyBuckets(reports.map((r) => r.createdAt))}
             color={COLOR_DENUNCIAS}
             title="Denúncias registradas por semana, últimas 12 semanas"
+            titlePrefix="Semana de "
           />
+        </div>
+        <div className="card" style={{ margin: 0 }}>
+          <h2 style={{ marginTop: 0 }}>MRR por faixa de colaboradores</h2>
+          <HBars data={mrrPorFaixa} color={COLOR_RECEITA} fmt={fmtBRL} />
+          <p className="muted" style={{ fontSize: "0.78rem", marginBottom: 0 }}>
+            Somente empresas pagantes; entre parênteses, quantas em cada faixa.
+          </p>
+        </div>
+      </div>
+
+      {/* Pico de uso: derivado da trilha de auditoria que já existe (denúncias,
+          chat, ações do painel) — sem coleta nova, sem IP, sem identidade. */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: 12,
+          marginTop: 12,
+        }}
+      >
+        <div className="card" style={{ margin: 0 }}>
+          <h2 style={{ marginTop: 0 }}>Atividade por hora do dia (30d)</h2>
+          <BarChart
+            data={histogramaPorHora(datasAuditoria)}
+            color={COLOR_ATIVIDADE}
+            title="Eventos da trilha de auditoria por hora do dia, últimos 30 dias, horário de Brasília"
+            labelEvery={3}
+          />
+        </div>
+        <div className="card" style={{ margin: 0 }}>
+          <h2 style={{ marginTop: 0 }}>Atividade por dia da semana (30d)</h2>
+          <BarChart
+            data={histogramaPorDiaSemana(datasAuditoria)}
+            color={COLOR_ATIVIDADE}
+            title="Eventos da trilha de auditoria por dia da semana, últimos 30 dias"
+            labelEvery={1}
+          />
+        </div>
+        <div className="card" style={{ margin: 0, alignSelf: "start" }}>
+          <h2 style={{ marginTop: 0 }}>Sobre estes horários</h2>
+          <p className="muted" style={{ marginBottom: 0, fontSize: "0.85rem" }}>
+            Fonte: eventos da trilha de auditoria dos últimos 30 dias (
+            {datasAuditoria.length} evento(s): logins, denúncias, mensagens e
+            ações do painel), em horário de Brasília. Nenhuma coleta nova — a
+            trilha já existia e não guarda IP nem identifica denunciantes.
+          </p>
         </div>
       </div>
 
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>Empresas por plano</h2>
-        {porPlano.map((p) => (
-          <div
-            key={p.plan}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "110px 1fr 40px",
-              alignItems: "center",
-              gap: 10,
-              marginBottom: 6,
-            }}
-          >
-            <span style={{ fontSize: "0.9rem" }}>{planLabel(p.plan)}</span>
-            <div>
-              <div
-                style={{
-                  width: `${Math.max(2, (p.count / maxPlano) * 100)}%`,
-                  height: 14,
-                  background: COLOR_EMPRESAS,
-                  borderRadius: "0 4px 4px 0",
-                }}
-              />
-            </div>
-            <span style={{ fontSize: "0.9rem", color: INK_SECONDARY }}>
-              {p.count}
-            </span>
-          </div>
-        ))}
+        <h2 style={{ marginTop: 0 }}>
+          Trials em andamento ({trialsDetalhe.length})
+        </h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Quanto falta dos 30 dias de teste de cada empresa. Vencido = ainda no
+          checkout, painel bloqueado até converter.
+        </p>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>Faixa</th>
+                <th>Termina em</th>
+                <th>Restante</th>
+              </tr>
+            </thead>
+            <tbody>
+              {trialsDetalhe.map((c) => (
+                <tr key={c.cnpj ?? c.name}>
+                  <td>{c.name}</td>
+                  <td>{headcountRangeLabel(c.headcount)}</td>
+                  <td>{fmtData(c.fim)}</td>
+                  <td>
+                    <TrialBar diasRestantes={c.dias} />
+                  </td>
+                </tr>
+              ))}
+              {trialsDetalhe.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="muted">
+                    Nenhum trial em andamento.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
+
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>
+          Renovações próximas ({renovacoes.length})
+        </h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Empresas ativas com aniversário de contrato nos próximos{" "}
+          {RENOVACAO_DIAS} dias, contado do aceite do Termo de Adesão (ou do
+          cadastro, nas contas antigas). O sistema ainda não guarda o ciclo de
+          cobrança de cada empresa — o aniversário é o melhor sinal disponível
+          de vencimento da assinatura.
+        </p>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>Faixa</th>
+                <th>Mensalidade</th>
+                <th>Contrato desde</th>
+                <th>Aniversário</th>
+                <th>Faltam</th>
+              </tr>
+            </thead>
+            <tbody>
+              {renovacoes.map((c) => (
+                <tr key={c.cnpj ?? c.name}>
+                  <td>{c.name}</td>
+                  <td>{headcountRangeLabel(c.headcount)}</td>
+                  <td>{fmtBRL(monthlyPriceForHeadcount(c.headcount))}</td>
+                  <td>{fmtData(c.base)}</td>
+                  <td>{fmtData(c.renovaEm)}</td>
+                  <td>
+                    {c.dias} dia{c.dias === 1 ? "" : "s"}
+                  </td>
+                </tr>
+              ))}
+              {renovacoes.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="muted">
+                    Nenhum aniversário de contrato nos próximos{" "}
+                    {RENOVACAO_DIAS} dias.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {porPlano.length > 0 && (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>Empresas por plano</h2>
+          <HBars data={porPlano} color={COLOR_EMPRESAS} />
+        </div>
+      )}
 
       {divergentes.length > 0 && (
         <div className="card">
@@ -400,13 +559,7 @@ export default async function BackofficePage() {
                   <td>{headcountRangeLabel(c.headcount)}</td>
                   <td>{c.cnpjPorte ?? "—"}</td>
                   <td>{c.status}</td>
-                  <td>
-                    {c.createdAt.toLocaleDateString("pt-BR", {
-                      day: "2-digit",
-                      month: "2-digit",
-                      year: "2-digit",
-                    })}
-                  </td>
+                  <td>{fmtData(c.createdAt)}</td>
                 </tr>
               ))}
               {recentes.length === 0 && (
