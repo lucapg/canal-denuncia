@@ -55,5 +55,8 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
   CMD node -e "require('http').get('http://localhost:3000',(r)=>{process.exit(r.statusCode<500?0:1)}).on('error',()=>process.exit(1))"
 
 # db push cria/sincroniza o schema no SQLite do volume antes de subir o Next;
-# o CLI do prisma é chamado direto (sem npx, que tentaria baixar da rede)
-CMD ["sh", "-c", "node node_modules/prisma/build/index.js db push --skip-generate && node server.js"]
+# o CLI do prisma é chamado direto (sem npx, que tentaria baixar da rede).
+# --accept-data-loss: obrigatório em modo não interativo quando a mudança
+# dispara o aviso do prisma (ex.: índice único novo); sem a flag o start falha.
+# Contrapartida: conferir o diff do schema antes de cada deploy.
+CMD ["sh", "-c", "node node_modules/prisma/build/index.js db push --skip-generate --accept-data-loss && node server.js"]
