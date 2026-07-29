@@ -69,17 +69,21 @@ export async function resetPassword(
 
   const passwordHash = await hashSecret(password);
 
-  // Atualiza a senha, marca o token como usado e derruba TODAS as sessões
-  // existentes do admin (segurança: força novo login em qualquer dispositivo).
-  await prisma.admin.update({
-    where: { id: reset.adminId },
+  // Credencial unificada por e-mail (avaliador multi-empresas): a nova senha
+  // vale para TODOS os vínculos da pessoa. Marca o token como usado e derruba
+  // TODAS as sessões de todos os vínculos (força novo login em qualquer
+  // dispositivo, em qualquer empresa).
+  await prisma.admin.updateMany({
+    where: { email: reset.admin.email },
     data: { passwordHash },
   });
   await prisma.passwordResetToken.update({
     where: { id: reset.id },
     data: { usedAt: new Date() },
   });
-  await prisma.session.deleteMany({ where: { adminId: reset.adminId } });
+  await prisma.session.deleteMany({
+    where: { admin: { email: reset.admin.email } },
+  });
 
   await recordAudit({
     companyId: reset.admin.companyId,

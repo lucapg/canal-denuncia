@@ -8,7 +8,7 @@ import { getSessionAdmin } from "@/lib/session";
 import { hashSecret } from "@/lib/hash";
 import { recordAudit } from "@/lib/audit";
 import { userSchema } from "@/lib/validation";
-import { sendUserInviteEmail } from "@/lib/email";
+import { sendUserInviteEmail, sendUserAccessGrantedEmail } from "@/lib/email";
 import { decrypt, decryptNullable } from "@/lib/crypto";
 import { memberMatchedTerms, parseBlockedIds } from "@/lib/screening";
 import { refineScreeningInBackground, type AiTriageJob } from "@/lib/ai-triage";
@@ -41,9 +41,24 @@ export async function createUser(
 
   const { name, email, role, sector } = parsed.data;
 
-  // E-mail é único globalmente; evita colisão com usuários de qualquer empresa.
-  const existing = await prisma.admin.findUnique({ where: { email } });
-  if (existing) return { error: "Já existe um usuário com esse e-mail." };
+  // E-mail é único POR EMPRESA (avaliador multi-empresas): bloqueia duplicata
+  // na própria empresa; em outra empresa, vira um NOVO VÍNCULO da mesma pessoa.
+  const sameCompany = await prisma.admin.findFirst({
+    where: { email, companyId: admin.companyId },
+    select: { id: true },
+  });
+  if (sameCompany) {
+    return { error: "Já existe um usuário com esse e-mail nesta empresa." };
+  }
+
+  // Vínculo mais recente do e-mail em OUTRA empresa, se houver. A credencial é
+  // unificada por e-mail: copiamos o hash atual, então a senha que a pessoa já
+  // usa passa a valer aqui também — e quem cadastra continua sem conhecê-la.
+  const existingLink = await prisma.admin.findFirst({
+    where: { email },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, passwordHash: true },
+  });
 
   const company = await prisma.company.findUnique({
     where: { id: admin.companyId },
@@ -51,8 +66,9 @@ export async function createUser(
   });
   if (!company) return { error: "Não autorizado." };
 
-  // Ninguém conhece esta senha (nem quem cadastra): a conta só se torna
-  // utilizável quando o convidado define a própria senha pelo link.
+  // Pessoa nova na plataforma: ninguém conhece esta senha (nem quem cadastra) —
+  // a conta só se torna utilizável quando o convidado define a própria senha
+  // pelo link. Pessoa já existente: herda o hash atual dela (credencial única).
   const unusablePassword = crypto.randomBytes(32).toString("hex");
   const user = await prisma.admin.create({
     data: {
@@ -61,7 +77,9 @@ export async function createUser(
       name,
       role,
       sector,
-      passwordHash: await hashSecret(unusablePassword),
+      passwordHash: existingLink
+        ? existingLink.passwordHash
+        : await hashSecret(unusablePassword),
     },
   });
 
@@ -132,29 +150,41 @@ export async function createUser(
   // novo usuário em série — só remove com veredito "não" claro do modelo.
   refineScreeningInBackground(aiJobs);
 
-  // O convite reaproveita o fluxo de redefinição de senha (/admin/redefinir),
-  // que já valida o token, exige confirmação e marca o link como usado.
-  const token = crypto.randomBytes(32).toString("hex");
-  await prisma.passwordResetToken.create({
-    data: {
-      adminId: user.id,
-      token,
-      expiresAt: new Date(Date.now() + INVITE_TTL_MS),
-    },
-  });
+  let sent: boolean;
+  if (existingLink) {
+    // Pessoa já tem conta em outra empresa: nada de link de definição de senha
+    // (a senha atual dela já vale). Só avisa do novo acesso por e-mail.
+    sent = await sendUserAccessGrantedEmail({
+      to: email,
+      userName: name,
+      inviterName: admin.name,
+      companyName: company.name,
+    });
+  } else {
+    // O convite reaproveita o fluxo de redefinição de senha (/admin/redefinir),
+    // que já valida o token, exige confirmação e marca o link como usado.
+    const token = crypto.randomBytes(32).toString("hex");
+    await prisma.passwordResetToken.create({
+      data: {
+        adminId: user.id,
+        token,
+        expiresAt: new Date(Date.now() + INVITE_TTL_MS),
+      },
+    });
 
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  const inviteUrl = `${proto}://${host}/admin/redefinir?token=${token}`;
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+    const proto = h.get("x-forwarded-proto") ?? "http";
+    const inviteUrl = `${proto}://${host}/admin/redefinir?token=${token}`;
 
-  const sent = await sendUserInviteEmail({
-    to: email,
-    userName: name,
-    inviterName: admin.name,
-    companyName: company.name,
-    inviteUrl,
-  });
+    sent = await sendUserInviteEmail({
+      to: email,
+      userName: name,
+      inviterName: admin.name,
+      companyName: company.name,
+      inviteUrl,
+    });
+  }
 
   await recordAudit({
     companyId: admin.companyId,
@@ -162,16 +192,20 @@ export async function createUser(
     actorId: admin.id,
     actorLabel: admin.name,
     action: "USUARIO_CRIADO",
-    detail: `${email} (papel: ${role}); convite ${sent ? "enviado por e-mail" : "NÃO enviado — falha no e-mail"}.`,
+    detail: existingLink
+      ? `${email} (papel: ${role}); pessoa já usava a plataforma — novo vínculo com esta empresa; aviso ${sent ? "enviado por e-mail" : "NÃO enviado — falha no e-mail"}.`
+      : `${email} (papel: ${role}); convite ${sent ? "enviado por e-mail" : "NÃO enviado — falha no e-mail"}.`,
   });
 
   revalidatePath("/admin/usuarios");
   if (!sent) {
     return {
       ok: true,
-      warn:
-        "Usuário criado, mas o e-mail de convite não pôde ser enviado. " +
-        'Peça para a pessoa usar "Esqueci minha senha" na tela de login para definir a senha.',
+      warn: existingLink
+        ? "Usuário criado, mas o e-mail de aviso não pôde ser enviado. " +
+          "A pessoa já usa a plataforma: basta entrar com a senha atual e escolher esta empresa."
+        : "Usuário criado, mas o e-mail de convite não pôde ser enviado. " +
+          'Peça para a pessoa usar "Esqueci minha senha" na tela de login para definir a senha.',
     };
   }
   return { ok: true };

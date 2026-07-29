@@ -69,8 +69,13 @@ async function main() {
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   if (!emailOk) fail(`E-mail inválido: "${email}".`);
 
-  // Idempotência: e-mail é único no schema. Falha clara se já existir.
-  const existing = await prisma.admin.findUnique({ where: { email } });
+  // Idempotência: o CLI cria empresa NOVA com admin novo — se o e-mail já
+  // existe em alguma empresa (multi-empresas é via cadastro pelo painel),
+  // falha claro para não criar vínculo por engano com senha nova.
+  const existing = await prisma.admin.findFirst({
+    where: { email },
+    select: { id: true },
+  });
   if (existing) {
     fail(
       `Já existe um administrador com o e-mail "${email}". ` +

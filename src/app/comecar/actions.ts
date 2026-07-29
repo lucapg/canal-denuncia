@@ -94,8 +94,13 @@ export async function submitSignup(
   const data = parsed.data;
   const adminEmail = data.adminEmail;
 
-  // E-mail do responsável é único (schema): falha amigável se já houver conta.
-  const existing = await prisma.admin.findUnique({ where: { email: adminEmail } });
+  // E-mail do responsável não pode já ter conta: o self-service cria empresa
+  // NOVA. Quem já usa a plataforma (mesmo como avaliador de outras empresas)
+  // deve falar com o suporte/onboarding para abrir outra empresa.
+  const existing = await prisma.admin.findFirst({
+    where: { email: adminEmail },
+    select: { id: true },
+  });
   if (existing) {
     return {
       ok: false,
@@ -300,8 +305,9 @@ export async function confirmSignup(
   }
 
   // Reprocessa duplicidade: e-mail/CNPJ podem ter virado conta nesse meio tempo.
-  const existing = await prisma.admin.findUnique({
+  const existing = await prisma.admin.findFirst({
     where: { email: pending.adminEmail },
+    select: { id: true },
   });
   if (existing) {
     // Marca como consumido para não deixar o token ativo à toa.

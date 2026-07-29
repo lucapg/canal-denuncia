@@ -62,12 +62,15 @@ export async function changeOwnPassword(
   const valid = await verifySecret(record.passwordHash, parsed.data.current);
   if (!valid) return { ok: false, error: "Senha atual incorreta." };
 
-  await prisma.admin.update({
-    where: { id: admin.id },
+  // Credencial unificada por e-mail (avaliador multi-empresas): a nova senha
+  // vale para TODOS os vínculos da pessoa, em todas as empresas que atende.
+  await prisma.admin.updateMany({
+    where: { email: admin.email },
     data: { passwordHash: await hashSecret(parsed.data.password) },
   });
-  // Mantém a sessão atual; derruba as demais (outros dispositivos).
-  await destroyOtherSessions(admin.id);
+  // Mantém a sessão atual; derruba as demais da pessoa (outros dispositivos,
+  // inclusive sessões abertas em outras empresas).
+  await destroyOtherSessions(admin.email);
 
   await recordAudit({
     companyId: admin.companyId,

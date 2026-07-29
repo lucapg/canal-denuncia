@@ -66,12 +66,58 @@ export async function requireCompanyAccess(): Promise<SessionAdmin> {
   return admin;
 }
 
-// Derruba todas as sessões do admin EXCETO a atual (troca de senha pelo
-// próprio usuário: força novo login nos demais dispositivos sem deslogá-lo).
-export async function destroyOtherSessions(adminId: string): Promise<void> {
+// Vínculo pessoa-empresa de um e-mail: uma linha por empresa atendida. É a
+// base do avaliador multi-empresas — a mesma pessoa (mesmo e-mail) pode ter
+// papel/setor diferentes em cada empresa.
+export type CompanyLink = {
+  adminId: string;
+  companyId: string;
+  companyName: string;
+  role: string;
+};
+
+// Todos os vínculos ativos do e-mail (ordem estável por criação). Credencial é
+// unificada por e-mail, então autenticar em um vínculo vale para todos.
+export async function getCompanyLinks(email: string): Promise<CompanyLink[]> {
+  const admins = await prisma.admin.findMany({
+    where: { email },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      role: true,
+      companyId: true,
+      company: { select: { name: true } },
+    },
+  });
+  return admins.map((a) => ({
+    adminId: a.id,
+    companyId: a.companyId,
+    companyName: a.company.name,
+    role: a.role,
+  }));
+}
+
+// Troca a sessão para outro vínculo da MESMA pessoa (a checagem de e-mail é
+// feita pelo chamador). Rotaciona o token: apaga a sessão atual e emite uma
+// nova, escopada ao vínculo de destino — nada da empresa anterior sobrevive.
+export async function switchSessionTo(targetAdminId: string): Promise<void> {
+  const token = (await cookies()).get(COOKIE_NAME)?.value;
+  if (token) {
+    await prisma.session.deleteMany({ where: { token } });
+  }
+  await createSession(targetAdminId);
+}
+
+// Derruba todas as sessões da PESSOA (todos os vínculos do e-mail) EXCETO a
+// atual — usado na troca de senha pelo próprio usuário: como a credencial é
+// unificada por e-mail, os outros dispositivos caem em todas as empresas.
+export async function destroyOtherSessions(email: string): Promise<void> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   await prisma.session.deleteMany({
-    where: { adminId, ...(token ? { token: { not: token } } : {}) },
+    where: {
+      admin: { email },
+      ...(token ? { token: { not: token } } : {}),
+    },
   });
 }
 

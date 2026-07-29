@@ -37,11 +37,18 @@ export async function requestPasswordReset(
   }
   const { email } = parsed.data;
 
-  const admin = await prisma.admin.findUnique({ where: { email } });
+  // Multi-empresas: o e-mail pode ter vários vínculos (um por empresa). O
+  // token é criado num vínculo qualquer — a redefinição propaga a senha para
+  // TODOS os vínculos do e-mail (credencial unificada, ver /admin/redefinir).
+  const admin = await prisma.admin.findFirst({
+    where: { email },
+    orderBy: { createdAt: "asc" },
+  });
   if (admin) {
-    // Anti-abuso: invalida tokens anteriores não usados do mesmo admin.
+    // Anti-abuso: invalida tokens anteriores não usados de qualquer vínculo
+    // da pessoa (mesmo e-mail).
     await prisma.passwordResetToken.deleteMany({
-      where: { adminId: admin.id, usedAt: null },
+      where: { admin: { email }, usedAt: null },
     });
 
     const token = crypto.randomBytes(32).toString("hex");

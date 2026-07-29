@@ -74,7 +74,11 @@ model Channel {
 model Admin {
   id           String   @id @default(cuid())
   companyId    String
-  email        String   @unique
+  // Uma linha de Admin é um VÍNCULO pessoa-empresa: a mesma pessoa (mesmo
+  // e-mail) pode atender várias empresas, com papel e setor próprios em cada
+  // uma. A credencial é UNIFICADA por e-mail — toda escrita de senha propaga
+  // o hash para todos os vínculos do e-mail (ver /admin/senha e /admin/redefinir).
+  email        String
   name         String
   passwordHash String
   // Papel no painel: "ADMIN" gerencia usuários; "GESTOR" só trata denúncias.
@@ -89,6 +93,10 @@ model Admin {
   company     Company              @relation(fields: [companyId], references: [id])
   sessions    Session[]
   resetTokens PasswordResetToken[]
+
+  // E-mail único POR EMPRESA (era único global até o avaliador multi-empresas).
+  @@unique([companyId, email])
+  @@index([email])
 }
 
 model Session {

@@ -178,6 +178,35 @@ export async function sendUserInviteEmail(input: {
   });
 }
 
+// Aviso de NOVO VÍNCULO para quem já usa a plataforma (avaliador
+// multi-empresas): a pessoa entra com a senha que já tem e escolhe a empresa
+// no seletor — não há link de definição de senha aqui, de propósito.
+export async function sendUserAccessGrantedEmail(input: {
+  to: string;
+  userName: string;
+  inviterName: string;
+  companyName: string;
+}): Promise<boolean> {
+  const html = `
+    <p>Olá, ${esc(input.userName)}!</p>
+    <p>${esc(input.inviterName)} cadastrou você na equipe de
+    <strong>${esc(input.companyName)}</strong> no painel ${BRAND.name}
+    (canal de denúncias).</p>
+    <p>Como você já usa a plataforma, não precisa criar outra conta: entre com
+    o seu e-mail e a senha de sempre e escolha a empresa na tela de seleção
+    (ou no seletor no topo do painel).</p>
+    <p>Se tiver esquecido a senha, use a opção "Esqueci minha senha" na tela
+    de login.</p>
+    <p>— Equipe ${BRAND.name}</p>
+  `;
+  return sendBrevoEmail({
+    to: input.to,
+    subject: `Novo acesso no painel ${BRAND.name} — ${input.companyName}`,
+    html,
+    label: "novo vínculo de usuário",
+  });
+}
+
 // Redefinição de senha do painel admin. O link vale por 1h e é de uso único.
 export async function sendPasswordResetEmail(input: {
   to: string;

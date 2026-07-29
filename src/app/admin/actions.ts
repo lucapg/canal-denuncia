@@ -4,7 +4,12 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { loginSchema } from "@/lib/validation";
 import { verifySecret } from "@/lib/hash";
-import { createSession, destroySession, getSessionAdmin } from "@/lib/session";
+import {
+  createSession,
+  destroySession,
+  getSessionAdmin,
+  switchSessionTo,
+} from "@/lib/session";
 import { recordAudit } from "@/lib/audit";
 import { rateLimit } from "@/lib/ratelimit";
 
@@ -29,21 +34,68 @@ export async function login(
     return { error: "Muitas tentativas de login. Aguarde um minuto." };
   }
 
-  const admin = await prisma.admin.findUnique({ where: { email } });
+  // Avaliador multi-empresas: o mesmo e-mail pode ter um vínculo (Admin) por
+  // empresa. A credencial é unificada por e-mail, mas verificamos contra cada
+  // hash para cobrir qualquer divergência de legado.
+  const admins = await prisma.admin.findMany({
+    where: { email },
+    orderBy: { createdAt: "asc" },
+  });
   // Mensagem generica para nao revelar se o e-mail existe.
   const invalid = { error: "E-mail ou senha incorretos." };
-  if (!admin) return invalid;
+  if (admins.length === 0) return invalid;
 
-  const valid = await verifySecret(admin.passwordHash, password);
-  if (!valid) return invalid;
+  let matched: (typeof admins)[number] | null = null;
+  for (const a of admins) {
+    if (await verifySecret(a.passwordHash, password)) {
+      matched = a;
+      break;
+    }
+  }
+  if (!matched) return invalid;
 
-  await createSession(admin.id);
+  await createSession(matched.id);
   await recordAudit({
-    companyId: admin.companyId,
+    companyId: matched.companyId,
     actorType: "ADMIN",
-    actorId: admin.id,
-    actorLabel: admin.name,
+    actorId: matched.id,
+    actorLabel: matched.name,
     action: "ADMIN_LOGIN",
+  });
+
+  // Com 2+ empresas atendidas, a pessoa escolhe qual painel abrir; com uma
+  // só, o fluxo é idêntico ao de sempre.
+  if (admins.length > 1) redirect("/admin/selecionar");
+  redirect("/admin");
+}
+
+// Troca o painel para outra empresa atendida pela MESMA pessoa (mesmo e-mail).
+// Segurança: o vínculo de destino precisa ter exatamente o e-mail da sessão
+// autenticada — nunca se troca para conta de terceiro. A sessão é ROTACIONADA
+// (token novo, escopado ao vínculo de destino), então nenhuma query do painel
+// enxerga dados da empresa anterior.
+export async function switchCompany(formData: FormData): Promise<void> {
+  const admin = await getSessionAdmin();
+  if (!admin) redirect("/admin/login");
+
+  const targetAdminId = formData.get("targetAdminId");
+  if (typeof targetAdminId !== "string" || !targetAdminId) redirect("/admin");
+  if (targetAdminId === admin.id) redirect("/admin");
+
+  const target = await prisma.admin.findUnique({
+    where: { id: targetAdminId },
+  });
+  if (!target || target.email !== admin.email) redirect("/admin");
+
+  await switchSessionTo(target.id);
+  await recordAudit({
+    companyId: target.companyId,
+    actorType: "ADMIN",
+    actorId: target.id,
+    actorLabel: target.name,
+    action: "ADMIN_TROCA_EMPRESA",
+    detail:
+      "Sessão trocada para esta empresa pelo seletor multi-empresas (token rotacionado).",
   });
 
   redirect("/admin");

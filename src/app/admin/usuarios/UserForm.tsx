@@ -28,8 +28,9 @@ export function UserForm() {
       {state.error && <p className="error">{state.error}</p>}
       {state.ok && !state.warn && (
         <p className="muted">
-          Usuário cadastrado. Ele recebeu um e-mail com o link para definir a
-          própria senha.
+          Usuário cadastrado. Ele recebeu um e-mail com as instruções de
+          acesso (link para definir a senha ou, se já usa a plataforma por
+          outra empresa, aviso do novo acesso).
         </p>
       )}
       {state.ok && state.warn && <p className="error">{state.warn}</p>}
@@ -74,7 +75,9 @@ export function UserForm() {
       </select>
       <p className="muted" style={{ fontSize: "0.88rem" }}>
         A pessoa recebe um e-mail com um link (válido por 48h) para definir a
-        própria senha. Ninguém além dela conhece a senha.
+        própria senha. Ninguém além dela conhece a senha. Se ela já atende
+        outra empresa nesta plataforma, a conta é a mesma: ela entra com a
+        senha que já usa e escolhe a empresa no painel.
       </p>
       <p style={{ marginTop: 20 }}>
         <SubmitButton />
