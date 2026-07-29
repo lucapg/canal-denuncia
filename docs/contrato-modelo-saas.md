@@ -25,7 +25,7 @@ As partes, acima qualificadas, têm entre si justo e contratado o presente instr
 
 1.4. **Denunciante:** qualquer pessoa que registre um relato pelo Canal, de forma anônima ou identificada, a seu critério.
 
-1.5. **Plano:** o conjunto de limites e funcionalidades contratado, especificado na Cláusula 5 e/ou em Proposta anexa.
+1.5. **Plano:** o plano único do serviço, com **todas as funcionalidades incluídas** em qualquer contratação (todas as categorias de denúncia, inclusive assédio e riscos psicossociais, sem cobrança por usuário ou por denúncia); o que varia é o **preço, definido pela faixa de número de colaboradores** do CNPJ da CONTRATANTE, conforme a Cláusula 5.
 
 ## 2. Objeto
 
@@ -57,17 +57,27 @@ f) guardar as apurações concluídas em arquivo seguro pelo prazo legal aplicá
 
 ## 5. Preço, faturamento e pagamento
 
-5.1. **Preço:** o serviço tem **preço único**, válido para CONTRATANTES com até 2000 (dois mil) colaboradores (acima disso, a contratação se dá mediante proposta dedicada): **R$ 147,00 (cento e quarenta e sete reais) por mês**, na oferta mensal, ou **R$ 1.470,00 (um mil, quatrocentos e setenta reais) por ano** na oferta anual — em que se cobram 10 (dez) mensalidades por 12 (doze) meses de uso. O preço vale por CNPJ: matriz e cada filial contratam o seu próprio canal. *(Marcar a oferta contratada: mensal ☐ / anual ☐.)*
+5.1. **Preço:** o serviço tem preço definido por **faixa de número de colaboradores** do CNPJ da CONTRATANTE, válido para CONTRATANTES com até 1999 (mil novecentos e noventa e nove) colaboradores — a partir de 2000 (dois mil) colaboradores, a contratação se dá mediante **proposta dedicada**, com valores e condições próprios. Há duas ofertas em cada faixa: **mensal** e **anual** — na anual, em qualquer faixa, cobram-se **10 (dez) mensalidades por 12 (doze) meses de uso**. O preço vale por CNPJ: matriz e cada filial contratam o seu próprio canal.
 
-5.2. **Faturamento:** a CONTRATADA emitirá, no dia **1º (primeiro)** de cada ciclo *(exemplo)*, a **NFS-e** e o respectivo **boleto bancário** (admitido também Pix), com **vencimento em 15 (quinze) dias** *(exemplo)* contados da emissão, enviados ao e-mail do setor financeiro indicado pela CONTRATANTE.
+5.1.1. **Faixa e oferta contratadas** — no momento da assinatura, **assinalar (☑) uma única linha e coluna** da tabela abaixo: a faixa correspondente ao número de colaboradores do CNPJ da CONTRATANTE e a oferta (mensal ou anual) escolhida. A faixa assinalada formaliza a declaração da CONTRATANTE prevista na cláusula 5.5.
+
+| Faixa de colaboradores | Oferta mensal | Oferta anual (10 mensalidades / 12 meses de uso) |
+| --- | --- | --- |
+| 1 a 19 | ☐ R$ 49,00/mês | ☐ R$ 490,00/ano |
+| 20 a 99 | ☐ R$ 99,00/mês | ☐ R$ 990,00/ano |
+| 100 a 499 | ☐ R$ 299,00/mês | ☐ R$ 2.990,00/ano |
+| 500 a 1999 | ☐ R$ 799,00/mês | ☐ R$ 7.990,00/ano |
+| 2000 ou mais | *proposta dedicada* — valores conforme Proposta anexa: ☐ | |
+
+5.2. **Faturamento:** a CONTRATADA emitirá, no dia **1º (primeiro)** de cada ciclo *(exemplo)*, a **NFS-e** e o respectivo **boleto bancário** (admitidos também **Pix** e **cartão de crédito**), com **vencimento em 15 (quinze) dias** *(exemplo)* contados da emissão, enviados ao e-mail do setor financeiro indicado pela CONTRATANTE. A opção de faturamento (boleto com NFS-e) estará sempre disponível.
 
 5.3. **Primeiro período gratuito:** os 30 (trinta) primeiros dias de uso são gratuitos, sem necessidade de cartão; a primeira cobrança ocorre ao término desse período, salvo cancelamento antes.
 
 5.4. **Reajuste:** os valores serão reajustados anualmente pela variação do **IPCA/IBGE** (ou índice que o substitua), a partir do 13º mês de vigência. A CONTRATADA **comunicará o reajuste à CONTRATANTE com antecedência mínima de 30 (trinta) dias** de sua aplicação.
 
-5.5. **Sem faixas por porte:** o preço único independe do número de colaboradores da CONTRATANTE; alterações de quadro não geram revisão de valor. Eventuais serviços adicionais (ex.: onboarding acompanhado) serão objeto de proposta à parte.
+5.5. **Veracidade da faixa declarada e reenquadramento:** a CONTRATANTE declara **verdadeiras as informações prestadas na contratação**, inclusive a **faixa de colaboradores assinalada na cláusula 5.1.1**, que determina o preço aplicável. Constatada declaração incorreta da faixa, a CONTRATADA fica autorizada a **reenquadrar a CONTRATANTE na faixa correta**, com efeito sobre as cobranças a partir do reenquadramento, sem prejuízo das demais medidas contratuais *(mesma regra da Cláusula 4 do Termo de Adesão, versão v5)*. Alterações de quadro **dentro da mesma faixa** não geram revisão de valor; a passagem a outra faixa deverá ser comunicada pela CONTRATANTE e formalizada por aditivo, com efeito a partir do ciclo seguinte. Eventuais serviços adicionais (ex.: onboarding acompanhado) serão objeto de proposta à parte.
 
-5.6. **Inadimplência:** o atraso no pagamento sujeitará a CONTRATANTE a **multa de 2% (dois por cento)** sobre o valor devido, **juros de mora de 1% (um por cento) ao mês** e correção monetária. Persistindo o atraso por mais de **10 (dez) dias após o vencimento** *(exemplo)*, a CONTRATADA poderá **suspender o acesso ao Canal e ao Painel** até a regularização, sem prejuízo da cobrança e de eventual rescisão.
+5.6. **Inadimplência:** o atraso no pagamento sujeitará a CONTRATANTE a **multa de 2% (dois por cento)** sobre o valor devido, **juros de mora de 1% (um por cento) ao mês** e correção monetária. Persistindo o atraso por mais de **10 (dez) dias após o vencimento** *(exemplo)*, a CONTRATADA poderá **suspender o acesso ao Painel** até a regularização, sem prejuízo da cobrança e de eventual rescisão. O Canal público permanece no ar durante a suspensão, preservando o recebimento e o acompanhamento de relatos pelos denunciantes.
 
 5.7. Os tributos incidentes sobre o serviço são de responsabilidade da CONTRATADA; tributos retidos na fonte por obrigação legal da CONTRATANTE seguirão a legislação aplicável.
 
@@ -157,7 +167,7 @@ A3.6. Não utilizar os dados para finalidade própria diversa da prestação do 
 A4.1. A Controladora autoriza a CONTRATADA a utilizar suboperadores para a infraestrutura do serviço, comprometendo-se a CONTRATADA a impor-lhes obrigações de proteção equivalentes. Suboperadores atuais:
 a) **Hospedagem** — servidor dedicado em datacenter localizado no **Brasil** (região de São Paulo);
 b) **Cloudflare, Inc.** — camada de proteção de rede, TLS e mitigação de ataques (proxy/CDN);
-c) **[Provedor de e-mail transacional]** — envio de comunicações operacionais.
+c) **Brevo (Sendinblue GmbH)** — envio de comunicações operacionais (e-mail transacional: verificação de cadastro, boas-vindas, convites e redefinição de senha).
 
 A4.2. A CONTRATADA informará a Controladora sobre inclusão ou substituição de suboperadores, facultada oposição fundamentada.
 
@@ -179,7 +189,7 @@ A7.2. **Denúncias anônimas:** por concepção do serviço, não há vínculo e
 
 A8.1. Os dados são mantidos enquanto vigente o contrato ou enquanto houver obrigação legal de guarda.
 
-A8.2. **Anexos de denúncias:** arquivos anexados pelo denunciante ao relato (JPG, PNG ou PDF, limitados em quantidade e tamanho) são armazenados criptografados e **eliminados automaticamente 12 (doze) meses após o envio**, retenção informada ao denunciante no momento do envio. Cabe à CONTRATANTE (Controladora) baixar e conservar em arquivo próprio os anexos necessários à apuração além desse prazo.
+A8.2. **Anexos de denúncias:** arquivos anexados pelo denunciante ao relato (JPG, PNG ou PDF, até 5 arquivos de 5 MB cada) são armazenados criptografados e **eliminados automaticamente 12 (doze) meses após o envio**, retenção informada ao denunciante no momento do envio. Cabe à CONTRATANTE (Controladora) baixar e conservar em arquivo próprio os anexos necessários à apuração além desse prazo.
 
 A8.3. Encerrado o contrato e transcorrido o prazo de exportação (Cláusula 7.3 do Contrato), a CONTRATADA **eliminará definitivamente** os dados, salvo obrigação legal de retenção. Recomenda-se à Controladora conservar as apurações concluídas pelo **prazo prescricional trabalhista** (5 anos na vigência do contrato de trabalho e até 2 anos após o desligamento — art. 7º, XXIX, da CF/88).
 
