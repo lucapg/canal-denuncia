@@ -2356,7 +2356,7 @@ tbody tr:hover {
   border-radius: 999px;
   box-shadow: var(--shadow-sm);
 }
-/* Nota dos 7 dias grátis — entre o toggle de cobrança e os cards de plano */
+/* Nota dos 30 dias grátis — entre o toggle de cobrança e os cards de plano */
 .lp-trial-note {
   margin: 0 0 26px;
   font-size: 0.92rem;

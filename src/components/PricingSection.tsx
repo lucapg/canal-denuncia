@@ -34,7 +34,7 @@ export function PricingSection({
       <p className="lp-trial-note">
         O preço acompanha o número de colaboradores do CNPJ — e todo o resto é
         igual em todas as faixas. Toda assinatura começa com
-        <strong> 7 dias grátis</strong> — sem cartão de crédito, sem
+        <strong> 30 dias grátis</strong> — sem cartão de crédito, sem
         compromisso.
       </p>
 
@@ -98,7 +98,7 @@ export function PricingSection({
           ))}
         </ul>
         <p className="plan-cycle">
-          7 dias grátis, sem cartão · cancele quando quiser
+          30 dias grátis, sem cartão · cancele quando quiser
         </p>
         <Link className="btn btn-beacon" href={comecarHref}>
           Começar grátis

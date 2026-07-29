@@ -9,7 +9,7 @@ import { PricingSection } from "@/components/PricingSection";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 
-// Cadastro self-service com trial de 7 dias grátis — CTA primário do funil.
+// Cadastro self-service com trial de 30 dias grátis — CTA primário do funil.
 const COMECAR = "/comecar";
 // Jornada guiada, dos dois lados (denunciante x empresa).
 const DEMO = "/demo";
@@ -158,7 +158,7 @@ const FAQ = [
   },
   {
     q: "Quanto tempo leva para colocar no ar?",
-    a: "Muito pouco. Não há projeto de implantação: a configuração do canal leva minutos e o acesso é liberado assim que a contratação é formalizada — sem integração obrigatória com outros sistemas para começar. Você ainda pode testar tudo nos 7 dias grátis antes de pagar.",
+    a: "Muito pouco. Não há projeto de implantação: a configuração do canal leva minutos e o acesso é liberado assim que a contratação é formalizada — sem integração obrigatória com outros sistemas para começar. Você ainda pode testar tudo nos 30 dias grátis antes de pagar.",
   },
   {
     q: "E se quem denuncia quiser uma resposta?",
@@ -166,7 +166,7 @@ const FAQ = [
   },
   {
     q: "Os valores são finais?",
-    a: `Sim. O preço da página é o preço da assinatura, definido pela faixa de colaboradores e cobrado por CNPJ: ${PRICE_TIERS.map((t) => `R$ ${t.monthly}/mês (${t.label})`).join(", ")}. Na oferta anual, em qualquer faixa, você paga ${ANNUAL_MONTHS_CHARGED} meses e usa 12 — o equivalente a 2 meses grátis. E toda assinatura começa com 7 dias grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com 2000 ou mais colaboradores têm atendimento dedicado: fale conosco.`,
+    a: `Sim. O preço da página é o preço da assinatura, definido pela faixa de colaboradores e cobrado por CNPJ: ${PRICE_TIERS.map((t) => `R$ ${t.monthly}/mês (${t.label})`).join(", ")}. Na oferta anual, em qualquer faixa, você paga ${ANNUAL_MONTHS_CHARGED} meses e usa 12 — o equivalente a 2 meses grátis. E toda assinatura começa com 30 dias grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com 2000 ou mais colaboradores têm atendimento dedicado: fale conosco.`,
   },
   {
     q: "A empresa consegue descobrir quem fez a denúncia?",
@@ -230,8 +230,8 @@ export default function Home() {
               </h1>
               <p className="lp-lede">
                 Simples, com preço transparente e anonimato verificável.
-                Atende a lei do pequeno negócio à rede de filiais — com 7 dias
-                grátis para testar.
+                Atende a lei do pequeno negócio à rede de filiais — com 30
+                dias grátis para testar.
               </p>
 
               <div className="lp-hero-cta">
@@ -268,7 +268,7 @@ export default function Home() {
                 <small>/mês</small>
               </div>
               <span className="lp-hero-card-sub">
-                no plano anual · preço por faixa de colaboradores · 7 dias
+                no plano anual · preço por faixa de colaboradores · 30 dias
                 grátis, sem cartão
               </span>
               <p className="lp-hero-card-note">
@@ -619,7 +619,7 @@ export default function Home() {
               <span className="eyebrow">Comece agora</span>
               <h2>Ative seu canal {BRAND.name} hoje</h2>
               <p>
-                Crie seu canal em minutos e teste 7 dias grátis, sem cartão.
+                Crie seu canal em minutos e teste 30 dias grátis, sem cartão.
                 Prefere ver antes? Abra a demonstração e faça um relato de
                 teste.
               </p>

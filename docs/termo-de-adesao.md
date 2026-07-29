@@ -1,5 +1,5 @@
 > **MODELO — revisar com advogado antes de publicar.** Termo de Adesão para
-> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v3.
+> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v4.
 
 # Termo de Adesão — FarolSeguro
 
@@ -18,7 +18,7 @@ de responsabilidade da CONTRATANTE.
 
 ## 2. Período gratuito (trial)
 
-Os 7 (sete) primeiros dias de uso são **gratuitos e sem necessidade de
+Os 30 (trinta) primeiros dias de uso são **gratuitos e sem necessidade de
 cartão**. O canal é provisionado imediatamente após o cadastro. Ao término do período, a
 continuidade depende da contratação de um plano pago (Cláusula 4); não havendo
 contratação, o acesso ao canal e ao painel poderá ser suspenso.

@@ -78,7 +78,7 @@ export default async function BlogPostPage(props: {
           </h2>
           <p className="muted">
             A partir de R$ {STARTING_MONTHLY_PRICE}/mês, conforme o número de
-            colaboradores, 7 dias grátis, sem cartão. Não sabe se é obrigado?{" "}
+            colaboradores, 30 dias grátis, sem cartão. Não sabe se é obrigado?{" "}
             <Link href="/diagnostico">Faça o teste de 1 minuto</Link>.
           </p>
           <Link className="btn btn-beacon" href="/comecar">

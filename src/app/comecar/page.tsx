@@ -9,7 +9,7 @@ import { SignupForm } from "./SignupForm";
 export const metadata: Metadata = {
   title: `Começar grátis — ${BRAND.name}`,
   description:
-    "Cadastre sua empresa e ative o canal de denúncias na hora — 7 dias grátis, sem cartão de crédito.",
+    "Cadastre sua empresa e ative o canal de denúncias na hora — 30 dias grátis, sem cartão de crédito.",
 };
 
 // Renderização em runtime (não estática): a site key do Turnstile vem do
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 // Cadastro self-service (Caminho B, Fase 1): a empresa se cadastra sozinha,
 // aceita o Termo de Adesão e recebe o canal provisionado na hora, em trial de
-// 7 dias grátis. A conversão/cobrança é escopo da Fase 2.
+// 30 dias grátis. A conversão/cobrança é escopo da Fase 2.
 export default function ComecarPage() {
   return (
     <div className="lp">
@@ -29,7 +29,7 @@ export default function ComecarPage() {
         <div style={{ margin: "32px 0 8px" }}>
           <span className="eyebrow">Comece agora</span>
           <h1 style={{ marginTop: 8 }}>
-            Ative seu canal em minutos, <span className="hl">grátis por 7 dias</span>
+            Ative seu canal em minutos, <span className="hl">grátis por 30 dias</span>
           </h1>
           <p className="muted">
             Preencha os dados da sua empresa. O canal é provisionado na hora — sem

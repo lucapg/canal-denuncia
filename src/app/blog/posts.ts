@@ -88,7 +88,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: `O FarolSeguro entrega exatamente esse núcleo, a partir de R$ ${STARTING_MONTHLY_PRICE}/mês conforme o número de colaboradores, com 7 dias grátis: farolseguro.com.br.`,
+        text: `O FarolSeguro entrega exatamente esse núcleo, a partir de R$ ${STARTING_MONTHLY_PRICE}/mês conforme o número de colaboradores, com 30 dias grátis: farolseguro.com.br.`,
       },
     ],
   },

@@ -24,8 +24,8 @@ export type Plan = (typeof PLANS)[keyof typeof PLANS];
 export const PRICE_TIERS = [
   { upTo: 19, label: "1 a 19", monthly: 49 },
   { upTo: 99, label: "20 a 99", monthly: 99 },
-  { upTo: 499, label: "100 a 499", monthly: 197 },
-  { upTo: 1999, label: "500 a 1999", monthly: 499 },
+  { upTo: 499, label: "100 a 499", monthly: 299 },
+  { upTo: 1999, label: "500 a 1999", monthly: 799 },
 ] as const;
 
 export type PriceTier = (typeof PRICE_TIERS)[number];

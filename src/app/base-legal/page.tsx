@@ -274,7 +274,7 @@ export default function BaseLegalPage() {
         <div className="lp-section">
           <div className="lp-cta">
             <span className="eyebrow">Regularize hoje</span>
-            <h2>Seu canal no ar em minutos, com 7 dias grátis</h2>
+            <h2>Seu canal no ar em minutos, com 30 dias grátis</h2>
             <p>
               A partir de R$ {STARTING_MONTHLY_PRICE}/mês, conforme o número de
               colaboradores, sem cartão para testar. A conformidade vira um

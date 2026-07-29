@@ -4,7 +4,7 @@ export const BRAND = {
   name: "FarolSeguro",
   domain: "farolseguro.com.br",
   // Frase de efeito curta usada no hero e em metadados.
-  tagline: "Canal de denúncias que a sua empresa ativa em minutos, com 7 dias grátis.",
+  tagline: "Canal de denúncias que a sua empresa ativa em minutos, com 30 dias grátis.",
   // Descrição de uma linha para o rodapé/legenda.
   descriptor: "Canal de denúncias para empresas de qualquer porte.",
   // E-mail de contato comercial (placeholder — troque pelo real).

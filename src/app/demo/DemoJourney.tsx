@@ -526,7 +526,7 @@ export function DemoJourney() {
       <div className="demo-cta">
         <h2>Pronto para acender o seu?</h2>
         <p>
-          Ative o canal da sua empresa em minutos, com 7 dias grátis e sem
+          Ative o canal da sua empresa em minutos, com 30 dias grátis e sem
           cartão. Prefere conversar antes? Fale conosco.
         </p>
         <div className="demo-cta-actions">
