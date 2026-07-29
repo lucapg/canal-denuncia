@@ -1,7 +1,6 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/session";
 import {
   CATEGORIES,
   STATUSES,
@@ -21,8 +20,9 @@ export default async function AdminHome(
   }
 ) {
   const searchParams = await props.searchParams;
-  const admin = await getSessionAdmin();
-  if (!admin) redirect("/admin/login");
+  // Guard do painel: exige login e redireciona para /admin/assinatura se o
+  // trial venceu (o canal público do denunciante nunca é bloqueado).
+  const admin = await requireCompanyAccess();
 
   // Expurgo oportunista dos anexos vencidos (retenção de 1 ano).
   await purgeExpiredAttachments();

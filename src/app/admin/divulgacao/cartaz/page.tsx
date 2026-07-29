@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/session";
 import { BrandGlyph, BrandName } from "@/components/BrandLogo";
 import { AdminTopbar } from "../../AdminTopbar";
 import { PrintButton } from "../../relatorio/PrintButton";
@@ -19,8 +19,9 @@ export default async function CartazPage(
   }
 ) {
   const searchParams = await props.searchParams;
-  const admin = await getSessionAdmin();
-  if (!admin) redirect("/admin/login");
+  // Guard do painel: exige login e redireciona para /admin/assinatura se o
+  // trial venceu (o canal público do denunciante nunca é bloqueado).
+  const admin = await requireCompanyAccess();
 
   const company = await prisma.company.findUnique({
     where: { id: admin.companyId },

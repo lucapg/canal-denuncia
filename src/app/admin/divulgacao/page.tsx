@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/session";
 import { AdminTopbar } from "../AdminTopbar";
 import { CopyField } from "@/components/CopyField";
 
@@ -12,8 +12,9 @@ import { CopyField } from "@/components/CopyField";
 // externo — a CSP só permite 'self' e img data:). Com mais de uma unidade,
 // cada uma ganha seu próprio card com link, QR e cartaz.
 export default async function DivulgacaoPage() {
-  const admin = await getSessionAdmin();
-  if (!admin) redirect("/admin/login");
+  // Guard do painel: exige login e redireciona para /admin/assinatura se o
+  // trial venceu (o canal público do denunciante nunca é bloqueado).
+  const admin = await requireCompanyAccess();
 
   const company = await prisma.company.findUnique({
     where: { id: admin.companyId },

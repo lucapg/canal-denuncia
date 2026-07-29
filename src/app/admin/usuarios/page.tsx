@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/session";
 import { parseBlockedIds } from "@/lib/screening";
 import { AdminTopbar } from "../AdminTopbar";
 import { UserForm } from "./UserForm";
@@ -16,8 +16,9 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 export default async function UsuariosPage() {
-  const admin = await getSessionAdmin();
-  if (!admin) redirect("/admin/login");
+  // Guard do painel: exige login e redireciona para /admin/assinatura se o
+  // trial venceu (o canal público do denunciante nunca é bloqueado).
+  const admin = await requireCompanyAccess();
   // Gestão de usuários é exclusiva do papel ADMIN.
   if (admin.role !== "ADMIN") redirect("/admin");
 

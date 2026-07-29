@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/session";
 import { AdminTopbar } from "../AdminTopbar";
 import { LogoForm } from "./BrandingForms";
 import { removeLogo } from "./actions";
@@ -8,8 +8,9 @@ import { removeLogo } from "./actions";
 // Personalização de marca da página pública do canal: logo (base64 inline,
 // validado por magic bytes no servidor).
 export default async function PersonalizacaoPage() {
-  const admin = await getSessionAdmin();
-  if (!admin) redirect("/admin/login");
+  // Guard do painel: exige login e redireciona para /admin/assinatura se o
+  // trial venceu (o canal público do denunciante nunca é bloqueado).
+  const admin = await requireCompanyAccess();
 
   const company = await prisma.company.findUnique({
     where: { id: admin.companyId },

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/session";
 import { recordAudit } from "@/lib/audit";
 import {
   CATEGORIES,
@@ -71,8 +71,9 @@ function actionLabel(action: string): string {
 const CONCLUIDA_LABEL = statusLabel("CONCLUIDA");
 
 export default async function RelatorioPage() {
-  const admin = await getSessionAdmin();
-  if (!admin) redirect("/admin/login");
+  // Guard do painel: exige login e redireciona para /admin/assinatura se o
+  // trial venceu (o canal público do denunciante nunca é bloqueado).
+  const admin = await requireCompanyAccess();
 
   const company = await prisma.company.findUnique({
     where: { id: admin.companyId },

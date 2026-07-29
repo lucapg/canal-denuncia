@@ -49,6 +49,14 @@ export function AdminTopbar({
           >
             Relatório
           </Link>
+          {role === "ADMIN" && (
+            <Link
+              href="/admin/assinatura"
+              style={{ fontSize: "0.9rem", opacity: 0.9 }}
+            >
+              Assinatura
+            </Link>
+          )}
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
           <span style={{ fontSize: "0.9rem", opacity: 0.9 }}>{adminName}</span>

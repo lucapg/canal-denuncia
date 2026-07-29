@@ -1,7 +1,7 @@
-import { redirect, notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/session";
 import { decrypt, decryptNullable } from "@/lib/crypto";
 import { categoryLabel, statusLabel } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
@@ -20,8 +20,9 @@ export default async function CaseDetail(
   }
 ) {
   const params = await props.params;
-  const admin = await getSessionAdmin();
-  if (!admin) redirect("/admin/login");
+  // Guard do painel: exige login e redireciona para /admin/assinatura se o
+  // trial venceu (o canal público do denunciante nunca é bloqueado).
+  const admin = await requireCompanyAccess();
 
   const report = await prisma.report.findUnique({
     where: { id: params.id },

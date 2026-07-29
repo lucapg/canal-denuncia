@@ -1,6 +1,8 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { prisma } from "./db";
+import { painelBloqueado } from "./billing";
 
 const COOKIE_NAME = "cd_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8; // 8 horas
@@ -44,6 +46,24 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
     companyId: session.admin.companyId,
     role: session.admin.role,
   };
+}
+
+// Guard das páginas do PAINEL da empresa: exige login e conta em dia. Com o
+// trial vencido (ou conta suspensa), redireciona para /admin/assinatura até
+// regularizar. Só o painel passa por aqui — o canal público do denunciante
+// (/c/[slug]) nunca é bloqueado por cobrança. Ficam fora do guard, de
+// propósito: /admin/login, /admin/senha e a própria /admin/assinatura.
+export async function requireCompanyAccess(): Promise<SessionAdmin> {
+  const admin = await getSessionAdmin();
+  if (!admin) redirect("/admin/login");
+
+  const company = await prisma.company.findUnique({
+    where: { id: admin.companyId },
+    select: { status: true, trialEndsAt: true },
+  });
+  if (company && painelBloqueado(company)) redirect("/admin/assinatura");
+
+  return admin;
 }
 
 // Derruba todas as sessões do admin EXCETO a atual (troca de senha pelo
