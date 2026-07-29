@@ -58,25 +58,23 @@ export function planLabel(plan: string): string {
   return PLAN_LABELS[plan] ?? plan;
 }
 
-// Faixas de colaboradores do cadastro (/comecar). O value é o TETO da faixa —
-// número representativo gravado em Company.headcount (Int), o que mantém a
-// auditoria de porte abaixo (limiares 50/200), o preço por faixa
-// (monthlyPriceForHeadcount) e o backoffice sem migração. As subdivisões
-// 20-49/50-99 e 100-200/201-499 têm o mesmo preço, mas preservam os limiares
-// da auditoria de porte e os values já gravados no banco.
-export const HEADCOUNT_RANGES = [
-  { value: 19, label: "1 a 19" },
-  { value: 49, label: "20 a 49" },
-  { value: 99, label: "50 a 99" },
-  { value: 200, label: "100 a 200" },
-  { value: 499, label: "201 a 499" },
-  { value: 1999, label: "500 a 1999" },
-] as const;
+// Faixas de colaboradores do cadastro (/comecar): DERIVADAS de PRICE_TIERS,
+// para as opções do formulário serem sempre as mesmas faixas das ofertas dos
+// planos (1-19, 20-99, 100-499, 500-1999) e nunca mais divergirem. O value é
+// o TETO da faixa — número representativo gravado em Company.headcount (Int),
+// o que mantém o preço por faixa (monthlyPriceForHeadcount) e o backoffice
+// sem migração. Values legados de subdivisões antigas (49, 200, 250) seguem
+// válidos no banco: caem na faixa de preço certa e têm rótulo próprio abaixo.
+export const HEADCOUNT_RANGES: readonly { value: number; label: string }[] =
+  PRICE_TIERS.map((t) => ({ value: t.upTo, label: t.label }));
 
-// Value 250 era o antigo rótulo "201 a 2000" (removido do cadastro quando o
-// preço passou a ter faixas). Empresas já gravadas com ele continuam exibindo
-// o rótulo antigo e caem na faixa de preço de 100 a 499.
+// Values gravados por versões antigas do cadastro (subdivisões removidas
+// quando as faixas foram unificadas com as de preço). Empresas já gravadas
+// continuam exibindo o rótulo antigo e caem na faixa de preço correspondente
+// ao teto (49 → 20 a 99; 200 → 100 a 499; 250 → 100 a 499).
 const LEGACY_HEADCOUNT_LABELS: Record<number, string> = {
+  49: "20 a 49 (faixa antiga)",
+  200: "100 a 200 (faixa antiga)",
   250: "201 a 2000 (faixa antiga)",
 };
 
@@ -105,17 +103,39 @@ export function headcountRangeLabel(n: number | null | undefined): string {
   return range ? `${range.label} colaboradores` : String(n);
 }
 
+// Piso (mínimo declarado) da faixa a partir do valor gravado (teto). Faixas
+// atuais derivam de PRICE_TIERS; as legadas ficam no mapa; números livres de
+// cadastros antigos são tratados como exatos. Usado pela auditoria de porte:
+// como as faixas são largas (ex.: 20 a 99), comparar o TETO com os limiares
+// geraria falso positivo — o piso é o único valor garantido pela declaração.
+const LEGACY_RANGE_FLOORS: Record<number, number> = {
+  49: 20, // "20 a 49"
+  200: 100, // "100 a 200"
+  250: 201, // "201 a 2000"
+};
+
+export function headcountRangeFloor(n: number): number {
+  const idx = PRICE_TIERS.findIndex((t) => t.upTo === n);
+  if (idx === 0) return 1;
+  if (idx > 0) return PRICE_TIERS[idx - 1].upTo + 1;
+  if (n === ENTERPRISE_HEADCOUNT.value) return 2000;
+  return LEGACY_RANGE_FLOORS[n] ?? n;
+}
+
 // Sinal de auditoria: porte oficial da Receita incompatível com o headcount
 // declarado. MICRO EMPRESA fatura até R$ 360 mil/ano (não sustenta folha de
-// 50+); EPP até R$ 4,8 mi (não sustenta 200+). Limiares generosos de propósito.
+// 50+); EPP até R$ 4,8 mi (não sustenta 200+). Limiares generosos de propósito
+// e comparados com o PISO da faixa declarada, para não acusar em falso quem
+// está no começo de uma faixa larga.
 // Mesma regra do scripts/audita-porte.js (JS puro, mantido em separado).
 export function porteConflitaComHeadcount(
   porte: string | null | undefined,
   headcount: number | null | undefined,
 ): boolean {
   if (!porte || !headcount) return false;
-  if (porte === "MICRO EMPRESA" && headcount > 50) return true;
-  if (porte === "EMPRESA DE PEQUENO PORTE" && headcount > 200) return true;
+  const piso = headcountRangeFloor(headcount);
+  if (porte === "MICRO EMPRESA" && piso > 50) return true;
+  if (porte === "EMPRESA DE PEQUENO PORTE" && piso > 200) return true;
   return false;
 }
 

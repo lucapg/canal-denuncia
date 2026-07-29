@@ -11,14 +11,31 @@
 
 const { PrismaClient } = require("@prisma/client");
 
+// Piso (mínimo declarado) da faixa a partir do valor gravado (teto da faixa).
+// Espelha headcountRangeFloor de src/lib/plans.ts (manter em sincronia):
+// faixas atuais (unificadas com as de preço), faixas legadas e enterprise;
+// números livres de cadastros antigos são tratados como exatos.
+const RANGE_FLOORS = {
+  19: 1, // "1 a 19"
+  99: 20, // "20 a 99"
+  499: 100, // "100 a 499"
+  1999: 500, // "500 a 1999"
+  2500: 2000, // "2000 ou mais" (enterprise)
+  49: 20, // legado "20 a 49"
+  200: 100, // legado "100 a 200"
+  250: 201, // legado "201 a 2000"
+};
+
 // Faixas por FATURAMENTO da Receita usadas como teto plausível de equipe:
 // MICRO EMPRESA fatura até R$ 360 mil/ano — não sustenta folha de 50+ pessoas;
 // EPP fatura até R$ 4,8 mi/ano — não sustenta 200+. Limiares generosos de
-// propósito, para não gerar falso positivo com empresa enxuta.
+// propósito (comparados com o PISO da faixa declarada), para não gerar falso
+// positivo com empresa enxuta. Mesma regra de src/lib/plans.ts.
 function porteConflita(porte, headcount) {
   if (!porte || !headcount) return false;
-  if (porte === "MICRO EMPRESA" && headcount > 50) return true;
-  if (porte === "EMPRESA DE PEQUENO PORTE" && headcount > 200) return true;
+  const piso = RANGE_FLOORS[headcount] ?? headcount;
+  if (porte === "MICRO EMPRESA" && piso > 50) return true;
+  if (porte === "EMPRESA DE PEQUENO PORTE" && piso > 200) return true;
   return false;
 }
 
