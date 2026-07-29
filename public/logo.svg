@@ -17,6 +17,6 @@
     <!-- base -->
     <rect x="17.6" y="58" width="30.8" height="6.2" rx="3.1" fill="#0a1e30"/>
   </g>
-  <text x="74" y="52" font-family="'Bricolage Grotesque', 'Arial Black', Arial, sans-serif"
-        font-weight="800" font-size="40" letter-spacing="-0.8"><tspan fill="#0a1e30">Farol</tspan><tspan fill="#e0870a">Seguro</tspan></text>
+  <text x="74" y="52" font-family="'Besley', Georgia, 'Times New Roman', serif"
+        font-weight="700" font-size="40" letter-spacing="-0.4"><tspan fill="#0a1e30">Farol</tspan><tspan fill="#e0870a">Seguro</tspan></text>
 </svg>

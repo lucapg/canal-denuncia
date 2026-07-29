@@ -1,33 +1,39 @@
 /* =========================================================================
-   Farol — sistema visual
-   Metáfora: um farol no porto ao anoitecer. Azul-marinho de confiança
-   (segurança/jurídico) + âmbar do facho de luz (urgência/acolhimento).
+   Farol — sistema visual "aviso público à luz do farol"
+   Metáfora: um farol no porto ao anoitecer, sob névoa. Azul-marinho de
+   confiança (segurança/jurídico) + âmbar do facho de luz (urgência/
+   acolhimento) sobre um fundo de névoa fria — o porto, não o papel creme.
    Um único acento ousado (âmbar); o teal é de apoio, reservado ao selo de
-   anonimato. Tipografia: Bricolage Grotesque (títulos) + IBM Plex Sans
-   (texto) + IBM Plex Mono (protocolo/dados).
+   anonimato. Assinatura: a linha do horizonte âmbar (a luz refletida na
+   água) fecha o hero e reabre no rodapé.
+   Tipografia: Besley (títulos — Clarendon de edital gravado) + Archivo
+   (texto/UI). Mono de sistema só para protocolo/dados.
    ========================================================================= */
 
 :root {
-  /* núcleo */
-  --ink: #0a1e30;
-  --ink-800: #0e2740;
-  --ink-700: #143454;
-  --ink-600: #1d4361;
+  /* núcleo — navy de porto ao anoitecer */
+  --ink: #0a1b2c;
+  --ink-800: #0f2841;
+  --ink-700: #173a58;
+  --ink-600: #1f4a70;
 
   --beacon: #f6a821;
-  --beacon-600: #e0870a;
-  --beacon-tint: #fcecc9;
+  --beacon-600: #dd8104;
+  /* âmbar para TEXTO pequeno em fundo claro (AA ≥ 4.5:1 sobre --paper) */
+  --beacon-text: #94600a;
+  --beacon-tint: #fdeecb;
 
   --tide: #17697f;
-  --tide-tint: #e4f0f3;
+  --tide-tint: #e2eff2;
 
-  --paper: #fbf8f3;
+  /* névoa do porto: base fria, superfícies brancas */
+  --paper: #eef2f5;
   --surface: #ffffff;
-  --line: #e8e1d5;
-  --line-strong: #d8cfbf;
+  --line: #d8e0e7;
+  --line-strong: #b9c8d3;
 
-  --text: #13202d;
-  --muted: #56636f;
+  --text: #16232f;
+  --muted: #4e6070;
   --danger: #b3261e;
   --danger-tint: #fbeceb;
   --ok: #1f7a4d;
@@ -36,13 +42,14 @@
   --radius-sm: 8px;
   --radius-lg: 20px;
 
-  --shadow-sm: 0 1px 2px rgba(10, 30, 48, 0.06);
-  --shadow-md: 0 12px 30px -12px rgba(10, 30, 48, 0.22);
-  --shadow-beacon: 0 14px 40px -16px rgba(224, 135, 10, 0.55);
+  --shadow-sm: 0 1px 2px rgba(10, 27, 44, 0.07);
+  --shadow-md: 0 12px 30px -12px rgba(10, 27, 44, 0.25);
+  --shadow-beacon: 0 14px 40px -16px rgba(221, 129, 4, 0.55);
 
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* --font-display / --font-body chegam pelo next/font (self-hosted).
+     Mono: stack de sistema, só para protocolo, credencial e dados. */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
 
   --maxw: 1120px;
 }
@@ -84,8 +91,15 @@ h2,
 h3 {
   font-family: var(--font-display);
   color: var(--ink);
-  letter-spacing: -0.02em;
-  line-height: 1.12;
+  /* Clarendon não pede tracking apertado: quase neutro, só tira o excesso */
+  letter-spacing: -0.008em;
+  line-height: 1.14;
+}
+
+/* Destaque de título fora do hero escuro (ex.: /comecar): âmbar legível AA */
+h1 .hl {
+  color: var(--beacon-text);
+  font-style: italic;
 }
 h1 {
   font-size: clamp(1.55rem, 1.1rem + 2vw, 2.1rem);
@@ -211,7 +225,8 @@ button:disabled {
 }
 
 .btn-beacon {
-  background: var(--beacon);
+  /* leve volume de lente: mais claro no topo, âmbar pleno embaixo */
+  background: linear-gradient(180deg, #f9b53f 0%, var(--beacon) 55%, #ef9d13 100%);
   border-color: var(--beacon);
   color: var(--ink);
   box-shadow: var(--shadow-beacon);
@@ -1007,7 +1022,7 @@ button:disabled {
   align-items: flex-end;
   gap: 8px;
   height: 90px;
-  border-bottom: 1px solid #e3ded6;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 1px;
 }
 .mock-bars span {
@@ -1169,7 +1184,7 @@ button:disabled {
 .pw-bar {
   height: 6px;
   border-radius: 999px;
-  background: #e3ded6;
+  background: var(--line);
   transition: background 0.2s ease;
 }
 .pw-label {
@@ -1230,7 +1245,7 @@ tbody tr {
   transition: background 0.12s;
 }
 tbody tr:hover {
-  background: #faf9f6;
+  background: #f4f7f9;
 }
 .table-wrap {
   overflow-x: auto;
@@ -1328,7 +1343,7 @@ tbody tr:hover {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(251, 248, 243, 0.86);
+  background: rgba(238, 242, 245, 0.86);
   backdrop-filter: saturate(1.4) blur(8px);
   border-bottom: 1px solid var(--line);
 }
@@ -1353,7 +1368,7 @@ tbody tr:hover {
   font-weight: 500;
 }
 .lp-nav-links a:hover {
-  color: var(--beacon-600);
+  color: var(--beacon-text);
 }
 .lp-nav-links .btn {
   padding: 8px 16px;
@@ -1415,12 +1430,20 @@ tbody tr:hover {
   display: none;
 }
 
-/* hero */
+/* hero — porto ao anoitecer: lâmpada no alto, facho varrendo, e a assinatura
+   da casa no pé: a linha do horizonte âmbar, a luz refletida na água */
 .lp-hero {
   position: relative;
   overflow: hidden;
   background:
+    /* horizonte: linha âmbar fina no pé do hero */
+    linear-gradient(90deg, transparent 4%, rgba(246, 168, 33, 0.65) 50%, transparent 96%)
+      bottom / 100% 1px no-repeat,
+    /* reflexo suave da luz sobre a água, logo acima do horizonte */
+    radial-gradient(46% 34px at 50% 100%, rgba(246, 168, 33, 0.22), transparent 75%),
+    /* claridade da lanterna no topo direito */
     radial-gradient(120% 90% at 88% -10%, rgba(246, 168, 33, 0.16) 0%, transparent 45%),
+    /* céu: navy profundo escurecendo para o mar */
     linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
   color: #eaf1f6;
   isolation: isolate;
@@ -1479,12 +1502,14 @@ tbody tr:hover {
 .lp-hero h1 {
   color: #fff;
   font-size: clamp(2rem, 1.3rem + 3.4vw, 3.3rem);
-  font-weight: 800;
-  line-height: 1.05;
+  font-weight: 700;
+  line-height: 1.08;
   margin: 0 0 18px;
 }
+/* o trecho "sob a luz": âmbar em itálico de Clarendon — a ênfase da casa */
 .lp-hero h1 .hl {
   color: var(--beacon);
+  font-style: italic;
 }
 .lp-lede {
   font-size: clamp(1.02rem, 0.98rem + 0.3vw, 1.18rem);
@@ -1567,6 +1592,10 @@ tbody tr:hover {
   border-radius: var(--radius-lg);
   padding: 26px;
   backdrop-filter: blur(4px);
+  /* fio de luz na aresta superior: o cartão está sob o facho */
+  box-shadow:
+    inset 0 1px 0 rgba(246, 168, 33, 0.4),
+    0 24px 48px -28px rgba(0, 0, 0, 0.55);
 }
 .lp-hero-card .eyebrow {
   color: var(--beacon);
@@ -1639,6 +1668,70 @@ tbody tr:hover {
   gap: 10px;
 }
 
+/* =========================================================================
+   Reveals — "o feixe varre a página"
+   Carga do hero: os elementos acendem em sequência (animation-delay
+   escalonado), como se o facho passasse por eles. Tudo dentro de
+   prefers-reduced-motion: no-preference — com movimento reduzido nada anima.
+   ========================================================================= */
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-hero-grid > div:first-child > *,
+  .lp-hero-card {
+    animation: lp-rise 0.65s cubic-bezier(0.22, 0.75, 0.25, 1) both;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(1) {
+    animation-delay: 0.05s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(2) {
+    animation-delay: 0.13s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(3) {
+    animation-delay: 0.21s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(4) {
+    animation-delay: 0.29s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(5) {
+    animation-delay: 0.37s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(6) {
+    animation-delay: 0.45s;
+  }
+  .lp-hero-card {
+    animation-delay: 0.5s;
+  }
+
+  /* Rolagem: as seções emergem da névoa ao entrar na viewport. Progressivo
+     (Chromium); onde view() não existe, tudo fica simplesmente visível.
+     Só contêineres — os cards mantêm o hover com transform livre. */
+  @supports (animation-timeline: view()) {
+    .lp-section-head,
+    .lp-grid,
+    .lp-steps,
+    .lp-laws,
+    .mock-wrap,
+    .lp-photo-band,
+    .lp-prices-wrap,
+    .lp-compare:not(.lp-tiers),
+    .lp-faq,
+    .lp-cta-grid {
+      animation: lp-rise 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 40%;
+    }
+  }
+}
+
 /* estrutura de seções */
 .lp-section {
   max-width: var(--maxw);
@@ -1662,16 +1755,29 @@ tbody tr:hover {
   border-bottom: 1px solid var(--line);
 }
 .eyebrow {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.17em;
   text-transform: uppercase;
-  color: var(--beacon-600);
+  color: var(--beacon-text);
   margin-bottom: 12px;
 }
-.lp-band .eyebrow {
+/* traço de facho: a luz que "aponta" o rótulo da seção */
+.eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  flex: 0 0 auto;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--beacon), rgba(246, 168, 33, 0));
+}
+.lp-band .eyebrow,
+.lp-hero .eyebrow,
+.demo-hero .eyebrow {
   color: var(--beacon);
 }
 .lp-section-head {
@@ -1805,8 +1911,9 @@ tbody tr:hover {
 }
 .step .step-n {
   font-family: var(--font-display);
+  font-style: italic; /* numeral gravado, em itálico de Clarendon */
   font-size: 2.4rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--beacon);
   line-height: 1;
   display: block;
@@ -1894,7 +2001,7 @@ tbody tr:hover {
 }
 .plan-featured {
   border: 2px solid var(--beacon);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-md), 0 0 0 6px rgba(246, 168, 33, 0.12);
   position: relative;
 }
 .plan-flag {
@@ -1985,7 +2092,8 @@ tbody tr:hover {
   color: var(--ink);
 }
 .lp-compare .col-us {
-  background: #fef9ef;
+  /* coluna sob a luz do farol: lavagem âmbar suave */
+  background: #fdf5e3;
   color: var(--ink);
   font-weight: 600;
 }
@@ -2072,6 +2180,12 @@ tbody tr:hover {
 .faq-item summary::-webkit-details-marker {
   display: none;
 }
+.faq-item summary:hover {
+  color: var(--beacon-text);
+}
+.faq-item[open] summary {
+  color: var(--beacon-text);
+}
 .faq-item summary::after {
   content: "+";
   position: absolute;
@@ -2115,9 +2229,12 @@ tbody tr:hover {
   flex-wrap: wrap;
 }
 
-/* rodapé */
+/* rodapé — reabre a linha do horizonte do hero: a luz volta no fim da página */
 .site-footer {
-  background: var(--ink-800);
+  border-top: 1px solid rgba(246, 168, 33, 0.45);
+  background:
+    radial-gradient(46% 30px at 50% 0%, rgba(246, 168, 33, 0.14), transparent 75%),
+    var(--ink-800);
   color: #9fb2c1;
   padding: 44px 20px 40px;
 }
@@ -2264,7 +2381,7 @@ tbody tr:hover {
   /* barra mais opaca no mobile: sobre o hero escuro, a versão translúcida
      deixava marca e botão se perderem na imagem de fundo */
   .lp-nav {
-    background: rgba(251, 248, 243, 0.96);
+    background: rgba(238, 242, 245, 0.96);
     box-shadow: var(--shadow-sm);
   }
   .lp-nav-menu {
@@ -2432,7 +2549,7 @@ tbody tr:hover {
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--beacon-600);
+  color: var(--beacon-text);
   margin-bottom: 8px;
 }
 .report-meta {

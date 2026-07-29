@@ -1,26 +1,25 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Besley, Archivo } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
+// Tipografia da casa (self-hosted no build via next/font — nada de CDN):
+// - Besley: revival de Clarendon, a letra dos editais e placas gravadas do
+//   séc. XIX — o registro de "aviso oficial" que combina com um canal de
+//   denúncias. Variável (400–900) + itálico para o destaque do hero.
+// - Archivo: grotesca de trabalho para texto e UI, neutra sem ser genérica.
+// O mono (protocolo/credenciais) usa stack de sistema — ver globals.css —
+// para manter o peso baixo: duas famílias baixadas, subset latin.
+const display = Besley({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  style: ["normal", "italic"],
   variable: "--font-display",
   display: "swap",
 });
 
-const body = IBM_Plex_Sans({
+const body = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   variable: "--font-body",
-  display: "swap",
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
   display: "swap",
 });
 
@@ -32,10 +31,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
-    >
+    <html lang="pt-BR" className={`${display.variable} ${body.variable}`}>
       <body>{children}</body>
     </html>
   );
