@@ -38,6 +38,7 @@ import {
   COLOR_ATIVIDADE,
   COLOR_RECEITA,
 } from "./charts";
+import { sinaisDeCadastro } from "@/lib/signup-signals";
 import { logoutBackoffice } from "./actions";
 
 export const metadata = {
@@ -114,6 +115,8 @@ export default async function BackofficePage() {
           status: true,
           headcount: true,
           cnpjPorte: true,
+          cnpjSituacao: true,
+          billingEmail: true,
           trialEndsAt: true,
           termsAcceptedAt: true,
           billingCycle: true,
@@ -562,6 +565,12 @@ export default async function BackofficePage() {
 
       <div className="card">
         <h2 style={{ marginTop: 0 }}>Últimos cadastros</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Sinais de atenção (antifraude): e-mail sem domínio corporativo,
+          Receita não conferida na hora do cadastro, situação cadastral
+          irregular ou porte incompatível com o declarado. Cada cadastro novo
+          também chega por e-mail em tempo real.
+        </p>
         <div className="table-wrap">
           <table>
             <thead>
@@ -573,25 +582,38 @@ export default async function BackofficePage() {
                 <th>Porte</th>
                 <th>Status</th>
                 <th>Criada em</th>
+                <th>Sinais</th>
               </tr>
             </thead>
             <tbody>
-              {recentes.map((c) => (
-                <tr key={c.id}>
-                  <td>
-                    <Link href={`/backoffice/empresas/${c.id}`}>{c.name}</Link>
-                  </td>
-                  <td>{c.cnpj ?? "—"}</td>
-                  <td>{planLabel(c.plan)}</td>
-                  <td>{headcountRangeLabel(c.headcount)}</td>
-                  <td>{c.cnpjPorte ?? "—"}</td>
-                  <td>{c.status}</td>
-                  <td>{fmtData(c.createdAt)}</td>
-                </tr>
-              ))}
+              {recentes.map((c) => {
+                const sinais = sinaisDeCadastro(c);
+                return (
+                  <tr key={c.id}>
+                    <td>
+                      <Link href={`/backoffice/empresas/${c.id}`}>{c.name}</Link>
+                    </td>
+                    <td>{c.cnpj ?? "—"}</td>
+                    <td>{planLabel(c.plan)}</td>
+                    <td>{headcountRangeLabel(c.headcount)}</td>
+                    <td>{c.cnpjPorte ?? "—"}</td>
+                    <td>{c.status}</td>
+                    <td>{fmtData(c.createdAt)}</td>
+                    <td>
+                      {sinais.length > 0 ? (
+                        <span title={sinais.join("; ")}>
+                          ⚠ {sinais.join("; ")}
+                        </span>
+                      ) : (
+                        <span className="muted">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
               {recentes.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="muted">
+                  <td colSpan={8} className="muted">
                     Nenhuma empresa cadastrada ainda.
                   </td>
                 </tr>

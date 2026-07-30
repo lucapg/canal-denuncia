@@ -25,9 +25,12 @@ export type ProvisionInput = {
   billingEmail?: string;
   billingPhone?: string;
   headcount?: number;
-  // Porte/capital social da Receita (BrasilAPI), quando a consulta respondeu.
+  // Porte/capital/situação cadastral da Receita (BrasilAPI), quando a
+  // consulta respondeu. cnpjSituacao ausente = Receita não verificada no
+  // cadastro (sinal de revisão no backoffice).
   cnpjPorte?: string;
   cnpjCapitalSocial?: number;
+  cnpjSituacao?: string;
   // Versão do Termo de Adesão aceita (só no self-service). Se informado,
   // registra o aceite (termsAcceptedAt=now + auditoria TERMO_ACEITO).
   termsVersion?: string;
@@ -84,6 +87,7 @@ export async function provisionCompany(
       headcount: input.headcount ?? null,
       cnpjPorte: input.cnpjPorte ?? null,
       cnpjCapitalSocial: input.cnpjCapitalSocial ?? null,
+      cnpjSituacao: input.cnpjSituacao ?? null,
       termsAcceptedAt: acceptedTerms ? now : null,
       termsVersion: input.termsVersion ?? null,
     },

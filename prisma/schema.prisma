@@ -40,7 +40,12 @@ model Company {
 
   // Dados comerciais/fiscais da CONTRATANTE, coletados no cadastro self-service
   // (não têm relação com o denunciante — este segue anônimo por desenho).
-  cnpj         String?
+  // CNPJ único (degrau antifraude): impede segunda conta para o mesmo CNPJ no
+  // BANCO, não só na checagem de código (que tem janela de corrida). Nullable
+  // — SQLite aceita múltiplos NULL, então empresas antigas sem CNPJ convivem.
+  // ATENÇÃO: índice único novo dispara o aviso do prisma db push — rodar com
+  // --accept-data-loss (produção: o start do container já aplica com a flag).
+  cnpj         String?  @unique
   billingEmail String?
   billingPhone String?
   headcount    Int?
@@ -48,8 +53,12 @@ model Company {
   // Dados públicos da Receita (via BrasilAPI) capturados no cadastro. Servem
   // de sinal de auditoria: um porte MICRO EMPRESA com headcount de 200 não
   // fecha. Float no capital: valores podem passar do limite de Int (2^31).
+  // cnpjSituacao: situação cadastral na Receita no momento do cadastro
+  // ("ATIVA", "BAIXADA"...). NULL = Receita não consultada (API fora no
+  // cadastro, ou conta anterior ao campo) => sinal "revisar" no backoffice.
   cnpjPorte         String?
   cnpjCapitalSocial Float?
+  cnpjSituacao      String?
 
   // Registro do aceite do Termo de Adesão (marco temporal + versão do termo).
   termsAcceptedAt DateTime?
@@ -232,9 +241,10 @@ model PendingSignup {
   headcount    Int
   plan         String
   termsVersion String
-  // Porte/capital da Receita no momento do cadastro (ver Company).
+  // Porte/capital/situação da Receita no momento do cadastro (ver Company).
   cnpjPorte         String?
   cnpjCapitalSocial Float?
+  cnpjSituacao      String?
   createdAt    DateTime  @default(now())
   expiresAt    DateTime
   consumedAt   DateTime?

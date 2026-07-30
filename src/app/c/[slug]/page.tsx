@@ -139,6 +139,18 @@ export default async function ChannelPage(
           slug={channel.slug}
           turnstileSiteKey={turnstileSiteKey()}
         />
+
+        {/* Link discreto do processo de reivindicação: é por aqui que a
+            empresa VERDADEIRA descobre como agir se este canal tiver sido
+            criado em nome dela sem autorização. Discreto de propósito — não
+            pode assustar o denunciante. */}
+        <p
+          className="muted"
+          style={{ fontSize: "0.8rem", margin: "24px 0 8px" }}
+        >
+          Representa legalmente esta empresa e não reconhece este canal?{" "}
+          <Link href="/reivindicar">Saiba como reivindicar a conta</Link>.
+        </p>
       </main>
     </div>
   );

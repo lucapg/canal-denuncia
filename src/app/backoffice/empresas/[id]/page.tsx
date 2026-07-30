@@ -14,6 +14,7 @@ import {
   GRACE_DAYS,
   SUBSCRIPTION_CYCLES,
 } from "@/lib/billing";
+import { sinaisDeCadastro } from "@/lib/signup-signals";
 import {
   registrarAdesao,
   corrigirAssinatura,
@@ -86,6 +87,7 @@ export default async function BackofficeEmpresaPage(props: {
       name: true,
       cnpj: true,
       cnpjPorte: true,
+      cnpjSituacao: true,
       plan: true,
       status: true,
       headcount: true,
@@ -111,6 +113,7 @@ export default async function BackofficeEmpresaPage(props: {
   const now = new Date();
   const vencida = assinaturaVencida(company, now);
   const mensal = monthlyPriceForHeadcount(company.headcount);
+  const sinais = sinaisDeCadastro(company);
 
   return (
     <main className="container-wide" style={{ maxWidth: 860, paddingTop: 24 }}>
@@ -137,6 +140,21 @@ export default async function BackofficeEmpresaPage(props: {
               <tr>
                 <th scope="row">Porte (Receita)</th>
                 <td>{company.cnpjPorte ?? "—"}</td>
+              </tr>
+              <tr>
+                <th scope="row">Situação cadastral (Receita)</th>
+                <td>
+                  {company.cnpjSituacao ??
+                    (company.cnpj
+                      ? "não conferida no cadastro (Receita indisponível)"
+                      : "—")}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Sinais de atenção</th>
+                <td>
+                  {sinais.length > 0 ? `⚠ ${sinais.join("; ")}` : "nenhum"}
+                </td>
               </tr>
               <tr>
                 <th scope="row">Faixa declarada</th>

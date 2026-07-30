@@ -207,6 +207,45 @@ export async function sendUserAccessGrantedEmail(input: {
   });
 }
 
+// Alerta de CADASTRO NOVO no self-service para o contato da plataforma
+// (degrau antifraude): avisa o dono na hora, com os sinais de atenção já
+// calculados (src/lib/signup-signals.ts). Best-effort como todos os envios —
+// jamais trava ou quebra o cadastro.
+export async function sendSignupAlertEmail(input: {
+  companyName: string;
+  cnpj: string | null;
+  adminName: string;
+  adminEmail: string;
+  headcountLabel: string;
+  origin: string; // ex.: "self-service (e-mail verificado)"
+  sinais: string[];
+  backofficeUrl: string;
+}): Promise<boolean> {
+  const sinaisHtml =
+    input.sinais.length > 0
+      ? `<p><strong>⚠ Sinais de atenção:</strong></p><ul>${input.sinais
+          .map((s) => `<li>${esc(s)}</li>`)
+          .join("")}</ul>`
+      : "<p>Nenhum sinal de atenção automático.</p>";
+  const html = `
+    <p>Cadastro novo no ${BRAND.name} (${esc(input.origin)}):</p>
+    <ul>
+      <li><strong>Empresa:</strong> ${esc(input.companyName)}</li>
+      <li><strong>CNPJ:</strong> ${esc(input.cnpj ?? "—")}</li>
+      <li><strong>Responsável:</strong> ${esc(input.adminName)} &lt;${esc(input.adminEmail)}&gt;</li>
+      <li><strong>Colaboradores:</strong> ${esc(input.headcountLabel)}</li>
+    </ul>
+    ${sinaisHtml}
+    <p>Detalhes e ações (suspender, corrigir): <a href="${input.backofficeUrl}">${input.backofficeUrl}</a></p>
+  `;
+  return sendBrevoEmail({
+    to: BRAND.contactEmail,
+    subject: `${input.sinais.length > 0 ? "⚠ " : ""}Cadastro novo: ${input.companyName}`,
+    html,
+    label: "alerta de cadastro novo",
+  });
+}
+
 // Redefinição de senha do painel admin. O link vale por 1h e é de uso único.
 export async function sendPasswordResetEmail(input: {
   to: string;

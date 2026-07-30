@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Termo de Adesão do FarolSeguro: trial gratuito de 30 dias, planos, contratação, LGPD e cancelamento.",
 };
 
-// Termo de Adesão (versão v5) — transcrição de docs/termo-de-adesao.md em JSX
+// Termo de Adesão (versão v6) — transcrição de docs/termo-de-adesao.md em JSX
 // estático. Ao atualizar o texto, suba a versão aqui e em TERMS_VERSION
 // (src/app/comecar/actions.ts), pois a versão fica gravada no aceite de cada
 // empresa. MODELO — revisar com advogado antes de publicar em produção.
@@ -22,7 +22,7 @@ export default function TermosPage() {
       <main className="container-wide" style={{ maxWidth: 860 }}>
         <h1 style={{ marginTop: 32 }}>Termo de Adesão — {BRAND.name}</h1>
         <p className="muted">
-          Versão v5 · {BRAND.name} · {BRAND.domain}
+          Versão v6 · {BRAND.name} · {BRAND.domain}
         </p>
 
         <div className="card">
@@ -67,7 +67,7 @@ export default function TermosPage() {
             ou por denúncia.
           </p>
 
-          <h2>4. Veracidade das informações e faixa declarada</h2>
+          <h2>4. Veracidade das informações, representação autorizada e faixa declarada</h2>
           <p>
             A CONTRATANTE se compromete com a <strong>veracidade de todas as
             informações fornecidas no cadastro</strong> — inclusive a{" "}
@@ -78,6 +78,19 @@ export default function TermosPage() {
             faixa correta</strong>, com efeito sobre as cobranças a partir do
             reenquadramento, sem prejuízo das demais medidas previstas neste
             termo.
+          </p>
+          <p>
+            A pessoa que realiza o cadastro <strong>declara ser representante
+            autorizado da CONTRATANTE</strong>, com poderes para aceitar este
+            termo em nome dela. Cadastro realizado em nome de empresa por
+            pessoa <strong>sem autorização</strong> constitui violação deste
+            termo e autoriza a CONTRATADA a <strong>suspender a conta</strong>{" "}
+            durante a apuração. A CONTRATANTE reconhece o{" "}
+            <strong>processo de reivindicação de conta</strong> descrito em{" "}
+            <Link href="/reivindicar">{BRAND.domain}/reivindicar</Link>, pelo
+            qual a empresa titular do CNPJ pode, mediante comprovação,
+            requerer a suspensão ou a transferência de conta criada
+            indevidamente em seu nome.
           </p>
 
           <h2>5. Contratação e formas de pagamento</h2>
@@ -148,7 +161,7 @@ export default function TermosPage() {
           </p>
 
           <p className="muted" style={{ marginBottom: 0 }}>
-            Versão v5 — [DATA]. Documento modelo; revise com assessoria jurídica
+            Versão v6 — [DATA]. Documento modelo; revise com assessoria jurídica
             antes da publicação definitiva.
           </p>
         </div>

@@ -99,6 +99,7 @@ export async function cadastrarEmpresa(
   let cnpjFormatted: string | undefined;
   let cnpjPorte: string | undefined;
   let cnpjCapitalSocial: number | undefined;
+  let cnpjSituacao: string | undefined;
   if (data.cnpj) {
     cnpjFormatted = formatCnpj(data.cnpj);
     const clash = await prisma.company.findFirst({
@@ -118,6 +119,9 @@ export async function cadastrarEmpresa(
     cnpjCapitalSocial = lookup?.found
       ? lookup.capitalSocial ?? undefined
       : undefined;
+    // Situação não-ATIVA NÃO bloqueia aqui (o operador do backoffice vê e
+    // decide), mas fica gravada e vira sinal de atenção nas listagens.
+    cnpjSituacao = lookup?.found ? lookup.situacao ?? undefined : undefined;
   }
 
   const trialEndsAt =
@@ -129,23 +133,37 @@ export async function cadastrarEmpresa(
   // acesso só nasce quando o responsável define a própria senha pelo convite.
   const unusablePassword = crypto.randomBytes(32).toString("hex");
 
-  const result = await provisionCompany({
-    name: data.companyName,
-    adminName: data.adminName,
-    adminEmail: data.adminEmail,
-    adminSector: data.adminSector || undefined,
-    plan: planFromHeadcount(data.headcount),
-    status: data.inicio,
-    trialEndsAt,
-    cnpj: cnpjFormatted,
-    billingEmail: data.adminEmail,
-    headcount: data.headcount,
-    cnpjPorte,
-    cnpjCapitalSocial,
-    // SEM termsVersion: aceite não houve (igual ao CLI) — fica pendente.
-    password: unusablePassword,
-    origin: "backoffice/cadastro-manual",
-  });
+  let result;
+  try {
+    result = await provisionCompany({
+      name: data.companyName,
+      adminName: data.adminName,
+      adminEmail: data.adminEmail,
+      adminSector: data.adminSector || undefined,
+      plan: planFromHeadcount(data.headcount),
+      status: data.inicio,
+      trialEndsAt,
+      cnpj: cnpjFormatted,
+      billingEmail: data.adminEmail,
+      headcount: data.headcount,
+      cnpjPorte,
+      cnpjCapitalSocial,
+      cnpjSituacao,
+      // SEM termsVersion: aceite não houve (igual ao CLI) — fica pendente.
+      password: unusablePassword,
+      origin: "backoffice/cadastro-manual",
+    });
+  } catch (e) {
+    // Índice único de Company.cnpj: corrida com outro cadastro do mesmo CNPJ.
+    if (
+      typeof e === "object" &&
+      e !== null &&
+      (e as { code?: string }).code === "P2002"
+    ) {
+      return { error: "Já existe uma empresa cadastrada com este CNPJ." };
+    }
+    throw e;
+  }
 
   // Convite: reaproveita o fluxo de redefinição (/admin/redefinir), como o
   // cadastro de usuários do painel — token de uso único, 48h.

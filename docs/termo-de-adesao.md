@@ -1,5 +1,6 @@
 > **MODELO — revisar com advogado antes de publicar.** Termo de Adesão para
-> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v5.
+> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v6
+> (v5 + representação autorizada e processo de reivindicação de conta).
 
 # Termo de Adesão — FarolSeguro
 
@@ -42,7 +43,7 @@ de 5 MB cada) são armazenados criptografados e excluídos automaticamente 12
 envio. A CONTRATANTE deve baixar e guardar em arquivo próprio os anexos de que
 precisar além desse prazo.
 
-## 4. Veracidade das informações e faixa declarada
+## 4. Veracidade das informações, representação autorizada e faixa declarada
 
 A CONTRATANTE se compromete com a **veracidade de todas as informações
 fornecidas no cadastro** — inclusive a **faixa de número de colaboradores**
@@ -51,6 +52,15 @@ gratuito (Cláusula 3). Constatada declaração incorreta da faixa, a CONTRATADA
 fica autorizada a **reenquadrar a CONTRATANTE na faixa correta**, com efeito
 sobre as cobranças a partir do reenquadramento, sem prejuízo das demais
 medidas previstas neste termo.
+
+A pessoa que realiza o cadastro **declara ser representante autorizado da
+CONTRATANTE**, com poderes para aceitar este termo em nome dela. Cadastro
+realizado em nome de empresa por pessoa **sem autorização** constitui violação
+deste termo e autoriza a CONTRATADA a **suspender a conta** durante a
+apuração. A CONTRATANTE reconhece o **processo de reivindicação de conta**
+descrito em farolseguro.com.br/reivindicar, pelo qual a empresa titular do
+CNPJ pode, mediante comprovação, requerer a suspensão ou a transferência de
+conta criada indevidamente em seu nome.
 
 ## 5. Contratação e formas de pagamento
 
@@ -100,4 +110,4 @@ Comunicações pelos e-mails cadastrados. Fica eleito o foro de [COMARCA/UF]. Pa
 condições completas, consulte o Contrato de Prestação de Serviços e o DPA
 disponibilizados pela CONTRATADA.
 
-Versão v5 — [DATA].
+Versão v6 — [DATA].

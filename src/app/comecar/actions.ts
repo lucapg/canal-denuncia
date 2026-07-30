@@ -7,17 +7,20 @@ import { signupSchema } from "@/lib/validation";
 import { rateLimit } from "@/lib/ratelimit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { provisionCompany } from "@/lib/provisioning";
-import { planFromHeadcount } from "@/lib/plans";
+import { planFromHeadcount, headcountRangeLabel } from "@/lib/plans";
 import { formatCnpj } from "@/lib/cnpj";
 import { lookupCnpj } from "@/lib/brasilapi";
+import { sinaisDeCadastro } from "@/lib/signup-signals";
 import {
   sendWelcomeEmail,
   sendVerificationEmail,
+  sendSignupAlertEmail,
 } from "@/lib/email";
 
 // Versão vigente do Termo de Adesão (docs/termo-de-adesao.md). Suba junto com o
 // texto sempre que o termo mudar — fica gravado no aceite de cada empresa.
-const TERMS_VERSION = "v5";
+// v6: representação autorizada + processo de reivindicação (/reivindicar).
+const TERMS_VERSION = "v6";
 
 // Duração do trial gratuito: 30 dias corridos a partir do provisionamento.
 const TRIAL_DAYS = 30;
@@ -46,6 +49,20 @@ export type SignupState = {
   email?: string;
   result?: SignupResult;
 };
+
+// Corrida rara: dois cadastros simultâneos do mesmo CNPJ passam pela checagem
+// prévia, mas o índice único de Company.cnpj barra o segundo (P2002). Vira o
+// mesmo erro amigável da checagem normal.
+function isUniqueConstraintError(e: unknown): boolean {
+  return (
+    typeof e === "object" &&
+    e !== null &&
+    (e as { code?: string }).code === "P2002"
+  );
+}
+
+const CNPJ_EXISTS_ERROR =
+  "Já existe uma conta para este CNPJ. Use a área do responsável para entrar ou fale conosco.";
 
 // Monta a URL pública base a partir do host da requisição (como em /divulgacao).
 async function baseUrl(): Promise<string> {
@@ -135,12 +152,27 @@ export async function submitSignup(
         "CNPJ não encontrado na Receita Federal. Confira os números e tente novamente.",
     };
   }
-  // Porte e capital social da Receita: guardados no cadastro como sinal de
-  // auditoria (comparáveis depois com o headcount declarado).
+  // Situação cadastral não-ATIVA (BAIXADA, INAPTA, SUSPENSA, NULA): bloqueia
+  // no SERVIDOR — o aviso do formulário era só cosmético e um cadastro
+  // mal-intencionado podia ignorá-lo. Empresa nessa situação não contrata
+  // canal self-service; casos legítimos raros vão para o contato humano.
+  if (lookup?.found && lookup.situacao && lookup.situacao !== "ATIVA") {
+    return {
+      ok: false,
+      error:
+        `Este CNPJ consta como ${lookup.situacao} na Receita Federal e não ` +
+        "pode concluir o cadastro self-service. Se houver engano, fale com a gente.",
+    };
+  }
+
+  // Porte, capital e situação da Receita: guardados no cadastro como sinal de
+  // auditoria (comparáveis depois com o headcount declarado). Situação nula
+  // no banco = Receita não consultada na hora => sinal "revisar" no backoffice.
   const cnpjPorte = lookup?.found ? lookup.porte ?? undefined : undefined;
   const cnpjCapitalSocial = lookup?.found
     ? lookup.capitalSocial ?? undefined
     : undefined;
+  const cnpjSituacao = lookup?.found ? lookup.situacao ?? undefined : undefined;
 
   // Razão social é a OFICIAL da Receita sempre que a consulta funciona — o
   // campo do formulário é somente leitura e este é o reforço no servidor.
@@ -152,25 +184,65 @@ export async function submitSignup(
   const plan = planFromHeadcount(data.headcount);
   const phone = data.phone?.trim() || undefined;
 
-  // FLUXO A — sem e-mail configurado (ex.: dev): provisiona na hora, como antes.
-  // Isso evita travar o usuário quando não há como confirmar por e-mail.
+  // FLUXO A — sem e-mail configurado: provisiona na hora. SÓ FORA DE
+  // PRODUÇÃO (ex.: dev): a verificação de e-mail é degrau antifraude — em
+  // produção, BREVO_API_KEY ausente não pode virar bypass silencioso do
+  // double opt-in (senha na tela sem confirmar o e-mail).
   if (!process.env.BREVO_API_KEY) {
+    if (process.env.NODE_ENV === "production") {
+      console.error(
+        "[signup] BREVO_API_KEY ausente em produção — cadastro self-service bloqueado (verificação de e-mail é obrigatória).",
+      );
+      return {
+        ok: false,
+        error:
+          "O cadastro está temporariamente indisponível. Tente novamente mais tarde ou fale com a gente.",
+      };
+    }
     const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
-    const result = await provisionCompany({
-      name: data.companyName,
+    let result;
+    try {
+      result = await provisionCompany({
+        name: data.companyName,
+        adminName: data.adminName,
+        adminEmail,
+        plan,
+        status: "TRIAL",
+        trialEndsAt,
+        cnpj: cnpjFormatted,
+        billingEmail: adminEmail,
+        billingPhone: phone,
+        headcount: data.headcount,
+        cnpjPorte,
+        cnpjCapitalSocial,
+        cnpjSituacao,
+        termsVersion: TERMS_VERSION,
+        origin: "self-service/comecar",
+      });
+    } catch (e) {
+      if (isUniqueConstraintError(e)) {
+        return { ok: false, error: CNPJ_EXISTS_ERROR };
+      }
+      throw e;
+    }
+
+    // Alerta de cadastro novo para o dono (best-effort; sem provedor em dev
+    // vira só um log — mantido por simetria com o fluxo verificado).
+    await sendSignupAlertEmail({
+      companyName: data.companyName,
+      cnpj: cnpjFormatted,
       adminName: data.adminName,
       adminEmail,
-      plan,
-      status: "TRIAL",
-      trialEndsAt,
-      cnpj: cnpjFormatted,
-      billingEmail: adminEmail,
-      billingPhone: phone,
-      headcount: data.headcount,
-      cnpjPorte,
-      cnpjCapitalSocial,
-      termsVersion: TERMS_VERSION,
-      origin: "self-service/comecar",
+      headcountLabel: headcountRangeLabel(data.headcount),
+      origin: "self-service SEM verificação de e-mail (dev)",
+      sinais: sinaisDeCadastro({
+        billingEmail: adminEmail,
+        cnpj: cnpjFormatted,
+        cnpjSituacao: cnpjSituacao ?? null,
+        cnpjPorte: cnpjPorte ?? null,
+        headcount: data.headcount,
+      }),
+      backofficeUrl: `${await baseUrl()}/backoffice/empresas/${result.company.id}`,
     });
 
     const base = await baseUrl();
@@ -230,6 +302,7 @@ export async function submitSignup(
       termsVersion: TERMS_VERSION,
       cnpjPorte: cnpjPorte ?? null,
       cnpjCapitalSocial: cnpjCapitalSocial ?? null,
+      cnpjSituacao: cnpjSituacao ?? null,
       expiresAt,
     },
   });
@@ -338,28 +411,60 @@ export async function confirmSignup(
   }
 
   const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
-  const result = await provisionCompany({
-    name: pending.companyName,
-    adminName: pending.adminName,
-    adminEmail: pending.adminEmail,
-    plan: pending.plan,
-    status: "TRIAL",
-    trialEndsAt,
-    cnpj: pending.cnpj,
-    billingEmail: pending.adminEmail,
-    billingPhone: pending.phone ?? undefined,
-    headcount: pending.headcount,
-    cnpjPorte: pending.cnpjPorte ?? undefined,
-    cnpjCapitalSocial: pending.cnpjCapitalSocial ?? undefined,
-    termsVersion: pending.termsVersion,
-    password,
-    origin: "self-service/comecar (verificado)",
-  });
+  let result;
+  try {
+    result = await provisionCompany({
+      name: pending.companyName,
+      adminName: pending.adminName,
+      adminEmail: pending.adminEmail,
+      plan: pending.plan,
+      status: "TRIAL",
+      trialEndsAt,
+      cnpj: pending.cnpj,
+      billingEmail: pending.adminEmail,
+      billingPhone: pending.phone ?? undefined,
+      headcount: pending.headcount,
+      cnpjPorte: pending.cnpjPorte ?? undefined,
+      cnpjCapitalSocial: pending.cnpjCapitalSocial ?? undefined,
+      cnpjSituacao: pending.cnpjSituacao ?? undefined,
+      termsVersion: pending.termsVersion,
+      password,
+      origin: "self-service/comecar (verificado)",
+    });
+  } catch (e) {
+    if (isUniqueConstraintError(e)) {
+      await prisma.pendingSignup.update({
+        where: { id: pending.id },
+        data: { consumedAt: new Date() },
+      });
+      return { ok: false, error: CNPJ_EXISTS_ERROR };
+    }
+    throw e;
+  }
 
   // Marca o pendente como consumido (single-use).
   await prisma.pendingSignup.update({
     where: { id: pending.id },
     data: { consumedAt: new Date() },
+  });
+
+  // Alerta de cadastro novo para o dono, com os sinais de atenção calculados
+  // (best-effort — a falha do e-mail jamais quebra a ativação).
+  await sendSignupAlertEmail({
+    companyName: pending.companyName,
+    cnpj: pending.cnpj,
+    adminName: pending.adminName,
+    adminEmail: pending.adminEmail,
+    headcountLabel: headcountRangeLabel(pending.headcount),
+    origin: "self-service (e-mail verificado)",
+    sinais: sinaisDeCadastro({
+      billingEmail: pending.adminEmail,
+      cnpj: pending.cnpj,
+      cnpjSituacao: pending.cnpjSituacao,
+      cnpjPorte: pending.cnpjPorte,
+      headcount: pending.headcount,
+    }),
+    backofficeUrl: `${await baseUrl()}/backoffice/empresas/${result.company.id}`,
   });
 
   const base = await baseUrl();
