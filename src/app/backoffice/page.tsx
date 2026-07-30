@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { isBackofficeSession } from "@/lib/backoffice";
 import {
@@ -106,6 +107,7 @@ export default async function BackofficePage() {
     await Promise.all([
       prisma.company.findMany({
         select: {
+          id: true,
           name: true,
           cnpj: true,
           plan: true,
@@ -114,6 +116,9 @@ export default async function BackofficePage() {
           cnpjPorte: true,
           trialEndsAt: true,
           termsAcceptedAt: true,
+          billingCycle: true,
+          subscriptionStartedAt: true,
+          subscriptionEndsAt: true,
           createdAt: true,
         },
         orderBy: { createdAt: "desc" },
@@ -193,14 +198,22 @@ export default async function BackofficePage() {
     }))
     .sort((a, b) => a.dias - b.dias);
 
-  // Renovações próximas: aniversário do contrato (aceite do termo, ou cadastro
-  // nas contas antigas) das empresas ativas — o sistema não guarda ciclo de
-  // cobrança por empresa, então o aniversário é a aproximação disponível.
+  // Renovações próximas: com adesão registrada no backoffice, o vencimento é
+  // a validade real (subscriptionEndsAt) — inclusive vencidas dentro da
+  // carência, que aparecem com dias negativos. Sem registro (contas antigas),
+  // cai na aproximação de sempre: aniversário do aceite do termo/cadastro.
   const renovacoes = ativas
     .map((c) => {
-      const base = c.termsAcceptedAt ?? c.createdAt;
-      const renovaEm = proximoAniversario(base, new Date(now));
-      return { ...c, base, renovaEm, dias: diasRestantes(renovaEm, new Date(now)) };
+      const base = c.subscriptionStartedAt ?? c.termsAcceptedAt ?? c.createdAt;
+      const renovaEm =
+        c.subscriptionEndsAt ?? proximoAniversario(base, new Date(now));
+      return {
+        ...c,
+        base,
+        renovaEm,
+        estimado: c.subscriptionEndsAt == null,
+        dias: diasRestantes(renovaEm, new Date(now)),
+      };
     })
     .filter((c) => c.dias <= RENOVACAO_DIAS)
     .sort((a, b) => a.dias - b.dias);
@@ -222,11 +235,16 @@ export default async function BackofficePage() {
         }}
       >
         <h1>Backoffice</h1>
-        <form action={logoutBackoffice}>
-          <button type="submit" className="btn-secondary">
-            Sair
-          </button>
-        </form>
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <Link className="btn btn-secondary btn-compact" href="/backoffice/empresas">
+            Empresas
+          </Link>
+          <form action={logoutBackoffice}>
+            <button type="submit" className="btn-secondary">
+              Sair
+            </button>
+          </form>
+        </div>
       </div>
 
       {/* Saúde da VPS (o backoffice roda na própria máquina de produção). */}
@@ -422,8 +440,10 @@ export default async function BackofficePage() {
             </thead>
             <tbody>
               {trialsDetalhe.map((c) => (
-                <tr key={c.cnpj ?? c.name}>
-                  <td>{c.name}</td>
+                <tr key={c.id}>
+                  <td>
+                    <Link href={`/backoffice/empresas/${c.id}`}>{c.name}</Link>
+                  </td>
                   <td>{headcountRangeLabel(c.headcount)}</td>
                   <td>{fmtData(c.fim)}</td>
                   <td>
@@ -448,11 +468,11 @@ export default async function BackofficePage() {
           Renovações próximas ({renovacoes.length})
         </h2>
         <p className="muted" style={{ marginTop: 0 }}>
-          Empresas ativas com aniversário de contrato nos próximos{" "}
-          {RENOVACAO_DIAS} dias, contado do aceite do Termo de Adesão (ou do
-          cadastro, nas contas antigas). O sistema ainda não guarda o ciclo de
-          cobrança de cada empresa — o aniversário é o melhor sinal disponível
-          de vencimento da assinatura.
+          Empresas ativas vencendo nos próximos {RENOVACAO_DIAS} dias (ou já
+          vencidas, com dias negativos). Com adesão registrada no backoffice,
+          a data é a validade real da assinatura; “estimado” = conta antiga sem
+          registro, aproximada pelo aniversário do aceite do Termo/cadastro.
+          Clique na empresa para registrar a renovação.
         </p>
         <div className="table-wrap">
           <table>
@@ -461,28 +481,33 @@ export default async function BackofficePage() {
                 <th>Empresa</th>
                 <th>Faixa</th>
                 <th>Mensalidade</th>
-                <th>Contrato desde</th>
-                <th>Aniversário</th>
+                <th>Vigência desde</th>
+                <th>Vence em</th>
                 <th>Faltam</th>
               </tr>
             </thead>
             <tbody>
               {renovacoes.map((c) => (
-                <tr key={c.cnpj ?? c.name}>
-                  <td>{c.name}</td>
+                <tr key={c.id}>
+                  <td>
+                    <Link href={`/backoffice/empresas/${c.id}`}>{c.name}</Link>
+                  </td>
                   <td>{headcountRangeLabel(c.headcount)}</td>
                   <td>{fmtBRL(monthlyPriceForHeadcount(c.headcount))}</td>
                   <td>{fmtData(c.base)}</td>
-                  <td>{fmtData(c.renovaEm)}</td>
                   <td>
-                    {c.dias} dia{c.dias === 1 ? "" : "s"}
+                    {fmtData(c.renovaEm)}
+                    {c.estimado ? " (estimado)" : ""}
+                  </td>
+                  <td>
+                    {c.dias} dia{c.dias === 1 || c.dias === -1 ? "" : "s"}
                   </td>
                 </tr>
               ))}
               {renovacoes.length === 0 && (
                 <tr>
                   <td colSpan={6} className="muted">
-                    Nenhum aniversário de contrato nos próximos{" "}
+                    Nenhum vencimento de assinatura nos próximos{" "}
                     {RENOVACAO_DIAS} dias.
                   </td>
                 </tr>
@@ -552,8 +577,10 @@ export default async function BackofficePage() {
             </thead>
             <tbody>
               {recentes.map((c) => (
-                <tr key={`${c.cnpj ?? c.name}-${c.createdAt.getTime()}`}>
-                  <td>{c.name}</td>
+                <tr key={c.id}>
+                  <td>
+                    <Link href={`/backoffice/empresas/${c.id}`}>{c.name}</Link>
+                  </td>
                   <td>{c.cnpj ?? "—"}</td>
                   <td>{planLabel(c.plan)}</td>
                   <td>{headcountRangeLabel(c.headcount)}</td>

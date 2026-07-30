@@ -91,16 +91,28 @@ export const HEADCOUNT_RANGE_VALUES: number[] = HEADCOUNT_RANGES.map(
   (r) => r.value,
 );
 
-// Rótulo da faixa a partir do valor gravado (para exibição, ex.: backoffice).
+// Rótulo da faixa a partir do valor gravado (exibição: backoffice e página de
+// assinatura). INVARIANTE: o rótulo acompanha SEMPRE a mesma faixa que
+// monthlyPriceForHeadcount cobra — nunca devolve "—" nem um número solto,
+// senão a página de assinatura mostra um preço sem a faixa correspondente
+// (bug da empresa demo: headcount nulo caía em R$ 49 com rótulo "—").
+// - nulo (cadastros muito antigos): menor faixa, a mesma assumida no preço;
+// - values legados (49/200/250): rótulo antigo próprio (preço já cai certo);
+// - número livre de cadastro antigo (ex.: 35): rótulo da faixa de preço em
+//   que ele cai, com o número declarado entre parênteses.
 export function headcountRangeLabel(n: number | null | undefined): string {
-  if (n == null) return "—";
-  if (n === ENTERPRISE_HEADCOUNT.value)
+  if (n == null) return `${PRICE_TIERS[0].label} colaboradores`;
+  // Acima do teto da maior faixa (1999) é enterprise — inclui o sentinela
+  // 2500 do cadastro e números livres antigos de 2000 para cima.
+  if (n > PRICE_TIERS[PRICE_TIERS.length - 1].upTo)
     return `${ENTERPRISE_HEADCOUNT.label} colaboradores`;
   const legacy = LEGACY_HEADCOUNT_LABELS[n];
   if (legacy) return `${legacy} colaboradores`;
   const range = HEADCOUNT_RANGES.find((r) => r.value === n);
-  // Valores fora das faixas são cadastros antigos com número livre.
-  return range ? `${range.label} colaboradores` : String(n);
+  if (range) return `${range.label} colaboradores`;
+  // Número livre: resolve para a faixa de preço correspondente.
+  const tier = PRICE_TIERS.find((t) => n <= t.upTo) ?? PRICE_TIERS[PRICE_TIERS.length - 1];
+  return `${tier.label} colaboradores (declarado: ${n})`;
 }
 
 // Piso (mínimo declarado) da faixa a partir do valor gravado (teto). Faixas

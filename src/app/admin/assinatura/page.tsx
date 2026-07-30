@@ -11,7 +11,10 @@ import {
   tierForHeadcount,
   annualPriceForTier,
   trialExpirado,
+  assinaturaVencida,
+  cycleLabel,
   checkoutUrl,
+  GRACE_DAYS,
   type BillingCycle,
 } from "@/lib/billing";
 import { AdminTopbar } from "../AdminTopbar";
@@ -28,6 +31,10 @@ function brl(value: number): string {
     minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
     maximumFractionDigits: 2,
   });
+}
+
+function fmtData(d: Date): string {
+  return d.toLocaleDateString("pt-BR");
 }
 
 // CTA de pagamento da faixa+ciclo: usa a URL do gateway quando existir
@@ -61,8 +68,10 @@ function paymentHref(
 
 // Página de assinatura do painel: mostra o plano da FAIXA DECLARADA no
 // cadastro (a empresa não escolhe faixa menor aqui — reenquadramento é com o
-// comercial, ver Cláusula 4 do Termo). É para cá que requireCompanyAccess
-// redireciona quando o trial vence; por isso ela mesma NÃO usa o guard.
+// comercial, ver Cláusula 4 do Termo) e a situação da assinatura (ciclo e
+// validade registrados pelo backoffice na adesão). É para cá que
+// requireCompanyAccess redireciona quando o trial ou a assinatura vencem;
+// por isso ela mesma NÃO usa o guard.
 export default async function AssinaturaPage() {
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
@@ -75,6 +84,9 @@ export default async function AssinaturaPage() {
       status: true,
       trialEndsAt: true,
       headcount: true,
+      billingCycle: true,
+      subscriptionStartedAt: true,
+      subscriptionEndsAt: true,
     },
   });
   if (!company) redirect("/admin/login");
@@ -87,8 +99,13 @@ export default async function AssinaturaPage() {
       ? Math.max(1, Math.ceil((company.trialEndsAt.getTime() - now.getTime()) / DAY_MS))
       : null;
 
+  const vencida = assinaturaVencida(company, now);
+  const temAdesao = company.billingCycle != null && company.subscriptionEndsAt != null;
+  const adesaoVigente = temAdesao && !vencida && company.status !== "SUSPENDED";
+
   const tier = tierForHeadcount(company.headcount);
   const faixaLabel = headcountRangeLabel(company.headcount);
+  const ciclo = cycleLabel(company.billingCycle);
 
   return (
     <>
@@ -98,36 +115,103 @@ export default async function AssinaturaPage() {
 
         {expirado && (
           <div className="notice" style={{ marginBottom: 16 }}>
-            <strong>Seu período de teste de 30 dias terminou.</strong> O painel
-            fica bloqueado até a contratação do plano — mas o seu canal de
-            denúncias <strong>continua no ar</strong>: colaboradores seguem
-            registrando e acompanhando relatos normalmente, e nada se perde.
+            <strong>
+              Seu período de teste de 30 dias terminou
+              {company.trialEndsAt ? ` em ${fmtData(company.trialEndsAt)}` : ""}.
+            </strong>{" "}
+            O painel fica bloqueado até a contratação do plano — mas o seu
+            canal de denúncias <strong>continua no ar</strong>: colaboradores
+            seguem registrando e acompanhando relatos normalmente, e nada se
+            perde.
           </div>
         )}
         {company.status === "SUSPENDED" && (
           <div className="notice" style={{ marginBottom: 16 }}>
-            <strong>Conta suspensa.</strong> Regularize a assinatura para
-            voltar ao painel. O canal de denúncias continua no ar e nenhum
-            relato se perde.
+            <strong>Conta suspensa.</strong>{" "}
+            {company.subscriptionEndsAt
+              ? `Sua assinatura ${ciclo !== "—" ? `${ciclo} ` : ""}venceu em ${fmtData(company.subscriptionEndsAt)} e não foi renovada. `
+              : ""}
+            Regularize a assinatura para voltar ao painel. O canal de denúncias
+            continua no ar e nenhum relato se perde.
           </div>
         )}
-        {emTrial && diasRestantes != null && (
+        {company.status !== "SUSPENDED" && vencida && company.subscriptionEndsAt && (
+          <div className="notice" style={{ marginBottom: 16 }}>
+            <strong>
+              Sua assinatura {ciclo !== "—" ? `${ciclo} ` : ""}venceu em{" "}
+              {fmtData(company.subscriptionEndsAt)}.
+            </strong>{" "}
+            Renove para manter o acesso ao painel — após {GRACE_DAYS} dias do
+            vencimento ele fica bloqueado até a renovação. O canal de denúncias
+            continua no ar normalmente.
+          </div>
+        )}
+
+        {emTrial && (
           <p className="muted">
-            Seu teste gratuito termina em <strong>{diasRestantes} dia(s)</strong>
+            Você está no <strong>teste grátis</strong>
             {company.trialEndsAt
-              ? ` (${company.trialEndsAt.toLocaleDateString("pt-BR")})`
+              ? (
+                  <>
+                    {" "}até <strong>{fmtData(company.trialEndsAt)}</strong>
+                    {diasRestantes != null
+                      ? ` (${diasRestantes} dia${diasRestantes === 1 ? "" : "s"} restante${diasRestantes === 1 ? "" : "s"})`
+                      : ""}
+                  </>
+                )
               : ""}
             . Contrate agora e não interrompa o acesso ao painel.
           </p>
         )}
-        {company.status === "ACTIVE" && (
+        {adesaoVigente && company.subscriptionEndsAt && (
+          <p className="muted">
+            Sua assinatura está em dia:{" "}
+            <strong>plano {ciclo}</strong>, válida até{" "}
+            <strong>{fmtData(company.subscriptionEndsAt)}</strong>. Obrigado!
+          </p>
+        )}
+        {company.status === "ACTIVE" && !temAdesao && (
           <p className="muted">Sua assinatura está em dia. Obrigado!</p>
         )}
-        {company.status === "PAST_DUE" && (
+        {company.status === "PAST_DUE" && !vencida && (
           <p className="muted">
             Há um pagamento pendente na sua assinatura — regularize para evitar
             a suspensão do painel.
           </p>
+        )}
+
+        {temAdesao && (
+          <div className="card">
+            <h2 style={{ marginTop: 0 }}>Sua adesão</h2>
+            <div className="table-wrap">
+              <table>
+                <tbody>
+                  <tr>
+                    <th scope="row">Faixa de colaboradores</th>
+                    <td>{faixaLabel}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Ciclo de cobrança</th>
+                    <td style={{ textTransform: "capitalize" }}>{ciclo}</td>
+                  </tr>
+                  {company.subscriptionStartedAt && (
+                    <tr>
+                      <th scope="row">Início da vigência</th>
+                      <td>{fmtData(company.subscriptionStartedAt)}</td>
+                    </tr>
+                  )}
+                  {company.subscriptionEndsAt && (
+                    <tr>
+                      <th scope="row">{vencida ? "Venceu em" : "Válida até"}</th>
+                      <td>
+                        <strong>{fmtData(company.subscriptionEndsAt)}</strong>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         )}
 
         {tier === "ENTERPRISE" ? (
@@ -149,7 +233,9 @@ export default async function AssinaturaPage() {
           </div>
         ) : (
           <div className="card">
-            <h2 style={{ marginTop: 0 }}>Seu plano — tudo incluído</h2>
+            <h2 style={{ marginTop: 0 }}>
+              {temAdesao ? "Renovar ou mudar de ciclo" : "Seu plano — tudo incluído"}
+            </h2>
             <p className="muted" style={{ marginTop: 0 }}>
               O preço corresponde à faixa de colaboradores declarada no
               cadastro: <strong>{faixaLabel}</strong>. Todos os recursos estão
@@ -174,8 +260,7 @@ export default async function AssinaturaPage() {
                     </td>
                     <td>
                       <a
-                        className="btn btn-secondary"
-                        style={{ padding: "6px 14px" }}
+                        className="btn btn-secondary btn-compact"
                         href={paymentHref(tier, "mensal", company.name, company.cnpj)}
                       >
                         Assinar mensal
@@ -194,8 +279,7 @@ export default async function AssinaturaPage() {
                     </td>
                     <td>
                       <a
-                        className="btn btn-beacon"
-                        style={{ padding: "6px 14px" }}
+                        className="btn btn-beacon btn-compact"
                         href={paymentHref(tier, "anual", company.name, company.cnpj)}
                       >
                         Assinar anual

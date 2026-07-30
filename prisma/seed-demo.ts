@@ -24,7 +24,14 @@ async function main() {
   }
 
   const company = await prisma.company.create({
-    data: { slug: "demo", name: "Empresa Demo", plan: "CRESCIMENTO" },
+    // headcount 99 = teto da faixa "20 a 99": a demo exibe uma faixa/preço
+    // reais na página de assinatura (sem ele, cai na menor faixa assumida).
+    data: {
+      slug: "demo",
+      name: "Empresa Demo",
+      plan: "CRESCIMENTO",
+      headcount: 99,
+    },
   });
 
   const channel = await prisma.channel.create({

@@ -26,6 +26,18 @@ model Company {
   status      String    @default("ACTIVE")
   trialEndsAt DateTime?
 
+  // Assinatura contratada — registrada MANUALMENTE pelo backoffice enquanto
+  // não há gateway de pagamento (o Lucas ativa ao receber o contato comercial).
+  // billingCycle: "MENSAL" | "ANUAL" (String porque SQLite não tem enum no
+  // Prisma; nulo enquanto trial ou sem adesão registrada).
+  // subscriptionStartedAt: início da vigência informada na adesão/renovação.
+  // subscriptionEndsAt: fim da vigência paga (início + 1 mês ou + 12 meses).
+  // Vencida há mais de GRACE_DAYS (src/lib/billing.ts) => painel bloqueado,
+  // como o trial vencido. Todos nullable: db push sem perda de dados.
+  billingCycle          String?
+  subscriptionStartedAt DateTime?
+  subscriptionEndsAt    DateTime?
+
   // Dados comerciais/fiscais da CONTRATANTE, coletados no cadastro self-service
   // (não têm relação com o denunciante — este segue anônimo por desenho).
   cnpj         String?

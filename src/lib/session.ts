@@ -49,7 +49,8 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
 }
 
 // Guard das páginas do PAINEL da empresa: exige login e conta em dia. Com o
-// trial vencido (ou conta suspensa), redireciona para /admin/assinatura até
+// trial vencido, conta suspensa ou assinatura vencida além da carência
+// (GRACE_DAYS em src/lib/billing.ts), redireciona para /admin/assinatura até
 // regularizar. Só o painel passa por aqui — o canal público do denunciante
 // (/c/[slug]) nunca é bloqueado por cobrança. Ficam fora do guard, de
 // propósito: /admin/login, /admin/senha e a própria /admin/assinatura.
@@ -59,7 +60,7 @@ export async function requireCompanyAccess(): Promise<SessionAdmin> {
 
   const company = await prisma.company.findUnique({
     where: { id: admin.companyId },
-    select: { status: true, trialEndsAt: true },
+    select: { status: true, trialEndsAt: true, subscriptionEndsAt: true },
   });
   if (company && painelBloqueado(company)) redirect("/admin/assinatura");
 

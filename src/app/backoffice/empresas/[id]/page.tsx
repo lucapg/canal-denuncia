@@ -1,0 +1,344 @@
+import { redirect, notFound } from "next/navigation";
+import Link from "next/link";
+import { prisma } from "@/lib/db";
+import { isBackofficeSession } from "@/lib/backoffice";
+import {
+  ANNUAL_MONTHS_CHARGED,
+  headcountRangeLabel,
+  monthlyPriceForHeadcount,
+  planLabel,
+} from "@/lib/plans";
+import {
+  assinaturaVencida,
+  cycleLabel,
+  GRACE_DAYS,
+  SUBSCRIPTION_CYCLES,
+} from "@/lib/billing";
+import {
+  registrarAdesao,
+  corrigirAssinatura,
+  suspenderConta,
+  reativarConta,
+  cancelarConta,
+} from "./actions";
+
+export const metadata = {
+  title: "Backoffice · Empresa",
+  robots: { index: false, follow: false },
+};
+
+// Mesma razão do /backoffice: sem isso o build pré-renderiza e congela o
+// redirect de login (BACKOFFICE_PASSWORD não existe no build).
+export const dynamic = "force-dynamic";
+
+const MSGS: Record<string, string> = {
+  adesao: "Adesão registrada — conta ativa e vigência calculada.",
+  renovada: "Renovação registrada — nova vigência calculada.",
+  corrigida: "Assinatura corrigida.",
+  suspensa: "Conta suspensa — painel da empresa bloqueado.",
+  reativada: "Conta reativada.",
+  cancelada: "Conta marcada como cancelada.",
+  semmudanca: "Nada a fazer: a conta já estava nesse status.",
+  invalido: "Dados inválidos — confira ciclo e data e tente de novo.",
+};
+
+// Ações de assinatura registradas pela trilha de auditoria (para o histórico).
+const BILLING_ACTIONS = [
+  "ADESAO_REGISTRADA",
+  "ASSINATURA_RENOVADA",
+  "ASSINATURA_CORRIGIDA",
+  "CONTA_SUSPENSA",
+  "CONTA_REATIVADA",
+  "CONTA_CANCELADA",
+];
+
+function fmtData(d: Date): string {
+  return d.toLocaleDateString("pt-BR");
+}
+
+function fmtBRL(v: number): string {
+  return `R$ ${v.toLocaleString("pt-BR")}`;
+}
+
+function hojeISO(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// Visão comercial de UMA empresa no backoffice: dados do cadastro, situação
+// da assinatura e as ações manuais (registrar adesão/renovação, corrigir,
+// suspender/reativar/cancelar) — o "gateway humano" enquanto não há gateway
+// de pagamento.
+export default async function BackofficeEmpresaPage(props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  if (!(await isBackofficeSession())) redirect("/backoffice/login");
+  const { id } = await props.params;
+  const sp = await props.searchParams;
+  const msg = typeof sp.msg === "string" ? MSGS[sp.msg] : undefined;
+
+  const company = await prisma.company.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      cnpj: true,
+      cnpjPorte: true,
+      plan: true,
+      status: true,
+      headcount: true,
+      billingEmail: true,
+      billingPhone: true,
+      trialEndsAt: true,
+      billingCycle: true,
+      subscriptionStartedAt: true,
+      subscriptionEndsAt: true,
+      termsAcceptedAt: true,
+      createdAt: true,
+    },
+  });
+  if (!company) notFound();
+
+  const audits = await prisma.auditLog.findMany({
+    where: { companyId: company.id, action: { in: BILLING_ACTIONS } },
+    orderBy: { createdAt: "desc" },
+    take: 10,
+    select: { id: true, action: true, detail: true, createdAt: true },
+  });
+
+  const now = new Date();
+  const vencida = assinaturaVencida(company, now);
+  const mensal = monthlyPriceForHeadcount(company.headcount);
+
+  return (
+    <main className="container-wide" style={{ maxWidth: 860, paddingTop: 24 }}>
+      <p style={{ marginBottom: 4 }}>
+        <Link href="/backoffice/empresas">← Empresas</Link>
+      </p>
+      <h1 style={{ marginTop: 0 }}>{company.name}</h1>
+
+      {msg && (
+        <div className="notice" style={{ marginBottom: 16 }}>
+          {msg}
+        </div>
+      )}
+
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Cadastro e assinatura</h2>
+        <div className="table-wrap">
+          <table>
+            <tbody>
+              <tr>
+                <th scope="row">CNPJ</th>
+                <td>{company.cnpj ?? "—"}</td>
+              </tr>
+              <tr>
+                <th scope="row">Porte (Receita)</th>
+                <td>{company.cnpjPorte ?? "—"}</td>
+              </tr>
+              <tr>
+                <th scope="row">Faixa declarada</th>
+                <td>
+                  {headcountRangeLabel(company.headcount)} —{" "}
+                  {fmtBRL(mensal)}/mês ou{" "}
+                  {fmtBRL(mensal * ANNUAL_MONTHS_CHARGED)}/ano
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Plano (rótulo)</th>
+                <td>{planLabel(company.plan)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Contato de cobrança</th>
+                <td>
+                  {company.billingEmail ?? "—"}
+                  {company.billingPhone ? ` · ${company.billingPhone}` : ""}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Status</th>
+                <td>
+                  <strong>{company.status}</strong>
+                  {company.status === "TRIAL" && company.trialEndsAt
+                    ? ` — teste até ${fmtData(company.trialEndsAt)}`
+                    : ""}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Ciclo de cobrança</th>
+                <td style={{ textTransform: "capitalize" }}>
+                  {cycleLabel(company.billingCycle)}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Vigência</th>
+                <td>
+                  {company.subscriptionEndsAt ? (
+                    <>
+                      {company.subscriptionStartedAt
+                        ? `${fmtData(company.subscriptionStartedAt)} até `
+                        : "até "}
+                      <strong>{fmtData(company.subscriptionEndsAt)}</strong>
+                      {vencida
+                        ? ` — VENCIDA (painel bloqueia ${GRACE_DAYS} dias após o vencimento)`
+                        : ""}
+                    </>
+                  ) : (
+                    "sem adesão registrada"
+                  )}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Cadastro / aceite do termo</th>
+                <td>
+                  {fmtData(company.createdAt)}
+                  {company.termsAcceptedAt
+                    ? ` · termo aceito em ${fmtData(company.termsAcceptedAt)}`
+                    : ""}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Registrar adesão / renovação</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Use ao confirmar o pagamento recebido pelo contato comercial: define
+          o ciclo, calcula a validade (início + 1 mês ou + 12 meses) e marca a
+          conta como <strong>ACTIVE</strong> — também reativa conta suspensa ou
+          cancelada que voltou a pagar. Tudo fica na auditoria da empresa.
+        </p>
+        <form
+          action={registrarAdesao}
+          style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}
+        >
+          <input type="hidden" name="companyId" value={company.id} />
+          <label>
+            Ciclo
+            <br />
+            <select name="ciclo" defaultValue={company.billingCycle ?? "MENSAL"} required>
+              {SUBSCRIPTION_CYCLES.map((c) => (
+                <option key={c} value={c}>
+                  {cycleLabel(c)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Início da vigência
+            <br />
+            <input type="date" name="inicio" defaultValue={hojeISO()} required />
+          </label>
+          <button type="submit" className="btn-beacon">
+            Registrar e ativar
+          </button>
+        </form>
+      </div>
+
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Corrigir assinatura</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Ajuste manual de ciclo e/ou validade (erro de registro, acordo
+          comercial). Não muda o status da conta.
+        </p>
+        <form
+          action={corrigirAssinatura}
+          style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}
+        >
+          <input type="hidden" name="companyId" value={company.id} />
+          <label>
+            Ciclo
+            <br />
+            <select name="ciclo" defaultValue={company.billingCycle ?? "MENSAL"} required>
+              {SUBSCRIPTION_CYCLES.map((c) => (
+                <option key={c} value={c}>
+                  {cycleLabel(c)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Válida até
+            <br />
+            <input
+              type="date"
+              name="validade"
+              defaultValue={
+                company.subscriptionEndsAt
+                  ? company.subscriptionEndsAt.toISOString().slice(0, 10)
+                  : ""
+              }
+              required
+            />
+          </label>
+          <button type="submit" className="btn-secondary">
+            Salvar correção
+          </button>
+        </form>
+      </div>
+
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Suspender / cancelar</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Suspender bloqueia o painel da empresa na hora (o canal do
+          denunciante segue no ar, sempre). Cancelar registra o desfecho
+          comercial. Reativar volta a conta para ACTIVE sem mexer na vigência.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          <form action={suspenderConta}>
+            <input type="hidden" name="companyId" value={company.id} />
+            <button type="submit" className="btn-danger">
+              Suspender conta
+            </button>
+          </form>
+          <form action={reativarConta}>
+            <input type="hidden" name="companyId" value={company.id} />
+            <button type="submit" className="btn-secondary">
+              Reativar (ACTIVE)
+            </button>
+          </form>
+          <form action={cancelarConta}>
+            <input type="hidden" name="companyId" value={company.id} />
+            <button type="submit" className="btn-secondary">
+              Cancelar conta
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Histórico de assinatura</h2>
+        {audits.length === 0 ? (
+          <p className="muted" style={{ marginBottom: 0 }}>
+            Nenhum registro ainda — as ações desta página aparecem aqui.
+          </p>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Quando</th>
+                  <th>Ação</th>
+                  <th>Detalhe</th>
+                </tr>
+              </thead>
+              <tbody>
+                {audits.map((a) => (
+                  <tr key={a.id}>
+                    <td>{a.createdAt.toLocaleString("pt-BR")}</td>
+                    <td>{a.action}</td>
+                    <td>{a.detail ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

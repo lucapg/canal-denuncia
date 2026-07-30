@@ -14,7 +14,35 @@ import {
 export type BillingCompany = {
   status: string;
   trialEndsAt: Date | null;
+  // Fim da vigência paga registrada pelo backoffice (nulo = sem adesão
+  // registrada; contas antigas ACTIVE sem registro nunca são bloqueadas
+  // por vencimento — só manualmente via SUSPENDED).
+  subscriptionEndsAt: Date | null;
 };
+
+// Ciclo de cobrança gravado em Company.billingCycle (SQLite não tem enum no
+// Prisma — String validada aqui). Distinto de BillingCycle ("mensal"/"anual"),
+// que é o rótulo das ofertas no checkout/mailto.
+export const SUBSCRIPTION_CYCLES = ["MENSAL", "ANUAL"] as const;
+export type SubscriptionCycle = (typeof SUBSCRIPTION_CYCLES)[number];
+
+export function isSubscriptionCycle(v: string): v is SubscriptionCycle {
+  return (SUBSCRIPTION_CYCLES as readonly string[]).includes(v);
+}
+
+export function cycleLabel(cycle: string | null | undefined): string {
+  if (cycle === "MENSAL") return "mensal";
+  if (cycle === "ANUAL") return "anual";
+  return "—";
+}
+
+// Carência após o fim da vigência paga (subscriptionEndsAt) antes de bloquear
+// o painel: 7 dias. Cobre o intervalo normal entre vencer e o pagamento da
+// renovação ser confirmado manualmente (sem gateway, a ativação depende do
+// backoffice) sem punir o cliente pontual. Depois disso, o painel bloqueia
+// como no trial vencido — e o canal do denunciante segue NUNCA bloqueado.
+export const GRACE_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Trial vencido: nasceu TRIAL e o prazo (trialEndsAt) já passou.
 export function trialExpirado(
@@ -28,14 +56,51 @@ export function trialExpirado(
   );
 }
 
-// Painel bloqueado até regularizar: trial vencido ou conta suspensa.
-// PAST_DUE mantém acesso (carência de cobrança em atraso) e CANCELED cai na
-// suspensão só quando o backoffice marcar SUSPENDED — decisão manual.
+// Assinatura vencida: há vigência registrada e ela já terminou (independe da
+// carência — usada para AVISAR na página de assinatura desde o dia seguinte).
+export function assinaturaVencida(
+  company: BillingCompany,
+  now: Date = new Date(),
+): boolean {
+  return (
+    company.status !== "TRIAL" &&
+    company.subscriptionEndsAt != null &&
+    company.subscriptionEndsAt.getTime() <= now.getTime()
+  );
+}
+
+// Painel bloqueado até regularizar: trial vencido, conta suspensa ou
+// assinatura vencida há mais de GRACE_DAYS. PAST_DUE sem vigência registrada
+// mantém acesso (carência manual) e CANCELED sem vigência cai na suspensão só
+// quando o backoffice marcar SUSPENDED; com vigência registrada, o vencimento
+// + carência bloqueia em qualquer status pago.
 export function painelBloqueado(
   company: BillingCompany,
   now: Date = new Date(),
 ): boolean {
-  return trialExpirado(company, now) || company.status === "SUSPENDED";
+  if (trialExpirado(company, now) || company.status === "SUSPENDED") {
+    return true;
+  }
+  return (
+    assinaturaVencida(company, now) &&
+    now.getTime() - (company.subscriptionEndsAt as Date).getTime() >
+      GRACE_DAYS * DAY_MS
+  );
+}
+
+// Fim da vigência a partir do início e do ciclo: +1 mês (MENSAL) ou +12 meses
+// (ANUAL), no calendário, com clamp no fim do mês (31/01 + 1 mês = 28/02 ou
+// 29/02 — nunca transborda para março). Usada pelo backoffice ao registrar
+// adesão/renovação.
+export function fimDaVigencia(inicio: Date, cycle: SubscriptionCycle): Date {
+  const months = cycle === "MENSAL" ? 1 : 12;
+  const d = new Date(inicio);
+  const dia = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + months);
+  const ultimoDia = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(dia, ultimoDia));
+  return d;
 }
 
 // Faixa de preço da empresa a partir do headcount gravado (teto da faixa do
