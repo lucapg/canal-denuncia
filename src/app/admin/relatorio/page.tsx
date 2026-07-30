@@ -10,7 +10,7 @@ import {
 } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
 import { isBlockedForAdmin } from "@/lib/screening";
-import { AdminTopbar } from "../AdminTopbar";
+import { AdminShell } from "../AdminShell";
 import { PrintButton } from "./PrintButton";
 import { PaginatedTable } from "./PaginatedTable";
 import { AuditTrail, type AuditRow } from "./AuditTrail";
@@ -273,9 +273,8 @@ export default async function RelatorioPage() {
     .reverse();
 
   return (
-    <>
-      <AdminTopbar adminName={admin.name} role={admin.role} />
-      <main className="container-wide report-doc">
+    <AdminShell admin={admin} active="none">
+      <div className="report-doc">
         <div className="report-actions no-print">
           <div>
             <h1 style={{ marginBottom: 4 }}>Relatório de conformidade</h1>
@@ -531,7 +530,7 @@ export default async function RelatorioPage() {
         <p className="muted no-print" style={{ textAlign: "center" }}>
           A geração deste relatório foi registrada na trilha de auditoria.
         </p>
-      </main>
-    </>
+      </div>
+    </AdminShell>
   );
 }

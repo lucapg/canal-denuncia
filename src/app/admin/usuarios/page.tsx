@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
 import { parseBlockedIds } from "@/lib/screening";
-import { AdminTopbar } from "../AdminTopbar";
+import { SettingsShell } from "../SettingsShell";
 import { UserForm } from "./UserForm";
 import { DeleteUserButton } from "./DeleteUserButton";
 
@@ -47,11 +47,9 @@ export default async function UsuariosPage() {
   }).length;
 
   return (
-    <>
-      <AdminTopbar adminName={admin.name} role={admin.role} />
-      <main className="container-wide">
-        <h1>Usuários</h1>
-        <p className="muted">
+    <SettingsShell admin={admin} active="usuarios">
+      <h2 className="settings-title">Usuários</h2>
+      <p className="muted">
           Equipe responsável por tratar as denúncias desta empresa. Cada ação
           feita na plataforma fica registrada com o nome do usuário. Denúncias
           que citam o nome ou o setor de um avaliador não ficam visíveis para
@@ -106,11 +104,10 @@ export default async function UsuariosPage() {
           </div>
         </div>
 
-        <div className="card">
-          <h2>Cadastrar novo usuário</h2>
-          <UserForm />
-        </div>
-      </main>
-    </>
+      <div className="card">
+        <h2>Cadastrar novo usuário</h2>
+        <UserForm />
+      </div>
+    </SettingsShell>
   );
 }

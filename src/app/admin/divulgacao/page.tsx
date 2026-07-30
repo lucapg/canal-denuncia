@@ -4,7 +4,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
-import { AdminTopbar } from "../AdminTopbar";
+import { SettingsShell } from "../SettingsShell";
 import { CopyField } from "@/components/CopyField";
 
 // Página de divulgação: mostra ao gestor o link público do canal da sua empresa,
@@ -48,11 +48,9 @@ export default async function DivulgacaoPage() {
   );
 
   return (
-    <>
-      <AdminTopbar adminName={admin.name} role={admin.role} />
-      <main className="container-wide">
-        <h1>Divulgação</h1>
-        <p className="muted" style={{ marginTop: 0 }}>
+    <SettingsShell admin={admin} active="divulgacao">
+      <h2 className="settings-title">Divulgação</h2>
+      <p className="muted" style={{ marginTop: 0 }}>
           {multiUnit ? (
             <>
               Estes são os endereços públicos do canal de denúncias de{" "}
@@ -131,7 +129,6 @@ export default async function DivulgacaoPage() {
             houver rotatividade de equipe.
           </div>
         </div>
-      </main>
-    </>
+    </SettingsShell>
   );
 }

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
-import { AdminTopbar } from "../AdminTopbar";
+import { SettingsShell } from "../SettingsShell";
 import { LogoForm } from "./BrandingForms";
 import { removeLogo } from "./actions";
 
@@ -21,11 +21,9 @@ export default async function PersonalizacaoPage() {
   const hasLogo = Boolean(company.logoMime && company.logoData);
 
   return (
-    <>
-      <AdminTopbar adminName={admin.name} role={admin.role} />
-      <main className="container-wide">
-        <h1>Personalização</h1>
-        <p className="muted">
+    <SettingsShell admin={admin} active="personalizacao">
+      <h2 className="settings-title">Personalização</h2>
+      <p className="muted">
           Deixe a página pública do canal com a cara de{" "}
           <strong>{company.name}</strong>: logo ao lado do nome.
         </p>
@@ -93,7 +91,6 @@ export default async function PersonalizacaoPage() {
           )}
           <LogoForm />
         </div>
-      </main>
-    </>
+    </SettingsShell>
   );
 }

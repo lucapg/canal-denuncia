@@ -9,7 +9,7 @@ import { validityMsg } from "@/lib/form-validation";
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending}>
+    <button type="submit" className="btn-block" disabled={pending}>
       {pending ? "Entrando..." : "Entrar"}
     </button>
   );
@@ -18,8 +18,7 @@ function SubmitButton() {
 export function LoginForm() {
   const [state, action] = useActionState<LoginState, FormData>(login, {});
   return (
-    <form className="card" action={action}>
-      <h2>Entrar no painel</h2>
+    <form className="auth-form" action={action}>
       {state.error && <p className="error">{state.error}</p>}
       <label htmlFor="email">E-mail</label>
       <input
@@ -39,10 +38,10 @@ export function LoginForm() {
         autoComplete="current-password"
         {...validityMsg("Informe a senha.")}
       />
-      <p style={{ marginTop: 20 }}>
+      <p style={{ marginTop: 22, marginBottom: 0 }}>
         <SubmitButton />
       </p>
-      <p className="muted" style={{ fontSize: "0.9rem", marginTop: 14 }}>
+      <p className="muted" style={{ fontSize: "0.9rem", marginTop: 14, marginBottom: 0 }}>
         <Link href="/admin/recuperar">Esqueci minha senha</Link>
       </p>
     </form>

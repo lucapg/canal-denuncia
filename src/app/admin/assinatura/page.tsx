@@ -17,7 +17,7 @@ import {
   GRACE_DAYS,
   type BillingCycle,
 } from "@/lib/billing";
-import { AdminTopbar } from "../AdminTopbar";
+import { SettingsShell } from "../SettingsShell";
 
 export const metadata = {
   title: "Assinatura · Painel",
@@ -108,10 +108,9 @@ export default async function AssinaturaPage() {
   const ciclo = cycleLabel(company.billingCycle);
 
   return (
-    <>
-      <AdminTopbar adminName={admin.name} role={admin.role} />
-      <main className="container-wide" style={{ maxWidth: 760 }}>
-        <h1>Assinatura</h1>
+    <SettingsShell admin={admin} active="assinatura">
+      <div style={{ maxWidth: 760 }}>
+        <h2 className="settings-title">Assinatura</h2>
 
         {expirado && (
           <div className="notice" style={{ marginBottom: 16 }}>
@@ -299,7 +298,7 @@ export default async function AssinaturaPage() {
             </p>
           </div>
         )}
-      </main>
-    </>
+      </div>
+    </SettingsShell>
   );
 }

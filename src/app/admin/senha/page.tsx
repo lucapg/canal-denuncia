@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSessionAdmin } from "@/lib/session";
-import { AdminTopbar } from "../AdminTopbar";
+import { SettingsShell } from "../SettingsShell";
 import { SenhaForm } from "./SenhaForm";
 
 // Troca de senha do PRÓPRIO usuário logado (qualquer papel): exige a senha
@@ -11,10 +11,9 @@ export default async function SenhaPage() {
   if (!admin) redirect("/admin/login");
 
   return (
-    <>
-      <AdminTopbar adminName={admin.name} role={admin.role} />
-      <main className="container-wide" style={{ maxWidth: 640 }}>
-        <h1>Alterar senha</h1>
+    <SettingsShell admin={admin} active="senha">
+      <div style={{ maxWidth: 640 }}>
+        <h2 className="settings-title">Alterar senha</h2>
         <p className="muted">
           Conectado como <strong>{admin.name}</strong> ({admin.email}). Ao
           alterar a senha, os outros dispositivos conectados são desconectados.
@@ -22,7 +21,7 @@ export default async function SenhaPage() {
         <div className="card">
           <SenhaForm />
         </div>
-      </main>
-    </>
+      </div>
+    </SettingsShell>
   );
 }

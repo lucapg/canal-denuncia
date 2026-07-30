@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
 import { BrandGlyph, BrandName } from "@/components/BrandLogo";
-import { AdminTopbar } from "../../AdminTopbar";
+import { AdminShell } from "../../AdminShell";
 import { PrintButton } from "../../relatorio/PrintButton";
 
 // Cartaz A4 pronto para imprimir: QR code + link do canal + mensagens de
@@ -53,9 +53,8 @@ export default async function CartazPage(
   const qrDataUrl = await QRCode.toDataURL(url, { width: 640, margin: 1 });
 
   return (
-    <>
-      <AdminTopbar adminName={admin.name} role={admin.role} />
-      <main className="container-wide">
+    <AdminShell admin={admin} active="configuracoes">
+      <div>
         <div className="report-actions no-print">
           <div>
             <h1 style={{ marginBottom: 4 }}>
@@ -144,7 +143,7 @@ export default async function CartazPage(
             </span>
           </footer>
         </div>
-      </main>
-    </>
+      </div>
+    </AdminShell>
   );
 }

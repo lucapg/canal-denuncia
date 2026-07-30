@@ -7,19 +7,32 @@ import { categoryLabel, statusLabel } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
 import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
 import { isBlockedForAdmin } from "@/lib/screening";
-import { AdminTopbar } from "../../AdminTopbar";
+import { AdminShell } from "../../AdminShell";
 import { StatusForm, PriorityForm, NoteForm, ReplyForm } from "./CaseForms";
+
+// Detalhe do caso reorganizado em abas (Visão geral · Mensagens & linha do
+// tempo · Anexos), como na referência. As abas são links com ?aba= — tudo
+// server-rendered, sem JS novo — e NENHUMA regra mudou: mesmo guard, mesma
+// triagem de conflito, mesmas actions e mesmo acesso a anexos de antes.
 
 function fmt(d: Date) {
   return new Date(d).toLocaleString("pt-BR");
 }
 
-export default async function CaseDetail(
-  props: {
-    params: Promise<{ id: string }>;
-  }
-) {
+const TABS = [
+  { key: "visao-geral", label: "Visão geral" },
+  { key: "mensagens", label: "Mensagens & linha do tempo" },
+  { key: "anexos", label: "Anexos" },
+] as const;
+
+type TabKey = (typeof TABS)[number]["key"];
+
+export default async function CaseDetail(props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ aba?: string }>;
+}) {
   const params = await props.params;
+  const searchParams = await props.searchParams;
   // Guard do painel: exige login e redireciona para /admin/assinatura se o
   // trial venceu (o canal público do denunciante nunca é bloqueado).
   const admin = await requireCompanyAccess();
@@ -37,6 +50,14 @@ export default async function CaseDetail(
   // Conflito de interesse: avaliador citado no relato não acessa o caso —
   // para ele, é como se não existisse.
   if (isBlockedForAdmin(report.screeningBlockedIds, admin.id)) notFound();
+
+  const tab: TabKey = TABS.some((t) => t.key === searchParams.aba)
+    ? (searchParams.aba as TabKey)
+    : "visao-geral";
+  const tabHref = (t: TabKey) =>
+    t === "visao-geral"
+      ? `/admin/denuncias/${report.id}`
+      : `/admin/denuncias/${report.id}?aba=${t}`;
 
   // Resolve os nomes dos autores (Admin) das mensagens e notas via authorId.
   const authorIds = Array.from(
@@ -82,19 +103,32 @@ export default async function CaseDetail(
     }
   }
 
-  return (
-    <>
-      <AdminTopbar adminName={admin.name} role={admin.role} />
-      <main className="container-wide">
-        <p>
-          <Link href="/admin">← Voltar à lista</Link>
-        </p>
-        <h1>
-          Denúncia <code>{report.protocol}</code>
-        </h1>
+  const flag = slaFlag({
+    status: report.status,
+    createdAt: report.createdAt,
+    hasAdminReply: report.messages.some((m) => m.sender === "ADMIN"),
+  });
 
-        <div className="card">
-          <p style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+  return (
+    <AdminShell admin={admin} active="denuncias">
+      <p className="case-back">
+        <Link href="/admin/denuncias">← Voltar à lista</Link>
+      </p>
+
+      {/* Cabeçalho do caso: categoria em destaque, protocolo + tag de
+          identificação e os chips de estado (sempre com rótulo, nunca só cor). */}
+      <header className="card case-head">
+        <div className="case-head-main">
+          <h1>{categoryLabel(report.category)}</h1>
+          <p className="case-head-id">
+            <span
+              className={`rep-tag ${report.isAnonymous ? "rep-tag-anon" : "rep-tag-ident"}`}
+            >
+              {report.isAnonymous ? "Anônima" : "Identificada"}
+            </span>
+            <code>{report.protocol}</code>
+          </p>
+          <p className="case-head-badges">
             <span className={`badge ${statusBadgeClass(report.status)}`}>
               {statusLabel(report.status)}
             </span>
@@ -103,204 +137,255 @@ export default async function CaseDetail(
                 Prioridade {priorityLabel(report.priority)?.toLowerCase()}
               </span>
             )}
-            {(() => {
-              const flag = slaFlag({
-                status: report.status,
-                createdAt: report.createdAt,
-                hasAdminReply: report.messages.some((m) => m.sender === "ADMIN"),
-              });
-              return flag ? (
-                <span className={`badge badge-sla-${flag.level}`}>{flag.label}</span>
-              ) : null;
-            })()}
-            <span className="muted">{categoryLabel(report.category)}</span>
+            {flag && (
+              <span className={`badge badge-sla-${flag.level}`}>{flag.label}</span>
+            )}
           </p>
-          <p className="muted">Recebida em {fmt(report.createdAt)}</p>
-          {report.incidentDate && (
-            <p>
-              <strong>Data aproximada:</strong> {report.incidentDate}
-            </p>
-          )}
-          {location && (
-            <p>
-              <strong>Local aproximado:</strong> {location}
-            </p>
-          )}
-          {report.reporterRelation && (
-            <p>
-              <strong>Relação com a empresa:</strong>{" "}
-              {RELATION_LABELS[report.reporterRelation] ??
-                report.reporterRelation}
-            </p>
-          )}
-          {report.isAnonymous ? (
-            <p>
-              <strong>Identificação:</strong>{" "}
-              <span className="muted">Anônima</span>
-            </p>
-          ) : contato ? (
-            <div>
-              <p style={{ marginBottom: 4 }}>
-                <strong>Identificação:</strong>
-              </p>
-              <p style={{ margin: 0 }}>
-                <strong>Nome:</strong> {contato.nome}
-              </p>
-              {contato.email && (
-                <p style={{ margin: 0 }}>
-                  <strong>E-mail:</strong>{" "}
-                  <a href={`mailto:${contato.email}`}>{contato.email}</a>
-                </p>
+        </div>
+        <dl className="case-head-meta">
+          <div>
+            <dt>Recebida em</dt>
+            <dd>{fmt(report.createdAt)}</dd>
+          </div>
+          <div>
+            <dt>Última atualização</dt>
+            <dd>{fmt(report.updatedAt)}</dd>
+          </div>
+        </dl>
+      </header>
+
+      <nav className="case-tabs" aria-label="Seções do caso">
+        {TABS.map((t) => {
+          const count =
+            t.key === "mensagens"
+              ? report.messages.length
+              : t.key === "anexos"
+                ? report.attachments.length
+                : null;
+          return (
+            <Link
+              key={t.key}
+              href={tabHref(t.key)}
+              className={`case-tab${tab === t.key ? " is-active" : ""}`}
+              aria-current={tab === t.key ? "page" : undefined}
+            >
+              {t.label}
+              {count !== null && count > 0 && (
+                <span className="case-tab-count">{count}</span>
               )}
-              {contato.telefone && (
-                <p style={{ margin: 0 }}>
-                  <strong>Telefone:</strong> {contato.telefone}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {tab === "visao-geral" && (
+        <>
+          <div className="card">
+            <h2>Relato</h2>
+            {report.incidentDate && (
+              <p>
+                <strong>Data aproximada:</strong> {report.incidentDate}
+              </p>
+            )}
+            {location && (
+              <p>
+                <strong>Local aproximado:</strong> {location}
+              </p>
+            )}
+            {report.reporterRelation && (
+              <p>
+                <strong>Relação com a empresa:</strong>{" "}
+                {RELATION_LABELS[report.reporterRelation] ??
+                  report.reporterRelation}
+              </p>
+            )}
+            {report.isAnonymous ? (
+              <p>
+                <strong>Identificação:</strong>{" "}
+                <span className="muted">Anônima</span>
+              </p>
+            ) : contato ? (
+              <div>
+                <p style={{ marginBottom: 4 }}>
+                  <strong>Identificação:</strong>
                 </p>
-              )}
+                <p style={{ margin: 0 }}>
+                  <strong>Nome:</strong> {contato.nome}
+                </p>
+                {contato.email && (
+                  <p style={{ margin: 0 }}>
+                    <strong>E-mail:</strong>{" "}
+                    <a href={`mailto:${contato.email}`}>{contato.email}</a>
+                  </p>
+                )}
+                {contato.telefone && (
+                  <p style={{ margin: 0 }}>
+                    <strong>Telefone:</strong> {contato.telefone}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p>
+                <strong>Identificação:</strong> {identity}
+              </p>
+            )}
+            {/* Recomendação jurídica: denúncia identificada envolve dado pessoal
+                sensível (LGPD) — lembrete de sigilo funcional para a comissão. */}
+            {!report.isAnonymous && (
+              <div className="notice notice-warn">
+                Relato identificado: os dados do denunciante são pessoais e
+                sensíveis (LGPD). Trate-os com sigilo funcional — não os
+                reproduza fora do painel. Todo acesso e ação neste caso fica
+                registrado na trilha de auditoria.
+              </div>
+            )}
+            <p>
+              <strong>Descrição:</strong>
+            </p>
+            <p style={{ whiteSpace: "pre-wrap" }}>{description}</p>
+            {witnesses && (
+              <>
+                <p>
+                  <strong>Testemunhas indicadas:</strong>
+                </p>
+                <p style={{ whiteSpace: "pre-wrap" }}>{witnesses}</p>
+              </>
+            )}
+            {evidence && (
+              <>
+                <p>
+                  <strong>Evidências indicadas:</strong>
+                </p>
+                <p style={{ whiteSpace: "pre-wrap" }}>{evidence}</p>
+              </>
+            )}
+          </div>
+
+          <div className="card">
+            <h2>Tratamento</h2>
+            <StatusForm reportId={report.id} current={report.status} />
+            <PriorityForm reportId={report.id} current={report.priority} />
+            <p className="muted" style={{ fontSize: "0.88rem", marginBottom: 0 }}>
+              A lei não fixa prazo em dias para responder — vale a diligência. O
+              painel sinaliza casos sem 1ª resposta em 3 dias e abertos há mais
+              de 30 (boas práticas de compliance).
+            </p>
+          </div>
+        </>
+      )}
+
+      {tab === "mensagens" && (
+        <>
+          <div className="card">
+            <h2>Conversa com o denunciante</h2>
+            {report.messages.length === 0 && (
+              <p className="muted">Nenhuma mensagem ainda.</p>
+            )}
+            <div className="chat">
+              {report.messages.map((m) => (
+                <div
+                  key={m.id}
+                  className={`msg ${m.sender === "ADMIN" ? "msg-admin" : "msg-reporter"}`}
+                >
+                  <div>{decrypt(m.bodyEnc)}</div>
+                  <time>
+                    {m.sender === "ADMIN"
+                      ? ((m.authorId && authorName.get(m.authorId)) ??
+                        "Responsável")
+                      : "Denunciante"}{" "}
+                    · {fmt(m.createdAt)}
+                  </time>
+                </div>
+              ))}
             </div>
+            <ReplyForm reportId={report.id} />
+          </div>
+
+          <div className="card">
+            <h2>Notas internas</h2>
+            <p className="muted">
+              Visíveis apenas para a equipe. O denunciante não as vê.
+            </p>
+            {report.notes.length === 0 && (
+              <p className="muted">Nenhuma nota registrada.</p>
+            )}
+            <div className="stack">
+              {report.notes.map((n) => (
+                <div key={n.id} className="notice">
+                  <div style={{ whiteSpace: "pre-wrap" }}>{decrypt(n.bodyEnc)}</div>
+                  <time className="muted">
+                    {(authorName.get(n.authorId) ?? "Responsável") + " · "}
+                    {fmt(n.createdAt)}
+                  </time>
+                </div>
+              ))}
+            </div>
+            <NoteForm reportId={report.id} />
+          </div>
+
+          <div className="card">
+            <h2>Trilha de auditoria</h2>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Quando</th>
+                    <th>Autor</th>
+                    <th>Ação</th>
+                    <th>Detalhe</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.audits.map((a) => (
+                    <tr key={a.id}>
+                      <td>{fmt(a.createdAt)}</td>
+                      <td>{a.actorLabel ?? a.actorType}</td>
+                      <td>
+                        <code>{a.action}</code>
+                      </td>
+                      <td>{a.detail ?? ""}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
+
+      {tab === "anexos" && (
+        <div className="card">
+          <h2>Anexos do denunciante</h2>
+          {report.attachments.length === 0 ? (
+            <p className="muted" style={{ marginBottom: 0 }}>
+              Nenhum anexo enviado neste caso.
+            </p>
           ) : (
-            <p>
-              <strong>Identificação:</strong> {identity}
-            </p>
-          )}
-          {/* Recomendação jurídica: denúncia identificada envolve dado pessoal
-              sensível (LGPD) — lembrete de sigilo funcional para a comissão. */}
-          {!report.isAnonymous && (
-            <div className="notice notice-warn">
-              Relato identificado: os dados do denunciante são pessoais e
-              sensíveis (LGPD). Trate-os com sigilo funcional — não os reproduza
-              fora do painel. Todo acesso e ação neste caso fica registrado na
-              trilha de auditoria.
-            </div>
-          )}
-          <p>
-            <strong>Descrição:</strong>
-          </p>
-          <p style={{ whiteSpace: "pre-wrap" }}>{description}</p>
-          {witnesses && (
             <>
-              <p>
-                <strong>Testemunhas indicadas:</strong>
-              </p>
-              <p style={{ whiteSpace: "pre-wrap" }}>{witnesses}</p>
-            </>
-          )}
-          {evidence && (
-            <>
-              <p>
-                <strong>Evidências indicadas:</strong>
-              </p>
-              <p style={{ whiteSpace: "pre-wrap" }}>{evidence}</p>
-            </>
-          )}
-          {report.attachments.length > 0 && (
-            <>
-              <p>
-                <strong>Anexos do denunciante:</strong>
-              </p>
-              <ul style={{ marginTop: 4 }}>
+              <ul className="case-files">
                 {report.attachments.map((a) => (
                   <li key={a.id}>
-                    <a href={`/admin/anexos/${a.id}`}>{a.filename}</a>{" "}
-                    <span className="muted">
-                      ({Math.max(1, Math.round(a.size / 1024))} KB · disponível
-                      até {new Date(a.expiresAt).toLocaleDateString("pt-BR")})
-                    </span>
+                    <a href={`/admin/anexos/${a.id}`} className="case-file">
+                      <span className="case-file-kind" aria-hidden="true">
+                        {a.mime === "application/pdf" ? "PDF" : "IMG"}
+                      </span>
+                      <span className="case-file-name">{a.filename}</span>
+                      <span className="case-file-meta muted">
+                        {Math.max(1, Math.round(a.size / 1024))} KB · disponível
+                        até {new Date(a.expiresAt).toLocaleDateString("pt-BR")}
+                      </span>
+                    </a>
                   </li>
                 ))}
               </ul>
-              <p className="muted" style={{ fontSize: "0.85rem" }}>
+              <p className="muted" style={{ fontSize: "0.85rem", marginBottom: 0 }}>
                 Anexos são excluídos automaticamente 1 ano após o envio
                 (retenção informada ao denunciante e prevista no termo).
               </p>
             </>
           )}
         </div>
-
-        <div className="card">
-          <h2>Status</h2>
-          <StatusForm reportId={report.id} current={report.status} />
-          <PriorityForm reportId={report.id} current={report.priority} />
-          <p className="muted" style={{ fontSize: "0.88rem", marginBottom: 0 }}>
-            A lei não fixa prazo em dias para responder — vale a diligência. O
-            painel sinaliza casos sem 1ª resposta em 3 dias e abertos há mais
-            de 30 (boas práticas de compliance).
-          </p>
-        </div>
-
-        <div className="card">
-          <h2>Conversa com o denunciante</h2>
-          {report.messages.length === 0 && (
-            <p className="muted">Nenhuma mensagem ainda.</p>
-          )}
-          <div className="chat">
-            {report.messages.map((m) => (
-              <div
-                key={m.id}
-                className={`msg ${m.sender === "ADMIN" ? "msg-admin" : "msg-reporter"}`}
-              >
-                <div>{decrypt(m.bodyEnc)}</div>
-                <time>
-                  {m.sender === "ADMIN"
-                    ? ((m.authorId && authorName.get(m.authorId)) ??
-                      "Responsável")
-                    : "Denunciante"}{" "}
-                  · {fmt(m.createdAt)}
-                </time>
-              </div>
-            ))}
-          </div>
-          <ReplyForm reportId={report.id} />
-        </div>
-
-        <div className="card">
-          <h2>Notas internas</h2>
-          <p className="muted">Visíveis apenas para a equipe. O denunciante não as vê.</p>
-          {report.notes.length === 0 && (
-            <p className="muted">Nenhuma nota registrada.</p>
-          )}
-          <div className="stack">
-            {report.notes.map((n) => (
-              <div key={n.id} className="notice">
-                <div style={{ whiteSpace: "pre-wrap" }}>{decrypt(n.bodyEnc)}</div>
-                <time className="muted">
-                  {(authorName.get(n.authorId) ?? "Responsável") + " · "}
-                  {fmt(n.createdAt)}
-                </time>
-              </div>
-            ))}
-          </div>
-          <NoteForm reportId={report.id} />
-        </div>
-
-        <div className="card">
-          <h2>Trilha de auditoria</h2>
-          <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Quando</th>
-                <th>Autor</th>
-                <th>Ação</th>
-                <th>Detalhe</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.audits.map((a) => (
-                <tr key={a.id}>
-                  <td>{fmt(a.createdAt)}</td>
-                  <td>{a.actorLabel ?? a.actorType}</td>
-                  <td>
-                    <code>{a.action}</code>
-                  </td>
-                  <td>{a.detail ?? ""}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
-        </div>
-      </main>
-    </>
+      )}
+    </AdminShell>
   );
 }

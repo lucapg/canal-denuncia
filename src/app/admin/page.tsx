@@ -1,111 +1,91 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
-import {
-  CATEGORIES,
-  STATUSES,
-  categoryLabel,
-  statusLabel,
-} from "@/lib/constants";
+import { CATEGORIES, categoryLabel, statusLabel } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
-import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
 import { isBlockedForAdmin } from "@/lib/screening";
-import { AdminTopbar } from "./AdminTopbar";
-import { Dashboard } from "./Dashboard";
 import { purgeExpiredAttachments } from "@/lib/attachments";
+import { BarChart, HBars } from "@/app/backoffice/charts";
+import { AdminShell } from "./AdminShell";
 
-export default async function AdminHome(
-  props: {
-    searchParams: Promise<{ status?: string; category?: string; unidade?: string; pagina?: string }>;
+// Dashboard — home da área do cliente. REGRA CRÍTICA: todos os números saem
+// do MESMO conjunto filtrado pela triagem de conflito que a lista usa — um
+// caso bloqueado para o admin logado não entra em nenhuma contagem, gráfico
+// ou lista de recentes (nada de vazar a existência do caso pelos números).
+// Gráficos SVG server-side reaproveitados do backoffice (sem libs novas).
+
+const NAVY = "#1d4361"; // um único matiz para as séries (identidade do painel)
+
+const PERIODS = [
+  { key: "12m", label: "12 meses" },
+  { key: "30d", label: "30 dias" },
+  { key: "7d", label: "7 dias" },
+] as const;
+
+type PeriodKey = (typeof PERIODS)[number]["key"];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const OPEN_STATUSES = new Set(["RECEBIDA", "EM_ANALISE", "EM_INVESTIGACAO"]);
+
+function fmtDuration(ms: number): string {
+  const totalMin = Math.round(ms / 60000);
+  if (totalMin < 60) return `${totalMin} min`;
+  const totalHours = Math.floor(totalMin / 60);
+  const min = totalMin % 60;
+  if (totalHours < 24) {
+    return min > 0 ? `${totalHours} h ${min} min` : `${totalHours} h`;
   }
-) {
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  return hours > 0 ? `${days} d ${hours} h` : `${days} d`;
+}
+
+export default async function AdminHome(props: {
+  searchParams: Promise<{
+    periodo?: string;
+    // Parâmetros da antiga lista (que morava em /admin): quem chega com eles
+    // num link salvo é levado à lista nova com os filtros preservados.
+    status?: string;
+    category?: string;
+    unidade?: string;
+    pagina?: string;
+  }>;
+}) {
   const searchParams = await props.searchParams;
   // Guard do painel: exige login e redireciona para /admin/assinatura se o
   // trial venceu (o canal público do denunciante nunca é bloqueado).
   const admin = await requireCompanyAccess();
 
-  // Expurgo oportunista dos anexos vencidos (retenção de 1 ano).
-  await purgeExpiredAttachments();
-
-  // Canais (unidades) da empresa: com mais de um, o painel ganha filtro e
-  // coluna de unidade; com um só, nada muda visualmente.
-  const channels = await prisma.channel.findMany({
-    where: { companyId: admin.companyId },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, slug: true, name: true },
-  });
-  const multiUnit = channels.length > 1;
-
-  const where: {
-    companyId: string;
-    status?: string;
-    category?: string;
-    channelId?: string;
-  } = { companyId: admin.companyId };
-  if (searchParams.status && STATUSES.some((s) => s.value === searchParams.status)) {
-    where.status = searchParams.status;
-  }
-  if (
-    searchParams.category &&
-    CATEGORIES.some((c) => c.value === searchParams.category)
-  ) {
-    where.category = searchParams.category;
-  }
-  // O filtro só aceita slugs de canais da própria empresa (validação implícita).
-  const selectedChannel = channels.find((c) => c.slug === searchParams.unidade);
-  if (multiUnit && selectedChannel) {
-    where.channelId = selectedChannel.id;
-  }
-
-  const allReports = await prisma.report.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    include: {
-      _count: { select: { messages: true } },
-      channel: { select: { name: true } },
-      // Basta saber SE o comitê já respondeu — uma mensagem ADMIN resolve.
-      messages: {
-        where: { sender: "ADMIN" },
-        select: { id: true },
-        take: 1,
-      },
-    },
-  });
-  // Triagem de conflito de interesse: casos que citam este avaliador
-  // (nome/setor) não aparecem para ele.
-  const reports = allReports.filter(
-    (r) => !isBlockedForAdmin(r.screeningBlockedIds, admin.id),
-  );
-
-  // Paginação da lista (10 por página), preservando os filtros na URL.
-  const PAGE_SIZE = 10;
-  const totalReports = reports.length;
-  const totalPages = Math.max(1, Math.ceil(totalReports / PAGE_SIZE));
-  const pageParam = Number.parseInt(searchParams.pagina ?? "1", 10);
-  const page = Math.min(
-    totalPages,
-    Math.max(1, Number.isNaN(pageParam) ? 1 : pageParam),
-  );
-  const pageReports = reports.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const pageHref = (p: number) => {
+  if (searchParams.status || searchParams.category || searchParams.unidade) {
     const q = new URLSearchParams();
     if (searchParams.status) q.set("status", searchParams.status);
     if (searchParams.category) q.set("category", searchParams.category);
     if (searchParams.unidade) q.set("unidade", searchParams.unidade);
-    if (p > 1) q.set("pagina", String(p));
-    const qs = q.toString();
-    return qs ? `/admin?${qs}` : "/admin";
-  };
+    redirect(`/admin/denuncias?${q.toString()}`);
+  }
 
-  // Dados do dashboard: TODOS os casos visíveis da empresa (ignora os filtros
-  // da lista, respeita a triagem). A 1ª mensagem ADMIN dá o tempo de resposta.
-  const dashAll = await prisma.report.findMany({
+  // Expurgo oportunista dos anexos vencidos (retenção de 1 ano).
+  await purgeExpiredAttachments();
+
+  const period: PeriodKey = PERIODS.some((p) => p.key === searchParams.periodo)
+    ? (searchParams.periodo as PeriodKey)
+    : "12m";
+
+  // Uma consulta só (metadados) alimenta KPIs, gráficos e recentes.
+  const all = await prisma.report.findMany({
     where: { companyId: admin.companyId },
+    orderBy: { createdAt: "desc" },
     select: {
-      createdAt: true,
+      id: true,
+      protocol: true,
       category: true,
       status: true,
+      isAnonymous: true,
+      createdAt: true,
+      updatedAt: true,
       screeningBlockedIds: true,
+      // Basta saber SE o comitê já respondeu — e quando foi a 1ª resposta.
       messages: {
         where: { sender: "ADMIN" },
         orderBy: { createdAt: "asc" },
@@ -114,10 +94,29 @@ export default async function AdminHome(
       },
     },
   });
-  const dashVisible = dashAll.filter(
+  // Triagem de conflito de interesse: o MESMO filtro da lista.
+  const visible = all.filter(
     (r) => !isBlockedForAdmin(r.screeningBlockedIds, admin.id),
   );
-  const firstResponses = dashVisible
+
+  const now = new Date();
+  const cutoff =
+    period === "7d"
+      ? new Date(now.getTime() - 7 * DAY_MS)
+      : period === "30d"
+        ? new Date(now.getTime() - 30 * DAY_MS)
+        : new Date(now.getFullYear(), now.getMonth() - 11, 1);
+  const subset = visible.filter((r) => r.createdAt >= cutoff);
+
+  const total = subset.length;
+  const abertas = subset.filter((r) => OPEN_STATUSES.has(r.status)).length;
+  const concluidas = subset.filter((r) => r.status === "CONCLUIDA").length;
+  const pendentes = subset.filter(
+    (r) => r.status === "RECEBIDA" && r.messages.length === 0,
+  ).length;
+
+  // Tempo médio até a 1ª resposta do comitê (casos visíveis, todo o histórico).
+  const firstResponses = visible
     .filter((r) => r.messages.length > 0)
     .map((r) => r.messages[0].createdAt.getTime() - r.createdAt.getTime())
     .filter((ms) => ms >= 0);
@@ -125,146 +124,164 @@ export default async function AdminHome(
     firstResponses.length > 0
       ? firstResponses.reduce((a, b) => a + b, 0) / firstResponses.length
       : null;
-  const dashReports = dashVisible.map((r) => ({
-    createdAt: r.createdAt,
-    category: r.category,
-    status: r.status,
-    hasAdminReply: r.messages.length > 0,
-  }));
+
+  // ---- Evolução no período (barras SVG server-side) ----
+  let evolution: { label: string; value: number }[];
+  let labelEvery = 1;
+  if (period === "12m") {
+    evolution = Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
+      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      return {
+        label: d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""),
+        value: subset.filter((r) => {
+          const c = r.createdAt;
+          return `${c.getFullYear()}-${c.getMonth()}` === key;
+        }).length,
+      };
+    });
+  } else {
+    const days = period === "30d" ? 30 : 7;
+    labelEvery = period === "30d" ? 5 : 1;
+    evolution = Array.from({ length: days }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1) + i);
+      const next = new Date(d.getTime() + DAY_MS);
+      return {
+        label: d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
+        value: subset.filter((r) => r.createdAt >= d && r.createdAt < next).length,
+      };
+    });
+  }
+
+  // ---- Distribuição por categoria ----
+  const byCategory = CATEGORIES.map((c) => ({
+    label: c.label,
+    value: subset.filter((r) => r.category === c.value).length,
+  }))
+    .filter((c) => c.value > 0)
+    .sort((a, b) => b.value - a.value);
+
+  const recentes = visible.slice(0, 5);
+  const periodHref = (p: PeriodKey) => (p === "12m" ? "/admin" : `/admin?periodo=${p}`);
 
   return (
-    <>
-      <AdminTopbar adminName={admin.name} role={admin.role} />
-      <main className="container-wide">
-        <h1>Denúncias</h1>
+    <AdminShell
+      admin={admin}
+      active="dashboard"
+      title="Dashboard"
+      actions={
+        <Link className="btn btn-beacon" href="/admin/relatorio">
+          Exportar relatório
+        </Link>
+      }
+    >
+      <nav className="dash-periods no-print" aria-label="Período do dashboard">
+        {PERIODS.map((p) => (
+          <Link
+            key={p.key}
+            href={periodHref(p.key)}
+            className={`dash-period${period === p.key ? " is-active" : ""}`}
+            aria-current={period === p.key ? "page" : undefined}
+          >
+            {p.label}
+          </Link>
+        ))}
+      </nav>
 
-        <Dashboard reports={dashReports} avgFirstResponseMs={avgFirstResponseMs} />
-
-        <form className="card inline-actions" method="get">
-          <div>
-            <label htmlFor="status">Status</label>
-            <select id="status" name="status" defaultValue={searchParams.status ?? ""}>
-              <option value="">Todos</option>
-              {STATUSES.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="category">Categoria</label>
-            <select
-              id="category"
-              name="category"
-              defaultValue={searchParams.category ?? ""}
-            >
-              <option value="">Todas</option>
-              {CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          {multiUnit && (
-            <div>
-              <label htmlFor="unidade">Unidade</label>
-              <select
-                id="unidade"
-                name="unidade"
-                defaultValue={selectedChannel?.slug ?? ""}
-              >
-                <option value="">Todas</option>
-                {channels.map((c) => (
-                  <option key={c.id} value={c.slug}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+      <div className="dash-kpis">
+        <div className="dash-kpi">
+          <span className="dash-kpi-value">{total}</span>
+          <span className="dash-kpi-label">Denúncias no período</span>
+        </div>
+        <div className="dash-kpi">
+          <span className="dash-kpi-value">{abertas}</span>
+          <span className="dash-kpi-label">Abertas / em análise</span>
+        </div>
+        <div className="dash-kpi">
+          <span className="dash-kpi-value">{concluidas}</span>
+          <span className="dash-kpi-label">Concluídas</span>
+        </div>
+        <div className="dash-kpi">
+          <span className="dash-kpi-value">{pendentes}</span>
+          <span className="dash-kpi-label">Pendentes de resposta</span>
+          {avgFirstResponseMs !== null && (
+            <span className="dash-kpi-hint">
+              1ª resposta em {fmtDuration(avgFirstResponseMs)} (média)
+            </span>
           )}
-          <div style={{ flex: "0 0 auto" }}>
-            <button type="submit">Filtrar</button>
-          </div>
-          <div style={{ flex: "0 0 auto" }}>
-            <Link className="btn btn-secondary" href="/admin">
-              Limpar
-            </Link>
-          </div>
-        </form>
+        </div>
+      </div>
 
-        <div className="card">
-          {reports.length === 0 ? (
-            <p className="muted">Nenhuma denúncia encontrada.</p>
+      <div className="dash-grid">
+        <div className="card dash-card">
+          <h3>Evolução no período</h3>
+          {total === 0 ? (
+            <p className="muted">Sem denúncias no período selecionado.</p>
           ) : (
-            <div className="table-wrap">
+            <BarChart
+              data={evolution}
+              color={NAVY}
+              title={`Denúncias recebidas — ${PERIODS.find((p) => p.key === period)?.label}`}
+              labelEvery={labelEvery}
+              titlePrefix="Recebidas em "
+            />
+          )}
+        </div>
+        <div className="card dash-card">
+          <h3>Por categoria</h3>
+          {byCategory.length === 0 ? (
+            <p className="muted">Sem denúncias no período selecionado.</p>
+          ) : (
+            <HBars data={byCategory} color={NAVY} />
+          )}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="dash-recent-head">
+          <h3>Denúncias recentes</h3>
+          <Link href="/admin/denuncias">Ver todas →</Link>
+        </div>
+        {recentes.length === 0 ? (
+          <p className="muted" style={{ marginBottom: 0 }}>
+            Nenhuma denúncia recebida ainda. Divulgue o canal para a equipe —
+            veja <Link href="/admin/divulgacao">Divulgação</Link>.
+          </p>
+        ) : (
+          <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Protocolo</th>
-                  {multiUnit && <th>Unidade</th>}
+                  <th>Denúncia</th>
                   <th>Categoria</th>
                   <th>Status</th>
-                  <th>Prioridade</th>
-                  <th>Mensagens</th>
                   <th>Recebida em</th>
-                  <th></th>
+                  <th />
                 </tr>
               </thead>
               <tbody>
-                {pageReports.map((r) => (
+                {recentes.map((r) => (
                   <tr key={r.id}>
                     <td>
-                      <code>{r.protocol}</code>
-                    </td>
-                    {multiUnit && (
-                      // Denúncias sem canal (anteriores ao backfill) contam
-                      // como da unidade principal.
-                      (<td>{r.channel?.name ?? "Principal"}</td>)
-                    )}
-                    <td>{categoryLabel(r.category)}</td>
-                    <td>
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          flexDirection: "column",
-                          gap: 4,
-                          alignItems: "flex-start",
-                        }}
-                      >
-                        <span className={`badge ${statusBadgeClass(r.status)}`}>
-                          {statusLabel(r.status)}
+                      <span className="rep-id">
+                        <span
+                          className={`rep-tag ${r.isAnonymous ? "rep-tag-anon" : "rep-tag-ident"}`}
+                        >
+                          {r.isAnonymous ? "Anônima" : "Identificada"}
                         </span>
-                        {(() => {
-                          const flag = slaFlag({
-                            status: r.status,
-                            createdAt: r.createdAt,
-                            hasAdminReply: r.messages.length > 0,
-                          });
-                          return flag ? (
-                            <span className={`badge badge-sla-${flag.level}`}>
-                              {flag.label}
-                            </span>
-                          ) : null;
-                        })()}
+                        <code>{r.protocol}</code>
                       </span>
                     </td>
+                    <td>{categoryLabel(r.category)}</td>
                     <td>
-                      {r.priority ? (
-                        <span className={`badge ${priorityBadgeClass(r.priority)}`}>
-                          {priorityLabel(r.priority)}
-                        </span>
-                      ) : (
-                        <span className="muted">—</span>
-                      )}
+                      <span className={`badge ${statusBadgeClass(r.status)}`}>
+                        {statusLabel(r.status)}
+                      </span>
                     </td>
-                    <td>{r._count.messages}</td>
-                    <td>{new Date(r.createdAt).toLocaleDateString("pt-BR")}</td>
+                    <td>{r.createdAt.toLocaleDateString("pt-BR")}</td>
                     <td>
                       <Link
-                        className="btn btn-secondary"
-                        style={{ padding: "6px 14px" }}
+                        className="btn btn-secondary btn-compact"
                         href={`/admin/denuncias/${r.id}`}
                       >
                         Abrir
@@ -274,37 +291,9 @@ export default async function AdminHome(
                 ))}
               </tbody>
             </table>
-            </div>
-          )}
-          {totalPages > 1 && (
-            <nav className="admin-pagination" aria-label="Paginação de denúncias">
-              {page > 1 ? (
-                <Link className="btn btn-secondary" href={pageHref(page - 1)}>
-                  ← Anteriores
-                </Link>
-              ) : (
-                <span className="btn btn-secondary btn-disabled" aria-disabled="true">
-                  ← Anteriores
-                </span>
-              )}
-              <span className="muted">
-                {(page - 1) * PAGE_SIZE + 1}–
-                {Math.min(page * PAGE_SIZE, totalReports)} de {totalReports}{" "}
-                denúncias · página {page} de {totalPages}
-              </span>
-              {page < totalPages ? (
-                <Link className="btn btn-secondary" href={pageHref(page + 1)}>
-                  Próximas →
-                </Link>
-              ) : (
-                <span className="btn btn-secondary btn-disabled" aria-disabled="true">
-                  Próximas →
-                </span>
-              )}
-            </nav>
-          )}
-        </div>
-      </main>
-    </>
+          </div>
+        )}
+      </div>
+    </AdminShell>
   );
 }
