@@ -5,6 +5,7 @@ import { PrismaClient } from "@prisma/client";
 import { hashSecret } from "../src/lib/hash";
 import { createReport } from "../src/lib/reports";
 import { encrypt } from "../src/lib/crypto";
+import { fimDaVigencia } from "../src/lib/billing";
 
 // Cria APENAS a empresa de demonstração (slug "demo") usada pelo botão "Ver
 // demonstração" da landing. Ao contrário de seed.ts, NÃO apaga nada — é seguro
@@ -23,6 +24,10 @@ async function main() {
     return;
   }
 
+  // Assinatura da demo: ANUAL ativada há 3 semanas — a página de assinatura
+  // demonstra o estado completo (ciclo, "válida até" daqui a ~11 meses e a
+  // barra de progresso do ciclo pouco preenchida, ~6%).
+  const inicioVigencia = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000);
   const company = await prisma.company.create({
     // headcount 99 = teto da faixa "20 a 99": a demo exibe uma faixa/preço
     // reais na página de assinatura (sem ele, cai na menor faixa assumida).
@@ -31,6 +36,10 @@ async function main() {
       name: "Empresa Demo",
       plan: "CRESCIMENTO",
       headcount: 99,
+      status: "ACTIVE",
+      billingCycle: "ANUAL",
+      subscriptionStartedAt: inicioVigencia,
+      subscriptionEndsAt: fimDaVigencia(inicioVigencia, "ANUAL"),
     },
   });
 

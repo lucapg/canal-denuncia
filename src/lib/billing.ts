@@ -44,6 +44,11 @@ export function cycleLabel(cycle: string | null | undefined): string {
 export const GRACE_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Duração do trial gratuito (dias corridos). Fonte única: o cadastro
+// (/comecar) grava trialEndsAt com ela e a página de assinatura desenha a
+// barra de progresso do teste sobre o mesmo total.
+export const TRIAL_TOTAL_DAYS = 30;
+
 // Trial vencido: nasceu TRIAL e o prazo (trialEndsAt) já passou.
 export function trialExpirado(
   company: BillingCompany,
@@ -86,6 +91,56 @@ export function painelBloqueado(
     now.getTime() - (company.subscriptionEndsAt as Date).getTime() >
       GRACE_DAYS * DAY_MS
   );
+}
+
+// Dias até uma data (arredonda para cima: "vence hoje à noite" = 1). Zero ou
+// negativo = já passou. Mesma régua do diasRestantes do backoffice.
+export function diasAte(fim: Date, now: Date = new Date()): number {
+  return Math.ceil((fim.getTime() - now.getTime()) / DAY_MS);
+}
+
+export type AssinaturaResumoInput = {
+  status: string;
+  trialEndsAt: Date | null;
+  billingCycle: string | null;
+  subscriptionEndsAt: Date | null;
+};
+
+function plural(n: number): string {
+  return n === 1 ? "" : "s";
+}
+
+// Resumo CURTO do estado da assinatura, com o tempo restante quando existe —
+// usado no hint do hub de Configurações (e onde mais couber uma linha).
+// Ex.: "Trial — 12 dias restantes" · "Anual — válida até 09/07/2027" ·
+// "Vencida há 3 dias" · "Ativa — renovação não registrada".
+export function resumoAssinatura(
+  c: AssinaturaResumoInput,
+  now: Date = new Date(),
+): string {
+  if (c.status === "TRIAL") {
+    if (!c.trialEndsAt) return "Trial";
+    const dias = diasAte(c.trialEndsAt, now);
+    return dias > 0
+      ? `Trial — ${dias} dia${plural(dias)} restante${plural(dias)}`
+      : "Trial vencido";
+  }
+  if (c.status === "SUSPENDED") return "Conta suspensa";
+  if (c.billingCycle && c.subscriptionEndsAt) {
+    const ciclo = cycleLabel(c.billingCycle);
+    const cicloCap = ciclo.charAt(0).toUpperCase() + ciclo.slice(1);
+    const dias = diasAte(c.subscriptionEndsAt, now);
+    if (dias <= 0) {
+      const ha = -dias;
+      return ha === 0
+        ? `${cicloCap} — venceu hoje`
+        : `${cicloCap} — vencida há ${ha} dia${plural(ha)}`;
+    }
+    return `${cicloCap} — válida até ${c.subscriptionEndsAt.toLocaleDateString("pt-BR")}`;
+  }
+  if (c.status === "PAST_DUE") return "Pagamento pendente";
+  if (c.status === "ACTIVE") return "Ativa — renovação não registrada";
+  return c.status;
 }
 
 // Fim da vigência a partir do início e do ciclo: +1 mês (MENSAL) ou +12 meses

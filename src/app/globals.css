@@ -3790,6 +3790,76 @@ tbody tr:hover {
   margin: 0 0 6px;
 }
 
+/* ---- card de situação da assinatura (tempo restante em destaque) ----
+   Padrão do redesign: número grande + barra de progresso do período, como a
+   TrialBar do backoffice. A cor da barra é reforço do nível (ok/atenção/
+   crítico) — a informação está sempre no texto, nunca só na cor (AA). */
+.sub-status {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.sub-status-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sub-status-label {
+  font-weight: 700;
+  color: var(--ink-700);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.sub-status-when {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.sub-status-days {
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+  margin: 6px 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.sub-status-unit {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-700);
+  margin-left: 8px;
+}
+.sub-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #e7e4da;
+  overflow: hidden;
+}
+.sub-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--beacon);
+}
+.sub-status.is-ok .sub-bar-fill {
+  background: #0ca30c;
+}
+.sub-status.is-atencao .sub-bar-fill {
+  background: #fab219;
+}
+.sub-status.is-critico .sub-bar-fill {
+  background: #d03b3b;
+}
+.sub-status-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 /* ---- login / seleção de empresa (split-screen) ---- */
 .auth-split {
   display: grid;

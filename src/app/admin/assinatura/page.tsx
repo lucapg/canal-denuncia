@@ -14,7 +14,9 @@ import {
   assinaturaVencida,
   cycleLabel,
   checkoutUrl,
+  diasAte,
   GRACE_DAYS,
+  TRIAL_TOTAL_DAYS,
   type BillingCycle,
 } from "@/lib/billing";
 import { SettingsShell } from "../SettingsShell";
@@ -23,8 +25,6 @@ export const metadata = {
   title: "Assinatura · Painel",
   robots: { index: false, follow: false },
 };
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 function brl(value: number): string {
   return value.toLocaleString("pt-BR", {
@@ -94,23 +94,168 @@ export default async function AssinaturaPage() {
   const now = new Date();
   const expirado = trialExpirado(company, now);
   const emTrial = company.status === "TRIAL" && !expirado;
-  const diasRestantes =
-    emTrial && company.trialEndsAt
-      ? Math.max(1, Math.ceil((company.trialEndsAt.getTime() - now.getTime()) / DAY_MS))
-      : null;
 
   const vencida = assinaturaVencida(company, now);
   const temAdesao = company.billingCycle != null && company.subscriptionEndsAt != null;
-  const adesaoVigente = temAdesao && !vencida && company.status !== "SUSPENDED";
 
   const tier = tierForHeadcount(company.headcount);
   const faixaLabel = headcountRangeLabel(company.headcount);
   const ciclo = cycleLabel(company.billingCycle);
 
+  // ------------------------------------------------------------------
+  // Card de destaque com o TEMPO RESTANTE do plano — presente em todos os
+  // estados (pedido do Lucas: "quanto tempo falta" sempre visível), com
+  // barra de progresso do período quando há período definido. Números sempre
+  // em texto (a cor da barra é reforço, nunca a única pista).
+  // ------------------------------------------------------------------
+  const s = (n: number) => (n === 1 ? "" : "s");
+  type Hero = {
+    label: string;
+    num: string;
+    unit?: string;
+    when?: string;
+    pct?: number; // 0..100: fração DECORRIDA do período
+    barLabel?: string;
+    nivel: "ok" | "atencao" | "critico" | "neutro";
+    note?: string;
+  };
+
+  let hero: Hero;
+  if (emTrial && company.trialEndsAt) {
+    const restantes = Math.max(1, diasAte(company.trialEndsAt, now));
+    const pct =
+      ((TRIAL_TOTAL_DAYS - restantes) / TRIAL_TOTAL_DAYS) * 100;
+    hero = {
+      label: "Teste grátis",
+      num: String(restantes),
+      unit: `dia${s(restantes)} restante${s(restantes)}`,
+      when: `até ${fmtData(company.trialEndsAt)}`,
+      pct,
+      barLabel: `Período de teste de ${TRIAL_TOTAL_DAYS} dias decorrido`,
+      nivel: restantes <= 3 ? "critico" : restantes <= 7 ? "atencao" : "ok",
+      note: "Contrate agora e não interrompa o acesso ao painel.",
+    };
+  } else if (expirado && company.trialEndsAt) {
+    const ha = Math.max(0, -diasAte(company.trialEndsAt, now));
+    hero = {
+      label: "Teste grátis encerrado",
+      num: "0",
+      unit: "dias restantes",
+      when: `terminou em ${fmtData(company.trialEndsAt)}${ha > 0 ? ` (há ${ha} dia${s(ha)})` : ""}`,
+      pct: 100,
+      barLabel: "Período de teste decorrido",
+      nivel: "critico",
+    };
+  } else if (company.status === "SUSPENDED") {
+    hero = {
+      label: "Assinatura",
+      num: "Suspensa",
+      when: company.subscriptionEndsAt
+        ? `venceu em ${fmtData(company.subscriptionEndsAt)}`
+        : undefined,
+      nivel: "critico",
+    };
+  } else if (temAdesao && vencida && company.subscriptionEndsAt) {
+    const ha = Math.max(0, -diasAte(company.subscriptionEndsAt, now));
+    const bloqueiaEm = GRACE_DAYS - ha;
+    hero = {
+      label: `Assinatura ${ciclo} vencida`,
+      num: ha === 0 ? "venceu hoje" : `venceu há ${ha} dia${s(ha)}`,
+      when: `em ${fmtData(company.subscriptionEndsAt)}`,
+      pct: Math.min(100, (ha / GRACE_DAYS) * 100),
+      barLabel: `Carência de ${GRACE_DAYS} dias decorrida`,
+      nivel: "critico",
+      note:
+        bloqueiaEm > 0
+          ? `O painel será bloqueado em ${bloqueiaEm} dia${s(bloqueiaEm)} (carência de ${GRACE_DAYS} dias após o vencimento). Renove abaixo para não interromper o acesso.`
+          : `A carência de ${GRACE_DAYS} dias terminou e o painel está bloqueado — renove abaixo para voltar.`,
+    };
+  } else if (temAdesao && company.subscriptionEndsAt) {
+    const restantes = Math.max(1, diasAte(company.subscriptionEndsAt, now));
+    // Início real da vigência; sem registro do início (correção manual, por
+    // exemplo), aproxima pelo ciclo para a barra não sumir.
+    const inicioAprox = new Date(company.subscriptionEndsAt);
+    inicioAprox.setMonth(
+      inicioAprox.getMonth() - (company.billingCycle === "ANUAL" ? 12 : 1),
+    );
+    const inicio = company.subscriptionStartedAt ?? inicioAprox;
+    const total = company.subscriptionEndsAt.getTime() - inicio.getTime();
+    const pct =
+      total > 0
+        ? Math.min(100, Math.max(0, ((now.getTime() - inicio.getTime()) / total) * 100))
+        : 0;
+    hero = {
+      label: `Assinatura ${ciclo}`,
+      num: String(restantes),
+      unit: `dia${s(restantes)} restante${s(restantes)}`,
+      when: `válida até ${fmtData(company.subscriptionEndsAt)}`,
+      pct,
+      barLabel: "Ciclo de cobrança decorrido",
+      nivel: restantes <= 3 ? "critico" : restantes <= 7 ? "atencao" : "ok",
+      note:
+        company.status === "PAST_DUE"
+          ? "Há um pagamento pendente — regularize para evitar a suspensão do painel."
+          : undefined,
+    };
+  } else if (company.status === "ACTIVE") {
+    hero = {
+      label: "Assinatura ativa",
+      num: "Ativa",
+      when: "renovação ainda não registrada",
+      nivel: "neutro",
+      note:
+        "A validade e os dias restantes aparecem aqui assim que a adesão for registrada pelo nosso comercial. Já contratou e não vê a data? Fale com a gente que registramos na hora.",
+    };
+  } else if (company.status === "PAST_DUE") {
+    hero = {
+      label: "Assinatura",
+      num: "Pagamento pendente",
+      nivel: "atencao",
+      note: "Regularize para evitar a suspensão do painel.",
+    };
+  } else {
+    hero = {
+      label: "Assinatura",
+      num: company.status === "CANCELED" ? "Cancelada" : company.status,
+      nivel: "neutro",
+      note: "Fale com a gente para reativar o seu canal.",
+    };
+  }
+
   return (
     <SettingsShell admin={admin} active="assinatura">
       <div style={{ maxWidth: 760 }}>
         <h2 className="settings-title">Assinatura</h2>
+
+        <section
+          className={`sub-status is-${hero.nivel}`}
+          aria-label="Situação da assinatura"
+        >
+          <div className="sub-status-top">
+            <span className="sub-status-label">{hero.label}</span>
+            {hero.when && <span className="sub-status-when">{hero.when}</span>}
+          </div>
+          <div className="sub-status-days">
+            {hero.num}
+            {hero.unit && <span className="sub-status-unit">{hero.unit}</span>}
+          </div>
+          {hero.pct != null && (
+            <div
+              className="sub-bar"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(hero.pct)}
+              aria-label={hero.barLabel ?? "Período decorrido"}
+            >
+              <span
+                className="sub-bar-fill"
+                style={{ width: `${Math.min(100, Math.max(hero.pct, 2))}%` }}
+              />
+            </div>
+          )}
+          {hero.note && <p className="sub-status-note">{hero.note}</p>}
+        </section>
 
         {expirado && (
           <div className="notice" style={{ marginBottom: 16 }}>
@@ -136,47 +281,10 @@ export default async function AssinaturaPage() {
         )}
         {company.status !== "SUSPENDED" && vencida && company.subscriptionEndsAt && (
           <div className="notice" style={{ marginBottom: 16 }}>
-            <strong>
-              Sua assinatura {ciclo !== "—" ? `${ciclo} ` : ""}venceu em{" "}
-              {fmtData(company.subscriptionEndsAt)}.
-            </strong>{" "}
-            Renove para manter o acesso ao painel — após {GRACE_DAYS} dias do
-            vencimento ele fica bloqueado até a renovação. O canal de denúncias
-            continua no ar normalmente.
+            O seu canal de denúncias <strong>continua no ar normalmente</strong>{" "}
+            durante a renovação — colaboradores seguem registrando e
+            acompanhando relatos, e nada se perde.
           </div>
-        )}
-
-        {emTrial && (
-          <p className="muted">
-            Você está no <strong>teste grátis</strong>
-            {company.trialEndsAt
-              ? (
-                  <>
-                    {" "}até <strong>{fmtData(company.trialEndsAt)}</strong>
-                    {diasRestantes != null
-                      ? ` (${diasRestantes} dia${diasRestantes === 1 ? "" : "s"} restante${diasRestantes === 1 ? "" : "s"})`
-                      : ""}
-                  </>
-                )
-              : ""}
-            . Contrate agora e não interrompa o acesso ao painel.
-          </p>
-        )}
-        {adesaoVigente && company.subscriptionEndsAt && (
-          <p className="muted">
-            Sua assinatura está em dia:{" "}
-            <strong>plano {ciclo}</strong>, válida até{" "}
-            <strong>{fmtData(company.subscriptionEndsAt)}</strong>. Obrigado!
-          </p>
-        )}
-        {company.status === "ACTIVE" && !temAdesao && (
-          <p className="muted">Sua assinatura está em dia. Obrigado!</p>
-        )}
-        {company.status === "PAST_DUE" && !vencida && (
-          <p className="muted">
-            Há um pagamento pendente na sua assinatura — regularize para evitar
-            a suspensão do painel.
-          </p>
         )}
 
         {temAdesao && (

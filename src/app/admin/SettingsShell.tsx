@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { prisma } from "@/lib/db";
+import { resumoAssinatura } from "@/lib/billing";
 import { AdminShell } from "./AdminShell";
 
 // Hub de Configurações: sub-navegação à esquerda (como na referência)
@@ -64,11 +66,29 @@ export async function SettingsShell({
   active,
   children,
 }: {
-  admin: { name: string; role: string };
+  admin: { name: string; role: string; companyId: string };
   active: SettingsNavKey;
   children: ReactNode;
 }) {
   const items = ITEMS.filter((i) => !i.adminOnly || admin.role === "ADMIN");
+
+  // Hint dinâmico do item Assinatura: o resumo real da conta ("Trial — 12
+  // dias restantes", "Anual — válida até 09/07/2027") no lugar do texto
+  // genérico. Uma consulta pequena, só quando o item aparece (papel ADMIN).
+  const hints: Partial<Record<SettingsNavKey, string>> = {};
+  if (items.some((i) => i.key === "assinatura")) {
+    const company = await prisma.company.findUnique({
+      where: { id: admin.companyId },
+      select: {
+        status: true,
+        trialEndsAt: true,
+        billingCycle: true,
+        subscriptionEndsAt: true,
+      },
+    });
+    if (company) hints.assinatura = resumoAssinatura(company);
+  }
+
   return (
     <AdminShell admin={admin} active="configuracoes" title="Configurações">
       <div className="settings">
@@ -81,7 +101,7 @@ export async function SettingsShell({
               aria-current={active === i.key ? "page" : undefined}
             >
               <span className="settings-nav-label">{i.label}</span>
-              <span className="settings-nav-hint">{i.hint}</span>
+              <span className="settings-nav-hint">{hints[i.key] ?? i.hint}</span>
             </Link>
           ))}
         </nav>

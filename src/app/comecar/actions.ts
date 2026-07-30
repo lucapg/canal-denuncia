@@ -10,6 +10,7 @@ import { provisionCompany } from "@/lib/provisioning";
 import { planFromHeadcount, headcountRangeLabel } from "@/lib/plans";
 import { formatCnpj } from "@/lib/cnpj";
 import { lookupCnpj } from "@/lib/brasilapi";
+import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
 import { sinaisDeCadastro } from "@/lib/signup-signals";
 import {
   sendWelcomeEmail,
@@ -22,8 +23,9 @@ import {
 // v6: representação autorizada + processo de reivindicação (/reivindicar).
 const TERMS_VERSION = "v6";
 
-// Duração do trial gratuito: 30 dias corridos a partir do provisionamento.
-const TRIAL_DAYS = 30;
+// Duração do trial gratuito, a partir do provisionamento (fonte única em
+// src/lib/billing.ts — a página de assinatura usa o mesmo total na barra).
+const TRIAL_DAYS = TRIAL_TOTAL_DAYS;
 
 // Validade do link de verificação de e-mail (double opt-in): 24h.
 const PENDING_TTL_MS = 24 * 60 * 60 * 1000;

@@ -20,14 +20,15 @@ import { formatCnpj } from "@/lib/cnpj";
 import { lookupCnpj } from "@/lib/brasilapi";
 import { planFromHeadcount } from "@/lib/plans";
 import { provisionCompany } from "@/lib/provisioning";
+import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
 import { recordAudit } from "@/lib/audit";
 import { sendUserInviteEmail } from "@/lib/email";
 import { BRAND } from "@/lib/brand";
 
 // Mesmo prazo do convite de usuário do painel (/admin/usuarios).
 const INVITE_TTL_MS = 48 * 60 * 60 * 1000;
-// Mesma duração do trial do self-service (/comecar).
-const TRIAL_DAYS = 30;
+// Mesma duração do trial do self-service (fonte única em src/lib/billing.ts).
+const TRIAL_DAYS = TRIAL_TOTAL_DAYS;
 
 export type NovaEmpresaResult = {
   companyId: string;
