@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CATEGORY_VALUES, STATUS_VALUES } from "./constants";
-import { HEADCOUNT_RANGE_VALUES } from "./plans";
+import { ENTERPRISE_HEADCOUNT, HEADCOUNT_RANGE_VALUES } from "./plans";
 import { isValidCnpj } from "./cnpj";
 
 export const reportSchema = z
@@ -144,6 +144,57 @@ export const signupSchema = z
   })
   .superRefine((val, ctx) => {
     if (!isValidCnpj(val.cnpj)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["cnpj"],
+        message: "CNPJ inválido. Confira os números.",
+      });
+    }
+  });
+
+// Cadastro MANUAL de empresa pelo backoffice (/backoffice/empresas/nova).
+// Diferenças em relação ao self-service, de propósito:
+// - CNPJ opcional (onboarding assistido pode preceder a papelada);
+// - aceita a faixa enterprise (2000+): é exatamente o caso que não entra
+//   pelo self-service e chega pelo "fale conosco";
+// - sem aceite de termos (não há como aceitar por procuração — fica pendente,
+//   como no CLI create-company);
+// - situação inicial escolhida pelo operador: TRIAL de 30 dias ou ACTIVE.
+export const backofficeCompanySchema = z
+  .object({
+    companyName: z
+      .string()
+      .trim()
+      .min(2, "Informe a razão social da empresa.")
+      .max(200, "Razão social muito longa."),
+    cnpj: z.string().trim().max(30).optional().or(z.literal("")),
+    adminName: z
+      .string()
+      .trim()
+      .min(2, "Informe o nome do responsável.")
+      .max(200, "Nome muito longo."),
+    adminEmail: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email("Informe um e-mail válido.")
+      .max(200, "E-mail muito longo."),
+    adminSector: z.string().trim().max(120).optional().or(z.literal("")),
+    headcount: z.coerce
+      .number({ invalid_type_error: "Selecione a faixa de colaboradores." })
+      .int()
+      .refine(
+        (n) =>
+          HEADCOUNT_RANGE_VALUES.includes(n) ||
+          n === ENTERPRISE_HEADCOUNT.value,
+        { message: "Selecione a faixa de colaboradores." },
+      ),
+    inicio: z.enum(["TRIAL", "ACTIVE"], {
+      errorMap: () => ({ message: "Selecione a situação inicial." }),
+    }),
+  })
+  .superRefine((val, ctx) => {
+    if (val.cnpj && !isValidCnpj(val.cnpj)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["cnpj"],

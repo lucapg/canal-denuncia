@@ -49,7 +49,23 @@ export default async function BackofficeEmpresasPage() {
       <p style={{ marginBottom: 4 }}>
         <Link href="/backoffice">← Métricas</Link>
       </p>
-      <h1 style={{ marginTop: 0 }}>Empresas ({companies.length})</h1>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          gap: 12,
+          flexWrap: "wrap",
+        }}
+      >
+        <h1 style={{ marginTop: 0 }}>Empresas ({companies.length})</h1>
+        <Link
+          className="btn btn-beacon btn-compact"
+          href="/backoffice/empresas/nova"
+        >
+          Cadastrar empresa
+        </Link>
+      </div>
 
       <div className="card">
         <div className="table-wrap">

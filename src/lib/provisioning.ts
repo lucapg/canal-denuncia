@@ -14,6 +14,9 @@ export type ProvisionInput = {
   name: string;
   adminName: string;
   adminEmail: string;
+  // Setor do primeiro admin (opcional): alimenta a triagem de conflito de
+  // interesse, como no cadastro de usuários pelo painel.
+  adminSector?: string;
   plan: string;
   // Ciclo de vida: "ACTIVE" no CLI, "TRIAL" no self-service.
   status: string;
@@ -100,6 +103,7 @@ export async function provisionCompany(
       // O primeiro usuário da empresa é sempre administrador: é ele quem
       // convida o restante do comitê pelo painel.
       role: "ADMIN",
+      sector: input.adminSector?.trim() || null,
       passwordHash,
     },
   });
