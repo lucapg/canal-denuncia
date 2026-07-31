@@ -101,6 +101,18 @@ export async function switchCompany(formData: FormData): Promise<void> {
   redirect("/admin");
 }
 
+// Marca o tour guiado do painel como visto PARA ESTE VÍNCULO (empresa atual).
+// Chamada quando a pessoa CONCLUI ou PULA o tour — fechar com Esc não marca,
+// de propósito: o tour volta no próximo acesso até uma decisão explícita.
+export async function completeTour(): Promise<void> {
+  const admin = await getSessionAdmin();
+  if (!admin) return;
+  await prisma.admin.update({
+    where: { id: admin.id },
+    data: { tourCompletedAt: new Date() },
+  });
+}
+
 export async function logout(): Promise<void> {
   const admin = await getSessionAdmin();
   if (admin) {

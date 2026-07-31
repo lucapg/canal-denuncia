@@ -116,6 +116,11 @@ model Admin {
   // interesse (denúncia que menciona o setor não chega a ele). Nulo apenas
   // em contas anteriores ao recurso.
   sector       String?
+  // Tour guiado do painel: quando ESTE VÍNCULO concluiu (ou pulou) o tour de
+  // primeiro acesso. Nulo = ainda não viu → o tour abre no Dashboard. Por
+  // vínculo de propósito: em outra empresa o papel pode ser diferente, então
+  // o tour volta a aparecer lá. Nullable → db push aplica sem flag.
+  tourCompletedAt DateTime?
   createdAt    DateTime @default(now())
 
   company     Company              @relation(fields: [companyId], references: [id])

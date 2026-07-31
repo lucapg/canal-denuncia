@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandLogo";
 import { logout } from "./actions";
+import { TourReplayButton } from "./AdminTour";
 
 // Barra + drawer do painel no mobile: preserva o padrão do site — pílula navy
 // sólida (≥44px) com rótulo "Menu" e barras que viram "X" quando aberto.
@@ -62,6 +63,9 @@ export function AdminMobileNav({
               Trocar de empresa
             </Link>
           )}
+          {/* replay do tour: no mobile o rodapé da sidebar não existe,
+              então a entrada mora no drawer (fecha o drawer ao ativar) */}
+          <TourReplayButton className="ash-mobile-tour" onActivate={close} />
           <div className="ash-mobile-panel-foot">
             <span className="muted">{adminName}</span>
             <form action={logout}>

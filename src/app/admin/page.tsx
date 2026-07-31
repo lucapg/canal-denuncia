@@ -188,7 +188,7 @@ export default async function AdminHome(props: {
         ))}
       </nav>
 
-      <div className="dash-kpis">
+      <div className="dash-kpis" data-tour="dash-kpis">
         <div className="dash-kpi">
           <span className="dash-kpi-value">{total}</span>
           <span className="dash-kpi-label">Denúncias no período</span>
@@ -212,7 +212,7 @@ export default async function AdminHome(props: {
         </div>
       </div>
 
-      <div className="dash-grid">
+      <div className="dash-grid" data-tour="dash-graficos">
         <div className="card dash-card">
           <h3>Evolução no período</h3>
           {total === 0 ? (
@@ -237,7 +237,7 @@ export default async function AdminHome(props: {
         </div>
       </div>
 
-      <div className="card">
+      <div className="card" data-tour="dash-recentes">
         <div className="dash-recent-head">
           <h3>Denúncias recentes</h3>
           <Link href="/admin/denuncias">Ver todas →</Link>

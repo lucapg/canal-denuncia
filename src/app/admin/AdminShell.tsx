@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/BrandLogo";
+import { prisma } from "@/lib/db";
 import { getSessionAdmin, getCompanyLinks } from "@/lib/session";
 import { logout, switchCompany } from "./actions";
 import { AdminMobileNav } from "./AdminMobileNav";
+import { AdminTour, TourReplayButton } from "./AdminTour";
 
 // Shell da área do cliente: sidebar fixa à esquerda no desktop (Dashboard,
 // Denúncias, Configurações), canvas claro à direita. No mobile a sidebar vira
@@ -109,6 +111,18 @@ export async function AdminShell({
   const links = session ? await getCompanyLinks(session.email) : [];
   const multiCompany = links.length > 1;
 
+  // Tour guiado: só monta no Dashboard (nunca em login/selecionar — essas
+  // telas nem usam o shell) e só abre sozinho enquanto tourCompletedAt é nulo
+  // NESTE vínculo (empresa nova pode ter papel diferente → tour volta lá).
+  let tourPending = false;
+  if (active === "dashboard" && session) {
+    const row = await prisma.admin.findUnique({
+      where: { id: session.id },
+      select: { tourCompletedAt: true },
+    });
+    tourPending = row?.tourCompletedAt == null;
+  }
+
   return (
     <div className="ash">
       <aside className="ash-sidebar">
@@ -127,6 +141,7 @@ export async function AdminShell({
               href={item.href}
               className={`ash-nav-item${active === item.key ? " is-active" : ""}`}
               aria-current={active === item.key ? "page" : undefined}
+              data-tour={`nav-${item.key}`}
             >
               <span className="ash-nav-ico">{item.icon()}</span>
               {item.label}
@@ -139,6 +154,8 @@ export async function AdminShell({
         <div className="ash-user">
           <span className="ash-user-name">{admin.name}</span>
           <span className="ash-user-role">{ROLE_LABELS[admin.role] ?? admin.role}</span>
+          {/* replay do tour guiado: discreto, mas sempre à mão (≥44px) */}
+          <TourReplayButton className="ash-tour-replay" />
           <form action={logout}>
             <button className="btn-secondary ash-logout" type="submit">
               Sair
@@ -168,6 +185,10 @@ export async function AdminShell({
           {children}
         </main>
       </div>
+
+      {active === "dashboard" && (
+        <AdminTour role={admin.role} autoStart={tourPending} />
+      )}
     </div>
   );
 }
