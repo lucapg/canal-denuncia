@@ -9,6 +9,12 @@ export const BRAND = {
   descriptor: "Canal de denúncias para empresas de qualquer porte.",
   // E-mail de contato comercial (placeholder — troque pelo real).
   contactEmail: "contato@farolseguro.com.br",
+  // E-mail dedicado do Encarregado de Dados (LGPD) — canal de privacidade,
+  // citado na política e no DPA. Decisão do Lucas: o encarregado é a FUNÇÃO
+  // ("Encarregado de Dados — FarolSeguro"), não uma pessoa nomeada, até
+  // formalizar. PENDÊNCIA OPERACIONAL: esta caixa ainda precisa ser criada
+  // na hospedagem de e-mail antes do lançamento.
+  privacyEmail: "lgpd@farolseguro.com.br",
   // Pessoa jurídica operadora do produto. FarolSeguro é a marca/nome fantasia;
   // a razão social é a software house dona do CNPJ. Preencher quando o CNPJ
   // novo for constituído (ver docs/contrato-modelo-saas.md).

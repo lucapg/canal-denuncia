@@ -167,7 +167,8 @@ A3.6. Não utilizar os dados para finalidade própria diversa da prestação do 
 A4.1. A Controladora autoriza a CONTRATADA a utilizar suboperadores para a infraestrutura do serviço, comprometendo-se a CONTRATADA a impor-lhes obrigações de proteção equivalentes. Suboperadores atuais:
 a) **Hospedagem** — servidor dedicado em datacenter localizado no **Brasil** (região de São Paulo);
 b) **Cloudflare, Inc.** — camada de proteção de rede, TLS e mitigação de ataques (proxy/CDN);
-c) **Brevo (Sendinblue GmbH)** — envio de comunicações operacionais (e-mail transacional: verificação de cadastro, boas-vindas, convites e redefinição de senha).
+c) **Brevo (Sendinblue GmbH)** — envio de comunicações operacionais (e-mail transacional: verificação de cadastro, boas-vindas, convites e redefinição de senha), com processamento na União Europeia — trafegam apenas dados de conta dos usuários do Painel, nunca conteúdo de denúncias;
+d) **Backblaze, Inc.** — armazenamento externo (espelho) de cópias de segurança, fora do Brasil; os campos sensíveis (relato, mensagens e identificação opcional) permanecem cifrados (AES-256-GCM) dentro das cópias. **[REVISÃO JURÍDICA]**
 
 A4.2. A CONTRATADA informará a Controladora sobre inclusão ou substituição de suboperadores, facultada oposição fundamentada.
 
@@ -177,13 +178,15 @@ A5.1. Criptografia em repouso (**AES-256-GCM**) dos campos sensíveis; criptogra
 
 ## A6. Incidentes de segurança
 
-A6.1. A CONTRATADA comunicará à Controladora qualquer incidente de segurança que possa acarretar risco ou dano relevante aos titulares, **sem demora injustificada** e, sempre que possível, em até **[48] horas** da ciência, com as informações disponíveis para que a Controladora avalie a comunicação à ANPD e aos titulares.
+A6.1. A CONTRATADA mantém **plano de resposta a incidentes** documentado e comunicará à Controladora qualquer incidente de segurança que possa acarretar risco ou dano relevante aos titulares, **sem demora injustificada** e, sempre que possível, em até **[48] horas** da ciência, com as informações disponíveis para que a Controladora avalie a comunicação à ANPD e aos titulares, nos termos do art. 48 da LGPD e da regulamentação da ANPD.
 
 ## A7. Direitos dos titulares
 
 A7.1. A CONTRATADA auxiliará a Controladora a responder ao exercício de direitos pelos titulares (confirmação, acesso, correção, eliminação, portabilidade, entre outros).
 
-A7.2. **Denúncias anônimas:** por concepção do serviço, não há vínculo entre o relato e a identidade do denunciante; nesse caso, o exercício de direitos sobre o relato se dá pelo próprio caso, mediante protocolo e senha, no acompanhamento anônimo.
+A7.2. **Denúncias anônimas:** por concepção do serviço, não há vínculo entre o relato e a identidade do denunciante; nesse caso, o exercício de direitos sobre o relato se dá pelo próprio caso, mediante protocolo e senha, no acompanhamento anônimo — sem exigência de identificação ou documento.
+
+A7.3. A CONTRATADA mantém **Encarregado de Dados** (art. 41 da LGPD) com canal dedicado: **lgpd@farolseguro.com.br**.
 
 ## A8. Retenção e eliminação
 
@@ -193,9 +196,11 @@ A8.2. **Anexos de denúncias:** arquivos anexados pelo denunciante ao relato (JP
 
 A8.3. Encerrado o contrato e transcorrido o prazo de exportação (Cláusula 7.3 do Contrato), a CONTRATADA **eliminará definitivamente** os dados, salvo obrigação legal de retenção. Recomenda-se à Controladora conservar as apurações concluídas pelo **prazo prescricional trabalhista** (5 anos na vigência do contrato de trabalho e até 2 anos após o desligamento — art. 7º, XXIX, da CF/88).
 
+A8.4. **Entrega mediante termo de recebimento:** encerrado o contrato, a CONTRATADA entregará à Controladora, mediante **termo de recebimento**, cópia de segurança **cifrada** dos dados do Canal (banco e anexos vigentes), como condição prévia à eliminação definitiva prevista em A8.3; formalizado o recebimento — ou transcorrido o prazo da Cláusula 7.3 do Contrato sem manifestação da Controladora —, a CONTRATADA procederá à eliminação. **[REVISÃO JURÍDICA]**
+
 ## A9. Transferência internacional
 
-A9.1. O armazenamento dos dados ocorre no **Brasil**. Caso algum suboperador processe dados fora do país, a CONTRATADA assegurará salvaguardas compatíveis com a LGPD.
+A9.1. O armazenamento primário dos dados ocorre no **Brasil** (região de São Paulo), e a triagem assistida por IA, quando ativa, executa **localmente** na infraestrutura da CONTRATADA, em rede isolada, sem envio de dados a provedores externos de IA. Cópias de segurança espelhadas no suboperador da alínea "d" de A4.1 situam-se fora do país, com os campos sensíveis cifrados. Caso algum suboperador processe dados fora do país, a CONTRATADA assegurará salvaguardas compatíveis com a LGPD (arts. 33 e seguintes). **[REVISÃO JURÍDICA]**
 
 ## A10. Vigência
 

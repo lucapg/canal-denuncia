@@ -21,7 +21,7 @@ export default function PrivacidadePage() {
       <main className="container-wide" style={{ maxWidth: 860 }}>
         <h1 style={{ marginTop: 32 }}>Política de Privacidade</h1>
         <p className="muted">
-          Última atualização: 25 de julho de 2026 · {BRAND.name} ·{" "}
+          Última atualização: 30 de julho de 2026 · {BRAND.name} ·{" "}
           {BRAND.domain}
         </p>
 
@@ -161,6 +161,12 @@ export default function PrivacidadePage() {
             entregar é limitado por desenho: não há IP, não há cadastro do
             denunciante e o conteúdo é criptografado.
           </p>
+          <p>
+            Nossa política de comunicação segue a mesma lógica: não enviamos
+            e-mails não solicitados — os únicos e-mails do produto são
+            transacionais (confirmação de cadastro, boas-vindas, convites de
+            equipe e redefinição de senha).
+          </p>
         </div>
 
         <div className="card">
@@ -168,9 +174,15 @@ export default function PrivacidadePage() {
           <p>
             Os dados ficam hospedados em datacenter no Brasil (região de São
             Paulo). São mantidos enquanto o contrato com a empresa estiver
-            vigente ou enquanto houver obrigação legal de guarda; encerrado o
-            contrato, são excluídos de forma definitiva mediante solicitação da
-            controladora.
+            vigente ou enquanto houver obrigação legal de guarda.
+          </p>
+          <p>
+            <strong>Término do tratamento:</strong> no encerramento do
+            contrato, os dados do canal são entregues à empresa controladora em
+            cópia de segurança cifrada, mediante <strong>termo de
+            recebimento</strong> — e só então excluídos definitivamente da
+            plataforma, salvo obrigação legal de guarda. Ninguém fica sem os
+            seus dados, e nada fica para trás conosco.
           </p>
           <p>
             <strong>Anexos de denúncias</strong> (arquivos enviados
@@ -192,26 +204,101 @@ export default function PrivacidadePage() {
         </div>
 
         <div className="card">
-          <h2>7. Seus direitos (LGPD)</h2>
+          <h2>7. Seus direitos (art. 18 da LGPD)</h2>
           <p>
-            Todo titular pode solicitar confirmação de tratamento, acesso,
-            correção, anonimização, portabilidade ou exclusão de seus dados,
-            além de revogar consentimentos. Um detalhe importante do nosso
-            desenho: <strong>se você denunciou anonimamente, nem nós nem a
-            empresa conseguimos localizar “os seus” dados</strong> — não há
-            vínculo com você. Nesse caso, o exercício de direitos sobre o
-            relato é feito pelo próprio caso, usando protocolo e senha no chat
-            de acompanhamento.
+            O art. 18 da LGPD garante a todo titular os direitos de:
+          </p>
+          <ul>
+            <li>confirmação da existência de tratamento de seus dados;</li>
+            <li>acesso aos dados;</li>
+            <li>
+              correção de dados incompletos, inexatos ou desatualizados;
+            </li>
+            <li>
+              anonimização, bloqueio ou eliminação de dados desnecessários,
+              excessivos ou tratados em desconformidade com a lei;
+            </li>
+            <li>
+              portabilidade dos dados a outro fornecedor, observada a
+              regulamentação da ANPD;
+            </li>
+            <li>eliminação dos dados tratados com o seu consentimento;</li>
+            <li>
+              informação sobre com quem compartilhamos seus dados (seção 5);
+            </li>
+            <li>
+              informação sobre a possibilidade de não fornecer consentimento e
+              sobre as consequências da negativa;
+            </li>
+            <li>revogação do consentimento, a qualquer momento;</li>
+            <li>
+              oposição a tratamento realizado em desconformidade com a LGPD.
+            </li>
+          </ul>
+          <p>
+            Um detalhe importante do nosso desenho:{" "}
+            <strong>
+              se você denunciou anonimamente, nem nós nem a empresa conseguimos
+              localizar “os seus” dados
+            </strong>{" "}
+            — não há vínculo com você. Nesse caso, os direitos sobre o relato
+            são exercidos <strong>pelo próprio caso</strong>: com protocolo e
+            senha, no chat de acompanhamento, dá para acessar o que foi
+            registrado, corrigir e complementar informações e pedir
+            providências — <strong>sem precisar se identificar</strong>. Jamais
+            pediremos documento ou qualquer identificação para isso.
           </p>
           <p>
-            Para exercer qualquer direito, escreva para{" "}
-            <a href={`mailto:${BRAND.contactEmail}`}>{BRAND.contactEmail}</a>.
+            Os demais titulares (gestores do painel, contratantes e
+            denunciantes que optaram por se identificar) exercem seus direitos
+            escrevendo ao Encarregado de Dados:{" "}
+            <a href={`mailto:${BRAND.privacyEmail}`}>{BRAND.privacyEmail}</a>.
             Respondemos no prazo da LGPD.
           </p>
         </div>
 
         <div className="card">
-          <h2>8. Alterações desta política</h2>
+          <h2>8. Transferência internacional de dados</h2>
+          <p>
+            <strong>O conteúdo das denúncias não sai do Brasil.</strong> Os
+            servidores de aplicação e o banco de dados ficam em datacenter no
+            Brasil (região de São Paulo). A triagem assistida por IA, quando
+            ativa, roda <strong>100% local</strong>, no nosso próprio servidor,
+            em rede interna isolada e sem acesso à internet — nenhum relato é
+            enviado a provedores externos de IA nem a qualquer nuvem
+            estrangeira.
+          </p>
+          <p className="muted">
+            Ressalvas honestas: (a) o tráfego passa pela Cloudflare como camada
+            de proteção (TLS e mitigação de ataques), cuja rede global pode
+            processar dados técnicos transitórios fora do Brasil — dados que
+            não armazenamos nem associamos a denúncias (seção 2); (b) os
+            e-mails transacionais a gestores são enviados pela Brevo, com
+            processamento na União Europeia — apenas nome e e-mail da conta do
+            gestor, nunca conteúdo de denúncias; (c) uma cópia de segurança do
+            banco é espelhada em armazenamento de backup fora do Brasil
+            (Backblaze) — nela, os campos sensíveis (relato, mensagens e
+            identificação opcional) permanecem criptografados (AES-256-GCM), e
+            a cópia não contém IP nem cadastro do denunciante.{" "}
+            <strong>[REVISÃO JURÍDICA]</strong>
+          </p>
+        </div>
+
+        <div className="card">
+          <h2>9. Resposta a incidentes</h2>
+          <p>
+            Mantemos um plano de resposta a incidentes de segurança, que cobre
+            detecção, contenção, avaliação de risco aos titulares e
+            comunicação. Confirmado um incidente que possa acarretar risco ou
+            dano relevante, comunicaremos a(s) empresa(s) controladora(s)
+            afetada(s) sem demora injustificada e, quando aplicável, a ANPD e
+            os titulares, nos termos do art. 48 da LGPD e da regulamentação da
+            ANPD. <strong>[REVISÃO JURÍDICA]</strong>
+          </p>
+        </div>
+
+        <div className="card">
+          <h2>10. Alterações desta política</h2>
           <p>
             Se esta política mudar, a data de atualização no topo muda junto e
             alterações relevantes serão destacadas nesta página. Não usaremos
@@ -220,11 +307,19 @@ export default function PrivacidadePage() {
           </p>
         </div>
 
+        {/* O encarregado é a FUNÇÃO (decisão do Lucas), não uma pessoa nomeada,
+            até formalizar. PENDÊNCIA OPERACIONAL: a caixa lgpd@farolseguro.com.br
+            (BRAND.privacyEmail) ainda precisa ser criada na hospedagem. */}
         <div className="card">
-          <h2>9. Encarregado e contato</h2>
+          <h2>11. Encarregado e contato</h2>
           <p>
-            Dúvidas sobre privacidade e o encarregado pelo tratamento de dados
-            (DPO) podem ser direcionadas a{" "}
+            O encarregado pelo tratamento de dados pessoais (art. 41 da LGPD) é
+            o <strong>Encarregado de Dados — {BRAND.name}</strong>, com canal
+            dedicado:{" "}
+            <a href={`mailto:${BRAND.privacyEmail}`}>{BRAND.privacyEmail}</a>.
+            É por ele que passam pedidos de titulares, dúvidas sobre esta
+            política e comunicações da ANPD. Para assuntos comerciais e de
+            suporte, use{" "}
             <a href={`mailto:${BRAND.contactEmail}`}>{BRAND.contactEmail}</a>.
           </p>
         </div>

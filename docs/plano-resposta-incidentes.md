@@ -1,0 +1,142 @@
+# Plano de Resposta a Incidentes — FarolSeguro
+
+Documento operacional. Vale para a plataforma FarolSeguro (aplicação, banco,
+anexos, backups e credenciais). É dimensionado para a operação real — uma
+pessoa responde por todos os papéis técnicos — e por isso não inventa comitês:
+o que existe aqui é o que será executado.
+
+Última revisão: 30/07/2026. Revisão e teste: anuais (ver seção 10).
+
+## 1. Papéis
+
+| Papel | Quem exerce | Responsabilidade |
+| --- | --- | --- |
+| **Encarregado de Dados — FarolSeguro** (lgpd@farolseguro.com.br) | Função exercida pelo responsável pela operação da plataforma | Conduz a resposta, decide classificação e comunicações, registra tudo |
+| Controladora(s) | Cada empresa contratante, quanto aos dados do seu canal | Decide, com apoio do FarolSeguro, a comunicação à ANPD e aos titulares dos dados de denúncias |
+
+Nos dados de denúncias o FarolSeguro é **operador**: o dever de comunicar a
+ANPD e os titulares é da controladora (empresa contratante), com nosso apoio.
+Nos dados de **gestores e contratantes** o FarolSeguro é **controlador** e
+comunica diretamente.
+
+## 2. Definições e classificação
+
+- **Incidente de segurança:** qualquer evento adverso, confirmado ou sob
+  suspeita, contra a confidencialidade, integridade ou disponibilidade do
+  sistema (ex.: acesso não autorizado, vazamento de credencial, defacement,
+  indisponibilidade maliciosa, perda de backup).
+- **Incidente com dados pessoais (art. 48 LGPD):** o subconjunto que atinge
+  dados pessoais e pode acarretar risco ou dano relevante aos titulares.
+
+Toda ocorrência é classificada em até 24 horas da detecção:
+
+1. **Evento** — sem comprometimento (ex.: pico de erros, tentativa bloqueada).
+   Registrar e encerrar.
+2. **Incidente de segurança sem dados pessoais** — conter, erradicar,
+   registrar.
+3. **Incidente com dados pessoais** — tudo do nível 2 **mais** avaliação de
+   risco aos titulares (seção 5) e comunicações (seção 6).
+
+Na dúvida entre 2 e 3, tratar como 3 até prova em contrário.
+
+## 3. Detecção
+
+Sinais que disparam este plano:
+
+- **Alertas do backoffice** — e-mails automáticos de cadastro novo com sinais
+  de atenção e a própria área /backoffice;
+- **Logs do container** (`docker logs farolseguro-app`) — erros anômalos,
+  volume atípico de requisições, falhas de autenticação em série;
+- **Healthcheck / verificação de disponibilidade** — indisponibilidade da
+  aplicação ou do canal público;
+- **Log do backup** (`backups/backup.log`) — falha ou ausência de backup;
+- **Trilha de auditoria do painel** — ações administrativas inesperadas;
+- **Avisos externos** — contratantes, denunciantes (via chat do caso),
+  provedor de hospedagem, Cloudflare, pesquisadores de segurança.
+
+Qualquer sinal recebido por terceiros deve ser respondido, nunca ignorado —
+mesmo que a conclusão seja "evento sem impacto".
+
+## 4. Contenção (primeiras horas)
+
+Na ordem, conforme o caso:
+
+1. **Isolar o container** afetado: `docker compose stop app` (ou desconectar
+   da rede pública mantendo o container para perícia). O serviço fora do ar é
+   preferível a exfiltração em andamento.
+2. **Revogar sessões ativas** do painel: apagar os registros da tabela
+   `Session` (as sessões são persistidas em banco; sem o registro, o cookie
+   morre). Se a suspeita for sobre uma conta específica, revogar só as dela e
+   suspendê-la.
+3. **Trocar credenciais** potencialmente expostas: `BREVO_API_KEY`,
+   `TURNSTILE_SECRET_KEY`, `BACKOFFICE_PASSWORD`, senha do VPS/SSH,
+   credenciais do rclone (backup). A `APP_ENCRYPTION_KEY` só é rotacionada em
+   procedimento planejado (exige recifrar os dados) — se houver suspeita de
+   exposição dela, isso vira prioridade máxima do pós-incidente.
+4. **Preservar evidências antes de destruí-las**: copiar logs do container,
+   snapshot do banco e anotações com horário (UTC) de cada ação.
+
+## 5. Avaliação de risco aos titulares
+
+Responder por escrito, com o que se sabe no momento:
+
+- Quais dados foram (ou podem ter sido) atingidos? Distinguir: conteúdo de
+  denúncias (cifrado em repouso), dados de gestores (nome/e-mail), metadados
+  de casos, backups.
+- Os campos sensíveis estavam cifrados e a chave está íntegra? Vazamento de
+  ciframento **sem** a chave reduz muito o risco; vazamento **com** a chave é
+  o pior cenário.
+- Quantos titulares e de quais controladoras?
+- Há risco relevante (discriminação, retaliação a denunciante, fraude)? No
+  contexto de canal de denúncias, qualquer possibilidade de reidentificação
+  de denunciante é tratada como **risco relevante**.
+
+## 6. Comunicação
+
+- **À(s) controladora(s) afetada(s):** sem demora injustificada e, sempre que
+  possível, em até 48 horas da ciência (DPA, cláusula A6.1), por e-mail ao
+  responsável cadastrado, com: o que ocorreu, dados e titulares envolvidos,
+  medidas tomadas e recomendadas, e apoio para a avaliação do art. 48.
+- **À ANPD e aos titulares** (quando o FarolSeguro for o controlador — dados
+  de gestores/contratantes — ou em apoio à controladora): nos termos do art.
+  48 da LGPD e da regulamentação vigente da ANPD — hoje a Resolução CD/ANPD
+  nº 15/2024, que fixa o prazo de **3 dias úteis** contados do conhecimento
+  de que o incidente afetou dados pessoais (ou norma que a substitua).
+  Comunicação pelo sistema oficial da ANPD. **[REVISÃO JURÍDICA]** — conferir
+  a norma vigente no momento do incidente antes de contar o prazo.
+- **Registro interno:** mesmo incidentes não comunicáveis são registrados com
+  a justificativa da decisão de não comunicar (prestação de contas, art. 48
+  § 3º).
+
+Regra de tom: dizer o que se sabe, o que não se sabe e quando haverá nova
+atualização. Nunca minimizar por escrito o que ainda não foi apurado.
+
+## 7. Erradicação e recuperação
+
+1. Identificar e eliminar a causa raiz (patch, dependência, configuração,
+   credencial).
+2. Reconstruir a partir de imagem/fonte limpos (`docker compose build` novo,
+   nunca "remendar" container comprometido).
+3. Restaurar dados do backup mais recente íntegro, se houve perda; validar
+   integridade antes de religar.
+4. Religar com monitoramento reforçado nas 72 horas seguintes (logs diários).
+
+## 8. Lições aprendidas
+
+Em até 14 dias após o encerramento: registro curto (1 página) com linha do
+tempo, causa raiz, o que funcionou, o que falhou e ações concretas com prazo.
+Atualizar este plano se o incidente revelou lacuna nele.
+
+## 9. Registro de incidentes
+
+Manter registro cronológico (data, classificação, resumo, comunicações
+feitas, lições) em local separado do servidor de produção. O registro é a
+evidência de diligência perante controladoras e ANPD.
+
+## 10. Teste anual
+
+Uma vez por ano, executar um exercício de mesa (tabletop) com um cenário
+realista — ex.: "credencial do painel de um gestor vazou" ou "a VPS foi
+comprometida" — percorrendo as seções 2 a 6 deste plano, cronometrando as
+etapas e registrando o resultado como se fosse um incidente real. Revisar o
+plano na sequência.
