@@ -277,7 +277,10 @@ export default function PrivacidadePage() {
             processamento na União Europeia — apenas nome e e-mail da conta do
             gestor, nunca conteúdo de denúncias; (c) uma cópia de segurança do
             banco é espelhada em armazenamento de backup fora do Brasil
-            (Backblaze) — nela, os campos sensíveis (relato, mensagens e
+            (Backblaze) — <strong>o arquivo inteiro é criptografado no nosso
+            servidor antes do envio</strong> (inclusive os nomes dos
+            arquivos), de modo que o provedor recebe apenas blocos opacos;
+            dentro da cópia, os campos sensíveis (relato, mensagens e
             identificação opcional) permanecem criptografados (AES-256-GCM), e
             a cópia não contém IP nem cadastro do denunciante.{" "}
             <strong>[REVISÃO JURÍDICA]</strong>

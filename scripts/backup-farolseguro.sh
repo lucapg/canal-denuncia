@@ -13,7 +13,13 @@ RETENTION_DAYS=14
 LOG="${DEST}/backup.log"
 # Fase 2 — cópia externa: bucket privado no Backblaze B2 (free tier 10 GB).
 # Credenciais ficam só em ~/.config/rclone/rclone.conf (remote "b2").
-B2_REMOTE="b2:farolseguro-backups/backups"
+# O espelhamento sai pelo remote "b2crypt" (rclone crypt sobre o bucket):
+# conteúdo E nomes de arquivo são cifrados no servidor antes do upload — o B2
+# só recebe blobs opacos. As senhas do crypt (password/password2) vivem no
+# rclone.conf da VPS e no Keychain do Mac do Lucas (itens
+# "farolseguro-backup-crypt" e "farolseguro-backup-crypt-salt"); sem elas o
+# backup remoto é irrecuperável — não perder.
+B2_REMOTE="b2crypt:"
 
 TS="$(date -u +%Y-%m-%d_%H%MZ)"
 OUT="${DEST}/farolseguro_${TS}.db"
@@ -45,7 +51,7 @@ fi
 # Espelha as cópias no B2 (sync = a rotação local vale lá também). Se o
 # remote não estiver configurado ou o envio falhar, o backup local já está
 # feito — registra e segue, sem derrubar o script.
-if command -v rclone >/dev/null 2>&1 && rclone listremotes 2>/dev/null | grep -q '^b2:'; then
+if command -v rclone >/dev/null 2>&1 && rclone listremotes 2>/dev/null | grep -q '^b2crypt:'; then
   if rclone sync "$DEST" "$B2_REMOTE" --include 'farolseguro_*.db.gz' --include 'farolseguro-anexos_*.tar.gz' >>"$LOG" 2>&1; then
     log "B2: espelhado em ${B2_REMOTE} ($(rclone ls "$B2_REMOTE" 2>/dev/null | wc -l) cópias remotas)."
   else

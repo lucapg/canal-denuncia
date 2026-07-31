@@ -168,7 +168,7 @@ A4.1. A Controladora autoriza a CONTRATADA a utilizar suboperadores para a infra
 a) **Hospedagem** — servidor dedicado em datacenter localizado no **Brasil** (região de São Paulo);
 b) **Cloudflare, Inc.** — camada de proteção de rede, TLS e mitigação de ataques (proxy/CDN);
 c) **Brevo (Sendinblue GmbH)** — envio de comunicações operacionais (e-mail transacional: verificação de cadastro, boas-vindas, convites e redefinição de senha), com processamento na União Europeia — trafegam apenas dados de conta dos usuários do Painel, nunca conteúdo de denúncias;
-d) **Backblaze, Inc.** — armazenamento externo (espelho) de cópias de segurança, fora do Brasil; os campos sensíveis (relato, mensagens e identificação opcional) permanecem cifrados (AES-256-GCM) dentro das cópias. **[REVISÃO JURÍDICA]**
+d) **Backblaze, Inc.** — armazenamento externo (espelho) de cópias de segurança, fora do Brasil; as cópias são cifradas integralmente no servidor da CONTRATADA antes do envio (conteúdo e nomes de arquivo), e os campos sensíveis (relato, mensagens e identificação opcional) permanecem adicionalmente cifrados (AES-256-GCM) dentro delas. **[REVISÃO JURÍDICA]**
 
 A4.2. A CONTRATADA informará a Controladora sobre inclusão ou substituição de suboperadores, facultada oposição fundamentada.
 
