@@ -28,6 +28,20 @@ export type ScreeningInfoEvent =
       motivo: string;
       liberado: boolean; // true somente quando o veredito "nao" removeu o bloqueio
       em: string; // timestamp ISO
+    }
+  // Restrição MANUAL feita por um avaliador com acesso ao caso (inclui
+  // auto-recusa). Mesmo mecanismo da triagem (screeningBlockedIds) e mesmo
+  // cofre criptografado para o motivo — que pode revelar suspeitas da
+  // investigação e por isso NUNCA vai em claro para a trilha de auditoria.
+  // Como a triagem, só adiciona: não existe desfazer (apenas o refino por IA
+  // remove bloqueios, e ele nunca reavalia restrições manuais).
+  | {
+      tipo: "restricao-manual";
+      adminId: string; // avaliador restringido
+      porAdminId: string; // quem restringiu
+      porNome: string; // nome de quem restringiu na época (rastreabilidade)
+      motivo: string; // motivo obrigatório informado por quem restringiu
+      em: string; // timestamp ISO
     };
 
 export function parseScreeningInfo(

@@ -98,6 +98,19 @@ export const noteSchema = z.object({
   body: z.string().trim().min(1, "Escreva uma nota.").max(5000),
 });
 
+// Restrição manual de avaliador num caso (conflito de interesse declarado ou
+// percebido por quem investiga). Motivo obrigatório: ele vai criptografado
+// para o histórico da triagem (screeningInfoEnc), nunca em claro.
+export const restrictSchema = z.object({
+  reportId: z.string().min(1),
+  targetId: z.string().min(1, "Selecione o avaliador a restringir."),
+  reason: z
+    .string()
+    .trim()
+    .min(5, "Informe o motivo da restrição (mínimo 5 caracteres).")
+    .max(500, "Motivo muito longo."),
+});
+
 export const adminMessageSchema = z.object({
   reportId: z.string().min(1),
   body: z.string().trim().min(1, "Escreva uma mensagem.").max(5000),

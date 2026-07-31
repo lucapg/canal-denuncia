@@ -6,9 +6,15 @@ import { decrypt, decryptNullable } from "@/lib/crypto";
 import { categoryLabel, statusLabel } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
 import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
-import { isBlockedForAdmin } from "@/lib/screening";
+import { isBlockedForAdmin, parseBlockedIds } from "@/lib/screening";
 import { AdminShell } from "../../AdminShell";
-import { StatusForm, PriorityForm, NoteForm, ReplyForm } from "./CaseForms";
+import {
+  StatusForm,
+  PriorityForm,
+  NoteForm,
+  ReplyForm,
+  RestrictForm,
+} from "./CaseForms";
 
 // Detalhe do caso reorganizado em abas (Visão geral · Mensagens & linha do
 // tempo · Anexos), como na referência. As abas são links com ?aba= — tudo
@@ -29,7 +35,7 @@ type TabKey = (typeof TABS)[number]["key"];
 
 export default async function CaseDetail(props: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ aba?: string }>;
+  searchParams: Promise<{ aba?: string; restringir?: string }>;
 }) {
   const params = await props.params;
   const searchParams = await props.searchParams;
@@ -75,6 +81,24 @@ export default async function CaseDetail(props: {
       })
     : [];
   const authorName = new Map(authors.map((a) => [a.id, a.name]));
+
+  // Restrição manual: avaliadores da empresa que AINDA têm acesso ao caso
+  // (quem já foi bloqueado pela triagem ou por restrição anterior fica de
+  // fora do select — e a lista, de propósito, não revela quem são).
+  const members = await prisma.admin.findMany({
+    where: { companyId: admin.companyId },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, name: true, sector: true },
+  });
+  const blockedIds = parseBlockedIds(report.screeningBlockedIds);
+  const evaluatorsWithAccess = members.filter(
+    (m) => !blockedIds.includes(m.id),
+  );
+  // Vindo da sugestão "você citou fulano": pré-seleciona o alvo e pré-preenche
+  // o motivo (editável). Só aceita id que ainda tem acesso ao caso.
+  const suggestedTarget = evaluatorsWithAccess.find(
+    (m) => m.id === searchParams.restringir,
+  );
 
   const description = decrypt(report.descriptionEnc);
   const location = decryptNullable(report.locationEnc);
@@ -270,6 +294,34 @@ export default async function CaseDetail(props: {
               painel sinaliza casos sem 1ª resposta em 3 dias e abertos há mais
               de 30 (boas práticas de compliance).
             </p>
+          </div>
+
+          {/* Conflito de interesses: complemento MANUAL da triagem automática.
+              Mesmo mecanismo (screeningBlockedIds), mesma semântica: só
+              adiciona, sem desfazer — na dúvida, restringe. */}
+          <div className="card" id="restricao">
+            <h2>Conflito de interesses</h2>
+            <p className="muted">
+              Avaliadores com acesso a este caso:{" "}
+              {evaluatorsWithAccess.map((m) => m.name).join(", ")}.
+            </p>
+            <p className="muted" style={{ fontSize: "0.88rem" }}>
+              A triagem automática já impede avaliadores citados pelo
+              denunciante. Se a apuração indicar que alguém da equipe está
+              envolvido nos fatos — ou você mesmo se declarar impedido —,
+              restrinja-o abaixo. A restrição não pode ser desfeita (na dúvida,
+              restrinja); se todos ficarem restritos, o caso entra em stand-by
+              até a empresa cadastrar um avaliador sem conflito.
+            </p>
+            <RestrictForm
+              reportId={report.id}
+              evaluators={evaluatorsWithAccess}
+              selfId={admin.id}
+              defaultTargetId={suggestedTarget?.id}
+              defaultReason={
+                suggestedTarget ? "Citado em mensagem da investigação" : undefined
+              }
+            />
           </div>
         </>
       )}

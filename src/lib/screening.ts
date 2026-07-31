@@ -79,6 +79,25 @@ export function memberMatchedTerms(
   );
 }
 
+// O texto cita o PRIMEIRO NOME do membro? Usado pela sugestão de restrição
+// manual quando um AVALIADOR escreve mensagem/nota citando um colega — caso
+// que a triagem automática nunca varre (ela só olha textos do denunciante).
+// Mesma normalização e comparação por palavra inteira da triagem; primeiro
+// nome com < 3 letras ou stopword não identifica ninguém e é ignorado.
+export function textMentionsFirstName(
+  texts: Array<string | null | undefined>,
+  member: { name: string },
+): boolean {
+  const first = normalize(member.name).trim().split(/\s+/)[0] ?? "";
+  if (first.length < 3 || STOPWORDS.has(first)) return false;
+  const hay = normalize(texts.filter(Boolean).join("\n"));
+  if (!hay.trim()) return false;
+  return new RegExp(
+    `(^|[^\\p{L}\\p{N}])${escapeRegExp(first)}($|[^\\p{L}\\p{N}])`,
+    "u",
+  ).test(hay);
+}
+
 // O texto menciona o membro?
 export function textMentionsMember(
   texts: Array<string | null | undefined>,

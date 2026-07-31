@@ -58,6 +58,7 @@ const ACTION_LABELS: Record<string, string> = {
   SENHA_REDEFINIDA: "Senha redefinida",
   SENHA_ALTERADA: "Senha alterada",
   TRIAGEM_CONFLITO: "Triagem de conflito de interesses",
+  RESTRICAO_MANUAL: "Restrição manual de avaliador",
   USUARIO_EXCLUIDO: "Usuário excluído",
   PRIORIDADE_ALTERADA: "Prioridade alterada",
   UNIDADE_CRIADA: "Unidade criada",
