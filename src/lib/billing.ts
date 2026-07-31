@@ -185,8 +185,15 @@ export type BillingCycle = "mensal" | "anual";
 // Payment Link do preço correspondente. Enquanto devolver null, a página
 // /admin/assinatura usa o CTA de contato (e-mail para faturamento/Pix/cartão,
 // conforme a Cláusula 5 do Termo de Adesão) como caminho de pagamento.
-// A faixa vem SEMPRE do headcount declarado no cadastro (tierForHeadcount) —
-// a empresa não escolhe faixa menor no checkout.
+//
+// Regras para quando o gateway entrar:
+// - A FAIXA vem SEMPRE do headcount declarado no cadastro (tierForHeadcount)
+//   — a empresa não escolhe faixa menor no checkout;
+// - O CICLO default do direcionamento pós-trial é o pretendido no cadastro
+//   (Company.intendedBillingCycle — a oferta mensal/anual clicada na landing;
+//   nulo em contas antigas => "mensal"). O cliente PODE trocar o ciclo no
+//   checkout: intendedBillingCycle é intenção, não contrato — a adesão
+//   efetivada é que grava billingCycle/subscription*.
 // ============================================================================
 export function checkoutUrl(
   _tier: PriceTier,

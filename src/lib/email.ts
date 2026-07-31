@@ -217,6 +217,8 @@ export async function sendSignupAlertEmail(input: {
   adminName: string;
   adminEmail: string;
   headcountLabel: string;
+  // Ciclo pretendido no cadastro ("mensal"/"anual"), quando conhecido.
+  cicloPretendido?: string | null;
   origin: string; // ex.: "self-service (e-mail verificado)"
   sinais: string[];
   backofficeUrl: string;
@@ -234,6 +236,7 @@ export async function sendSignupAlertEmail(input: {
       <li><strong>CNPJ:</strong> ${esc(input.cnpj ?? "—")}</li>
       <li><strong>Responsável:</strong> ${esc(input.adminName)} &lt;${esc(input.adminEmail)}&gt;</li>
       <li><strong>Colaboradores:</strong> ${esc(input.headcountLabel)}</li>
+      ${input.cicloPretendido ? `<li><strong>Ciclo pretendido:</strong> ${esc(input.cicloPretendido)}</li>` : ""}
     </ul>
     ${sinaisHtml}
     <p>Detalhes e ações (suspender, corrigir): <a href="${input.backofficeUrl}">${input.backofficeUrl}</a></p>

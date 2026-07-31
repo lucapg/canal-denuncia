@@ -35,8 +35,16 @@ type LookupStatus = "idle" | "loading" | "found" | "notFound" | "unavailable";
 
 export function SignupForm({
   turnstileSiteKey = null,
+  defaultHeadcount = null,
+  intendedCycle = "mensal",
 }: {
   turnstileSiteKey?: string | null;
+  // Pré-seleção vinda do CTA por faixa da landing (?faixa=), já validada
+  // pela página contra HEADCOUNT_RANGE_VALUES.
+  defaultHeadcount?: number | null;
+  // Ciclo da oferta clicada (?ciclo=) — segue num campo oculto e vira
+  // Company.intendedBillingCycle no provisionamento.
+  intendedCycle?: "mensal" | "anual";
 }) {
   const [state, formAction] = useActionState<SignupState, FormData>(submitSignup, {
     ok: false,
@@ -238,7 +246,7 @@ export function SignupForm({
             id="headcount"
             name="headcount"
             required
-            defaultValue=""
+            defaultValue={defaultHeadcount != null ? String(defaultHeadcount) : ""}
             onChange={(e) =>
               setIsEnterprise(
                 e.target.value === String(ENTERPRISE_HEADCOUNT.value),
@@ -260,6 +268,17 @@ export function SignupForm({
           </select>
         </div>
       </div>
+
+      {/* Ciclo pretendido (oferta clicada na landing): segue com o cadastro e
+          vira Company.intendedBillingCycle — a contratação em si acontece
+          depois do teste, e o ciclo pode ser trocado lá. */}
+      <input type="hidden" name="ciclo" value={intendedCycle} />
+      {intendedCycle === "anual" && !isEnterprise && (
+        <p className="muted" style={{ marginTop: 10, fontSize: "0.88rem" }}>
+          Oferta escolhida: <strong>anual</strong> (paga 10 meses, usa 12) —
+          você confirma na contratação, depois dos 30 dias grátis.
+        </p>
+      )}
 
       {isEnterprise ? (
         // Sem self-service a partir de 2000 colaboradores: o servidor também

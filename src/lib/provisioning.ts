@@ -31,6 +31,9 @@ export type ProvisionInput = {
   cnpjPorte?: string;
   cnpjCapitalSocial?: number;
   cnpjSituacao?: string;
+  // Ciclo escolhido no cadastro ("MENSAL" | "ANUAL") — intenção declarada,
+  // não a adesão registrada (ver Company.intendedBillingCycle).
+  intendedBillingCycle?: string;
   // Versão do Termo de Adesão aceita (só no self-service). Se informado,
   // registra o aceite (termsAcceptedAt=now + auditoria TERMO_ACEITO).
   termsVersion?: string;
@@ -88,6 +91,7 @@ export async function provisionCompany(
       cnpjPorte: input.cnpjPorte ?? null,
       cnpjCapitalSocial: input.cnpjCapitalSocial ?? null,
       cnpjSituacao: input.cnpjSituacao ?? null,
+      intendedBillingCycle: input.intendedBillingCycle ?? null,
       termsAcceptedAt: acceptedTerms ? now : null,
       termsVersion: input.termsVersion ?? null,
     },

@@ -38,6 +38,13 @@ model Company {
   subscriptionStartedAt DateTime?
   subscriptionEndsAt    DateTime?
 
+  // Ciclo ESCOLHIDO no cadastro (oferta clicada na landing): "MENSAL" |
+  // "ANUAL". NÃO confundir com billingCycle (adesão registrada e paga) — este
+  // é só a intenção declarada, usada como default do checkout/registro de
+  // adesão e como destaque na página de assinatura. Nulo em contas
+  // anteriores ao campo. Nullable: db push sem flag.
+  intendedBillingCycle String?
+
   // Dados comerciais/fiscais da CONTRATANTE, coletados no cadastro self-service
   // (não têm relação com o denunciante — este segue anônimo por desenho).
   // CNPJ único (degrau antifraude): impede segunda conta para o mesmo CNPJ no
@@ -245,6 +252,9 @@ model PendingSignup {
   cnpjPorte         String?
   cnpjCapitalSocial Float?
   cnpjSituacao      String?
+  // Ciclo escolhido na landing (ver Company.intendedBillingCycle) — carregado
+  // até o provisionamento na confirmação do e-mail.
+  intendedBillingCycle String?
   createdAt    DateTime  @default(now())
   expiresAt    DateTime
   consumedAt   DateTime?

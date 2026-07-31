@@ -4,6 +4,7 @@ import { BRAND } from "@/lib/brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { turnstileSiteKey } from "@/lib/turnstile";
+import { HEADCOUNT_RANGE_VALUES } from "@/lib/plans";
 import { SignupForm } from "./SignupForm";
 
 export const metadata: Metadata = {
@@ -19,7 +20,19 @@ export const dynamic = "force-dynamic";
 // Cadastro self-service (Caminho B, Fase 1): a empresa se cadastra sozinha,
 // aceita o Termo de Adesão e recebe o canal provisionado na hora, em trial de
 // 30 dias grátis. A conversão/cobrança é escopo da Fase 2.
-export default function ComecarPage() {
+//
+// ?faixa=<teto>&ciclo=mensal|anual: vem do CTA de cada card de preço da
+// landing (PricingSection) — pré-seleciona a faixa no formulário e registra o
+// ciclo pretendido (Company.intendedBillingCycle). Param inválido/ausente cai
+// no comportamento padrão (nada selecionado, ciclo mensal).
+export default async function ComecarPage(props: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await props.searchParams;
+  const faixaRaw = Number(typeof sp.faixa === "string" ? sp.faixa : NaN);
+  const faixa = HEADCOUNT_RANGE_VALUES.includes(faixaRaw) ? faixaRaw : null;
+  const ciclo = sp.ciclo === "anual" ? ("anual" as const) : ("mensal" as const);
+
   return (
     <div className="lp">
       {/* Sem o CTA "Começar grátis": apontaria para esta própria página. */}
@@ -38,7 +51,11 @@ export default function ComecarPage() {
           </p>
         </div>
 
-        <SignupForm turnstileSiteKey={turnstileSiteKey()} />
+        <SignupForm
+          turnstileSiteKey={turnstileSiteKey()}
+          defaultHeadcount={faixa}
+          intendedCycle={ciclo}
+        />
 
         <p className="muted" style={{ margin: "20px 0 48px", fontSize: "0.9rem" }}>
           Ao criar o canal, você concorda com o{" "}

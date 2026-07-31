@@ -10,7 +10,7 @@ import { provisionCompany } from "@/lib/provisioning";
 import { planFromHeadcount, headcountRangeLabel } from "@/lib/plans";
 import { formatCnpj } from "@/lib/cnpj";
 import { lookupCnpj } from "@/lib/brasilapi";
-import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
+import { TRIAL_TOTAL_DAYS, cycleLabel } from "@/lib/billing";
 import { sinaisDeCadastro } from "@/lib/signup-signals";
 import {
   sendWelcomeEmail,
@@ -186,6 +186,12 @@ export async function submitSignup(
   const plan = planFromHeadcount(data.headcount);
   const phone = data.phone?.trim() || undefined;
 
+  // Ciclo pretendido (oferta clicada na landing, campo oculto do formulário).
+  // Só intenção declarada — a adesão registrada é outra coluna
+  // (billingCycle). Qualquer valor fora de "anual" cai no default mensal.
+  const intendedBillingCycle =
+    String(formData.get("ciclo") ?? "") === "anual" ? "ANUAL" : "MENSAL";
+
   // FLUXO A — sem e-mail configurado: provisiona na hora. SÓ FORA DE
   // PRODUÇÃO (ex.: dev): a verificação de e-mail é degrau antifraude — em
   // produção, BREVO_API_KEY ausente não pode virar bypass silencioso do
@@ -218,6 +224,7 @@ export async function submitSignup(
         cnpjPorte,
         cnpjCapitalSocial,
         cnpjSituacao,
+        intendedBillingCycle,
         termsVersion: TERMS_VERSION,
         origin: "self-service/comecar",
       });
@@ -236,6 +243,7 @@ export async function submitSignup(
       adminName: data.adminName,
       adminEmail,
       headcountLabel: headcountRangeLabel(data.headcount),
+      cicloPretendido: cycleLabel(intendedBillingCycle),
       origin: "self-service SEM verificação de e-mail (dev)",
       sinais: sinaisDeCadastro({
         billingEmail: adminEmail,
@@ -305,6 +313,7 @@ export async function submitSignup(
       cnpjPorte: cnpjPorte ?? null,
       cnpjCapitalSocial: cnpjCapitalSocial ?? null,
       cnpjSituacao: cnpjSituacao ?? null,
+      intendedBillingCycle,
       expiresAt,
     },
   });
@@ -429,6 +438,7 @@ export async function confirmSignup(
       cnpjPorte: pending.cnpjPorte ?? undefined,
       cnpjCapitalSocial: pending.cnpjCapitalSocial ?? undefined,
       cnpjSituacao: pending.cnpjSituacao ?? undefined,
+      intendedBillingCycle: pending.intendedBillingCycle ?? undefined,
       termsVersion: pending.termsVersion,
       password,
       origin: "self-service/comecar (verificado)",
@@ -458,6 +468,7 @@ export async function confirmSignup(
     adminName: pending.adminName,
     adminEmail: pending.adminEmail,
     headcountLabel: headcountRangeLabel(pending.headcount),
+    cicloPretendido: cycleLabel(pending.intendedBillingCycle),
     origin: "self-service (e-mail verificado)",
     sinais: sinaisDeCadastro({
       billingEmail: pending.adminEmail,

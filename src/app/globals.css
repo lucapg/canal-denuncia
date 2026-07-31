@@ -2092,6 +2092,19 @@ tbody tr:hover {
   font-size: 0.92rem;
   padding-inline: 12px;
 }
+/* CTA por ciclo: mesma mecânica dos preços — só o link do estado ativo fica
+   no DOM visível; display:none tira o outro da acessibilidade e do tab. */
+.tier-cta-anual {
+  display: none;
+}
+.lp-prices-wrap:has(.billing-toggle input[value="anual"]:checked)
+  .tier-cta-anual {
+  display: inline-flex;
+}
+.lp-prices-wrap:has(.billing-toggle input[value="anual"]:checked)
+  .tier-cta-mensal {
+  display: none;
+}
 .tier-incl-title {
   width: 100%;
   text-align: left;
@@ -3938,6 +3951,22 @@ tbody tr:hover {
   margin: 10px 0 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+/* Selo "sua escolha no cadastro" na oferta correspondente ao ciclo pretendido
+   (Company.intendedBillingCycle) — âmbar da marca, com texto (nunca só cor). */
+.choice-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--beacon);
+  border-radius: 999px;
+  background: rgba(246, 168, 33, 0.12);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 /* ---- login / seleção de empresa (split-screen) ---- */

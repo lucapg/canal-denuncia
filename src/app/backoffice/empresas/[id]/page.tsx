@@ -95,6 +95,7 @@ export default async function BackofficeEmpresaPage(props: {
       billingPhone: true,
       trialEndsAt: true,
       billingCycle: true,
+      intendedBillingCycle: true,
       subscriptionStartedAt: true,
       subscriptionEndsAt: true,
       termsAcceptedAt: true,
@@ -191,6 +192,12 @@ export default async function BackofficeEmpresaPage(props: {
                 </td>
               </tr>
               <tr>
+                <th scope="row">Ciclo pretendido no cadastro</th>
+                <td style={{ textTransform: "capitalize" }}>
+                  {cycleLabel(company.intendedBillingCycle)}
+                </td>
+              </tr>
+              <tr>
                 <th scope="row">Vigência</th>
                 <td>
                   {company.subscriptionEndsAt ? (
@@ -238,7 +245,15 @@ export default async function BackofficeEmpresaPage(props: {
           <label>
             Ciclo
             <br />
-            <select name="ciclo" defaultValue={company.billingCycle ?? "MENSAL"} required>
+            {/* Default: ciclo já registrado; sem registro, o pretendido do
+                cadastro (a oferta que o cliente clicou na landing). */}
+            <select
+              name="ciclo"
+              defaultValue={
+                company.billingCycle ?? company.intendedBillingCycle ?? "MENSAL"
+              }
+              required
+            >
               {SUBSCRIPTION_CYCLES.map((c) => (
                 <option key={c} value={c}>
                   {cycleLabel(c)}

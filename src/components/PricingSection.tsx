@@ -137,7 +137,23 @@ export function PricingSection({
                   equivale a R$ {brl(equivalent)}/mês
                 </span>
               </p>
-              <Link className="btn btn-beacon tier-cta" href={comecarHref}>
+              {/* CTA por faixa+ciclo: como o toggle é CSS-only, cada card tem
+                  DOIS links no DOM (um por ciclo) e o CSS exibe só o do estado
+                  ativo — mesma técnica dos preços. O link oculto sai com
+                  display:none, que já o remove da árvore de acessibilidade e
+                  do tab order (sem precisar de aria-hidden). O /comecar lê
+                  faixa (teto gravado em Company.headcount) e ciclo para
+                  pré-preencher o cadastro. */}
+              <Link
+                className="btn btn-beacon tier-cta tier-cta-mensal"
+                href={`${comecarHref}?faixa=${tier.upTo}&ciclo=mensal`}
+              >
+                Testar grátis por 30 dias
+              </Link>
+              <Link
+                className="btn btn-beacon tier-cta tier-cta-anual"
+                href={`${comecarHref}?faixa=${tier.upTo}&ciclo=anual`}
+              >
                 Testar grátis por 30 dias
               </Link>
               <p className="tier-incl-title">O que está incluso?</p>

@@ -85,6 +85,7 @@ export default async function AssinaturaPage() {
       trialEndsAt: true,
       headcount: true,
       billingCycle: true,
+      intendedBillingCycle: true,
       subscriptionStartedAt: true,
       subscriptionEndsAt: true,
     },
@@ -101,6 +102,10 @@ export default async function AssinaturaPage() {
   const tier = tierForHeadcount(company.headcount);
   const faixaLabel = headcountRangeLabel(company.headcount);
   const ciclo = cycleLabel(company.billingCycle);
+
+  // Destaque da oferta escolhida no cadastro (landing → ?ciclo=): só faz
+  // sentido ANTES da adesão registrada — depois, o que vale é billingCycle.
+  const escolhaCadastro = !temAdesao ? company.intendedBillingCycle : null;
 
   // ------------------------------------------------------------------
   // Card de destaque com o TEMPO RESTANTE do plano — presente em todos os
@@ -360,7 +365,14 @@ export default async function AssinaturaPage() {
                 </thead>
                 <tbody>
                   <tr>
-                    <td>Mensal</td>
+                    <td>
+                      Mensal
+                      {escolhaCadastro === "MENSAL" && (
+                        <span className="choice-badge">
+                          sua escolha no cadastro
+                        </span>
+                      )}
+                    </td>
                     <td>
                       R$ {brl(tier.monthly)}
                       <small>/mês</small>
@@ -375,7 +387,14 @@ export default async function AssinaturaPage() {
                     </td>
                   </tr>
                   <tr>
-                    <td>Anual — 2 meses grátis</td>
+                    <td>
+                      Anual — 2 meses grátis
+                      {escolhaCadastro === "ANUAL" && (
+                        <span className="choice-badge">
+                          sua escolha no cadastro
+                        </span>
+                      )}
+                    </td>
                     <td>
                       R$ {brl(annualPriceForTier(tier))}
                       <small>/ano</small>{" "}
