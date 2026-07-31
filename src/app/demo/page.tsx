@@ -25,8 +25,9 @@ export default function DemoPage() {
             <span className="hl">dos dois lados</span>
           </h1>
           <p>
-            O mesmo caso, em cinco passos: à esquerda, quem denuncia; à direita,
-            o comitê da empresa. Avance e acompanhe o que acontece — e por quê.
+            O mesmo caso, em cinco passos, em dois painéis: um mostra quem
+            denuncia; o outro, o comitê da empresa. Avance e acompanhe o que
+            acontece — e por quê.
           </p>
         </div>
       </header>
