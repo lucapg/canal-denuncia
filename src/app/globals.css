@@ -1093,12 +1093,12 @@ button:disabled {
 /* Profundidade e microinterações da landing */
 .feat,
 .law,
-.plan {
+.tier-card {
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 .feat:hover,
 .law:hover,
-.plan:hover {
+.tier-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-md);
 }
@@ -1129,7 +1129,7 @@ button:disabled {
   .mock-frame,
   .feat,
   .law,
-  .plan,
+  .tier-card,
   .btn,
   .blog-card {
     transition: none !important;
@@ -1734,7 +1734,7 @@ tbody tr:hover {
     .mock-wrap,
     .lp-photo-band,
     .lp-prices-wrap,
-    .lp-compare:not(.lp-tiers),
+    .lp-compare,
     .lp-faq,
     .lp-cta-grid {
       animation: lp-rise 1ms linear both;
@@ -1996,89 +1996,175 @@ tbody tr:hover {
   font-size: 0.92rem;
   color: var(--muted);
 }
-.lp-prices {
+/* Cards de preço por faixa de colaboradores (seção Preços). Um card vertical
+   por faixa, todos com o MESMO checklist — tudo incluído é o argumento. */
+.lp-tier-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: 100%;
   align-items: stretch;
 }
-.plan {
+.tier-card {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  padding: 26px;
-  background: #fff;
+  padding: 26px 20px 24px;
   box-shadow: var(--shadow-sm);
 }
-.plan-featured {
-  border: 2px solid var(--beacon);
-  box-shadow: var(--shadow-md), 0 0 0 6px rgba(246, 168, 33, 0.12);
-  position: relative;
+/* Círculo pastel do ícone: variações suaves de âmbar e navy, alternadas */
+.tier-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  margin-bottom: 14px;
+  flex: 0 0 auto;
 }
-.plan-flag {
-  position: absolute;
-  top: -12px;
-  left: 26px;
-  background: var(--beacon);
-  color: var(--ink);
-  font-size: 0.74rem;
+.tier-ico svg {
+  width: 28px;
+  height: 28px;
+}
+.tier-ico-amber {
+  background: var(--beacon-tint);
+  color: var(--beacon-text);
+}
+.tier-ico-navy {
+  background: #e3ebf3;
+  color: var(--ink-700);
+}
+.tier-name {
+  font-size: 1.4rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 4px 11px;
-  border-radius: 999px;
+  color: var(--beacon-text);
+  margin: 0;
 }
-.plan h3 {
-  font-size: 1.15rem;
-  margin-bottom: 4px;
-}
-.plan .plan-for {
+.tier-for {
+  font-size: 0.85rem;
   color: var(--muted);
-  font-size: 0.9rem;
-  margin: 0 0 18px;
+  margin: 2px 0 16px;
 }
-.plan .plan-price {
+/* Preço: mensal OU anual, controlado pelo toggle (CSS puro, mais abaixo).
+   min-height segura a altura quando o anual acrescenta a linha "equivale a" */
+.tier-price {
+  margin: 0 0 16px;
+  min-height: 58px;
+}
+.tier-amount {
   font-family: var(--font-display);
-  font-size: 2.4rem;
+  font-size: 2.1rem;
   font-weight: 800;
   color: var(--ink);
-  line-height: 1;
+  line-height: 1.05;
 }
-.plan .plan-price small,
-.plan .plan-price .cur {
-  font-size: 1rem;
+.tier-amount .cur,
+.tier-per {
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--muted);
 }
-.plan .plan-cycle {
+.tier-eq {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--muted);
-  font-size: 0.9rem;
-  margin: 4px 0 18px;
+  margin-top: 4px;
 }
-.plan ul {
+.tier-price-anual {
+  display: none;
+}
+.lp-prices-wrap:has(.billing-toggle input[value="anual"]:checked)
+  .tier-price-anual {
+  display: block;
+}
+.lp-prices-wrap:has(.billing-toggle input[value="anual"]:checked)
+  .tier-price-mensal {
+  display: none;
+}
+.tier-cta {
+  width: 100%;
+  font-size: 0.92rem;
+  padding-inline: 12px;
+}
+.tier-incl-title {
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 20px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.tier-incl {
   list-style: none;
+  width: 100%;
   padding: 0;
-  margin: 0 0 22px;
+  margin: 0;
   display: grid;
-  gap: 10px;
+  gap: 8px;
+  text-align: left;
 }
-.plan li {
-  font-size: 0.94rem;
+.tier-incl li {
+  font-size: 0.87rem;
   display: flex;
-  gap: 9px;
+  gap: 8px;
   align-items: flex-start;
   color: var(--text);
 }
-.plan li::before {
+.tier-incl li::before {
   content: "✓";
   color: var(--beacon-600);
   font-weight: 700;
   flex: 0 0 auto;
 }
-.plan .btn {
-  margin-top: auto;
+/* Nota da mecânica do anual, entre os cards e o card 2000+ */
+.lp-annual-note {
+  margin: 18px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-align: center;
+}
+/* Card 2000+: fundo distinto (navy de porto), largura total sob o grid */
+.tier-enterprise {
   width: 100%;
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(120deg, var(--ink-800), var(--ink-700));
+  color: #dfe8ef;
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-md);
+}
+.tier-enterprise .tier-ico {
+  margin: 0;
+  background: rgba(246, 168, 33, 0.16);
+  color: var(--beacon);
+}
+.tier-enterprise-copy {
+  flex: 1;
+}
+.tier-enterprise h3 {
+  color: #fff;
+  font-size: 1.15rem;
+  margin: 0 0 4px;
+}
+.tier-enterprise p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #c3d2de;
+}
+.tier-enterprise .btn {
+  flex: 0 0 auto;
 }
 
 /* comparação honesta */
@@ -2123,53 +2209,6 @@ tbody tr:hover {
 }
 .lp-compare .mark-no {
   color: var(--muted);
-}
-
-/* Tabela de faixas de preço (seção Preços): reaproveita o visual da tabela de
-   comparação, com a coluna Anual destacada (.col-us). */
-.lp-tiers {
-  width: 100%;
-  max-width: 780px;
-  margin: 0 auto 18px;
-}
-.lp-tiers table {
-  min-width: 520px;
-  width: 100%;
-}
-.lp-tiers td {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.lp-tiers td small {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-.lp-tiers .lp-tier-eq {
-  display: block;
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--muted);
-  white-space: nowrap;
-}
-/* Linha "2000 ou mais": texto corrido, não preço */
-.lp-tiers td[colspan] {
-  font-family: var(--font-body);
-  font-size: 0.94rem;
-  font-weight: 500;
-  color: var(--text);
-  white-space: normal;
-}
-
-/* Card único "Tudo incluído" abaixo da tabela de faixas */
-.lp-plan-solo {
-  width: 100%;
-  max-width: 560px;
-  margin: 8px auto 0;
 }
 
 /* FAQ */
@@ -2380,12 +2419,43 @@ tbody tr:hover {
   }
   .lp-grid,
   .lp-steps,
-  .lp-laws,
-  .lp-prices {
+  .lp-laws {
     grid-template-columns: 1fr;
   }
-  .plan-featured {
-    order: -1;
+}
+
+/* Cards de preço: 4 colunas no desktop, 2x2 no tablet, carrossel horizontal
+   com scroll-snap no celular (os cards são altos por causa do checklist). */
+@media (max-width: 1023px) {
+  .lp-tier-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-tier-grid {
+    display: flex;
+    width: calc(100% + 40px);
+    margin: 0 -20px;
+    padding: 4px 20px 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 20px;
+    gap: 12px;
+  }
+  .lp-tier-grid .tier-card {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+  .tier-enterprise {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    padding: 24px 20px;
+  }
+  .tier-enterprise .btn {
+    width: 100%;
   }
 }
 
@@ -2475,11 +2545,15 @@ tbody tr:hover {
   flex-direction: column;
   align-items: center;
 }
+/* Pílula com dois radios estilizados (Mensal/Anual). Sem JS: o estado é o
+   próprio :checked e a troca dos preços é feita por :has() no wrapper (regra
+   junto de .tier-price). Sem :has(), fica o padrão Mensal — e o anual segue
+   descrito na nota, no FAQ e no comparativo. */
 .billing-toggle {
   display: inline-flex;
   gap: 4px;
   padding: 4px;
-  margin-bottom: 12px;
+  margin: 0 0 12px;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -2495,28 +2569,37 @@ tbody tr:hover {
   color: var(--ink);
 }
 .billing-opt {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 0;
+  min-height: 44px; /* alvo de toque */
   cursor: pointer;
-  font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--ink-700);
-  background: transparent;
   padding: 8px 20px;
   border-radius: 999px;
   transition: background 0.18s ease, color 0.18s ease;
 }
+/* o radio real cobre o rótulo inteiro: focável e clicável, sem aparecer */
+.billing-opt input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
 .billing-opt:hover {
   color: var(--ink);
 }
-.billing-opt[aria-pressed="true"] {
+.billing-opt:has(input:checked) {
   background: var(--ink);
   color: #fff;
 }
-.billing-opt:focus-visible {
+.billing-opt:has(input:focus-visible) {
   outline: 2px solid var(--beacon-600);
   outline-offset: 2px;
 }
@@ -2531,12 +2614,9 @@ tbody tr:hover {
   border-radius: 999px;
   white-space: nowrap;
 }
-.billing-opt[aria-pressed="true"] .billing-save {
+.billing-opt:has(input:checked) .billing-save {
   background: var(--beacon);
   color: var(--ink);
-}
-.lp-prices-wrap .lp-prices {
-  width: 100%;
 }
 
 /* =========================================================================
