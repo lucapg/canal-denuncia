@@ -14,7 +14,8 @@ const CONTACT = `mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(
 // Dados fixos (canned) — nada é gerado em tempo de execução. Timestamps são
 // rótulos fixos ("Hoje, 09:14"), nunca Date.now()/Math.random.
 const PROTOCOL = "FAROL-7K2X-9QMP";
-const SENHA = "brisa-42-porto";
+// Mesmo formato da senha real (src/lib/protocol.ts): 3 palavras + 2 dígitos.
+const SENHA = "brisa-farol-porto-42";
 const CATEGORIA = "Assédio moral";
 const DESCRICAO =
   "Meu supervisor faz comentários humilhantes na frente da equipe e me passa tarefas fora do meu cargo como punição. Já se repetiu várias vezes nas últimas semanas.";
