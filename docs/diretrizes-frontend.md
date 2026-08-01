@@ -28,7 +28,16 @@ Interpret creatively and make unexpected choices that feel genuinely designed fo
 Restrições do FarolSeguro que prevalecem sobre qualquer escolha estética:
 
 - Nenhum recurso externo em runtime (fontes self-hosted via next/font; nada de
-  CDN, tracking ou serviço de terceiros no cliente).
+  CDN ou serviço de terceiros no cliente).
+- Tracking de marketing: permitido APENAS nas páginas institucionais e de
+  aquisição (`/`, `/comecar`, `/diagnostico`, `/demo`, `/blog`, `/base-legal`),
+  para medir o retorno de mídia paga. PROIBIDO em todo o fluxo do
+  denunciante — `/c/[slug]`, acompanhamento por protocolo e chat do caso — e no
+  painel (`/admin`, `/backoffice`). A promessa "não registramos IP, navegador
+  nem localização" vale para quem relata, e é argumento de venda: se um pixel
+  chegar à página de relato, o produto perde o diferencial que sustenta o preço.
+  A CSP em `next.config.js` deve liberar os domínios de tag por rota, nunca de
+  forma global.
 - Acessibilidade: contraste AA, estados sem depender só de cor, toque ≥ 44px,
   `prefers-reduced-motion` respeitado em toda animação.
 - O produto vende confiança e sigilo: distintivo sim, espalhafatoso não. A
