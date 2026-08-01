@@ -515,6 +515,18 @@ o CNPJ existir (mesma dependência do item P0a).
    `fimDaVigencia()` (já existe, `src/lib/billing.ts` linhas 150–159) para
    calcular o fim da vigência a partir do início e do ciclo.
 
+> **DECIDIDO EM 01/08/2026: Asaas.** O Lucas escolheu o Asaas como gateway.
+> A contabilidade e a emissão de nota ficam na **Contabilizei**, já
+> contratada — as duas coisas convivem, não competem: o Asaas cobra, a
+> Contabilizei contabiliza. A comparação abaixo fica como registro do
+> raciocínio.
+>
+> O que a decisão torna obrigatório na implementação, e que é o ponto
+> inteiro de ter escolhido um gateway com API: **o webhook de confirmação
+> de pagamento precisa virar a transição `TRIAL → ACTIVE` automaticamente**.
+> Sem isso, troca-se um trabalho manual (o `mailto:` de hoje) por outro
+> (dar baixa à mão no backoffice) e a escolha perde o sentido.
+
 **Comparação de gateways para SaaS B2B recorrente no Brasil** (avaliação
 inicial — decisão final de negócio, considerando também taxas e suporte,
 que estão fora do escopo técnico):
