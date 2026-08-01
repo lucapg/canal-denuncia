@@ -238,11 +238,19 @@ embasamento que gera confiança para depois seguir para `/comecar`).
 | lei anticorrupção 12.846 canal de denúncias | "lei anticorrupção 12.846 canal de denúncias" |
 | lei 14.133 canal de denúncias | "lei 14.133 canal de denúncias" |
 
-> As multas citadas em anúncio (seção 5) usam as faixas da NR-28 Anexo I
-> (R$2.396,35 a R$6.708,08) e da Portaria MTE 1.131/2025 (R$632,27 a
-> R$12.645,30) sempre com a ressalva "a validar juridicamente" no texto de
-> apoio da landing — nunca como número fechado no título do anúncio, para não
-> criar obrigação de exatidão que o Ads/Jurídico não pode garantir.
+> **NENHUM VALOR DE MULTA PODE IR AO AR — atualizado em 01/08/2026.**
+> A pesquisa registrada em `multas-pesquisa.md` foi atrás das fontes primárias
+> e **não confirmou nenhuma** das duas faixas que circulavam: nem a da NR-28
+> Anexo I (R$2.396,35 a R$6.708,08) nem a da Portaria MTE 1.131/2025
+> (R$632,27 a R$12.645,30). As duas aparecem apenas em blogs, que se copiam
+> entre si. Pior: surgiu um **terceiro** conjunto divergente (segurança do
+> trabalho, R$693,11 a R$6.935,56, atribuído à Portaria MTP 667/2021) e uma
+> atualização da NR-28 pela **Portaria MTE 104/2026** (29/01/2026) cujo texto
+> não pôde ser lido — pode ser justamente a peça que reconcilia tudo.
+> Enquanto um advogado não fechar o número, os anúncios falam de risco de
+> autuação e de condenação **sem citar valor**. Citar cifra errada em anúncio
+> de compliance é o pior erro possível: destrói a autoridade que é o próprio
+> produto.
 
 ---
 

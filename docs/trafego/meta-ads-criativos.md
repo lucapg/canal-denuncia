@@ -16,10 +16,12 @@ dois — mas nenhum criativo pode dizer "a NR-1 exige canal de denúncias". A
 frase correta, quando o gatilho for NR-1, é algo como "a NR-1 exige
 procedimento de denúncias com anonimato garantido para riscos psicossociais" —
 e o canal é a forma de cumprir isso. O canal também **não substitui** o
-PGR/GRO. Valores de multa citados neste documento vêm de fontes divergentes
-(NR-28 Anexo I e Portaria MTE 1.131/2025) e estão marcados **[VALIDAR
-JURIDICAMENTE]** — não usar como número definitivo em criativo até checagem
-com jurídico. Nenhum criativo promete WhatsApp, aplicativo, telefone 24h,
+PGR/GRO. **Sobre valores de multa (atualizado em 01/08/2026): nenhum pode ir
+ao ar.** A pesquisa em `multas-pesquisa.md` foi às fontes primárias e não
+confirmou nenhuma das faixas que circulavam (nem NR-28 Anexo I, nem Portaria
+MTE 1.131/2025) — as duas só aparecem em blogs, e ainda surgiu um terceiro
+conjunto divergente. Até um advogado fechar o número, os criativos falam de
+risco de autuação e de condenação trabalhista **sem citar cifra**. Nenhum criativo promete WhatsApp, aplicativo, telefone 24h,
 módulo de treinamentos ou atendimento por psicólogo — o FarolSeguro não tem
 essas features. Não existe cliente real ainda: nenhuma peça simula depoimento
 real; toda encenação está identificada como ilustrativa no próprio roteiro.

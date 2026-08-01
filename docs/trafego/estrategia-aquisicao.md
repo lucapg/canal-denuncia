@@ -278,12 +278,21 @@ verba sem aprendizado, o oposto do objetivo do primeiro mês.
 **Objetivo:** validar CPC e CPA de cadastro completo nas campanhas de maior
 intenção (Produto/Comercial e Obrigação Legal, conforme
 `google-ads-search.md`), com dados reais de atribuição.
-**Verba:** faixa recomendada **R$1.500-2.000/mês** como premissa a
-confirmar com o dono. Cenário conservador em **R$1.000/mês** (menos volume
-de dados, aprendizado mais lento, mas risco menor); cenário agressivo em
-**R$3.000-5.000/mês** (mais rápido para sair do "sem dados" de
-`google-ads-search.md` seção 6, Fase 0/1, mas só se o dono já estiver
-confortável arriscando mais antes de qualquer prova de conversão).
+**Verba: R$1.500-2.000/mês — CONFIRMADA pelo Lucas em 01/08/2026.** Não é
+mais premissa. Os cenários de R$1.000 e de R$3.000-5.000 ficam registrados
+abaixo apenas como referência de trade-off, caso a verba mude: em
+**R$1.000/mês** o aprendizado fica mais lento por falta de volume de dados;
+em **R$3.000-5.000/mês** sai-se mais rápido do estágio "sem dados"
+(`google-ads-search.md` seção 6), ao custo de arriscar mais antes de
+qualquer prova de conversão.
+
+**Início das campanhas:** o Lucas decidiu (01/08/2026) aguardar a saída do
+CNPJ para ligar qualquer campanha — faltavam poucos dias. Isso resolve
+sozinho o bloqueio P0 dos placeholders `[RAZÃO SOCIAL]`/`[CNPJ]` em
+`/termos` e `/privacidade` descrito em `destravamentos-tecnicos.md`, e dá a
+janela necessária para executar os itens P1 de instrumentação antes do
+primeiro real gasto. A ordem correta continua sendo: CNPJ → dados legais no
+ar → tracking e atribuição → Fase 1.
 **O que se aprende:** CPC real por grupo de anúncios, CTR por ângulo de
 palavra-chave (comercial x legal), taxa de cadastro iniciado → completo, e
 se o double opt-in está de fato vazando volume ou atribuição de forma
@@ -453,7 +462,7 @@ ROAS direto. CPA-alvo de trial não é fixado em reais neste primeiro mês por
 falta de dado de conversão trial→pago; a tabela de LTV é hipótese explícita.
 O plano tem Fase 0 obrigatória (destravamentos técnicos, R$0 de mídia) antes
 de qualquer campanha, Fase 1 em Google com verba de R$1.500-2.000/mês
-(premissa a confirmar, com cenários de R$1.000 e R$3.000-5.000), Fase 2 em
+(confirmada em 01/08/2026), Fase 2 em
 Meta somando-se à mesma verba, e Fase 3 em LinkedIn pago mais parcerias,
 com LinkedIn orgânico do fundador já rodando a custo zero desde agora. As
 regras de operação (3 dias/R$300, escala de 20-30% sem dobrar, diagnóstico
