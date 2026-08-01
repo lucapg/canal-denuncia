@@ -161,21 +161,53 @@ exata de quem elas estão denunciando.
 
 **O que muda:** nomear as duas situações que o funcionário de fato teme.
 
-### Copy pronta
+### O que a triagem faz de verdade (conferido em 01/08/2026)
+
+`src/lib/screening.ts` monta os termos de bloqueio a partir de **duas coisas, e
+só duas**: o **nome** do avaliador (completo e cada nome próprio com 3+ letras) e
+o **setor** dele (completo e cada palavra com 2+ letras). Não existe no sistema
+nenhuma noção de hierarquia — o `GESTOR` do `schema.prisma` é papel no painel,
+não chefia organizacional.
+
+**Portanto:**
+
+- ❌ **"Nunca o gestor direto de quem relatou" é impossível e não pode ser dito.**
+  O denunciante é anônimo: o sistema não sabe quem ele é, logo não tem como saber
+  quem é o gestor dele. Prometer isso seria vender o que o produto não faz — e
+  num produto cujo argumento central é anonimato verificável, é o pior lugar
+  possível para exagerar.
+- ✅ **"O RH não vê quando o relato é sobre o RH" pode ser dito, com precisão.**
+  Funciona por setor: se o relato menciona o RH e o avaliador é do setor de RH, o
+  bloqueio dispara. A condição é o relato citar o setor — então a frase precisa
+  dizer "quando o relato menciona", não "sempre que for sobre".
+
+Dois fatos que a copy antiga desperdiçava e que são argumento de venda forte:
+
+1. **A camada de termos é conservadora por projeto** — na dúvida, bloqueia. O
+   comentário do código é explícito: falso positivo só restringe um avaliador;
+   falso negativo expõe o caso.
+2. **O refino por IA só remove bloqueio, nunca cria** — e roda local, via Ollama
+   no próprio servidor. "Incerto", falha ou timeout mantêm o bloqueio
+   (fail-conservative).
+
+### Copy pronta (corrigida)
 
 > **E se a denúncia cair na mão de quem está sendo denunciado?**
 >
-> Aqui, não cai. Quando o relato cita o nome ou o setor de alguém do comitê, o
-> caso fica invisível para essa pessoa — antes de chegar à mesa dela. Nunca o
-> gestor direto de quem relatou. Nunca o RH, quando o RH é o assunto do relato.
+> Aqui ela não chega. Quando o relato menciona o nome ou o setor de alguém do
+> comitê, o caso fica invisível para essa pessoa — antes de aparecer na tela
+> dela. Se o relato é sobre o RH, quem é do RH fica de fora.
+>
+> Na dúvida, o sistema bloqueia. Um avaliador a menos num caso é um problema
+> pequeno; o investigado lendo a própria denúncia é um problema que não tem
+> conserto.
 >
 > Nos canais tradicionais isso depende de alguém ter configurado a permissão
-> certa, antes de o caso existir. Aqui é automático e por conteúdo.
+> certa antes de o caso existir. Aqui é automático, e pelo conteúdo do relato.
 
-**Nota de implementação:** conferir em `src/lib/ai-triage-core.ts` se a regra
-cobre mesmo "gestor direto" e "setor do RH", ou se hoje só reconhece nome e
-setor citados. **Se cobrir apenas nome e setor, ajustar a copy** — a frase tem
-que descrever a regra implementada, não a desejada.
+**Nota:** a última linha do bloco anterior ("a checagem roda de novo quando entra
+avaliador novo e quando o denunciante manda mensagem nova") é verdadeira e pode
+virar uma linha de apoio, se houver espaço.
 
 ---
 

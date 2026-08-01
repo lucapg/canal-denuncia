@@ -1,0 +1,203 @@
+# Copy sem parecer jurídico — o que dá para veicular por conta própria
+
+> **Não sou advogado e este documento não é parecer jurídico.** Ele não elimina
+> risco: reduz. A decisão de veicular sem consultar um profissional é do Lucas, e
+> este texto existe para que essa decisão seja tomada sabendo exatamente onde
+> está o risco que sobra.
+>
+> Escrito em 01/08/2026, a partir da pesquisa em `multas-pesquisa.md`.
+
+---
+
+## O princípio que resolve 90% do problema
+
+Quase todo o risco jurídico da nossa copy vem de um único hábito: **interpretar a
+lei em nome do cliente**. "Sua empresa é obrigada", "fique em conformidade",
+"evite a multa" — são afirmações sobre a *situação jurídica de terceiro*, feitas
+por quem não tem habilitação para fazê-las, e sobre normas cujo texto oficial nós
+não conseguimos nem ler direito.
+
+A saída é simples e não custa conversão:
+
+> **Afirme o que o produto FAZ. Cite a lei de forma literal e com fonte. Nunca
+> conclua pelo leitor se ele está obrigado ou em conformidade.**
+
+Isso mantém intacta a força do argumento — o comprador continua entendendo o
+risco dele — e tira de nós o papel de dizer qual é a situação legal da empresa
+dele. Na prática, a pergunta converte melhor que a afirmação: "sua empresa já tem
+esse procedimento?" é mais forte do que "sua empresa está irregular", porque a
+primeira o leitor responde sozinho e a segunda ele contesta.
+
+---
+
+## As quatro regras que não podem ser quebradas
+
+**1. Nenhum valor de multa.** Nenhum. Os três conjuntos de valores que circulam
+são incompatíveis e nenhum foi confirmado em texto oficial (`multas-pesquisa.md`,
+itens 9 a 13). Falar de "risco de autuação" sem cifra é seguro e quase tão
+persuasivo.
+
+**2. Nenhum caso de tribunal citado por nome, número ou valor.** Dos 10
+levantados, 3 têm número confirmado e nenhum foi lido no site oficial (o TST
+respondeu 403). Citar processo errado em material comercial é o tipo de erro que
+não se desfaz.
+
+**3. Nada de Lei 12.846/2013 para PME.** É lei sobre atos contra a administração
+pública. Associá-la à falta de canal trabalhista é confusão comum de blog, e
+repeti-la nos marca como quem não domina o assunto — justamente no mercado onde
+autoridade é o produto. Só mencionar quando o cliente contrata com o poder
+público, e aí no contexto correto de programa de integridade.
+
+**4. Nunca dizer que a NR-1 exige "canal de denúncias".** A norma exige
+"procedimentos para recebimento e acompanhamento de denúncias". Quem usa o termo
+literal é a Lei 14.457/2022. Essa distinção é pequena no texto e enorme na
+credibilidade: quem conhece a norma percebe o erro na hora.
+
+---
+
+## As 12 frases da consulta, em versão que dispensa parecer
+
+Cada linha traz a frase original, o veredito e a reescrita segura.
+
+### Frase 1 — Lei 14.457/2022
+
+❌ "A Lei 14.457/2022 exige que empresas com CIPA tenham canal de denúncias."
+⚠️ O texto do art. 23 está confirmado em fonte primária, mas *"empresas com
+CIPA"* é interpretação de escopo — quem se enquadra é conclusão jurídica.
+
+✅ **Reescrita:** "A Lei 14.457/2022 acrescentou à CLT a obrigação de as empresas
+adotarem canal de denúncias e procedimentos de apuração como parte das medidas
+contra o assédio. [Leia o texto do art. 23]"
+*Com link para o texto oficial. Deixe o leitor concluir se se aplica a ele.*
+
+### Frase 2 — NR-1
+
+❌ "A NR-1 exige canal de denúncias."
+✅ **Reescrita:** "O item 1.4.1.1 da NR-1 trata de procedimentos para recebimento
+e acompanhamento de denúncias, com anonimato garantido. O FarolSeguro é uma forma
+de operar esse procedimento."
+*"É uma forma de operar" é fato sobre o produto. "Cumpre a norma" seria conclusão
+jurídica.*
+
+### Frase 3 — Data da fiscalização
+
+⚠️ "Desde 26/05/2026 a fiscalização deixou de ser orientadora e passou a ser
+punitiva." — a data tem convergência forte de fontes, mas o texto da Portaria
+765/2025 não foi lido, e "punitiva" é qualificação nossa.
+
+✅ **Reescrita:** "A exigência de considerar riscos psicossociais no
+gerenciamento de riscos passou a valer em 26 de maio de 2026."
+*Factual, datado, sem qualificar o regime de fiscalização.*
+
+### Frase 4 — "Sua empresa pode estar irregular"
+
+❌ **Não usar.** É afirmação sobre a situação jurídica do leitor, feita sem
+conhecer a empresa dele e sem habilitação para tanto. É a frase de maior risco da
+lista inteira.
+
+✅ **Reescrita:** "Sua empresa já tem um canal onde um funcionário consegue
+relatar sem se identificar — e provar depois que o relato foi tratado?"
+*Converte melhor e não conclui nada pelo leitor.*
+
+### Frase 5 — Canal que não é divulgado
+
+❌ **Não usar como afirmação jurídica** — vem de jurisprudência não confirmada.
+
+✅ **Reescrita, como argumento de produto:** "Um canal que ninguém conhece não é
+usado, e canal sem uso não gera registro nenhum. Por isso o painel entrega o link
+e o QR code prontos para divulgar."
+
+### Frase 6 — Faixa de condenações
+
+❌ **Não usar.** Os valores vêm de casos não confirmados.
+
+### Frase 7 — "O que protege é provar que apurou"
+
+⚠️ É interpretação jurídica, ainda que bem fundamentada nos casos levantados.
+
+✅ **Reescrita, como descrição do produto:** "Cada movimentação do caso fica
+registrada com autor, ação e data. Se um dia for preciso demonstrar o que a
+empresa fez depois de receber o relato, o registro existe."
+*Diz o que o sistema faz. Não afirma o efeito jurídico disso.*
+
+### Frases 8 e 12 — Lei 12.846/2013
+
+❌ **Remover do material dirigido a PME.** Ver regra 3.
+
+### Frase 9 — Lei 14.133/2021 (licitações)
+
+✅ **Pode ser usada**, de forma descritiva: "A Lei 14.133/2021 prevê a existência
+de programa de integridade como critério de desempate em licitações. Um canal de
+denúncias é um dos componentes desse programa."
+*Descreve o que a lei prevê, sem prometer resultado em certame.*
+
+### Frase 10 — Multa por trabalhador exposto
+
+❌ **Não usar.** A multiplicação por trabalhador não foi confirmada para SST.
+
+### Frase 11 — Estatística da ACFE
+
+✅ **Pode ser usada**, com atribuição completa: "Segundo o Report to the Nations
+da ACFE, cerca de 43% das fraudes corporativas são descobertas por denúncias."
+*Estatística de terceiro, com fonte nomeada. O risco é da fonte, não nosso — e a
+ACFE é referência reconhecida.*
+
+---
+
+## O disclaimer que deve existir no site
+
+Curto, no rodapé das páginas que falam de lei (`/base-legal`, `/diagnostico`,
+blog):
+
+> O FarolSeguro é uma ferramenta de canal de denúncias e não presta consultoria
+> jurídica. As referências legais desta página são informativas e remetem ao
+> texto oficial das normas. A avaliação de quais obrigações se aplicam à sua
+> empresa deve ser feita com apoio jurídico próprio.
+
+**Isto importa especialmente para o `/diagnostico`**, que hoje entrega quatro
+veredictos — incluindo "obrigada" e "dispensada". Emitir veredito sobre a
+situação legal de uma empresa é a parte mais exposta do site. Duas mudanças
+baratas resolvem quase tudo:
+
+1. Trocar o rótulo do resultado de "sua empresa é obrigada" para algo como **"o
+   seu caso se encaixa nas situações previstas em..."**, seguido das normas.
+2. Colocar o disclaimer **na tela do resultado**, não só no rodapé.
+
+O quiz continua funcionando como isca de topo de funil — só para de dar veredito
+jurídico em nome do usuário.
+
+---
+
+## O risco que sobra, dito com todas as letras
+
+Mesmo seguindo tudo acima, sobram três exposições que só um advogado fecha:
+
+1. **Se a fiscalização entender que o produto não atende ao que a norma pede**, e
+   um cliente disser que comprou por causa do nosso material, existe discussão
+   sobre a informação prestada. O disclaimer ajuda; não elimina.
+2. **A alínea "c" do item 1.4.1.1** (capacitação a cada 12 meses) não é coberta
+   pelo produto, e o canal não substitui o PGR. Qualquer copy que sugira
+   conformidade integral com a NR-1 é falsa hoje.
+3. **A numeração dos itens da NR-1 sobre riscos psicossociais** não foi
+   confirmada. Não citar número de item específico além do 1.4.1.1, que tem
+   convergência forte de fontes.
+
+**Minha recomendação, para constar:** a consulta jurídica continua valendo a
+pena, e não pelo receio de processo — pelo ganho comercial. Com os números de
+multa confirmados e dois ou três casos citáveis com segurança, o material fica
+substancialmente mais forte do que esta versão conservadora. O que este documento
+entrega é a possibilidade de **começar a anunciar antes disso**, sem inventar
+nada.
+
+---
+
+## Resumo operacional
+
+| Pode veicular hoje, sem advogado | Só depois de parecer |
+|---|---|
+| Tudo que descreve o que o produto faz | Qualquer valor de multa |
+| Citação literal de lei, com link à fonte | Casos de tribunal, por nome ou número |
+| A data de 26/05/2026, sem qualificar o regime | "Sua empresa está irregular" |
+| Lei 14.133/2021 de forma descritiva | Lei 12.846/2013 para PME |
+| Estatística da ACFE, com atribuição | "Cumpre a NR-1" / "fica em conformidade" |
+| Perguntas ao leitor no lugar de vereditos | Numeração de itens da NR-1 além do 1.4.1.1 |
