@@ -1558,6 +1558,12 @@ tbody tr:hover {
   border-radius: 50%;
   background: var(--beacon);
 }
+.lp-trust a {
+  color: var(--beacon);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* selo de urgência legal (eyebrow do hero) */
 .lp-legal-flag {
@@ -1681,6 +1687,151 @@ tbody tr:hover {
 }
 
 /* =========================================================================
+   Ficha de caso no hero — a janela do painel sob o facho. Mockup decorativo
+   (aria-hidden): mesma linguagem do mock-frame de #painel — papel branco,
+   barra ink, fio âmbar na aresta superior — para que quem chega entenda o
+   produto em segundos vendo um caso como ele existe de verdade.
+   ========================================================================= */
+.case-mock {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  /* fio de luz na aresta superior + sombra do cartão sobre a água escura */
+  box-shadow:
+    inset 0 1px 0 rgba(246, 168, 33, 0.45),
+    0 30px 60px -24px rgba(0, 0, 0, 0.55),
+    0 8px 20px -10px rgba(10, 30, 48, 0.3);
+}
+.case-mock-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ink);
+  padding: 10px 14px;
+}
+.case-mock-secure {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #c3d2de;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+.case-mock-body {
+  padding: 20px;
+  display: grid;
+  gap: 13px;
+}
+.case-mock-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.case-mock-cat {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.06rem;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.case-mock-proto {
+  margin: 6px 0 0;
+}
+.case-mock-proto code,
+.case-mock-access code {
+  background: #eef1f4;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 8px;
+  color: var(--ink-700);
+}
+.case-mock-proto code {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+.case-mock-meta {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 0.82rem;
+  color: #56636f;
+}
+.case-mock-meta strong {
+  color: var(--ink-700);
+}
+.case-mock-meta li + li::before {
+  content: "·";
+  margin-right: 8px;
+  color: #a5b1bc;
+}
+.case-mock-excerpt {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-700);
+  border-left: 3px solid var(--beacon);
+  padding: 2px 0 2px 12px;
+}
+.case-mock-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.12em;
+  background: var(--ink-700);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case-mock-caret {
+    animation: case-caret 1.1s steps(1) infinite;
+  }
+}
+@keyframes case-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.case-mock-access {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.82rem;
+  color: #56636f;
+}
+.case-mock-access-label {
+  font-weight: 600;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-700);
+}
+.case-mock-access code {
+  font-size: 0.8rem;
+}
+.case-mock-note {
+  margin: 12px 2px 0;
+  font-size: 0.8rem;
+  color: #a9bccb;
+}
+
+/* =========================================================================
    Reveals — "o feixe varre a página"
    Carga do hero: os elementos acendem em sequência (animation-delay
    escalonado), como se o facho passasse por eles. Tudo dentro de
@@ -1698,7 +1849,8 @@ tbody tr:hover {
 }
 @media (prefers-reduced-motion: no-preference) {
   .lp-hero-grid > div:first-child > *,
-  .lp-hero-card {
+  .lp-hero-card,
+  .lp-hero-mock {
     animation: lp-rise 0.65s cubic-bezier(0.22, 0.75, 0.25, 1) both;
   }
   .lp-hero-grid > div:first-child > *:nth-child(1) {
@@ -1719,7 +1871,8 @@ tbody tr:hover {
   .lp-hero-grid > div:first-child > *:nth-child(6) {
     animation-delay: 0.45s;
   }
-  .lp-hero-card {
+  .lp-hero-card,
+  .lp-hero-mock {
     animation-delay: 0.5s;
   }
 

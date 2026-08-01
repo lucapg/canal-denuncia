@@ -251,37 +251,70 @@ export default function Home() {
                 <li>Não registramos IP</li>
                 <li>Protocolo e chat com a empresa</li>
                 <li>Relato em menos de 2 minutos</li>
+                <li>
+                  Preço publicado <a href="#precos">nesta página</a>
+                </li>
               </ul>
             </div>
 
-            <aside className="lp-hero-card" aria-label="Resumo de preço">
-              <span className="eyebrow">Preço na home</span>
-              <div className="price-hint">
-                <span className="cur">a partir de R$</span>{" "}
-                {(
-                  (STARTING_MONTHLY_PRICE * ANNUAL_MONTHS_CHARGED) /
-                  12
-                ).toLocaleString("pt-BR", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-                <small>/mês</small>
+            {/* Ficha de caso ilustrativa — a janela do painel sob o facho.
+                Decorativa: todo o conteúdo essencial está fora dela.
+                Formatos reais: protocolo XXXX-XXXX-XXXX (src/lib/protocol.ts,
+                alfabeto sem 0/O/1/I), senha-frase de 3 palavras + 2 dígitos,
+                status/categoria do enum real (src/lib/constants.ts). */}
+            <aside className="lp-hero-mock" aria-hidden="true">
+              <div className="case-mock">
+                <div className="case-mock-chrome">
+                  <span className="mock-dot" />
+                  <span className="mock-dot" />
+                  <span className="mock-dot" />
+                  <span className="case-mock-secure">
+                    <svg
+                      viewBox="0 0 12 14"
+                      width="10"
+                      height="12"
+                      fill="currentColor"
+                    >
+                      <path d="M6 0a3.5 3.5 0 0 0-3.5 3.5V5H2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-.5V3.5A3.5 3.5 0 0 0 6 0Zm2 5H4V3.5a2 2 0 1 1 4 0V5Z" />
+                    </svg>
+                    Conexão segura
+                  </span>
+                </div>
+                <div className="case-mock-body">
+                  <div className="case-mock-head">
+                    <div>
+                      <span className="case-mock-cat">Assédio moral</span>
+                      <p className="case-mock-proto">
+                        <code>KM3N-7WQ4-P2XD</code>
+                      </p>
+                    </div>
+                    <span className="badge badge-recebida">Recebida</span>
+                  </div>
+                  <ul className="case-mock-meta">
+                    <li>
+                      Denunciante: <strong>Anônimo</strong>
+                    </li>
+                    <li>Enviada há 14 min</li>
+                    <li>Aguardando triagem</li>
+                  </ul>
+                  <p className="case-mock-excerpt">
+                    “Nas reuniões de resultado, quem não bate a meta vem sendo
+                    exposto e humilhado na frente de toda a equipe…”
+                    <span className="case-mock-caret" />
+                  </p>
+                  <div className="case-mock-access">
+                    <span className="case-mock-access-label">
+                      Acompanhamento anônimo do caso
+                    </span>
+                    <span>
+                      protocolo + senha <code>campo-noite-rede-67</code>
+                    </span>
+                  </div>
+                </div>
               </div>
-              <span className="lp-hero-card-sub">
-                no plano anual · preço por faixa de colaboradores · 30 dias
-                grátis, sem cartão
-              </span>
-              <p className="lp-hero-card-note">
-                O preço fica publicado aqui — nada de valores sob consulta.
+              <p className="case-mock-note">
+                Prévia ilustrativa — relatos reais são criptografados.
               </p>
-              <ul>
-                <li>Página com a marca da sua empresa</li>
-                <li>Denúncia anônima ou identificada</li>
-                <li>Painel com trilha de auditoria</li>
-              </ul>
-              <a className="lp-hero-card-cta" href="#precos">
-                Ver planos e preços →
-              </a>
             </aside>
           </div>
         </div>
