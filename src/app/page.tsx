@@ -242,6 +242,27 @@ export default function Home() {
                   Ver demonstração interativa
                 </Link>
               </div>
+              {/* Etiqueta de preço — o diferencial mais defensável (nenhum
+                  concorrente publica preço). Valor vem SEMPRE de plans.ts
+                  (STARTING_MONTHLY_PRICE); âncora informativa para #precos,
+                  não um terceiro CTA. */}
+              <a className="lp-price-tag" href="#precos">
+                <span className="lp-price-tag-value">
+                  <small>a partir de</small>
+                  <strong>
+                    R$ {STARTING_MONTHLY_PRICE}
+                    <span className="per">/mês</span>
+                  </strong>
+                </span>
+                <span className="lp-price-tag-note">
+                  Preço público, sem reunião comercial
+                  <span className="sr-only"> — ver tabela de preços</span>
+                  <span className="go" aria-hidden="true">
+                    →
+                  </span>
+                </span>
+              </a>
+
               <p className="lp-hero-testlink">
                 Não sabe se a sua empresa é obrigada?{" "}
                 <Link href="/diagnostico">Faça o teste de 1 minuto →</Link>
@@ -251,9 +272,6 @@ export default function Home() {
                 <li>Não registramos IP</li>
                 <li>Protocolo e chat com a empresa</li>
                 <li>Relato em menos de 2 minutos</li>
-                <li>
-                  Preço publicado <a href="#precos">nesta página</a>
-                </li>
               </ul>
             </div>
 

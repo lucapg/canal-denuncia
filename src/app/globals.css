@@ -1565,6 +1565,104 @@ tbody tr:hover {
   text-underline-offset: 3px;
 }
 
+/* etiqueta de preço no hero — o "preço público" pendurado sob os CTAs como
+   uma etiqueta de loja: furo à esquerda, picote separando valor e legenda,
+   valor em Besley âmbar sobre o navy. É informação-âncora (leva a #precos),
+   não um terceiro botão — por isso outline tingido, nunca sólido como o
+   btn-beacon. */
+.lp-price-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  margin-top: 20px;
+  padding: 10px 18px 10px 14px;
+  min-height: 48px;
+  background: rgba(246, 168, 33, 0.08);
+  border: 1px solid rgba(246, 168, 33, 0.45);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+.lp-price-tag::before {
+  /* o furo da etiqueta */
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid rgba(246, 168, 33, 0.65);
+  flex: 0 0 auto;
+}
+.lp-price-tag:hover {
+  background: rgba(246, 168, 33, 0.14);
+  border-color: var(--beacon);
+}
+.lp-price-tag:focus-visible {
+  outline: 2px solid var(--beacon);
+  outline-offset: 3px;
+}
+.lp-price-tag-value {
+  display: flex;
+  flex-direction: column;
+}
+.lp-price-tag-value small {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #c3d2de;
+}
+.lp-price-tag-value strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--beacon);
+  white-space: nowrap;
+}
+.lp-price-tag-value strong .per {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #c3d2de;
+}
+.lp-price-tag-note {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: #c3d2de;
+  max-width: 22ch;
+  padding-left: 14px;
+  border-left: 1px dashed rgba(246, 168, 33, 0.5);
+}
+.lp-price-tag-note .go {
+  display: inline-block;
+  margin-left: 5px;
+  color: var(--beacon);
+  font-weight: 700;
+  transition: transform 0.15s;
+}
+.lp-price-tag:hover .go {
+  transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-price-tag:hover .go {
+    transform: none;
+  }
+}
+/* celular estreito: legenda desce para baixo do valor e o picote vira
+   horizontal — a etiqueta empilha sem estourar os 390px */
+@media (max-width: 480px) {
+  .lp-price-tag {
+    align-items: flex-start;
+  }
+  .lp-price-tag-note {
+    flex-basis: 100%;
+    max-width: none;
+    padding: 10px 0 0;
+    border-left: 0;
+    border-top: 1px dashed rgba(246, 168, 33, 0.5);
+  }
+}
+
 /* selo de urgência legal (eyebrow do hero) */
 .lp-legal-flag {
   display: inline-flex;
@@ -1874,6 +1972,9 @@ tbody tr:hover {
   }
   .lp-hero-grid > div:first-child > *:nth-child(6) {
     animation-delay: 0.45s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(7) {
+    animation-delay: 0.53s;
   }
   .lp-hero-card,
   .lp-hero-mock {
