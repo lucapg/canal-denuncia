@@ -42,7 +42,7 @@ function computeVerdict(
         "Sem empregados CLT não há CIPA — e a obrigação do canal (Lei 14.457/2022, art. 23) vale para empresas com CIPA.",
         "As exigências da NR-1 sobre denúncias e riscos psicossociais também pressupõem empregados.",
         publico === "sim"
-          ? "Como você atende órgãos públicos ou grandes clientes, um canal ainda pode contar pontos em programas de integridade (Lei 12.846/2013 e Lei 14.133/2021) — mas é escolha, não obrigação."
+          ? "Na relação com órgãos públicos, o programa de integridade é tratado na Lei 12.846/2013 e aparece como critério de desempate na Lei 14.133/2021 — e o canal é um componente dele. Grandes clientes privados costumam exigir o mesmo por política própria de fornecedores. Nos dois casos é escolha de negócio, não obrigação legal sua."
           : "A obrigação nasce quando você contratar — aí vale voltar aqui.",
         "Com transparência: hoje não há obrigação legal que exija o FarolSeguro na sua operação.",
       ],
@@ -54,7 +54,7 @@ function computeVerdict(
   if (channel === "externo") {
     return {
       level: "coberta",
-      title: "Você provavelmente já está em conformidade",
+      title: "Pelo que você respondeu, a exigência parece já atendida",
       points: [
         employees === "20+"
           ? "Com 20 ou mais empregados, sua empresa em regra tem CIPA — e o canal é obrigatório (Lei 14.457/2022 + NR-1 1.4.1.1)."
@@ -79,12 +79,12 @@ function computeVerdict(
       );
     } else {
       points.push(
-        "Sem nenhum canal hoje, sua empresa está descoberta em uma obrigação que já está valendo — sujeita a autuação e multa na fiscalização trabalhista.",
+        "Sem nenhum canal hoje, não há como demonstrar a um auditor que os relatos são recebidos e tratados — e essa demonstração é o que a fiscalização procura.",
       );
     }
     if (publico === "sim") {
       points.push(
-        "Como você atende órgãos públicos ou grandes clientes, o canal também conta pontos no programa de integridade (Lei 12.846/2013 e Lei 14.133/2021).",
+        "Se você contrata com órgãos públicos, o canal é componente do programa de integridade — tratado na Lei 12.846/2013 e previsto como critério de desempate na Lei 14.133/2021. Grandes clientes privados costumam exigir o mesmo por política de fornecedores.",
       );
     }
     return {
@@ -106,7 +106,7 @@ function computeVerdict(
   ];
   if (publico === "sim") {
     points.push(
-      "Atendendo órgãos públicos ou grandes clientes, o canal conta pontos no programa de integridade (Lei 12.846/2013 e Lei 14.133/2021) — um motivo de negócio além da prevenção.",
+      "Se você contrata com órgãos públicos, o canal é componente do programa de integridade — tratado na Lei 12.846/2013 e previsto como critério de desempate na Lei 14.133/2021. Grandes clientes privados costumam exigir o mesmo por política de fornecedores — um motivo de negócio, além da prevenção.",
     );
   }
   return {
@@ -118,11 +118,16 @@ function computeVerdict(
   };
 }
 
+// Os rótulos são deliberadamente probabilísticos ("provável", "aparente"). O
+// texto dos veredictos sempre foi hedgeado, mas o badge era categórico e
+// contradizia o próprio texto: um selo "Em conformidade" afirma a situação
+// jurídica de uma empresa a partir de três perguntas. Enquadramento provável é
+// o que o quiz de fato entrega — e é o que ele deve dizer.
 const LEVEL_META: Record<Verdict["level"], { badge: string; cls: string }> = {
-  obrigada: { badge: "Obrigatório", cls: "quiz-verdict-obrigada" },
+  obrigada: { badge: "Provável obrigação", cls: "quiz-verdict-obrigada" },
   recomendada: { badge: "Recomendado", cls: "quiz-verdict-recomendada" },
-  coberta: { badge: "Em conformidade", cls: "quiz-verdict-coberta" },
-  dispensada: { badge: "Não obrigatório", cls: "quiz-verdict-dispensada" },
+  coberta: { badge: "Provavelmente coberto", cls: "quiz-verdict-coberta" },
+  dispensada: { badge: "Sem obrigação aparente", cls: "quiz-verdict-dispensada" },
 };
 
 export function Quiz() {
@@ -228,9 +233,12 @@ export function Quiz() {
           </button>
         </p>
         <p className="muted" style={{ fontSize: "0.85rem", marginBottom: 0 }}>
-          Diagnóstico informativo, com base na Lei 14.457/2022, na NR-1 e na
-          NR-5 — não substitui aconselhamento jurídico. Suas respostas não
-          saem do seu navegador.
+          Este é um diagnóstico informativo baseado em três perguntas, com
+          referência à Lei 14.457/2022, à NR-1 e à NR-5. Ele indica um
+          enquadramento provável — não é aconselhamento jurídico e não
+          determina quais obrigações se aplicam à sua empresa, o que depende de
+          análise do seu caso concreto. Suas respostas não saem do seu
+          navegador.
         </p>
       </div>
     );
