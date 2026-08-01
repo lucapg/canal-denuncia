@@ -361,12 +361,20 @@ export default function Home() {
                     exposto e humilhado na frente de toda a equipe…”
                     <span className="case-mock-caret" />
                   </p>
+                  {/* Este cartão é a visão da EMPRESA. A senha de
+                      acompanhamento NUNCA aparece aqui: ela é guardada com
+                      Argon2 (src/lib/hash.ts) e nem o FarolSeguro consegue
+                      lê-la. Mostrar a senha neste mockup dava a entender que a
+                      empresa a vê — o oposto do que o produto faz, e um tiro no
+                      próprio argumento de anonimato. Agora o bloco afirma a
+                      ausência, que é o diferencial. */}
                   <div className="case-mock-access">
                     <span className="case-mock-access-label">
-                      Acompanhamento anônimo do caso
+                      Acompanhamento do caso
                     </span>
                     <span>
-                      protocolo + senha <code>campo-noite-rede-67</code>
+                      pelo protocolo acima + uma senha que{" "}
+                      <strong>só quem relatou tem</strong>
                     </span>
                   </div>
                   <p className="case-mock-note">
