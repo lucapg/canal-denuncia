@@ -5,6 +5,7 @@ import {
   STARTING_MONTHLY_PRICE,
   ANNUAL_MONTHS_CHARGED,
 } from "@/lib/plans";
+import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
 import { PricingSection } from "@/components/PricingSection";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -268,10 +269,28 @@ export default function Home() {
                 <Link href="/diagnostico">Faça o teste de 1 minuto →</Link>
               </p>
 
-              <ul className="lp-trust">
-                <li>Não registramos IP</li>
-                <li>Protocolo e chat com a empresa</li>
-                <li>Relato em menos de 2 minutos</li>
+              {/* Três números-âncora substituindo os bullets de frase — número
+                  ancora, frase se esquece. "30" vem de TRIAL_TOTAL_DAYS
+                  (src/lib/billing.ts), fonte única do prazo de trial. */}
+              <ul className="lp-stats">
+                <li>
+                  <span className="lp-stats-value">0</span>
+                  <span className="lp-stats-label">
+                    metadados de identificação
+                  </span>
+                </li>
+                <li>
+                  <span className="lp-stats-value">2 min</span>
+                  <span className="lp-stats-label">
+                    do relato ao protocolo
+                  </span>
+                </li>
+                <li>
+                  <span className="lp-stats-value">
+                    {TRIAL_TOTAL_DAYS} dias
+                  </span>
+                  <span className="lp-stats-label">grátis, sem cartão</span>
+                </li>
               </ul>
             </div>
 
@@ -359,6 +378,97 @@ export default function Home() {
             </article>
           ))}
         </div>
+      </section>
+
+      {/* ANONIMATO VERIFICÁVEL — promove o selo de "o que não coletamos" (que
+          hoje só vive em /c/[slug], a página do denunciante) para a home, e
+          acrescenta a coluna do que fica registrado: é essa segunda coluna
+          que responde à pergunta de quem decide a compra — "se não guarda
+          nada, o que eu mostro para o auditor?". */}
+      <section className="lp-section" id="anonimato">
+        <div className="lp-section-head">
+          <span className="eyebrow">Anonimato verificável</span>
+          <h2>Anonimato que você pode conferir</h2>
+          <p>
+            A maioria dos canais promete anonimato em contrato. Aqui ele é
+            uma consequência da arquitetura: o dado não deixa de ser
+            mostrado — ele não chega a existir.
+          </p>
+        </div>
+        <div className="anon-table">
+          <div className="anon-col anon-col-no">
+            <h3>O que nunca é coletado</h3>
+            <ul>
+              <li>
+                <span className="mark" aria-hidden="true">
+                  ✕
+                </span>
+                Endereço IP
+              </li>
+              <li>
+                <span className="mark" aria-hidden="true">
+                  ✕
+                </span>
+                Navegador e dispositivo
+              </li>
+              <li>
+                <span className="mark" aria-hidden="true">
+                  ✕
+                </span>
+                Localização
+              </li>
+              <li>
+                <span className="mark" aria-hidden="true">
+                  ✕
+                </span>
+                Identidade — a menos que a própria pessoa escolha se
+                identificar
+              </li>
+            </ul>
+          </div>
+          <div className="anon-col anon-col-yes">
+            <h3>O que fica registrado</h3>
+            <ul>
+              <li>
+                <span className="mark" aria-hidden="true">
+                  ✓
+                </span>
+                O protocolo do caso e a senha de acompanhamento, que só o
+                denunciante possui
+              </li>
+              <li>
+                <span className="mark" aria-hidden="true">
+                  ✓
+                </span>
+                Os fatos, datas e nomes que o denunciante decidiu escrever
+              </li>
+              <li>
+                <span className="mark" aria-hidden="true">
+                  ✓
+                </span>
+                Os anexos que ele enviou, cifrados em repouso
+              </li>
+              <li>
+                <span className="mark" aria-hidden="true">
+                  ✓
+                </span>
+                As mensagens trocadas no chat do caso
+              </li>
+              <li>
+                <span className="mark" aria-hidden="true">
+                  ✓
+                </span>
+                A trilha de auditoria: quem fez o quê, e quando, do lado da
+                empresa
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p className="anon-close">
+          A coluna da esquerda é o que protege quem relata. A da direita é o
+          que você apresenta à fiscalização. Nenhuma das duas depende de
+          confiar na nossa palavra.
+        </p>
       </section>
 
       {/* COMO FUNCIONA */}

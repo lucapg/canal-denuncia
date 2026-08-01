@@ -1565,6 +1565,55 @@ tbody tr:hover {
   text-underline-offset: 3px;
 }
 
+/* três números-âncora do hero (substituem o .lp-trust dentro do hero — a
+   regra .lp-trust acima segue existindo para outras páginas que a usem). */
+.lp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.lp-stats li + li {
+  padding-left: 22px;
+  border-left: 1px solid rgba(246, 168, 33, 0.25);
+}
+.lp-stats-value {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--beacon);
+  white-space: nowrap;
+}
+.lp-stats-label {
+  font-size: 0.78rem;
+  color: #a9bccb;
+  line-height: 1.32;
+  max-width: 15ch;
+}
+@media (max-width: 480px) {
+  .lp-stats {
+    gap: 14px 16px;
+  }
+  .lp-stats li + li {
+    padding-left: 14px;
+  }
+  .lp-stats-value {
+    font-size: 1.3rem;
+  }
+  .lp-stats-label {
+    font-size: 0.72rem;
+    max-width: 11ch;
+  }
+}
+
 /* etiqueta de preço no hero — o "preço público" pendurado sob os CTAs como
    uma etiqueta de loja: furo à esquerda, picote separando valor e legenda,
    valor em Besley âmbar sobre o navy. É informação-âncora (leva a #precos),
@@ -2002,6 +2051,15 @@ tbody tr:hover {
   }
 }
 
+/* Âncoras da landing sob o nav sticky: sem isto, clicar num link de âncora
+   encosta o topo da seção no topo do viewport e o nav (65px no desktop, 69px
+   no celular) cobre o eyebrow e parte do título. Vale para todas as âncoras da
+   home — inclusive #precos, destino da etiqueta de preço do hero e do link
+   "Preços" do menu. */
+.lp [id] {
+  scroll-margin-top: 84px;
+}
+
 /* estrutura de seções */
 .lp-section {
   max-width: var(--maxw);
@@ -2083,6 +2141,95 @@ tbody tr:hover {
 @media (max-width: 960px) {
   .lp-grid > .feat:last-child:nth-child(3n + 1) {
     grid-column: auto;
+  }
+}
+
+/* seção "anonimato verificável" — duas colunas comparando o que nunca é
+   coletado com o que fica registrado. O gap de 1px sobre fundo --line faz de
+   divisor entre as colunas (evita duas regras de borda concorrendo entre
+   desktop e mobile). Colunas diferenciadas por cor E por símbolo (✕ / ✓,
+   aria-hidden) — não só por cor, para não depender de percepção de cor. */
+.anon-table {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.anon-col {
+  background: var(--surface);
+  padding: 28px 26px;
+}
+.anon-col-no {
+  border-left: 4px solid var(--tide);
+}
+.anon-col-yes {
+  border-left: 4px solid var(--beacon-600);
+}
+.anon-col h3 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  margin: 0 0 16px;
+}
+.anon-col-no h3 {
+  color: var(--tide);
+}
+.anon-col-yes h3 {
+  color: var(--beacon-text);
+}
+.anon-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.anon-col li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.95rem;
+  color: var(--text);
+  line-height: 1.42;
+}
+.anon-col .mark {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.anon-col-no .mark {
+  background: var(--tide-tint);
+  color: var(--tide);
+}
+.anon-col-yes .mark {
+  background: var(--beacon-tint);
+  color: var(--beacon-text);
+}
+.anon-close {
+  max-width: 68ch;
+  margin: 22px auto 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+  text-align: center;
+}
+@media (max-width: 860px) {
+  .anon-table {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .anon-col {
+    padding: 22px 18px;
   }
 }
 /* Link do teste de obrigatoriedade no hero */
