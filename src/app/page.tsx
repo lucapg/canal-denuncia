@@ -76,8 +76,12 @@ const DIFERENCIAIS = [
   },
   {
     ico: "⊗",
-    title: "Investigado não vê o próprio caso",
-    body: "Triagem automática de conflito de interesse: a denúncia que cita o nome ou o setor de um avaliador fica invisível para ele — antes mesmo de chegar ao comitê. Nos canais tradicionais, isso depende de permissões configuradas à mão.",
+    // A copy nomeia o medo real de quem vai relatar, em vez de descrever a
+    // permissão. Descreve só o que a triagem faz de fato (src/lib/screening.ts):
+    // bloqueio por NOME e por SETOR citados. Não prometemos "nunca o gestor
+    // direto" — o denunciante é anônimo, o sistema não sabe quem é o chefe dele.
+    title: "E se a denúncia cair na mão de quem está sendo denunciado?",
+    body: "Aqui ela não chega. Quando o relato menciona o nome ou o setor de alguém do comitê, o caso fica invisível para essa pessoa — antes de aparecer na tela dela. Se o relato é sobre o RH, quem é do RH fica de fora. Na dúvida, o sistema bloqueia.",
   },
 ];
 
@@ -289,7 +293,13 @@ export default function Home() {
                   <span className="lp-stats-value">
                     {TRIAL_TOTAL_DAYS} dias
                   </span>
-                  <span className="lp-stats-label">grátis, sem cartão</span>
+                  {/* Sem "sem cartão": num rótulo curto, a frase é ambígua e
+                      pode ser lida como "o pagamento é por cartão" — e a maior
+                      parte das empresas paga por boleto ou faturamento com NF.
+                      O benefício de não pedir cartão para testar continua dito
+                      por extenso na FAQ e no CTA final, onde há espaço para a
+                      nuance. */}
+                  <span className="lp-stats-label">grátis para testar</span>
                 </li>
               </ul>
             </div>
