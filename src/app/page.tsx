@@ -173,6 +173,18 @@ const FAQ = [
     q: "Os valores são finais?",
     a: `Sim. O preço da página é o preço da assinatura, definido pela faixa de colaboradores e cobrado por CNPJ: ${PRICE_TIERS.map((t) => `R$ ${t.monthly}/mês (${t.label})`).join(", ")}. Na oferta anual, em qualquer faixa, você paga ${ANNUAL_MONTHS_CHARGED} meses e usa 12 — o equivalente a 2 meses grátis. E toda assinatura começa com 30 dias grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com 2000 ou mais colaboradores têm atendimento dedicado: fale conosco.`,
   },
+  // Resposta deliberadamente conservadora: enquanto o meio de cobrança não
+  // estiver definido e o CNPJ não sair, não prometemos boleto, PIX nem emissão
+  // de nota — anunciar meio de pagamento que ainda não existe é o mesmo erro
+  // que tiramos do resto do site. O que ela resolve hoje é a objeção real de
+  // quem precisa levar a compra ao financeiro e teme que só aceitemos cartão.
+  // QUANDO o gateway for contratado e a emissão de NFS-e estiver ativa, esta
+  // resposta deve ser substituída pela lista explícita de meios aceitos e pela
+  // confirmação de que a nota é emitida — é o que o comprador B2B procura.
+  {
+    q: "Como funciona o pagamento? Precisa de cartão de crédito?",
+    a: "Não para testar. Os 30 dias iniciais não pedem cartão nem qualquer dado de pagamento: você cria o canal, usa em produção e só decide depois. Passado o teste, a cobrança é mensal ou anual, por CNPJ, e a forma de pagamento é combinada com a nossa equipe comercial antes da primeira fatura — nada é debitado automaticamente de você. Se a sua empresa tem um processo interno de cadastro de fornecedor ou de aprovação pelo financeiro, é só nos avisar que acompanhamos o fluxo que vocês já usam.",
+  },
   {
     q: "A empresa consegue descobrir quem fez a denúncia?",
     a: "Não — e isso é proposital. Não existe registro de IP, dispositivo ou horário vinculável a uma pessoa, e o acesso ao caso é feito apenas por protocolo e senha, que só o denunciante possui. Nem a empresa nem o FarolSeguro têm como identificar quem relatou, a menos que a própria pessoa decida se identificar no relato.",
