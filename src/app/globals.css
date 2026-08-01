@@ -1826,9 +1826,13 @@ tbody tr:hover {
   font-size: 0.8rem;
 }
 .case-mock-note {
-  margin: 12px 2px 0;
-  font-size: 0.8rem;
-  color: #a9bccb;
+  /* Dentro da moldura por regra de copy: em captura ou recorte, a marcação
+     "prévia ilustrativa" não pode se separar do cartão. */
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(10, 27, 44, 0.12);
+  font-size: 0.78rem;
+  color: var(--ink-500, #5d7183);
 }
 
 /* =========================================================================

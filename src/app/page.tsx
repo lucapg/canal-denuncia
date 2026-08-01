@@ -295,7 +295,7 @@ export default function Home() {
                       Denunciante: <strong>Anônimo</strong>
                     </li>
                     <li>Enviada há 14 min</li>
-                    <li>Aguardando triagem</li>
+                    <li>Triagem de conflito concluída</li>
                   </ul>
                   <p className="case-mock-excerpt">
                     “Nas reuniões de resultado, quem não bate a meta vem sendo
@@ -310,11 +310,11 @@ export default function Home() {
                       protocolo + senha <code>campo-noite-rede-67</code>
                     </span>
                   </div>
+                  <p className="case-mock-note">
+                    Prévia ilustrativa — relatos reais são criptografados.
+                  </p>
                 </div>
               </div>
-              <p className="case-mock-note">
-                Prévia ilustrativa — relatos reais são criptografados.
-              </p>
             </aside>
           </div>
         </div>
