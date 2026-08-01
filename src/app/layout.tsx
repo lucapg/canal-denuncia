@@ -23,10 +23,19 @@ const body = Archivo({
   display: "swap",
 });
 
+// A description NÃO afirma conformidade ("em conformidade com...") e não cita a
+// Lei 12.846/2013. Dois motivos, em docs/trafego/copy-sem-parecer-juridico.md:
+// conformidade é conclusão jurídica sobre a empresa do leitor — e falsa como
+// promessa integral, já que o produto não cobre a capacitação da alínea "c" do
+// item 1.4.1.1 nem substitui o PGR; e a 12.846 trata de atos contra a
+// administração pública, fora do caso da maioria das PMEs que veem esta página.
+// "Atende ao que a lei pede" descreve o produto; "deixa você em conformidade"
+// concluiria pelo leitor. Também encurtada de 199 para 156 caracteres — a
+// anterior truncava no resultado de busca, perdendo justamente o fim da frase.
 export const metadata: Metadata = {
   title: `${BRAND.name} — ${BRAND.descriptor}`,
   description:
-    "Canal de denúncias com preço transparente, anonimato verificável e chat integrado para a sua empresa tratar e responder cada relato. Em conformidade com a Lei 14.457/2022, a NR-1 e a Lei 12.846/2013.",
+    "Canal de denúncias para empresas: preço público, anonimato verificável e chat por protocolo. Atende ao que a Lei 14.457/2022 e a NR-1 pedem. 30 dias grátis.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

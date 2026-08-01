@@ -38,9 +38,14 @@ export function SiteFooter({ note }: { note?: string }) {
           </p>
         </div>
       </div>
+      {/* Sem "em conformidade" e sem a Lei 12.846/2013 — ver o comentário em
+          src/app/layout.tsx e docs/trafego/copy-sem-parecer-juridico.md. O
+          rodapé aparece em todas as páginas, então era o claim de conformidade
+          mais exibido do site. */}
       <div className="site-footer-legal">
-        {BRAND.name} · {BRAND.domain}. Em conformidade com a Lei 14.457/2022, a
-        NR-1 e a Lei 12.846/2013.{note ? ` ${note}` : ""}
+        {BRAND.name} · {BRAND.domain}. Canal de denúncias para as exigências da
+        Lei 14.457/2022 e da NR-1. Não prestamos consultoria jurídica.
+        {note ? ` ${note}` : ""}
       </div>
     </footer>
   );
