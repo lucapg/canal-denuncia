@@ -99,6 +99,8 @@ export async function SettingsShell({
               href={i.href}
               className={`settings-nav-item${active === i.key ? " is-active" : ""}`}
               aria-current={active === i.key ? "page" : undefined}
+              // alvo do tour guiado: cada opção do hub vira um passo próprio
+              data-tour={`set-${i.key}`}
             >
               <span className="settings-nav-label">{i.label}</span>
               <span className="settings-nav-hint">{hints[i.key] ?? i.hint}</span>

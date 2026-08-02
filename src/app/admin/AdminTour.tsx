@@ -17,9 +17,14 @@ import { completeTour } from "./actions";
 // balão com título, texto curto e Próximo/Voltar/Pular.
 //
 // Regras de comportamento (decididas e documentadas):
-// - Só monta no Dashboard (AdminShell, active === "dashboard") — nunca em
-//   /admin/login, /admin/selecionar nem em outras páginas.
+// - Monta no Dashboard e nas páginas do hub de Configurações (AdminShell,
+//   active === "dashboard" | "configuracoes") — nunca em /admin/login nem
+//   /admin/selecionar. Abre sozinho só no Dashboard.
 // - Abre sozinho apenas quando Admin.tourCompletedAt é nulo (por vínculo).
+// - Passos com `zone` vivem em outra página: ao avançar/voltar para um deles,
+//   gravamos o passo em sessionStorage (RESUME_KEY) e navegamos — o tour
+//   remonta na página de destino e reabre no mesmo passo. Sem timers: o alvo
+//   já está no DOM quando o efeito de medição roda.
 // - "Pular tour" e "Concluir" PERSISTEM via server action completeTour().
 // - Esc fecha SEM persistir: o tour volta no próximo acesso — só uma decisão
 //   explícita (pular/concluir) silencia de vez.
@@ -27,6 +32,8 @@ import { completeTour } from "./actions";
 //   o passo vira cartão centralizado com o mesmo texto, sem quebrar.
 // - Nada fica bloqueado: o pano de fundo não captura cliques
 //   (pointer-events: none) e dá para pular a qualquer momento.
+
+type TourZone = "dashboard" | "settings";
 
 type TourStep = {
   key: string;
@@ -36,7 +43,33 @@ type TourStep = {
   body: string;
   // passos que só fazem sentido para quem vê os itens de admin
   adminOnly?: boolean;
+  // página onde o alvo existe; sem zone = qualquer página do painel
+  // (sidebar/cartão central funcionam em todas)
+  zone?: TourZone;
 };
+
+// Para onde navegar quando o passo vive em outra página. A porta do hub
+// (/admin/configuracoes) redireciona à primeira seção que o papel enxerga.
+const ZONE_PATHS: Record<TourZone, string> = {
+  dashboard: "/admin",
+  settings: "/admin/configuracoes",
+};
+
+// As seções do hub mantêm as rotas de sempre (ver SettingsShell): em qualquer
+// uma delas a sub-navegação com os alvos set-* está presente.
+const SETTINGS_PATHS = [
+  "/admin/usuarios",
+  "/admin/personalizacao",
+  "/admin/divulgacao",
+  "/admin/assinatura",
+  "/admin/senha",
+];
+
+function inZone(zone: TourZone): boolean {
+  const p = window.location.pathname;
+  if (zone === "dashboard") return p === "/admin" || p === "/admin/";
+  return SETTINGS_PATHS.some((base) => p === base || p.startsWith(`${base}/`));
+}
 
 const STEPS: TourStep[] = [
   {
@@ -53,18 +86,21 @@ const STEPS: TourStep[] = [
   {
     key: "kpis",
     target: "dash-kpis",
+    zone: "dashboard",
     title: "Indicadores do período",
     body: "Quantas denúncias chegaram, quantas estão abertas, concluídas e pendentes de resposta. Os botões logo acima trocam o período: 12 meses, 30 ou 7 dias.",
   },
   {
     key: "graficos",
     target: "dash-graficos",
+    zone: "dashboard",
     title: "Gráficos",
     body: "A evolução das denúncias no período e a distribuição por categoria — bons para enxergar tendências e temas recorrentes.",
   },
   {
     key: "recentes",
     target: "dash-recentes",
+    zone: "dashboard",
     title: "Denúncias recentes",
     body: "As últimas denúncias recebidas, para abrir direto daqui. “Ver todas” leva à lista completa.",
   },
@@ -78,21 +114,47 @@ const STEPS: TourStep[] = [
     key: "nav-configuracoes",
     target: "nav-configuracoes",
     title: "Configurações",
-    body: "O hub de ajustes do canal: Personalização coloca a logo da empresa na página de denúncias; Divulgação traz o link, o QR code e o cartaz prontos para espalhar; e Senha troca a sua senha de acesso.",
+    body: "O hub de ajustes do canal. Ao avançar, abrimos as opções de configuração para conhecer cada uma de perto.",
   },
+  // Daqui em diante os passos vivem no hub de Configurações: o tour navega
+  // para lá e destaca cada opção da sub-navegação, uma por vez. Os textos
+  // seguem os hints do próprio hub (SettingsShell).
   {
-    key: "usuarios",
-    target: "nav-configuracoes",
-    title: "Usuários e comitê",
-    body: "Em Configurações → Usuários você convida quem avalia as denúncias e define o papel de cada pessoa: Administrador (vê tudo) ou Gestor (trata denúncias). O setor informado alimenta a triagem de conflitos.",
+    key: "set-usuarios",
+    target: "set-usuarios",
+    zone: "settings",
+    title: "Usuários",
+    body: "O comitê que trata as denúncias: convide quem avalia os casos e defina o papel de cada pessoa — Administrador (vê tudo) ou Gestor (trata denúncias). O setor informado alimenta a triagem de conflitos.",
     adminOnly: true,
   },
   {
-    key: "assinatura",
-    target: "nav-configuracoes",
+    key: "set-personalizacao",
+    target: "set-personalizacao",
+    zone: "settings",
+    title: "Personalização",
+    body: "Coloca a logo da empresa na página de denúncias, para o canal ficar com a cara da casa.",
+  },
+  {
+    key: "set-divulgacao",
+    target: "set-divulgacao",
+    zone: "settings",
+    title: "Divulgação",
+    body: "O link, o QR code e o cartaz do canal, prontos para espalhar entre as equipes.",
+  },
+  {
+    key: "set-assinatura",
+    target: "set-assinatura",
+    zone: "settings",
     title: "Assinatura",
-    body: "Também em Configurações: o plano contratado, o ciclo de cobrança e quanto tempo falta na assinatura da empresa.",
+    body: "O plano contratado, o ciclo de cobrança e quanto tempo falta na assinatura da empresa.",
     adminOnly: true,
+  },
+  {
+    key: "set-senha",
+    target: "set-senha",
+    zone: "settings",
+    title: "Senha",
+    body: "Troca a sua senha de acesso ao painel sempre que precisar.",
   },
   {
     key: "fim",
@@ -106,6 +168,9 @@ const STEPS: TourStep[] = [
 // navegamos — o tour lê o flag ao montar.
 const TOUR_EVENT = "farolseguro:tour";
 const RESTART_KEY = "farolseguro-tour-restart";
+// Passo a retomar depois de uma navegação no meio do tour (guarda a `key` do
+// passo, não o índice — robusto caso a lista mude entre as páginas).
+const RESUME_KEY = "farolseguro-tour-resume";
 
 export function TourReplayButton({
   className,
@@ -157,23 +222,66 @@ export function AdminTour({
   // null = sem alvo visível → cartão centralizado
   const [rect, setRect] = useState<TargetRect | null>(null);
   const balloonRef = useRef<HTMLDivElement | null>(null);
+  const router = useRouter();
 
   const start = useCallback(() => {
     setIdx(0);
     setOpen(true);
   }, []);
 
-  // Primeiro acesso (tourCompletedAt nulo) ou replay pedido em outra página.
+  // Vai para o passo `next`. Se o alvo vive em outra página (zone diferente
+  // da atual), grava o passo em sessionStorage e navega: o tour remonta no
+  // destino e reabre ali (efeito de mount lê RESUME_KEY). O replay começa do
+  // zero, então RESTART_KEY tem prioridade sobre RESUME_KEY no mount.
+  const goTo = useCallback(
+    (next: number) => {
+      const dest = steps[next];
+      if (!dest) return;
+      if (dest.zone && !inZone(dest.zone)) {
+        try {
+          sessionStorage.setItem(RESUME_KEY, dest.key);
+        } catch {
+          // Sem sessionStorage o passo não atravessa a navegação: melhor
+          // ficar na página e mostrar o cartão central do que sumir no meio.
+          setIdx(next);
+          return;
+        }
+        setOpen(false);
+        router.push(ZONE_PATHS[dest.zone]);
+        return;
+      }
+      setIdx(next);
+    },
+    // steps deriva só de STEPS (constante) + role.
+    [router, role], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  // Primeiro acesso (tourCompletedAt nulo), replay pedido em outra página ou
+  // retomada de um tour que navegou até aqui no meio dos passos.
   useEffect(() => {
     let replay = false;
+    let resumeAt = -1;
     try {
       replay = sessionStorage.getItem(RESTART_KEY) === "1";
       if (replay) sessionStorage.removeItem(RESTART_KEY);
+      const resumeKey = sessionStorage.getItem(RESUME_KEY);
+      if (resumeKey != null) {
+        sessionStorage.removeItem(RESUME_KEY);
+        resumeAt = steps.findIndex((s) => s.key === resumeKey);
+      }
     } catch {
       // sem sessionStorage, só o autoStart decide
     }
-    if (autoStart || replay) start();
-  }, [autoStart, start]);
+    if (autoStart || replay) {
+      start();
+      return;
+    }
+    if (resumeAt >= 0) {
+      setIdx(resumeAt);
+      setOpen(true);
+    }
+    // steps deriva só de STEPS (constante) + role.
+  }, [autoStart, start, role]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // "Rever tour" clicado já no Dashboard.
   useEffect(() => {
@@ -323,7 +431,7 @@ export function AdminTour({
             <button
               type="button"
               className="btn btn-secondary btn-compact"
-              onClick={() => setIdx((i) => Math.max(0, i - 1))}
+              onClick={() => goTo(idx - 1)}
             >
               Voltar
             </button>
@@ -331,7 +439,7 @@ export function AdminTour({
           <button
             type="button"
             className="btn btn-beacon btn-compact"
-            onClick={() => (last ? finish() : setIdx((i) => i + 1))}
+            onClick={() => (last ? finish() : goTo(idx + 1))}
           >
             {last ? "Concluir" : "Próximo"}
           </button>

@@ -111,9 +111,12 @@ export async function AdminShell({
   const links = session ? await getCompanyLinks(session.email) : [];
   const multiCompany = links.length > 1;
 
-  // Tour guiado: só monta no Dashboard (nunca em login/selecionar — essas
-  // telas nem usam o shell) e só abre sozinho enquanto tourCompletedAt é nulo
-  // NESTE vínculo (empresa nova pode ter papel diferente → tour volta lá).
+  // Tour guiado: monta no Dashboard e nas páginas do hub de Configurações —
+  // os passos das opções de configuração navegam para lá no meio do tour e o
+  // componente precisa existir na página de destino para retomar (nunca em
+  // login/selecionar — essas telas nem usam o shell). Só abre sozinho no
+  // Dashboard, enquanto tourCompletedAt é nulo NESTE vínculo (empresa nova
+  // pode ter papel diferente → tour volta lá).
   let tourPending = false;
   if (active === "dashboard" && session) {
     const row = await prisma.admin.findUnique({
@@ -186,7 +189,7 @@ export async function AdminShell({
         </main>
       </div>
 
-      {active === "dashboard" && (
+      {(active === "dashboard" || active === "configuracoes") && (
         <AdminTour role={admin.role} autoStart={tourPending} />
       )}
     </div>
