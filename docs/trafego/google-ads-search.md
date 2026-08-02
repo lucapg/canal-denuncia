@@ -6,6 +6,65 @@ adicional: estrutura de conta, palavras-chave com tipo de correspondência,
 negativas, anúncios prontos para colar, extensões, lances, segmentações,
 estimativas e regras de otimização.
 
+> ## Atualizado em 01/08/2026
+>
+> A landing mudou depois deste documento ter sido escrito (conferido contra
+> `src/app/page.tsx` e `src/app/diagnostico/Quiz.tsx` real, hoje). Resumo do
+> que mudou aqui e por quê:
+>
+> - **"Sem cartão" corrigido em 14 títulos de RSA.** O hero trocou o rótulo
+>   curto "sem cartão" por um texto sem essa expressão — comentário no
+>   próprio código explica que, em rótulo curto e sem frase ao redor, "sem
+>   cartão" é ambíguo e pode ser lido ao contrário ("só aceitam cartão"). Um
+>   título de RSA (máx. 30 caracteres, sem frase ao redor) é exatamente esse
+>   tipo de rótulo curto — o mesmo risco se aplica. Troquei "30 Dias Grátis,
+>   Sem Cartão" e "Sem Cartão, Sem Compromisso" por versões inequívocas em
+>   toda ocorrência (seção 4). As descrições (80-90 caracteres, frase
+>   inteira) já diziam "sem cartão de crédito" ou tinham contexto suficiente
+>   — não precisaram de correção.
+> - **Grupo 1.4 (Anônimo/Confidencial) ganhou títulos e descrições novos**
+>   aproveitando a seção nova `#anonimato` (tabela "o que nunca é coletado"
+>   x "o que fica registrado") e o gancho emocional mais forte da página
+>   hoje: "E se a denúncia cair na mão de quem está sendo denunciado?". Ver
+>   seção 4.4.
+> - **Grupo 1.1 (Genérico) ganhou um título e uma descrição** ancorados nos
+>   três números novos do hero ("0 metadados de identificação").
+> - **Corrigido um erro pré-existente e mais grave que qualquer mudança de
+>   landing:** a descrição 1 do grupo 2.3 (Multas e Fiscalização) citava
+>   "R$12 mil" — um valor de multa foi ao ar em texto de anúncio, violando a
+>   própria regra deste documento (seção 2.3: "NENHUM VALOR DE MULTA PODE IR
+>   AO AR"). Substituída por uma versão sem valor, no mesmo padrão das
+>   demais descrições do grupo.
+> - **Página de destino do grupo 1.4 atualizada** de `/` genérica para
+>   `/#anonimato` — a seção nova responde exatamente à busca por anonimato,
+>   então não é mais preciso esperar por teste A/B para linkar direto nela.
+> - **Sitelinks novos:** "Anonimato Verificável" (→ `/#anonimato`) e
+>   "Dúvidas de Pagamento" (→ `/#faq`, que agora responde objetivamente "não
+>   pede cartão" — objeção comum de comprador B2B que teme só aceitarmos
+>   cartão).
+> - **Seções 6 e 10 (medição) atualizadas para o gateway Asaas**, decidido em
+>   01/08/2026 (`destravamentos-tecnicos.md`): nova hierarquia de conversão
+>   (cadastro confirmado agora vs. pagamento confirmado via webhook, quando
+>   existir) e o risco real de a compra cair fora da janela de conversão do
+>   Google Ads, já que o pagamento só acontece ~30 dias (fim do trial) depois
+>   do clique.
+> - **Reforçada, na seção 2.3, a restrição de não citar a Lei 12.846/2013
+>   como obrigação para PME sem contrato com poder público** — a palavra-chave
+>   de captura continua válida, a landing (`/base-legal`) continua explicando
+>   a lei como conteúdo informativo, mas nenhum título/descrição deve tratá-la
+>   como exigência da empresa anunciante.
+> - **Nenhuma mudança nas palavras-chave, negativas, estrutura de campanhas,
+>   segmentações ou regras de otimização** — nada ali dependia da copy da
+>   landing.
+> - **Dois achados incidentais, sem relação com a landing, corrigidos por
+>   estarem na área editada:** (1) a seção 6 citava "Pendências, seção 9" em
+>   duas referências cruzadas — Pendências sempre foi a seção 10 neste
+>   documento, número errado desde a versão original; (2) o sitelink "Veja os
+>   Preços" apontava para `/` genérica — passou a apontar para `/#precos`,
+>   que já existia e é mais preciso para esse texto de link.
+
+---
+
 **Convenção de correspondência usada neste documento:**
 - `[termo]` = correspondência **exata**
 - `"termo"` = correspondência de **frase**
@@ -156,9 +215,13 @@ empresa reforçam o encaixe imediato para quem busca por porte).
 | canal de denúncias sem burocracia | "canal de denúncias sem burocracia" |
 
 #### 1.4 Canal de Denúncias — Anônimo/Confidencial
-**Página de destino:** `/` (seção de diferenciais de anonimato) — considerar
-teste A/B futuro apontando para `/base-legal` ou uma landing dedicada de
-anonimato; por ora, manter na home evita fragmentar conversão sem dado.
+**Página de destino:** `/#anonimato` — **atualizado em 01/08/2026.** A home
+ganhou uma seção nova só sobre isso, com tabela comparando "o que nunca é
+coletado" x "o que fica registrado". Antes dessa seção existir, a
+recomendação era manter a home genérica e só considerar teste A/B para
+`/base-legal` ou uma landing dedicada; agora não é preciso esperar — o
+destino que responde direto à busca já existe na própria home, então linkar
+na âncora é estritamente melhor que cair no topo da página.
 
 | Palavra-chave | Correspondência |
 |---|---|
@@ -251,6 +314,16 @@ embasamento que gera confiança para depois seguir para `/comecar`).
 > autuação e de condenação **sem citar valor**. Citar cifra errada em anúncio
 > de compliance é o pior erro possível: destrói a autoridade que é o próprio
 > produto.
+
+> **Cuidado à parte com a palavra-chave "lei anticorrupção 12.846 canal de
+> denúncias" — reforçado em 01/08/2026.** Mantenha como palavra-chave de
+> captura (tem volume de busca real e a landing `/base-legal` explica a lei
+> como conteúdo informativo, sem prometer nada). Mas **não escreva título ou
+> descrição que trate a Lei 12.846/2013 como obrigação da empresa
+> anunciante** — ela mira programas de integridade de quem contrata com o
+> poder público ou é investigada por corrupção, não a PME média que busca
+> "canal de denúncias barato". Nenhum título/descrição deste grupo cita
+> 12.846 hoje; se algum for adicionado depois, mantenha essa régua.
 
 ---
 
@@ -474,22 +547,22 @@ Google (30 para título, 90 para descrição).
 1. Canal de Denúncias com Preço (28)
 2. Preço Público, Sem Surpresa (27)
 3. A Partir de R$49/mês (20)
-4. 30 Dias Grátis, Sem Cartão (26)
+4. Não Pedimos Cartão de Crédito (29)
 5. Ative em Minutos, Sem Projeto (29)
-6. Sem Cartão, Sem Compromisso (27)
+6. Sem Pedir Cartão de Crédito (27)
 7. Anonimato Real, Verificável (27)
 8. Relato em Menos de 2 Minutos (28)
 9. Relatório Pronto pro Auditor (28)
 10. Único que Mostra o Preço (24)
 11. Chega de Agendar Demonstração (29)
 12. Veja o Preço Sem Vendedor (25)
-13. Canal para Empresa CLT (22)
+13. 0 Metadados de Identificação (28)
 14. Protocolo e Chat por Caso (25)
 15. FarolSeguro Oficial (19)
 
 **Descrições (4):**
 1. Canal de denúncias com preço público, sem cartão. Ative em minutos, sem projeto. (80)
-2. 30 dias grátis, sem cartão de crédito. Relato em menos de 2 minutos, sem burocracia. (84)
+2. 0 metadados de identificação, relato em 2 min, 30 dias grátis para testar. (74)
 3. Anonimato verificável: não coletamos IP, navegador nem localização de quem denuncia. (84)
 4. Concorrentes escondem o preço e pedem demonstração. Aqui você vê o valor na hora. (81)
 
@@ -503,8 +576,8 @@ Google (30 para título, 90 para descrição).
 6. Nós Mostramos o Preço (21)
 7. Compare Antes de Contratar (26)
 8. Veja o Preço Sem Vendedor (25)
-9. 30 Dias Grátis, Sem Cartão (26)
-10. Sem Cartão, Sem Compromisso (27)
+9. Não Pedimos Cartão de Crédito (29)
+10. Sem Pedir Cartão de Crédito (27)
 11. Chega de Agendar Demonstração (29)
 12. Feito para PME, Sem Burocracia (30)
 13. Compliance sob Medida pra PME (29)
@@ -525,8 +598,8 @@ Google (30 para título, 90 para descrição).
 4. Sem Projeto de Implantação (26)
 5. Ative em Minutos, Sem Projeto (29)
 6. A Partir de R$49/mês (20)
-7. 30 Dias Grátis, Sem Cartão (26)
-8. Sem Cartão, Sem Compromisso (27)
+7. Não Pedimos Cartão de Crédito (29)
+8. Sem Pedir Cartão de Crédito (27)
 9. Preço Público, Sem Surpresa (27)
 10. Relatório Pronto pro Auditor (28)
 11. Chega de Agendar Demonstração (29)
@@ -547,13 +620,13 @@ Google (30 para título, 90 para descrição).
 2. Não Coletamos IP nem Local (26)
 3. IA Local, Nada Sai da Empresa (29)
 4. Criptografia AES-256 (20)
-5. Conflito de Interesse Coberto (29)
+5. E Se Cair na Mão de Quem? (25)
 6. Investigado Não Vê o Caso (25)
 7. Relato em Menos de 2 Minutos (28)
 8. Sem 17 Campos pra Denunciar (27)
 9. Protocolo e Chat por Caso (25)
-10. Canal de Denúncias com Preço (28)
-11. 30 Dias Grátis, Sem Cartão (26)
+10. Se For do RH, Ele Fica de Fora (30)
+11. Não Pedimos Cartão de Crédito (29)
 12. Único que Mostra o Preço (24)
 13. FarolSeguro Oficial (19)
 14. Chega de Agendar Demonstração (29)
@@ -562,11 +635,15 @@ Google (30 para título, 90 para descrição).
 **Descrições (4):**
 1. Anonimato verificável: não coletamos IP, navegador nem localização de quem denuncia. (84)
 2. Relatório de conformidade pronto para o auditor. Criptografia AES-256 ponta a ponta. (84)
-3. Investigado citado no relato não acessa o próprio caso. Triagem automática de conflito. (87)
-4. Canal de denúncias com preço público, sem cartão. Ative em minutos, sem projeto. (80)
+3. E se a denúncia cair na mão de quem está sendo denunciado? Aqui, ela nem chega até ele. (87)
+4. IP, dispositivo e localização nunca são coletados. Protocolo e trilha de auditoria, sim. (88)
 
 > Nenhum título ou descrição deste grupo cita WhatsApp — o termo é usado só
-> como palavra-chave de captura, nunca como promessa no criativo.
+> como palavra-chave de captura, nunca como promessa no criativo. Os títulos
+> 5 e 10 e a descrição 3 usam o gancho novo da home ("E se a denúncia cair na
+> mão de quem está sendo denunciado?") — hoje o argumento emocional mais
+> forte da página (ver "Atualizado em 01/08/2026" no topo do documento). A
+> descrição 4 espelha a tabela da seção `#anonimato` nova.
 
 ### 4.5 Grupo 2.1 — NR-1 Riscos Psicossociais 2026
 **Títulos (15):**
@@ -582,7 +659,7 @@ Google (30 para título, 90 para descrição).
 10. A Partir de R$49/mês (20)
 11. Ative em Minutos, Sem Projeto (29)
 12. Relatório Pronto pro Auditor (28)
-13. 30 Dias Grátis, Sem Cartão (26)
+13. Não Pedimos Cartão de Crédito (29)
 14. FarolSeguro Oficial (19)
 15. Sem Projeto de Implantação (26)
 
@@ -604,7 +681,7 @@ Google (30 para título, 90 para descrição).
 8. Ative em Minutos, Sem Projeto (29)
 9. A Partir de R$49/mês (20)
 10. Canal de Denúncias com Preço (28)
-11. 30 Dias Grátis, Sem Cartão (26)
+11. Não Pedimos Cartão de Crédito (29)
 12. Sem Projeto de Implantação (26)
 13. Único que Mostra o Preço (24)
 14. FarolSeguro Oficial (19)
@@ -628,21 +705,25 @@ Google (30 para título, 90 para descrição).
 8. Sua Empresa Tem CIPA? Veja (26)
 9. Canal de Denúncias com Preço (28)
 10. A Partir de R$49/mês (20)
-11. 30 Dias Grátis, Sem Cartão (26)
+11. Não Pedimos Cartão de Crédito (29)
 12. Ative em Minutos, Sem Projeto (29)
 13. FarolSeguro Oficial (19)
 14. Teste em 3 Perguntas Grátis (27)
 15. Único que Mostra o Preço (24)
 
 **Descrições (4):**
-1. Multas por descumprimento podem passar de R$12 mil por infração. Não arrisque. (78)
+1. Descumprir a NR-1 sujeita a empresa a autuação e multa. Regularize antes da fiscalização. (89)
 2. Fiscalização de riscos psicossociais da NR-1 já começou. Regularize sua empresa agora. (86)
 3. NR-1 e Lei 14.457 pedem canal para receber denúncias. Veja se sua empresa se enquadra. (86)
 4. Relatório de conformidade pronto para o auditor. Criptografia AES-256 ponta a ponta. (84)
 
 > O valor de multa citado no título 1 ("Veja os Valores") não fecha número —
 > intencional: o número exato vai na landing (`/base-legal`), marcado como
-> estimativa a validar juridicamente, nunca no anúncio.
+> estimativa a validar juridicamente, nunca no anúncio. **Corrigido em
+> 01/08/2026:** a descrição 1 desta lista citava "R$12 mil" — um valor real
+> foi ao ar, violando a própria regra acima. A frase nova espelha a única
+> afirmação que `/base-legal` faz hoje sobre o tema ("sujeita a empresa a
+> autuação e multas administrativas"), sem número nenhum.
 
 ### 4.8 Grupo 3.1 — Marca FarolSeguro
 **Títulos (15):**
@@ -651,12 +732,12 @@ Google (30 para título, 90 para descrição).
 3. FarolSeguro: Canal de Denúncia (30)
 4. Canal de Denúncias com Preço (28)
 5. A Partir de R$49/mês (20)
-6. 30 Dias Grátis, Sem Cartão (26)
+6. Não Pedimos Cartão de Crédito (29)
 7. Ative em Minutos, Sem Projeto (29)
 8. Preço Público, Sem Surpresa (27)
 9. Anonimato Real, Verificável (27)
 10. Relatório Pronto pro Auditor (28)
-11. Sem Cartão, Sem Compromisso (27)
+11. Sem Pedir Cartão de Crédito (27)
 12. Veja o Preço Sem Vendedor (25)
 13. Protocolo e Chat por Caso (25)
 14. Criptografia AES-256 (20)
@@ -678,8 +759,8 @@ Google (30 para título, 90 para descrição).
 6. Único que Mostra o Preço (24)
 7. Canal de Denúncias com Preço (28)
 8. A Partir de R$49/mês (20)
-9. 30 Dias Grátis, Sem Cartão (26)
-10. Sem Cartão, Sem Compromisso (27)
+9. Não Pedimos Cartão de Crédito (29)
+10. Sem Pedir Cartão de Crédito (27)
 11. Sem Projeto de Implantação (26)
 12. Relatório Pronto pro Auditor (28)
 13. Anonimato Real, Verificável (27)
@@ -702,7 +783,9 @@ principal motivo de reprovação/risco jurídico nesse tipo de campanha.
 
 ## 5. Extensões
 
-### 5.1 Sitelinks (mínimo 4, recomendo os 6 abaixo em todas as campanhas exceto Concorrentes, onde recomendo remover o de Blog para focar em conversão)
+### 5.1 Sitelinks (mínimo 4; 8 opções abaixo — atualizado em 01/08/2026 com
+duas novas. Use pelo menos 6 por campanha; em Concorrentes, remova Blog e
+Diagnóstico para focar em conversão/comparação)
 
 | Texto do link | Descrição linha 1 | Descrição linha 2 |
 |---|---|---|
@@ -710,12 +793,24 @@ principal motivo de reprovação/risco jurídico nesse tipo de campanha.
 | Diagnóstico Grátis (18) | 3 perguntas, sem cadastro (25) | Veja se você é obrigado (23) |
 | Base Legal Completa (19) | NR-1, CIPA, Lei 14.457 (22) | Guia jurídico completo (22) |
 | Como Funciona (13) | Jornada guiada em 5 passos (26) | Veja antes de cadastrar (23) |
-| Cadastre-se Grátis (18) | 30 dias, sem cartão (19) | Ative em minutos (16) |
+| Cadastre-se Grátis (18) | 30 dias, sem cartão de crédito (30) | Ative em minutos (16) |
 | Blog e Guias (12) | Obrigatoriedade, NR-1, 2026 (27) | Conteúdo para RH e SESMT (24) |
+| Anonimato Verificável (21) | O que nunca coletamos (21) | O que vira prova pro auditor (28) |
+| Dúvidas de Pagamento (20) | Cartão não é obrigatório (24) | Cobrança só após o teste (24) |
 
-Aponte: "Veja os Preços" → `/`, "Diagnóstico Grátis" → `/diagnostico`,
+Aponte: "Veja os Preços" → `/#precos`, "Diagnóstico Grátis" → `/diagnostico`,
 "Base Legal Completa" → `/base-legal`, "Como Funciona" → `/demo`,
-"Cadastre-se Grátis" → `/comecar`, "Blog e Guias" → `/blog`.
+"Cadastre-se Grátis" → `/comecar`, "Blog e Guias" → `/blog`, **"Anonimato
+Verificável" → `/#anonimato`** (seção nova da home, tabela "o que nunca é
+coletado" x "o que fica registrado"), **"Dúvidas de Pagamento" → `/#faq`**
+(a FAQ nova "Como funciona o pagamento? Precisa de cartão de crédito?"
+responde de frente o medo real do comprador B2B de que só aceitemos cartão —
+como as perguntas da FAQ não têm âncora própria, o sitelink leva ao início
+da seção; a resposta certa está a um clique de distância).
+
+Corrigido também acima: "30 dias, sem cartão (19)" virou "30 dias, sem
+cartão de crédito (30)" pela mesma razão dos títulos de RSA (seção 4) — em
+texto isolado e curto, "sem cartão" é ambíguo.
 
 ### 5.2 Frases de destaque (callouts) — usar todas nas 4 campanhas
 ```
@@ -777,10 +872,12 @@ Criptografia AES-256 (20)
   grupo.
 
 ### Fase 1 — Conversão de cadastro rastreada, volume ainda baixo
-(depois de configurar o rastreamento — ver Pendências, seção 9)
+(depois de configurar o rastreamento — ver Pendências, seção 10; a
+referência cruzada estava com o número errado neste documento — corrigida
+em 01/08/2026)
 - Migrar para **Maximizar Conversões (sem meta de CPA)** por campanha,
   usando conversão = "cadastro completo em /comecar" (pós double opt-in, não
-  o clique em enviar formulário — ver seção 9) como evento de otimização.
+  o clique em enviar formulário — ver seção 10) como evento de otimização.
 - Manter por pelo menos 2 semanas nessa fase, sem meta de CPA ainda, para
   o algoritmo aprender o padrão de quem converte antes de restringir.
 
@@ -789,10 +886,15 @@ por campanha, referência do próprio Google para sair do aprendizado)
 - Migrar para **tCPA (CPA alvo)**, definindo a meta com base no CPA real
   observado na Fase 1 (não no CPA "desejado" — arrancar de um alvo
   agressivo sem base derruba volume).
-- Se e quando a assinatura paga também estiver instrumentada como conversão
-  secundária de valor (ver seção 9), avaliar migração futura para tROAS —
-  mas só depois de ter esse dado limpo, o que não deve acontecer nos
-  primeiros meses de campanha.
+- Se e quando o **pagamento confirmado via webhook do Asaas** (gateway
+  decidido em 01/08/2026 — ver `destravamentos-tecnicos.md` — e seção 10)
+  também estiver instrumentado como conversão de valor, avaliar migração
+  futura para tROAS — mas só depois de (a) ter volume real dessa conversão
+  de *pagamento*, não de cadastro, e (b) a janela de conversão do Google Ads
+  estar configurada para cobrir os ~30 dias de trial até a cobrança (ver
+  seção 10, item novo sobre a janela de conversão). Sem as duas coisas, o
+  pagamento aparece desatribuído e migrar para tROAS ensina o lance com dado
+  sujo — pior do que não migrar.
 
 ---
 
@@ -931,14 +1033,25 @@ nenhuma decisão de otimização antes de ter sinal de verdade.
 Nada abaixo bloqueia a criação da conta, mas todos bloqueiam a operação
 correta — resolver antes ou nos primeiros dias de veiculação:
 
-1. **Rastreamento de conversão configurado e testado.** Definir e validar
-   qual evento é "conversão principal": recomendo **cadastro completo (pós
-   double opt-in por e-mail)**, não o clique em "enviar" do formulário —
-   caso contrário o Fase 1/2 da seção 6 otimiza para gente que nunca
-   confirmou o e-mail, o que é o mesmo problema descrito no diagnóstico da
-   seção 9, item 2. Se possível, configurar também uma conversão secundária
-   de menor valor para "início de cadastro" (visibilidade do funil sem virar
-   meta de otimização).
+1. **Rastreamento de conversão configurado e testado, com hierarquia clara
+   entre as duas conversões da conta — atualizado em 01/08/2026.** No curto
+   prazo, a **conversão primária de otimização** continua sendo **cadastro
+   completo (Company criada, pós double opt-in por e-mail)**, não o clique
+   em "enviar" do formulário — senão o Fase 1/2 da seção 6 otimiza para
+   gente que nunca confirmou o e-mail, o mesmo problema descrito no
+   diagnóstico da seção 9, item 2. Quando o **webhook do Asaas** entrar no
+   ar (gateway decidido em 01/08/2026 — `destravamentos-tecnicos.md`), sobe
+   uma segunda conversão, esta de **negócio: pagamento confirmado**,
+   disparada pelo webhook em si — nunca por um clique de botão no site (o
+   checkout não fica todo dentro do domínio, e um clique em "assinar" não
+   garante que o pagamento se confirmou). Até o webhook existir, cadastro é
+   o teto do que dá para otimizar; depois, cadastro vira sinal de volume
+   (topo de funil, mantém utilidade nas Fases 0/1 da seção 6) e pagamento
+   vira o alvo de valor real (ver item 4 abaixo sobre a janela de conversão,
+   que é a peça técnica que falta para essa segunda conversão funcionar). Se
+   possível, configurar também uma conversão secundária de menor valor para
+   "início de cadastro" (visibilidade do funil sem virar meta de
+   otimização).
 2. **Google Tag / GA4 (ou Tag Manager) instalado nas páginas de destino**
    (`/`, `/comecar`, `/diagnostico`, `/base-legal`, `/demo`) com os eventos
    acima disparando corretamente, inclusive depois do clique no link de
@@ -953,26 +1066,55 @@ correta — resolver antes ou nos primeiros dias de veiculação:
    disparar a conversão via medição offline/Conversões de Importação
    quando o double opt-in completar). **Isto precisa ser resolvido tecnicamente
    antes da Fase 1 da seção 6** — sem isso, a maior parte das conversões
-   reais fica invisível para o Google Ads.
-4. **Política de anunciante do Google Ads para o setor.** Compliance e
+   reais fica invisível para o Google Ads. **O mesmo mecanismo de
+   correlação (gravar o gclid no momento do clique) é pré-requisito para o
+   item 4 abaixo** — sem gclid gravado no cadastro, não há como o webhook do
+   Asaas, dias ou semanas depois, disparar a conversão de pagamento
+   amarrada ao clique certo.
+4. **Janela de conversão do Google Ads estendida ao máximo, antes de o
+   webhook do Asaas entrar no ar — novo em 01/08/2026.** O trial dura 30
+   dias corridos (`TRIAL_TOTAL_DAYS` em `src/lib/billing.ts`): o pagamento
+   confirmado só acontece **~30 dias depois do clique** que originou o
+   cadastro — e o processo interno de aprovação do próprio cliente
+   (financeiro, cadastro de fornecedor, conforme a FAQ de pagamento da
+   home) pode alongar esse prazo ainda mais. A janela padrão de conversão do
+   Google Ads costuma vir configurada bem abaixo disso. **Ação: ao criar a
+   conversão "pagamento confirmado", configurar a janela de conversão no
+   maior valor disponível na interface para o tipo de conversão em
+   questão** (hoje a Google permite ir bem além de 30 dias para conversões
+   de compra/importação — conferir o teto vigente no momento de configurar,
+   não confiar no valor default). **Risco de não fazer isso:** o pagamento
+   cai fora da janela de atribuição, a venda aparece **desatribuída**
+   (nenhuma campanha recebe o crédito) e as regras de otimização da seção 9
+   (pausar campanha com ROAS baixo, escalar a que performa) tomam decisão
+   sobre um funil que *parece* não gerar valor nenhum — quando na verdade a
+   conversão só chegou tarde demais para ser contada. Isso é o jeito mais
+   silencioso de matar por engano uma campanha que na verdade funciona.
+   **Implicação prática, ligada à seção 6:** só depois de haver volume real
+   de conversões de *pagamento* — não de cadastro — é que faz sentido migrar
+   o lance de Maximizar Conversões/tCPA (hoje otimizado por cadastro) para
+   uma estratégia automática orientada a valor (tROAS). Tentar essa migração
+   antes, com pagamento ainda invisível ou mal atribuído por causa da
+   janela, ensina o algoritmo com dado errado — pior do que não migrar.
+5. **Política de anunciante do Google Ads para o setor.** Compliance e
    canal de denúncias não é categoria restrita padrão, mas anúncios que
    citam obrigação legal e multa podem passar por revisão manual mais
    demorada — rodar as primeiras submissões com alguns dias de antecedência
    da data desejada de início, não no mesmo dia.
-5. **Dados de faturamento/negócio da conta de Ads** (CNPJ do FarolSeguro,
+6. **Dados de faturamento/negócio da conta de Ads** (CNPJ do FarolSeguro,
    dados fiscais para nota fiscal, forma de pagamento) configurados antes
    do lançamento — item administrativo simples mas que trava a veiculação
    se deixado para a última hora.
-6. **Página `/comecar?faixa=&ciclo=` testada com os parâmetros que os
+7. **Página `/comecar?faixa=&ciclo=` testada com os parâmetros que os
    sitelinks de preço (seção 5.4) vão usar**, confirmando que a
    pré-seleção de faixa funciona a partir de link direto de anúncio (não só
    de clique interno do site).
-7. **Confirmar internamente o texto final sobre multas** (seção 2.3) com
+8. **Confirmar internamente o texto final sobre multas** (seção 2.3) com
    validação jurídica antes de publicar qualquer anúncio ou landing que
    cite valores — os números de NR-28 e Portaria MTE 1.131/2025 estão
    marcados neste documento como "a validar juridicamente" e não devem
    virar afirmação categórica em página pública sem essa checagem.
-8. **Decisão sobre extensão de preço** (seção 5.4): confirmar se a conta
+9. **Decisão sobre extensão de preço** (seção 5.4): confirmar se a conta
    Google Ads tem essa extensão disponível para a categoria antes de
    planejar o layout dos anúncios em torno dela.
 

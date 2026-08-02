@@ -6,6 +6,77 @@ para colar no Gerenciador de Anúncios, estrutura de campanha e regras de
 otimização. Nenhum dado de campanha real ainda existe — o que depende de
 rastreamento e histórico está marcado explicitamente.
 
+## Atualizado em 01/08/2026
+
+A landing e o `/diagnostico` mudaram depois deste documento ter sido escrito.
+Revisão cirúrgica, não reescrita — o que mudou e por quê:
+
+- **Hero da home trocou o cartão de preço por um cartão de caso** (categoria
+  "Assédio moral", protocolo, badge "Recebida", denunciante anônimo, trecho de
+  relato fictício, marcado como "Prévia ilustrativa"). O preço virou etiqueta
+  ("A PARTIR DE R$ 49/mês · Preço público, sem reunião comercial") e os
+  bullets do hero viraram três números: "0 metadados de identificação",
+  "2 min do relato ao protocolo", "30 dias grátis para testar" (o "sem
+  cartão" saiu do hero, mas continua verdadeiro na FAQ e no CTA final — nenhum
+  criativo que cita "sem cartão" precisou mudar). Nenhum roteiro ou estático
+  existente reproduzia o cartão antigo de preço do hero, então não houve
+  correção por causa dessa troca — mas os três números viraram matéria-prima
+  nova (Vídeo 18 e Estático 10, seção 3 e 4).
+- **Nova seção `#anonimato`** ("Anonimato que você pode conferir"), com tabela
+  "o que nunca é coletado" x "o que fica registrado". É o ativo mais forte
+  que a landing ganhou para prova de anonimato — virou Vídeo 16 e Estático 9.
+- **O card "E se a denúncia cair na mão de quem está sendo denunciado?" foi
+  reescrito** na home: agora fala em setor ("se o relato é sobre o RH, quem é
+  do RH fica de fora") e em "na dúvida, o sistema bloqueia" — nunca em
+  hierarquia. Isso bate com o fato novo abaixo. Virou o Vídeo 17, e o Vídeo 11
+  (já existente, sobre conflito de interesse) foi ajustado para não deixar
+  ambíguo que a proteção depende de a pessoa ser citada pelo nome ou pelo
+  setor no relato.
+- **FAQ nova sobre pagamento** (não pede cartão para testar; cobrança
+  combinada com o comercial; nada debitado automaticamente) — nenhum roteiro
+  prometia cartão obrigatório, então nada precisou ser corrigido por causa
+  dela; registrada aqui só para rastro.
+- **Saiu do site o claim "Em conformidade com a Lei..."**; o rodapé agora diz
+  "Não prestamos consultoria jurídica". Isso expôs uma violação real: o
+  Vídeo 6 tinha uma fala de CTA usando "em conformidade" como conclusão sobre
+  a empresa do espectador — corrigido (seção 3).
+- **`/diagnostico` trocou selos categóricos por selos probabilísticos**
+  ("Provável obrigação", "Provavelmente coberto", "Sem obrigação aparente") e
+  tirou a afirmação de que a empresa fica "sujeita a autuação e multa". O quiz
+  não dá mais veredito jurídico — só um enquadramento provável. Nenhum
+  criativo revisado prometia veredito categórico ("descubra se você é
+  obrigado"), então a copy existente já era compatível; a confirmação de que
+  `/diagnostico` continua sendo o destino certo para tráfego frio está
+  registrada na seção 1.3.
+- **Fato novo sobre a triagem de conflito (corrige o entendimento anterior do
+  documento):** conferido em `src/lib/screening.ts` — o bloqueio automático é
+  por **NOME** e por **SETOR** citados no relato, e só isso. Não existe
+  noção de hierarquia no sistema; como o denunciante é anônimo, não há como
+  saber quem é o gestor direto dele. **Regra permanente a partir de agora:**
+  nenhum criativo pode prometer "nunca o gestor direto de quem relatou" — é
+  impossível e seria falso. É permitido e forte dizer que quem é citado pelo
+  nome ou pelo setor fica de fora, e que "na dúvida, o sistema bloqueia" (a
+  camada de termos é conservadora por projeto; o refino por IA local só
+  remove bloqueio, nunca cria).
+- **Regra permanente sobre a senha de acompanhamento:** o mockup antigo do
+  hero mostrava a senha do denunciante na tela da EMPRESA — factualmente
+  falso (a senha é guardada com Argon2, nem a empresa nem o FarolSeguro
+  conseguem lê-la) e, num produto que vende anonimato, era munição contra a
+  própria oferta. Nenhum dos 15 roteiros ou 8 estáticos revisados incorria
+  nisso (o único roteiro que mostra tela de painel, o Vídeo 9, fica do lado
+  do denunciante e nunca exibe senha do lado da empresa), mas a regra agora é
+  explícita e vale para todo criativo futuro, vídeo, estático ou carrossel:
+  **a senha de acompanhamento nunca aparece no contexto da empresa; só pode
+  aparecer do lado de quem relata.** Onde couber, transformar a ausência em
+  argumento — "a senha só quem relatou tem".
+
+Balanço da revisão: dos 15 roteiros e 8 estáticos, **1 corrigido por
+violação de regra jurídica** (Vídeo 6, "em conformidade") e **1 ajustado por
+precisão/ambiguidade** (Vídeo 11, conflito de interesse). Os demais já
+respeitavam as regras novas. **5 criativos novos** foram criados para os
+ativos que a landing ganhou: Vídeo 16, Vídeo 17, Vídeo 18, Estático 9 e
+Estático 10.
+
 **Precisão jurídica que atravessa todo o documento** (não repetir a ressalva
 em cada peça, mas respeitá-la sempre): a NR-1 **não** usa o termo "canal de
 denúncias" — o texto legal (item 1.4.1.1) exige "procedimentos para
@@ -100,12 +171,25 @@ a conversão de alguém que ainda está sendo apresentado ao problema.
   isso aprofunda a consciência do problema exatamente enquanto ela ainda
   está no calor do hook do vídeo.
 - **Gera um resultado personalizado, que é a "probabilidade de funcionar"
-  da equação de oferta.** Sair do quiz com "sua empresa está exposta a X"
-  é mais persuasivo do que qualquer anúncio, porque a pessoa chegou nessa
-  conclusão sozinha, respondendo sobre a própria realidade.
+  da equação de oferta.** Sair do quiz com um enquadramento sobre a própria
+  empresa é mais persuasivo do que qualquer anúncio, porque a pessoa chegou
+  nessa conclusão sozinha, respondendo sobre a própria realidade.
 - **É o ponto onde nasce first-party data para otimizar a campanha** —
   evento de "diagnóstico concluído" no Pixel/CAPI é o sinal de qualificação
   que o Meta pode aprender a replicar, coisa que "visualizou a home" não dá.
+
+**Confirmação (atualizada em 01/08/2026):** o quiz de `/diagnostico` trocou
+os selos categóricos ("Em conformidade" etc.) por selos probabilísticos —
+"Provável obrigação", "Provavelmente coberto", "Sem obrigação aparente" —
+e tirou a afirmação de que a empresa fica "sujeita a autuação e multa". Ele
+não dá mais veredito jurídico, só indica um enquadramento provável. Isso
+**não muda a recomendação de destino**: baixo atrito ainda combina melhor
+com tráfego frio do que qualquer alternativa, e um enquadramento provável já
+é resultado suficiente para gerar o "aha" que puxa pra `/comecar`. O que
+muda é a copy — nenhum criativo pode prometer que o teste "diz se você é
+obrigado" (verificado nos roteiros e nas copys da seção 5: nenhum usava essa
+promessa categórica; os que existiam já falavam em "veja onde sua empresa
+está exposta", que é compatível com um enquadramento provável).
 
 Fluxo de funil pretendido: **anúncio (dor) → `/diagnostico` (quiz, baixo
 atrito, gera consciência) → resultado do diagnóstico com CTA pra `/demo` ou
@@ -403,8 +487,14 @@ oficial" (usa a estética Besley/navy do produto de propósito, remetendo a
   falta pra maioria das empresas de porte médio."
 - 36-42s — "O FarolSeguro é um canal pronto, com relatório de conformidade
   pra mostrar pro auditor, no ar em minutos."
-- 42-45s — CTA: "Veja se sua empresa tá em conformidade — diagnóstico
-  grátis."
+- 42-45s — CTA: "Veja se sua empresa já atende essas exigências —
+  diagnóstico grátis."
+
+**Nota (atualizada em 01/08/2026):** a fala original deste CTA dizia "veja
+se sua empresa tá em conformidade" — "em conformidade" é conclusão jurídica
+sobre a empresa do espectador, e o próprio rodapé do site diz "não prestamos
+consultoria jurídica". Corrigido para não afirmar o que não se sabe a
+partir de três respostas de quiz.
 
 **Texto na tela:** citar a base legal com precisão (NR-1 1.4.1.1 e Lei
 14.457/2022 art. 23) — igual ao roteiro falado, sem simplificar a ponto de
@@ -428,9 +518,20 @@ simples.
 - 0-2s — Hook, pessoa séria, olhando pra câmera.
 - 2-6s — Texto na tela aparece: "cenário ilustrativo".
 - 6-16s — "Empresas já foram condenadas na Justiça do Trabalho por assédio
-  moral em valores que vão de R$10 mil a mais de R$150 mil, dependendo do
-  caso." Texto: "condenações reais, valores variam por caso — fonte:
-  jurisprudência trabalhista".
+  moral. E o que costuma pesar contra elas não é o caso em si — é não
+  conseguir mostrar o que fizeram depois de saber." Texto: "cenário
+  ilustrativo".
+  <!-- SEM VALOR DE CONDENAÇÃO — corrigido em 01/08/2026. A versão anterior
+       citava "R$10 mil a mais de R$150 mil". Pela pesquisa em
+       multas-pesquisa.md, dos 10 casos levantados só 3 têm número de
+       processo confirmado e NENHUM foi lido no site oficial do tribunal (o
+       TST respondeu 403 em todas as tentativas). O caso de R$150 mil está
+       classificado como fonte secundária, sem número de processo. A regra
+       de copy-sem-parecer-juridico.md (frase 6) veta essa faixa em anúncio
+       até parecer de advogado. O argumento que sobra é mais forte e não
+       depende de número: o tribunal condena pela apuração ineficaz depois
+       que a denúncia chega, não pela ausência abstrata de canal — e é
+       exatamente isso que a trilha de auditoria entrega. -->
 - 16-26s — "E o pior: em quase metade dos casos, a vítima nem chegou a
   denunciar dentro da empresa, porque tinha medo de retaliação. Isso quer
   dizer que o processo, quando chega, geralmente pega a empresa
@@ -559,9 +660,19 @@ primeira pessoa contando um cenário hipotético.
 - 18-30s — "É um problema de desenho, não de má intenção — mas destrói a
   confiança no canal inteiro assim que alguém percebe."
 - 30-40s — "O FarolSeguro tem triagem automática pra isso: quem é citado
-  como envolvido num relato simplesmente não enxerga aquele caso — o
-  sistema bloqueia antes de qualquer pessoa decidir manualmente."
+  pelo nome ou pelo setor num relato simplesmente não enxerga aquele caso —
+  o sistema bloqueia antes de qualquer pessoa decidir manualmente."
 - 40-45s — CTA: "Veja como funciona a triagem de conflito de interesse."
+
+**Nota (atualizada em 01/08/2026):** a fala original dizia só "quem é citado
+como envolvido", o que deixava aberto se a proteção reconhecia hierarquia
+(ex.: "o chefe do denunciante"). Não reconhece — conferido em
+`src/lib/screening.ts`, o bloqueio automático é por **nome** ou **setor**
+citados no texto do relato, e só isso; o sistema não sabe quem é o gestor
+direto de quem denunciou, porque o denunciante é anônimo. A fala foi
+ajustada para "citado pelo nome ou pelo setor", que é o que o produto de
+fato garante — inclusive no exemplo do hook: só protege "seu chefe" se o
+relato de fato o nomear ou citar o setor dele.
 
 **CTA final:** "Saiba mais: farolseguro.com.br"
 
@@ -675,6 +786,123 @@ Reels/Stories, alta retenção por ser "utilitário").
 - 42-45s — CTA: "Faça o diagnóstico gratuito de 1 minuto."
 
 **CTA final:** "Diagnóstico gratuito → link na bio"
+
+---
+
+### Vídeo 16 — Anonimato que você pode conferir (novo, 01/08/2026)
+
+**Por que este roteiro existe:** a home ganhou a seção `#anonimato`, com uma
+tabela de duas colunas — "o que nunca é coletado" x "o que fica registrado".
+É prova concreta, verificável, e resolve a objeção nº1 de quem decide
+comprar canal de denúncia ("se não guarda nada, o que eu mostro pro
+auditor?"). Formato ideal pra vídeo de tela, porque a peça inteira já existe
+pronta no site.
+
+**Formato:** Tela gravada (screen recording real da seção `#anonimato` da
+home), narração em off, ritmo de "prova, não promessa".
+
+**Hook (0-2s):**
+> "Todo canal de denúncia promete anonimato. Poucos mostram uma lista do que
+> não coletam."
+
+**Roteiro:**
+- 0-2s — Hook, tela ainda no topo da home, rolando pra baixo.
+- 2-10s — Tela chega na seção "Anonimato que você pode conferir". "Aqui do
+  lado esquerdo: o que a gente nunca coleta de quem denuncia." Tela destaca a
+  coluna: IP, navegador e dispositivo, localização, identidade.
+- 10-20s — "Reparou que não tem 'a gente promete não olhar'? É porque o
+  dado simplesmente não existe pra olhar — decisão de arquitetura, não de
+  política de privacidade."
+- 20-32s — Tela passa pra coluna da direita. "E do lado direito, o que fica
+  registrado: protocolo e senha que só quem denunciou possui, os fatos que
+  a pessoa escreveu, anexos cifrados, mensagens do chat, trilha de
+  auditoria." Tela destaca cada item.
+- 32-42s — "Uma coluna protege quem relata. A outra é o que a empresa mostra
+  pra fiscalização. Nenhuma das duas depende de confiar na nossa palavra —
+  dá pra conferir agora, no site."
+- 42-45s — CTA: "Vê a tabela completa: farolseguro.com.br"
+
+**Texto na tela:** as duas colunas exatamente como aparecem no site (não
+resumir nem trocar termos — é o texto que sustenta a alegação).
+
+**CTA final:** "Confira o que a gente coleta — e o que não"
+
+---
+
+### Vídeo 17 — "E se a denúncia cair na mão de quem está sendo denunciado?"
+(novo, 01/08/2026)
+
+**Por que este roteiro existe:** é o gancho emocional reescrito da home — a
+pergunta que qualquer gestor de RH já se fez sem admitir em voz alta. É mais
+forte que o Vídeo 11 (mais antigo) porque usa o exemplo literal da página
+(RH) e evita qualquer leitura de "proteção por hierarquia".
+
+**Formato:** UGC celular, pessoa falando direto pra câmera, tom de quem
+nomeia um medo que ninguém verbaliza.
+
+**Hook (0-2s):**
+> "E se a denúncia cair na mão de quem tá sendo denunciado?"
+
+**Roteiro:**
+- 0-2s — Hook, pausa depois da pergunta, sem responder ainda.
+- 2-12s — "É o medo que trava qualquer canal de denúncia interno: e se eu
+  denunciar alguém do RH, e for justamente alguém do RH que vai ler? E se
+  for meu setor inteiro que decide o que acontece com o meu caso?"
+- 12-24s — "No FarolSeguro, se o relato menciona o nome ou o setor de
+  alguém do comitê, esse caso fica invisível pra essa pessoa — antes de
+  aparecer na tela dela." Texto na tela: "Se o relato é sobre o RH, quem é
+  do RH fica de fora."
+- 24-34s — "E na dúvida, o sistema bloqueia. Não é 'a gente confia que vai
+  ser justo' — é o próprio desenho do produto que impede o acesso."
+- 34-42s — "Isso não é a mesma coisa que 'nunca o seu chefe direto vai ver'
+  — o sistema não sabe organograma, o denunciante é anônimo. O que ele sabe
+  é reconhecer nome e setor citados no relato, e bloquear."
+- 42-45s — CTA: "Veja como funciona: farolseguro.com.br"
+
+**Texto na tela:** a frase exata da home — "Se o relato é sobre o RH, quem é
+do RH fica de fora. Na dúvida, o sistema bloqueia." — sem adaptar pra
+"gestor" ou "chefe".
+
+**CTA final:** "Aqui, ela não chega"
+
+**Nota de precisão:** a fala das 34-42s existe de propósito — é a peça mais
+sensível de todo o documento (promessa de proteção contra quem denunciado
+foi), e o texto da própria home já evita a palavra "hierarquia". O roteiro
+reforça isso falado, em vez de deixar como suposição do espectador.
+
+---
+
+### Vídeo 18 — Três números (novo, 01/08/2026)
+
+**Por que este roteiro existe:** os bullets de frase do hero viraram três
+números-âncora ("0 metadados de identificação", "2 min do relato ao
+protocolo", "30 dias grátis para testar"). Número ancora mais que frase — é
+o mesmo raciocínio do Vídeo 4 (prova/número), aplicado aos três números que
+agora abrem a home.
+
+**Formato:** Texto sobre fundo (motion simples, sem rosto), três blocos em
+sequência, cada número entrando grande.
+
+**Hook (0-2s):**
+> "Três números que resumem o FarolSeguro melhor que qualquer explicação."
+
+**Roteiro:**
+- 0-2s — Hook, fundo navy.
+- 2-14s — Número "0" entra grande em âmbar. "Zero metadados de
+  identificação. A gente não coleta IP, navegador nem localização de quem
+  denuncia — não é política, é arquitetura."
+- 14-26s — Número "2 min" entra. "Dois minutos, do relato ao protocolo. Sem
+  formulário de 17 campos, sem burocracia — quanto mais rápido, mais gente
+  denuncia."
+- 26-38s — Número "30 dias" entra. "Trinta dias grátis pra testar o canal em
+  produção, de verdade, antes de decidir." Texto pequeno: "sem cartão para
+  começar."
+- 38-45s — "Três números, um canal só. Vê os detalhes no site."
+
+**Texto na tela:** cada número gigante em Besley/âmbar, exatamente como
+aparecem no hero da home — não arredondar nem parafrasear.
+
+**CTA final:** "farolseguro.com.br"
 
 ---
 
@@ -804,6 +1032,57 @@ reservada pra fundo de funil / consideração.
 implantação, sem reunião de vendas."
 
 **Rodapé:** "30 dias grátis, sem cartão — farolseguro.com.br"
+
+---
+
+### Estático 9 — Carrossel "O que nunca é coletado x o que fica registrado"
+(novo, 01/08/2026, 3 cartões)
+
+**Por que este estático existe:** a tabela da nova seção `#anonimato` é
+material de carrossel pronto — duas colunas de lista, contraste natural
+entre "não" (âmbar riscado) e "sim" (âmbar cheio), sem precisar de
+ilustração nova.
+
+**Conceito visual:** mesma identidade do restante (navy #0a1b2c, âmbar
+único, Besley nos títulos, Archivo no corpo). Cada cartão é uma lista
+limpa, sem foto — os "✕" da coluna esquerda em traço fino, os "✓" da
+direita em âmbar cheio, replicando o tratamento visual da própria home.
+
+- **Cartão 1 (capa):** "Anonimato que você pode conferir." Subtítulo menor:
+  "Não é promessa em contrato. É o que o sistema tecnicamente guarda — ou
+  não guarda."
+- **Cartão 2 — "O que nunca é coletado":** lista com "✕": Endereço IP ·
+  Navegador e dispositivo · Localização · Identidade (a menos que a própria
+  pessoa escolha se identificar).
+- **Cartão 3 — "O que fica registrado":** lista com "✓": Protocolo e senha
+  de acompanhamento, que só o denunciante possui · Fatos e datas que o
+  denunciante escreveu · Anexos cifrados · Mensagens do chat · Trilha de
+  auditoria do lado da empresa. Rodapé: "A coluna da esquerda protege quem
+  relata. A da direita é o que você mostra à fiscalização."
+
+**Regra aplicada:** a senha aparece na lista só como algo que "o
+denunciante possui" — nunca como algo visível ou acessível pela empresa.
+Não ilustrar a senha com um valor de exemplo dentro de um mockup de tela da
+empresa (ver regra geral no topo do documento).
+
+---
+
+### Estático 10 — Três números (imagem única, novo, 01/08/2026)
+
+**Por que este estático existe:** mesmo racional do Vídeo 18 — os três
+números que abrem o hero da home (0 metadados, 2 min, 30 dias) funcionam
+como prova rápida em formato estático, bom para feed e para Stories.
+
+**Conceito visual:** três blocos numéricos grandes em Besley/âmbar, um
+abaixo do outro ou em três colunas (testar as duas variações), fundo navy
+sólido, sem foto — tratamento tipográfico puro, como o Estático 6.
+
+**Texto da peça:**
+"0 — metadados de identificação
+2 min — do relato ao protocolo
+30 dias — grátis para testar"
+
+**Rodapé:** "farolseguro.com.br"
 
 ---
 
@@ -1024,14 +1303,31 @@ gratuito."
 ### Ângulo — Medo de processo trabalhista
 
 **Curta:**
-> Condenações por assédio moral na Justiça do Trabalho já variaram de
-> R$10 mil a mais de R$150 mil. Ter um canal de denúncia formal não evita
-> todo processo — mas dá à empresa a chance de agir antes que o problema
-> vire um.
+> Nos processos de assédio moral, o que costuma pesar contra a empresa não
+> é só o caso — é não conseguir mostrar o que ela fez depois de saber. Um
+> canal com registro não evita todo processo, mas garante que exista essa
+> resposta documentada.
 
-**Título:** "Processos de assédio moral já custaram até R$150 mil"
-**Descrição:** "Valores reais de condenação variam por caso. Veja como se
-prevenir."
+**Título:** "O que a empresa fez depois de saber?"
+**Descrição:** "Cada relato tratado vira evidência datada. Veja como
+funciona."
+
+<!-- SEM VALOR DE CONDENAÇÃO — corrigido em 01/08/2026, mesmo motivo do
+     Vídeo 6: os valores de R$10 mil a R$150 mil vêm de casos que a pesquisa
+     não conseguiu confirmar em fonte oficial (multas-pesquisa.md; TST
+     bloqueou com 403), e copy-sem-parecer-juridico.md veta a faixa em
+     anúncio até parecer de advogado. O ângulo reescrito é mais forte: usa o
+     padrão real da jurisprudência (condena-se a apuração ineficaz, não a
+     ausência abstrata de canal) e aponta direto para o que o produto
+     entrega — trilha de auditoria. -->
+<!-- QUANDO houver parecer: se o advogado confirmar dois ou três casos com
+     número de processo, este é o primeiro ângulo a receber o número de
+     volta. Valor concreto converte mais do que princípio — mas só com
+     lastro. -->
+<!-- ANEXO ao vídeo 6 e a este ângulo: a estatística dos 48,5% que não
+     denunciam por medo de retaliação CONTINUA liberada. Tem fonte nomeada
+     e verificável (Exame), diferente dos valores de condenação. -->
+
 
 ---
 
@@ -1068,6 +1364,58 @@ prevenir."
 
 **Título:** "Anonimato que dá pra verificar"
 **Descrição:** "Sem IP, sem navegador, sem localização."
+
+---
+
+### Ângulo — O que nunca é coletado x o que fica registrado (novo,
+01/08/2026)
+
+*(usa a nova seção `#anonimato` da home — leva pra `farolseguro.com.br/#anonimato`
+ou pra `/diagnostico`, dependendo do teste)*
+
+**Curta:**
+> Do lado de quem denuncia: nunca coletamos IP, navegador, localização ou
+> identidade. Do lado da empresa: protocolo, fatos, anexos cifrados e
+> trilha de auditoria — tudo pronto pra fiscalização. As duas coisas ao
+> mesmo tempo, sem depender de confiar na nossa palavra.
+
+**Média:**
+> Toda empresa de canal de denúncia promete anonimato. Poucas mostram uma
+> lista do que tecnicamente não coletam.
+> No FarolSeguro, isso está publicado: nunca coletamos IP, navegador,
+> dispositivo, localização ou identidade de quem denuncia. E, ao mesmo
+> tempo, cada caso gera protocolo, registro dos fatos, anexos cifrados,
+> histórico do chat e trilha de auditoria — o que a sua empresa mostra à
+> fiscalização.
+> Uma coluna protege quem relata. A outra prova pra você que o canal
+> funciona. Nenhuma das duas depende de confiar na nossa palavra.
+
+**Título:** "O que nunca coletamos x o que fica registrado"
+**Descrição:** "Anonimato verificável, não só prometido."
+
+---
+
+### Ângulo — "E se a denúncia cair na mão de quem está sendo denunciado?"
+(novo, 01/08/2026)
+
+**Curta:**
+> É o medo que trava qualquer canal interno: e se quem lê minha denúncia
+> for justamente a pessoa que estou denunciando? No FarolSeguro, se o
+> relato menciona o nome ou o setor de alguém do comitê, o caso fica
+> invisível para essa pessoa. Na dúvida, o sistema bloqueia.
+
+**Média:**
+> "E se a denúncia cair na mão de quem está sendo denunciado?" é a pergunta
+> que qualquer gestor de RH já se fez, mesmo sem admitir em voz alta — e é
+> o motivo pelo qual muita gente simplesmente não denuncia.
+> No FarolSeguro, quando o relato menciona o nome ou o setor de alguém do
+> comitê, esse caso fica invisível para essa pessoa, antes mesmo de aparecer
+> na tela dela. Se o relato é sobre o RH, quem é do RH fica de fora. Na
+> dúvida, o sistema bloqueia — não é uma promessa de boa conduta, é o
+> próprio desenho do produto.
+
+**Título:** "Aqui, ela não chega"
+**Descrição:** "Se o relato é sobre o RH, quem é do RH fica de fora."
 
 ---
 
@@ -1262,19 +1610,27 @@ dor/risco, nunca na feature, e por que o destino do anúncio frio deve ser
 `/diagnostico` (baixo atrito) em vez de `/comecar` (alta fricção, CNPJ +
 telefone + double opt-in). Estrutura três camadas de campanha — topo frio
 por persona/setor, consideração morna, retargeting profundo — deixando
-explícito o que só existe depois de Pixel/CAPI instrumentado. Traz 15
-roteiros de vídeo completos, cena a cena, com hook literal, todos abaixo de
-45s e executáveis com celular, cobrindo dor, curiosidade, quebra de
-crença, prova, preço (R$650 x R$99), fiscalização NR-1, processo
-trabalhista, "concorrente já tem", demonstração, anonimato e conflito de
-interesse — depoimentos encenados marcados como ilustrativos. Traz 8
-estáticos em navy+âmbar, incluindo carrossel de preço e checklist de
-fiscalização. Copy pronta (3 variações + título + descrição) por ângulo
-principal. Matriz de testes explica hook fixo/corpo variável e por que
-nunca cortar criativo individual dentro do conjunto. Regras de otimização
-replicam a política da operação: 3 dias/R$300 mínimo antes de mexer,
-escala de 20-30% a cada 48-72h, e diagnóstico por gargalo (criativo x
-landing x oferta) antes de qualquer corte. Precisão jurídica da NR-1 x Lei
-14.457 mantida em todo o texto, com valores de multa marcados para
-validação jurídica antes de irem ao ar.
+explícito o que só existe depois de Pixel/CAPI instrumentado. Traz 18
+roteiros de vídeo completos (15 originais + 3 novos em 01/08/2026), cena a
+cena, com hook literal, todos abaixo de 45s e executáveis com celular,
+cobrindo dor, curiosidade, quebra de crença, prova, preço (R$650 x R$99),
+fiscalização NR-1, processo trabalhista, "concorrente já tem",
+demonstração, anonimato (incluindo a nova tabela `#anonimato`), conflito de
+interesse (por nome/setor, sem hierarquia) e os três números do hero —
+depoimentos encenados marcados como ilustrativos. Traz 10 estáticos em
+navy+âmbar (8 originais + 2 novos), incluindo carrossel de preço, checklist
+de fiscalização e o carrossel "o que nunca é coletado x o que fica
+registrado". Copy pronta (3 variações + título + descrição) por ângulo
+principal, incluindo dois ângulos novos ligados à tabela de anonimato e ao
+gancho "e se a denúncia cair na mão de quem está sendo denunciado". Matriz
+de testes explica hook fixo/corpo variável e por que nunca cortar criativo
+individual dentro do conjunto. Regras de otimização replicam a política da
+operação: 3 dias/R$300 mínimo antes de mexer, escala de 20-30% a cada
+48-72h, e diagnóstico por gargalo (criativo x landing x oferta) antes de
+qualquer corte. Precisão jurídica da NR-1 x Lei 14.457 mantida em todo o
+texto, com valores de multa marcados para validação jurídica antes de irem
+ao ar. Atualização de 01/08/2026 corrigiu 1 roteiro por violação da regra
+"em conformidade" e ajustou 1 por precisão sobre a triagem de conflito
+(nome/setor, nunca hierarquia), e formalizou a regra de nunca exibir a
+senha de acompanhamento do lado da empresa em nenhum criativo.
 
