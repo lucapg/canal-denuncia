@@ -7,9 +7,9 @@ import { SiteNav } from "@/components/SiteNav";
 import { Quiz } from "../diagnostico/Quiz";
 
 export const metadata: Metadata = {
-  title: `Por que a lei exige um canal de denúncias — ${BRAND.name}`,
+  title: `Base legal do canal de denúncias: o que cada norma pede — ${BRAND.name}`,
   description:
-    "Guia ilustrado da base legal: Lei 14.457/2022, NR-1 e Lei Anticorrupção. O que sua empresa é obrigada a ter, desde quando e o que acontece se não cumprir.",
+    "Guia da base legal: o art. 23 da Lei 14.457/2022, o item 1.4.1.1 da NR-1 e os riscos psicossociais no gerenciamento de riscos. O que cada norma pede, desde quando, com as fontes para conferir.",
 };
 
 const COMECAR = "/comecar";
@@ -24,7 +24,7 @@ const EXIGENCIAS = [
     ico: "⚖",
     lei: "Lei 14.457/2022 — art. 23",
     title: "Canal de denúncias obrigatório",
-    body: "Empresas com CIPA devem adotar um canal de denúncias e procedimentos de recebimento e acompanhamento, para prevenir e combater o assédio sexual e outras formas de violência — garantido o anonimato de quem denuncia.",
+    body: "As empresas obrigadas a constituir CIPA devem adotar canal de denúncias e procedimentos de recebimento e acompanhamento, para prevenir e combater o assédio sexual e outras formas de violência — garantido o anonimato de quem denuncia.",
   },
   {
     ico: "🛡",
@@ -38,11 +38,15 @@ const EXIGENCIAS = [
     title: "Riscos psicossociais sob fiscalização",
     body: "O gerenciamento de riscos ocupacionais passou a abranger os fatores psicossociais relacionados ao trabalho. O tratamento documentado dos relatos é insumo direto dessa gestão — e evidência perante o auditor-fiscal.",
   },
+  // Regra 3 de docs/trafego/copy-sem-parecer-juridico.md: a 12.846 trata de
+  // atos contra a administração pública e só entra no contexto de quem
+  // contrata com o poder público. Saiu também "atenua sanções" — é afirmação
+  // sobre efeito jurídico, não sobre o que a lei diz.
   {
     ico: "🏛",
     lei: "Lei 12.846/2013 (Anticorrupção)",
-    title: "Canal no programa de integridade",
-    body: "Entre os parâmetros de avaliação de um programa de integridade estão canais de denúncia abertos e mecanismos de proteção ao denunciante. Ter o canal atenua sanções e conta pontos em licitações e grandes contratos.",
+    title: "Quem contrata com o poder público",
+    body: "A Lei Anticorrupção trata de atos contra a administração pública. Se a sua empresa contrata com órgãos públicos, os parâmetros de avaliação do programa de integridade incluem canais de denúncia abertos e mecanismos de proteção ao denunciante.",
   },
 ];
 
@@ -50,7 +54,7 @@ const TIMELINE = [
   {
     date: "Set/2022",
     title: "Lei 14.457/2022 publicada",
-    body: "Nasce o Programa Emprega + Mulheres. As empresas com CIPA tiveram 180 dias para se adequar — o prazo venceu em março de 2023.",
+    body: "Nasce o Programa Emprega + Mulheres. A lei previu 180 dias para a adequação das medidas — o prazo venceu em março de 2023.",
   },
   {
     date: "Mar/2023",
@@ -84,7 +88,7 @@ const RISCOS = [
   {
     ico: "📉",
     title: "Pontos perdidos com clientes e licitações",
-    body: "Programas de integridade são avaliados na Lei Anticorrupção, na Lei 14.133/2021 e por grandes contratantes. Sem canal, sua empresa perde competitividade.",
+    body: "A Lei 14.133/2021 prevê programa de integridade como critério de desempate em licitações, e grandes contratantes cobram o mesmo na cadeia de fornecedores. O canal de denúncias é um dos componentes desse programa.",
   },
 ];
 
@@ -123,14 +127,20 @@ export default function BaseLegalPage() {
             <span className="eyebrow" style={{ color: "var(--beacon)" }}>
               Guia da base legal
             </span>
+            {/* Frase 4 de docs/trafego/copy-sem-parecer-juridico.md — "sua
+                empresa é obrigada" é a afirmação de maior risco do site
+                inteiro: conclui a situação jurídica de quem lê, sem conhecer a
+                empresa e sem habilitação. O guia passa a mostrar o que cada
+                norma diz e devolve a conclusão ao leitor. */}
             <h1 style={{ marginTop: 10 }}>
-              Entenda por que sua empresa é{" "}
-              <span className="hl">obrigada</span> a ter um canal de denúncias
+              O que a lei pede de um canal de denúncias — e{" "}
+              <span className="hl">desde quando</span>
             </h1>
             <p className="lp-lede" style={{ maxWidth: "48ch" }}>
-              Três normas se somam: a Lei 14.457/2022, a NR-1 e a Lei
-              Anticorrupção. Este guia mostra o que cada uma exige, desde
-              quando, e o que acontece com quem não cumpre.
+              A Lei 14.457/2022 acrescentou a obrigação à CLT, e a NR-1 trata
+              dos procedimentos de recebimento e acompanhamento, com anonimato
+              garantido. Este guia mostra o que cada norma diz, desde quando
+              vale e onde conferir na fonte.
             </p>
           </div>
         </div>
@@ -143,17 +153,23 @@ export default function BaseLegalPage() {
             🏢
           </div>
           <div>
-            <h2 style={{ marginTop: 0 }}>Quem é obrigado?</h2>
+            {/* O "a partir de 20 empregados" saiu: era glosa nossa sobre a
+                NR-5, não está em docs/nr1-ancoras-legais.md e o limiar varia
+                com o grau de risco. A nuance do 1.8.5 fica — essa está
+                ancorada no texto oficial. */}
+            <h2 style={{ marginTop: 0 }}>Isso alcança a sua empresa?</h2>
             <p style={{ marginBottom: 8 }}>
-              As exigências valem para <strong>empresas com CIPA</strong> — em
-              regra, estabelecimentos a partir de 20 empregados, conforme o
-              grau de risco (NR-5). E atenção a um detalhe do porte que costuma confundir:
+              As medidas estão vinculadas às{" "}
+              <strong>empresas obrigadas a constituir CIPA</strong>, o que a
+              NR-5 define pelo número de empregados no estabelecimento e pelo
+              grau de risco da atividade — dois critérios que mudam caso a
+              caso. E há um detalhe do porte que costuma confundir:
             </p>
             <p className="muted" style={{ marginBottom: 0 }}>
               a dispensa do PGR para MEI e pequenas empresas de baixo risco
-              (NR-1, seção 1.8) <strong>não dispensa</strong> os procedimentos
-              de denúncia do item 1.4.1.1 — eles valem para qualquer porte com
-              CIPA.
+              (NR-1, item 1.8.5) <strong>não dispensa</strong> os procedimentos
+              de denúncia do item 1.4.1.1 — são exigências distintas. Na dúvida
+              sobre o seu enquadramento, confirme com apoio jurídico.
             </p>
           </div>
         </div>
@@ -164,7 +180,7 @@ export default function BaseLegalPage() {
         <div className="lp-section">
           <div className="lp-section-head">
             <span className="eyebrow">O que a lei diz</span>
-            <h2>Quatro exigências, três normas</h2>
+            <h2>Quatro pontos, três normas</h2>
             <p>
               Cada card traz a norma e o artigo — para você conferir na fonte,
               não confiar na nossa palavra.
@@ -234,10 +250,11 @@ export default function BaseLegalPage() {
       <section className="lp-section" id="teste">
         <div className="lp-section-head">
           <span className="eyebrow">Teste em 1 minuto</span>
-          <h2>E a sua empresa — é obrigada?</h2>
+          <h2>E no caso da sua empresa?</h2>
           <p>
-            Responda 3 perguntas e receba a resposta na hora, com base nas
-            normas acima. Nada é enviado: a análise acontece no seu navegador.
+            Responda 3 perguntas e veja em quais situações previstas nas normas
+            acima o seu caso se encaixa. Nada é enviado: a análise acontece no
+            seu navegador.
           </p>
         </div>
         <div style={{ maxWidth: 760, margin: "0 auto" }}>
@@ -273,13 +290,18 @@ export default function BaseLegalPage() {
       <section className="lp-band">
         <div className="lp-section">
           <div className="lp-cta">
-            <span className="eyebrow">Regularize hoje</span>
+            {/* "Regularize hoje" pressupunha que o leitor está irregular —
+                mesma família da frase 4. E "a conformidade vira um entregável"
+                é o claim que já saiu da home: prometia o resultado jurídico,
+                que nem o produto entrega por inteiro (a alínea "c" do 1.4.1.1,
+                capacitação anual, é da empresa). */}
+            <span className="eyebrow">Comece hoje</span>
             <h2>Seu canal no ar em minutos, com 30 dias grátis</h2>
             <p>
               A partir de R$ {STARTING_MONTHLY_PRICE}/mês, conforme o número de
-              colaboradores, sem cartão para testar. A conformidade vira um
-              entregável: canal, trilha de auditoria e relatório pronto para a
-              fiscalização.
+              colaboradores, sem cartão para testar. O que fica com a sua
+              empresa: o canal no ar, a trilha de auditoria de cada caso e o
+              relatório pronto para apresentar à fiscalização.
             </p>
             <div className="lp-cta-actions">
               <Link className="btn btn-beacon" href={COMECAR}>
@@ -293,7 +315,7 @@ export default function BaseLegalPage() {
         </div>
       </section>
 
-      <SiteFooter note="Este guia é informativo e não substitui aconselhamento jurídico. Fontes: Lei 14.457/2022, NR-01 (texto atualizado, MTE), Lei 12.846/2013 e Lei 14.133/2021." />
+      <SiteFooter note="Este guia é informativo e não substitui aconselhamento jurídico: a avaliação de quais obrigações se aplicam à sua empresa deve ser feita com apoio jurídico próprio. Fontes: Lei 14.457/2022, NR-01 (texto atualizado, MTE), Lei 12.846/2013 e Lei 14.133/2021." />
     </div>
   );
 }

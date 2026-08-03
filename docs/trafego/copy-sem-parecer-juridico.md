@@ -178,9 +178,13 @@ Mesmo seguindo tudo acima, sobram três exposições que só um advogado fecha:
 2. **A alínea "c" do item 1.4.1.1** (capacitação a cada 12 meses) não é coberta
    pelo produto, e o canal não substitui o PGR. Qualquer copy que sugira
    conformidade integral com a NR-1 é falsa hoje.
-3. **A numeração dos itens da NR-1 sobre riscos psicossociais** não foi
-   confirmada. Não citar número de item específico além do 1.4.1.1, que tem
-   convergência forte de fontes.
+3. ~~**A numeração dos itens da NR-1 sobre riscos psicossociais** não foi
+   confirmada.~~ **Corrigido em 03/08/2026:** este item estava errado. Escrevi
+   a partir de `multas-pesquisa.md`, sem cruzar com `docs/nr1-ancoras-legais.md`
+   — que leu o PDF oficial da NR-01 no gov.br em 22/07/2026 e ancora 1.4.1.1,
+   1.5.3.1.4, 1.5.3.2.1 e 1.8.1/1.8.4/1.8.5, além das Portarias MTP 4.219/2022,
+   MTE 1.419/2024 e MTE 765/2025. **Esses números podem ser citados.** O que
+   segue valendo é não inventar item que não esteja naquele documento.
 
 **Minha recomendação, para constar:** a consulta jurídica continua valendo a
 pena, e não pelo receio de processo — pelo ganho comercial. Com os números de
