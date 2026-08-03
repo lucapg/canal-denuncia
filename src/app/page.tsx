@@ -140,10 +140,15 @@ const LEIS = [
     title: "Denúncias e riscos psicossociais",
     body: "O item 1.4.1.1 exige mecanismos de recebimento e tratamento de denúncias com anonimato garantido — inclusive sobre riscos psicossociais. O canal é exatamente esse mecanismo, com registro e evidência do tratamento de cada relato.",
   },
+  // Regra 3 de docs/trafego/copy-sem-parecer-juridico.md: a 12.846 trata de
+  // atos contra a administração pública. Citá-la solta, numa home que fala com
+  // PME, é a confusão comum de blog — e num mercado onde autoridade é o
+  // produto, repeti-la nos desqualifica. Só aparece no contexto correto: quem
+  // contrata com o poder público.
   {
     tag: "Lei 12.846/2013",
-    title: "Anticorrupção",
-    body: "Programa de integridade pede um canal de denúncias efetivo. Corrupção e fraude são categorias nativas do relato.",
+    title: "Quem contrata com o poder público",
+    body: "A Lei Anticorrupção trata de atos contra a administração pública. Se a sua empresa contrata com órgãos públicos, o canal é um dos componentes do programa de integridade que ela espera. Corrupção e fraude são categorias nativas do relato.",
   },
 ];
 
@@ -155,7 +160,13 @@ const FAQ = [
   },
   {
     q: "Precisamos de canal de denúncias por lei?",
-    a: "A Lei 14.457/2022 exige canal para denúncias de assédio; a NR-1 (item 1.4.1.1) exige procedimentos de recebimento e acompanhamento de denúncias com anonimato garantido para empresas com CIPA, além da gestão de riscos psicossociais; e a Lei 12.846/2013 espera um canal efetivo no programa de integridade. Um único canal atende as três.",
+    // Reescrita nas versões seguras das frases 1 e 2 de
+    // docs/trafego/copy-sem-parecer-juridico.md: cita o que cada norma diz e
+    // devolve ao leitor a conclusão sobre o que se aplica a ele. Saíram três
+    // coisas: "empresas com CIPA" (interpretação de escopo), a 12.846 fora do
+    // contexto de administração pública (regra 3) e o fecho "um único canal
+    // atende as três", que era conclusão de conformidade em nome do cliente.
+    a: "A Lei 14.457/2022 acrescentou à CLT a obrigação de adotar canal de denúncias e procedimentos de apuração como parte das medidas contra o assédio. O item 1.4.1.1 da NR-1 trata de procedimentos para recebimento e acompanhamento de denúncias, com anonimato garantido, no contexto do gerenciamento de riscos — inclusive os psicossociais. Se a sua empresa também contrata com o poder público, o programa de integridade previsto na Lei 12.846/2013 espera um canal efetivo. Quais dessas obrigações alcançam o seu caso é avaliação jurídica, que depende do porte e da atividade: o FarolSeguro é uma forma de operar esse procedimento, com registro e evidência do tratamento de cada relato.",
   },
   {
     q: "Temos matriz e filiais. Como funciona?",
