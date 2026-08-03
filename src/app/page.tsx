@@ -46,8 +46,8 @@ function nr1Status() {
 const DIFERENCIAIS = [
   {
     ico: "R$",
-    title: "Preço na própria home",
-    body: "Somos o único canal que publica o preço na própria home. Você sabe quanto custa sem pedir orçamento — sem cotação, sem reunião comercial obrigatória.",
+    title: "Você aprova internamente esta semana",
+    body: "O preço está publicado aqui, por faixa de colaboradores. Dá para levar o número ao financeiro hoje, sem cotação e sem reunião comercial — enquanto no processo tradicional você ainda estaria marcando a primeira call.",
   },
   {
     ico: "◷",
@@ -241,14 +241,21 @@ export default function Home() {
                 )}
               </span>
 
+              {/* H1 outcome-first (padrão da Frase 7 de
+                  copy-sem-parecer-juridico.md): descreve o registro que o
+                  sistema produz, sem afirmar efeito jurídico. "Perguntarem"
+                  sem sujeito — auditor, juiz, cliente grande — quem lê
+                  preenche. Atributos de produto descem para o lede. */}
               <h1>
-                Canal de denúncias que a sua empresa{" "}
-                <span className="hl">ativa em minutos</span>.
+                Se um dia perguntarem o que a sua empresa fez com aquela
+                denúncia, <span className="hl">a resposta vai estar
+                registrada</span>.
               </h1>
               <p className="lp-lede">
-                Simples, com preço transparente e anonimato verificável.
-                Atende a lei do pequeno negócio à rede de filiais — com 30
-                dias grátis para testar.
+                Canal de denúncias com anonimato verificável, protocolo em
+                cada relato e trilha de auditoria de quem fez o quê, e
+                quando. Preço público, no ar em minutos, 30 dias grátis para
+                testar.
               </p>
 
               <div className="lp-hero-cta">
@@ -388,6 +395,34 @@ export default function Home() {
       </header>
 
       {/* DIFERENCIAIS */}
+      {/* BENEFÍCIOS — resultado de negócio. Fica logo depois do hero de
+          propósito: quem chega de anúncio frio precisa ver o que a empresa
+          ganha ANTES de como a ferramenta funciona. */}
+      <section className="lp-band" id="beneficios">
+        <div className="lp-section">
+          <div className="lp-section-head">
+            <span className="eyebrow">Por que ter um canal</span>
+            <h2>O que a sua empresa ganha</h2>
+            <p>
+              Cumprir a lei é o ponto de partida. Um canal que funciona devolve
+              o investimento em quatro frentes.
+            </p>
+          </div>
+          <div className="lp-grid lp-grid-2">
+            {BENEFICIOS.map((b) => (
+              <article className="feat" key={b.title}>
+                <div className="feat-ico" aria-hidden="true">
+                  {b.ico}
+                </div>
+                <h3>{b.title}</h3>
+                <p>{b.body}</p>
+                <p className="feat-anchor">{b.anchor}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="lp-section" id="diferenciais">
         <div className="lp-section-head">
           <span className="eyebrow">Por que o {BRAND.name}</span>
@@ -633,7 +668,11 @@ export default function Home() {
       <section className="lp-section" id="conformidade">
         <div className="lp-section-head">
           <span className="eyebrow">Conformidade legal</span>
-          <h2>Conformidade como entregável, não como promessa</h2>
+          {/* Sem "entregamos conformidade": a alínea c do item 1.4.1.1
+              (capacitação periódica) não é coberta pelo produto e o canal
+              não substitui o PGR — prometer conformidade integral é falso.
+              A H2 descreve o que a seção realmente mostra. */}
+          <h2>O que cada norma pede, e o que o canal registra</h2>
           <p>{nr1.detail} Um único canal cobre as três frentes que a lei exige.</p>
         </div>
         <div className="lp-laws">
@@ -662,32 +701,6 @@ export default function Home() {
             Entenda a base legal completa
           </Link>
         </p>
-      </section>
-
-      {/* BENEFÍCIOS — resultado de negócio, além da conformidade */}
-      <section className="lp-band" id="beneficios">
-        <div className="lp-section">
-          <div className="lp-section-head">
-            <span className="eyebrow">Além da conformidade</span>
-            <h2>O que a sua empresa ganha</h2>
-            <p>
-              Cumprir a lei é o ponto de partida. Um canal que funciona devolve
-              o investimento em quatro frentes.
-            </p>
-          </div>
-          <div className="lp-grid lp-grid-2">
-            {BENEFICIOS.map((b) => (
-              <article className="feat" key={b.title}>
-                <div className="feat-ico" aria-hidden="true">
-                  {b.ico}
-                </div>
-                <h3>{b.title}</h3>
-                <p>{b.body}</p>
-                <p className="feat-anchor">{b.anchor}</p>
-              </article>
-            ))}
-          </div>
-        </div>
       </section>
 
       {/* PREÇOS */}
@@ -808,11 +821,13 @@ export default function Home() {
           <div className="lp-cta-grid">
             <div className="lp-cta">
               <span className="eyebrow">Comece agora</span>
-              <h2>Ative seu canal {BRAND.name} hoje</h2>
+              <h2>O próximo relato da sua empresa não precisa se perder</h2>
               <p>
-                Crie seu canal em minutos e teste 30 dias grátis, sem cartão.
-                Prefere ver antes? Abra a demonstração e faça um relato de
-                teste.
+                Em minutos o canal está no ar, e a partir daí cada relato tem
+                protocolo, resposta registrada e data. São 30 dias grátis, sem
+                pedir cartão — você testa com o canal em produção antes de
+                decidir. Prefere ver antes? Abra a demonstração e faça um
+                relato de teste.
               </p>
               <div className="lp-cta-actions">
                 <Link className="btn btn-beacon" href={COMECAR}>
