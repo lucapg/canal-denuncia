@@ -1,12 +1,12 @@
 > **MODELO — revisar com advogado antes de publicar.** Termo de Adesão para
-> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v6
+> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v7
 > (v5 + representação autorizada e processo de reivindicação de conta).
 
 # Termo de Adesão — FarolSeguro
 
 Ao concluir o cadastro e assinalar o aceite, a empresa CONTRATANTE adere aos
 termos abaixo, que regem o uso do serviço FarolSeguro (canal de denúncias em
-modelo SaaS) prestado por [RAZÃO SOCIAL], CNPJ [CNPJ], que opera o produto FarolSeguro (marca)
+modelo SaaS) prestado por Digital Logic Desenvolvimento de Software Ltda, CNPJ 68.375.028/0001-47, que opera o produto FarolSeguro (marca)
 (CONTRATADA).
 
 ## 1. Objeto
@@ -106,8 +106,8 @@ evento.
 
 ## 11. Disposições gerais
 
-Comunicações pelos e-mails cadastrados. Fica eleito o foro de [COMARCA/UF]. Para
+Comunicações pelos e-mails cadastrados. Fica eleito o foro de Curitiba/PR. Para
 condições completas, consulte o Contrato de Prestação de Serviços e o DPA
 disponibilizados pela CONTRATADA.
 
-Versão v6 — [DATA].
+Versão v7 — 4 de agosto de 2026.

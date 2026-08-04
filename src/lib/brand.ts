@@ -15,11 +15,12 @@ export const BRAND = {
   // formalizar. PENDÊNCIA OPERACIONAL: esta caixa ainda precisa ser criada
   // na hospedagem de e-mail antes do lançamento.
   privacyEmail: "lgpd@farolseguro.com.br",
-  // Pessoa jurídica operadora do produto. FarolSeguro é a marca/nome fantasia;
-  // a razão social é a software house dona do CNPJ. Preencher quando o CNPJ
-  // novo for constituído (ver docs/contrato-modelo-saas.md).
-  legalName: "[RAZÃO SOCIAL]",
-  legalCnpj: "[CNPJ]",
+  // Pessoa jurídica operadora do produto. FarolSeguro é marca da software
+  // house Digital LPG (nome fantasia). Dados do cartão CNPJ de 04/08/2026:
+  // Sociedade Empresária Limitada, porte ME, sede em Curitiba/PR, situação
+  // ATIVA, CNAE principal 62.02-3-00.
+  legalName: "Digital Logic Desenvolvimento de Software Ltda",
+  legalCnpj: "68.375.028/0001-47",
 } as const;
 
 // Marco legal com data — a fiscalização da NR-1 (riscos psicossociais) passou a

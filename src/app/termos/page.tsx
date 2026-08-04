@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Termo de Adesão do FarolSeguro: trial gratuito de 30 dias, planos, contratação, LGPD e cancelamento.",
 };
 
-// Termo de Adesão (versão v6) — transcrição de docs/termo-de-adesao.md em JSX
+// Termo de Adesão (versão v7) — transcrição de docs/termo-de-adesao.md em JSX
 // estático. Ao atualizar o texto, suba a versão aqui e em TERMS_VERSION
 // (src/app/comecar/actions.ts), pois a versão fica gravada no aceite de cada
 // empresa. MODELO — revisar com advogado antes de publicar em produção.
@@ -22,7 +22,7 @@ export default function TermosPage() {
       <main className="container-wide" style={{ maxWidth: 860 }}>
         <h1 style={{ marginTop: 32 }}>Termo de Adesão — {BRAND.name}</h1>
         <p className="muted">
-          Versão v6 · {BRAND.name} · {BRAND.domain}
+          Versão v7 · {BRAND.name} · {BRAND.domain}
         </p>
 
         <div className="card">
@@ -156,12 +156,12 @@ export default function TermosPage() {
           <h2>11. Disposições gerais</h2>
           <p>
             Comunicações pelos e-mails cadastrados. Fica eleito o foro de
-            [COMARCA/UF]. Para condições completas, consulte o Contrato de
+            Curitiba/PR. Para condições completas, consulte o Contrato de
             Prestação de Serviços e o DPA disponibilizados pela CONTRATADA.
           </p>
 
           <p className="muted" style={{ marginBottom: 0 }}>
-            Versão v6 — [DATA]. Documento modelo; revise com assessoria jurídica
+            Versão v7 — 4 de agosto de 2026. Documento modelo; revise com assessoria jurídica
             antes da publicação definitiva.
           </p>
         </div>

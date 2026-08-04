@@ -9,7 +9,7 @@
 
 ## Partes
 
-**CONTRATADA:** [RAZÃO SOCIAL], pessoa jurídica de direito privado, inscrita no CNPJ sob nº [CNPJ], com sede em [ENDEREÇO COMPLETO], que opera o produto **FarolSeguro** (marca), neste ato representada na forma de seu contrato social por [NOME DO REPRESENTANTE], doravante denominada **CONTRATADA** ou **FarolSeguro**.
+**CONTRATADA:** Digital Logic Desenvolvimento de Software Ltda, pessoa jurídica de direito privado, inscrita no CNPJ sob nº 68.375.028/0001-47, com sede na R. Visconde do Rio Branco, 1488, Conj. 909, Andar 9, Cond. Universe Life Square, Centro, Curitiba/PR, CEP 80.420-210, que opera o produto **FarolSeguro** (marca), neste ato representada na forma de seu contrato social por [NOME DO REPRESENTANTE], doravante denominada **CONTRATADA** ou **FarolSeguro**.
 
 **CONTRATANTE:** [RAZÃO SOCIAL DO CLIENTE], pessoa jurídica de direito privado, inscrita no CNPJ sob nº [CNPJ], com sede em [ENDEREÇO COMPLETO], neste ato representada por [NOME DO REPRESENTANTE], doravante denominada **CONTRATANTE**.
 
@@ -123,14 +123,14 @@ f) guardar as apurações concluídas em arquivo seguro pelo prazo legal aplicá
 
 12.3. É vedada a cessão deste contrato sem anuência prévia da outra parte, salvo, pela CONTRATADA, em caso de reorganização societária, mediante comunicação.
 
-12.4. Fica eleito o foro da comarca de **[COMARCA/UF]** para dirimir controvérsias, com renúncia a qualquer outro.
+12.4. Fica eleito o foro da comarca de **Curitiba/PR** para dirimir controvérsias, com renúncia a qualquer outro.
 
 E, por estarem justas e contratadas, as partes assinam o presente em via eletrônica.
 
 [LOCAL], [DATA].
 
 ______________________________
-**CONTRATADA** — [RAZÃO SOCIAL] (operadora do produto FarolSeguro)
+**CONTRATADA** — Digital Logic Desenvolvimento de Software Ltda (operadora do produto FarolSeguro)
 
 ______________________________
 **CONTRATANTE** — [RAZÃO SOCIAL DO CLIENTE]
