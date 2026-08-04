@@ -299,7 +299,7 @@ export default function BaseLegalPage() {
             <h2>Seu canal no ar em minutos, com 30 dias grátis</h2>
             <p>
               A partir de R$ {STARTING_MONTHLY_PRICE}/mês, conforme o número de
-              colaboradores, sem cartão para testar. O que fica com a sua
+              colaboradores, sem pedir cartão para testar. O que fica com a sua
               empresa: o canal no ar, a trilha de auditoria de cada caso e o
               relatório pronto para apresentar à fiscalização.
             </p>

@@ -102,8 +102,13 @@ export function PricingSection({
       <p className="lp-trial-note">
         O preço acompanha o número de colaboradores do CNPJ — e todo o resto é
         igual em todas as faixas. Toda assinatura começa com
-        <strong> 30 dias grátis</strong> — sem cartão de crédito, sem
-        compromisso.
+        {/* "sem cartão de crédito" solto sugeria que cartão é O meio de
+            cobrança, e a maior parte das empresas paga por boleto ou
+            faturamento com NF. A frase fica amarrada ao teste, que é o que ela
+            de fato descreve. Quando o Asaas entrar, a FAQ lista os meios
+            aceitos e isto volta a ser só uma característica do trial. */}
+        <strong> 30 dias grátis</strong> — para testar não pedimos cartão nem
+        qualquer dado de pagamento.
       </p>
 
       <div className="lp-tier-grid">

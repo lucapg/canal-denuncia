@@ -134,8 +134,8 @@ export function SignupForm({
     <form className="card" action={formAction}>
       <h2>Crie seu canal grátis</h2>
       <p className="muted">
-        Sem cartão de crédito. O canal fica pronto na hora, com 30 dias grátis para
-        testar com o canal de verdade no ar.
+        O canal fica pronto na hora, com 30 dias grátis para testar com o canal
+        de verdade no ar — sem pedir cartão nem qualquer dado de pagamento.
       </p>
 
       {state.error && <p className="error">{state.error}</p>}
