@@ -8,7 +8,7 @@ import { Quiz } from "./Quiz";
 export const metadata: Metadata = {
   title: `Minha empresa precisa de canal de denúncias? — ${BRAND.name}`,
   description:
-    "Responda 3 perguntas e descubra, com base na Lei 14.457/2022 e na NR-1, se a sua empresa é obrigada a ter um canal de denúncias. Diagnóstico honesto, direto no navegador.",
+    "Responda 3 perguntas e veja em quais situações previstas na Lei 14.457/2022 e na NR-1 o seu caso se encaixa. Diagnóstico honesto e informativo, direto no navegador.",
 };
 
 export default function DiagnosticoPage() {

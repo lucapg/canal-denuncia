@@ -72,7 +72,7 @@ const STEPS: {
     title: "Conclusão e auditoria",
     active: "right",
     legend:
-      "A trilha de auditoria é a evidência de conformidade (Lei 14.457/2022, NR-1) que você apresenta à fiscalização.",
+      "A trilha de auditoria registra quem fez o quê, e quando — é o que você apresenta à fiscalização para demonstrar como o relato foi tratado.",
   },
 ];
 

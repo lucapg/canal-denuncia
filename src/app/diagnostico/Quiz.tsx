@@ -101,7 +101,7 @@ function computeVerdict(
     "Com menos de 20 empregados, em regra não há CIPA obrigatória (NR-5 — depende do grau de risco; confirme com seu contador ou SESMT). Sem CIPA, o canal da Lei 14.457/2022 não é exigência direta.",
     "Mas a NR-1 continua valendo para quem tem empregados: os riscos psicossociais entraram no gerenciamento de riscos, sob fiscalização desde 26/05/2026 — e um canal com registro é a forma mais simples de evidenciar esse cuidado.",
     channel === "interno"
-      ? "O canal interno que você já tem (RH, e-mail, urna) dificilmente garante anonimato demonstrável — e quase metade das pessoas não denuncia por medo de retaliação."
+      ? "O canal interno que você já tem (RH, e-mail, urna) dificilmente garante anonimato demonstrável — e 48,5% de quem sofreu assédio moral não denuncia por medo de retaliação ou demissão (Exame)."
       : "Sem nenhum canal, relatos de assédio ou fraude não têm para onde ir — e costumam virar processo, pedido de demissão ou fiscalização.",
   ];
   if (publico === "sim") {
@@ -188,18 +188,22 @@ export function Quiz() {
             a lei não obriga a contratar uma plataforma, desde que você garanta
             anonimato, apuração e registro. Mas considere: um canal em{" "}
             <strong>domínio externo e independente</strong> é o que transmite
-            mais credibilidade e sensação de anonimato a quem denuncia. Quase
-            metade das pessoas não relata por medo de retaliação — e um
-            formulário hospedado no site da própria empresa alimenta exatamente
-            esse medo.
+            mais credibilidade e sensação de anonimato a quem denuncia. 48,5%
+            de quem sofreu assédio moral não denuncia por medo de retaliação ou
+            demissão (Exame) — e um formulário hospedado no site da própria
+            empresa alimenta exatamente esse medo.
           </div>
         )}
 
         <div className="lp-cta-actions" style={{ marginTop: 20 }}>
           {verdict.cta === "comecar" && (
             <>
+              {/* Era "Regularizar agora": pressupõe que quem leu está
+                  irregular — a mesma pressuposição que saiu do "Regularize
+                  hoje" da /base-legal. O quiz entrega enquadramento provável,
+                  não veredito de irregularidade. */}
               <Link className="btn btn-beacon" href="/comecar">
-                Regularizar agora — 30 dias grátis
+                Começar agora — 30 dias grátis
               </Link>
               <Link className="btn btn-secondary" href="/demo">
                 Ver demonstração

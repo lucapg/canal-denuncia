@@ -34,7 +34,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "O prazo de adequação venceu em março de 2023. Ou seja: não se trata de uma exigência futura — é obrigação corrente, e a ausência do canal é um passivo que já existe hoje.",
+        text: "O prazo de adequação venceu em março de 2023. Ou seja: não se trata de uma exigência futura — quem se enquadra já deveria ter adotado as medidas, e não há mais prazo correndo a favor.",
       },
       { type: "h2", text: "O que a NR-1 acrescenta" },
       {
@@ -102,7 +102,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Pesquisas do próprio setor apontam que quase metade das pessoas não denuncia por medo de retaliação — e a maioria prefere não se identificar. O anonimato é a condição para o canal funcionar. O problema: quase todo canal 'garante' anonimato em contrato, mas pouquíssimos permitem verificar essa garantia.",
+        text: "Segundo levantamento publicado pela Exame, 48,5% de quem sofreu assédio moral não denuncia por medo de retaliação ou demissão — e a maioria prefere não se identificar. O anonimato é a condição para o canal funcionar. O problema: quase todo canal 'garante' anonimato em contrato, mas pouquíssimos permitem verificar essa garantia.",
       },
       { type: "h2", text: "O que perguntar a qualquer fornecedor (inclusive a nós)" },
       {
