@@ -131,7 +131,10 @@ export async function provisionCompany(
       actorType: "SYSTEM",
       actorLabel: origin,
       action: "TERMO_ACEITO",
-      detail: `Termo de Adesão ${input.termsVersion} aceito em ${now.toISOString()} pelo responsável ${adminEmail}.`,
+      // A declaração de representante legal é condição de envio do formulário
+      // (validada no servidor pelo signupSchema), então todo aceite
+      // self-service a carrega junto.
+      detail: `Termo de Adesão ${input.termsVersion} aceito em ${now.toISOString()} pelo responsável ${adminEmail}, que declarou ser representante legal da empresa ou estar autorizado por ela.`,
     });
   }
 

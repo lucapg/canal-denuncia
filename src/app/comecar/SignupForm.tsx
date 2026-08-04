@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { flushSync, useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
 import { isValidCnpj } from "@/lib/cnpj";
@@ -58,6 +58,22 @@ export function SignupForm({
   // Último valor autopreenchido: só sobrescrevemos a razão social se o campo
   // estiver vazio ou ainda com o valor que nós mesmos colocamos.
   const autoFilledRef = useRef<string | null>(null);
+  // Declaração de representante legal: o submit abre o diálogo (depois da
+  // validação nativa dos campos); só o "Confirmo" envia de fato. O servidor
+  // exige o campo legalRep de qualquer forma (signupSchema).
+  const formRef = useRef<HTMLFormElement>(null);
+  const [repDialogOpen, setRepDialogOpen] = useState(false);
+  const [legalRepConfirmed, setLegalRepConfirmed] = useState(false);
+
+  function confirmLegalRep() {
+    // flushSync garante que o hidden legalRep="on" já esteja no DOM quando o
+    // requestSubmit dispara — sem ele, o form seria serializado sem o campo.
+    flushSync(() => {
+      setLegalRepConfirmed(true);
+      setRepDialogOpen(false);
+    });
+    formRef.current?.requestSubmit();
+  }
 
   // Consulta a BrasilAPI assim que o CNPJ digitado fica válido e preenche a
   // razão social automaticamente. Sem debounce: só dispara com CNPJ completo.
@@ -131,7 +147,17 @@ export function SignupForm({
   }
 
   return (
-    <form className="card" action={formAction}>
+    <form
+      ref={formRef}
+      className="card"
+      action={formAction}
+      onSubmit={(e) => {
+        if (!legalRepConfirmed) {
+          e.preventDefault();
+          setRepDialogOpen(true);
+        }
+      }}
+    >
       <h2>Crie seu canal grátis</h2>
       <p className="muted">
         O canal fica pronto na hora, com 30 dias grátis para testar com o canal
@@ -322,9 +348,57 @@ export function SignupForm({
 
           <Turnstile siteKey={turnstileSiteKey} />
 
+          <input
+            type="hidden"
+            name="legalRep"
+            value={legalRepConfirmed ? "on" : ""}
+          />
+
           <p style={{ marginTop: 20 }}>
             <SubmitButton />
           </p>
+
+          {repDialogOpen && (
+            <div
+              className="rep-overlay"
+              onClick={() => setRepDialogOpen(false)}
+            >
+              <div
+                className="rep-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="rep-dialog-title"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h3 id="rep-dialog-title">Antes de criar o canal</h3>
+                <p>
+                  Você confirma que é <strong>representante legal</strong> da
+                  empresa informada — ou que um dos representantes legais o
+                  autorizou a fazer este cadastro em nome dela?
+                </p>
+                <p className="muted rep-dialog-note">
+                  Essa declaração fica registrada na trilha de auditoria junto
+                  com o aceite do Termo de Adesão.
+                </p>
+                <div className="rep-dialog-actions">
+                  <button
+                    type="button"
+                    className="btn-beacon"
+                    onClick={confirmLegalRep}
+                  >
+                    Confirmo, criar o canal
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setRepDialogOpen(false)}
+                  >
+                    Voltar e revisar
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </>
       )}
     </form>

@@ -154,6 +154,15 @@ export const signupSchema = z
     acceptTerms: z.literal(true, {
       errorMap: () => ({ message: "É preciso aceitar o Termo de Adesão." }),
     }),
+    // Declaração de representação: colhida no diálogo de confirmação que o
+    // formulário abre no envio. Obrigatória — sem ela o cadastro não passa,
+    // mesmo com o POST montado à mão.
+    legalRep: z.literal(true, {
+      errorMap: () => ({
+        message:
+          "Confirme que você é representante legal da empresa (ou autorizado por ela).",
+      }),
+    }),
   })
   .superRefine((val, ctx) => {
     if (!isValidCnpj(val.cnpj)) {

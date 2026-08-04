@@ -101,6 +101,7 @@ export async function submitSignup(
     phone: formData.get("phone") ?? "",
     headcount: formData.get("headcount"),
     acceptTerms: formData.get("acceptTerms") === "on",
+    legalRep: formData.get("legalRep") === "on",
   });
 
   if (!parsed.success) {

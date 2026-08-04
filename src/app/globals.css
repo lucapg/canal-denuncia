@@ -360,6 +360,41 @@ button:disabled {
   margin: 4px 0;
 }
 
+/* diálogo de declaração de representante legal (cadastro) */
+.rep-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 24, 38, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 60;
+}
+.rep-dialog {
+  background: #fff;
+  border-radius: var(--radius-sm, 10px);
+  max-width: 460px;
+  width: 100%;
+  padding: 22px 24px;
+  box-shadow: 0 18px 50px rgba(10, 20, 32, 0.35);
+}
+.rep-dialog h3 {
+  margin: 0 0 8px;
+}
+.rep-dialog p {
+  margin: 0 0 10px;
+}
+.rep-dialog-note {
+  font-size: 0.88rem;
+}
+.rep-dialog-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
 /* confirmação de guarda das credenciais (pós-envio) */
 .confirm-check {
   display: flex;
