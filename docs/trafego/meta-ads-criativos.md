@@ -411,8 +411,8 @@ não vai olhar'".
 falado", boa pra quem prefere não aparecer.
 
 **Hook (0-2s):**
-> "63% das empresas brasileiras tiveram pelo menos um caso de fraude no
-> último ano."
+> "Segundo a Grant Thornton, 63% das empresas brasileiras tiveram pelo
+> menos um caso de fraude no último ano."
 
 **Roteiro:**
 - 0-2s — Hook em texto grande, navy de fundo, número em âmbar.
@@ -532,8 +532,9 @@ simples.
        depende de número: o tribunal condena pela apuração ineficaz depois
        que a denúncia chega, não pela ausência abstrata de canal — e é
        exatamente isso que a trilha de auditoria entrega. -->
-- 16-26s — "E o pior: em quase metade dos casos, a vítima nem chegou a
-  denunciar dentro da empresa, porque tinha medo de retaliação. Isso quer
+- 16-26s — "E o pior: 48,5% de quem sofre assédio moral não chega a
+  denunciar dentro da empresa, por medo de retaliação ou demissão — é
+  levantamento publicado pela Exame. Isso quer
   dizer que o processo, quando chega, geralmente pega a empresa
   completamente de surpresa."
 - 26-36s — "Ter um canal de denúncia formal, anônimo de verdade, não evita
@@ -1195,8 +1196,8 @@ empresa"
 > é a existência do canal. É a confiança nele.
 > Quando o funcionário desconfia — mesmo sem certeza — que dá pra
 > descobrir quem escreveu, ele não denuncia. Não é falta de coragem: é
-> cálculo de risco. Estudos mostram que quase metade de quem sofre assédio
-> moral não denuncia justamente por medo de retaliação.
+> cálculo de risco. Segundo levantamento publicado pela Exame, 48,5% de quem
+> sofre assédio moral não denuncia por medo de retaliação ou demissão.
 > Um canal anônimo de verdade não pode nem tecnicamente saber quem
 > escreveu. É por isso que o FarolSeguro não coleta IP, não coleta
 > informação de navegador e não coleta localização de quem denuncia — não
@@ -1214,8 +1215,8 @@ empresa"
 ### Ângulo — Prova/número
 
 **Curta:**
-> 63% das empresas brasileiras registraram pelo menos um caso de fraude
-> nos últimos 12 meses — e a maioria foi descoberta por denúncia anônima,
+> Segundo a Grant Thornton, 63% das empresas brasileiras registraram pelo
+> menos um caso de fraude nos últimos 12 meses — e a maioria foi descoberta por denúncia anônima,
 > não por auditoria. Veja se sua empresa tem esse canal formalizado.
 
 **Média:**

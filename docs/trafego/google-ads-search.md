@@ -6,6 +6,31 @@ adicional: estrutura de conta, palavras-chave com tipo de correspondência,
 negativas, anúncios prontos para colar, extensões, lances, segmentações,
 estimativas e regras de otimização.
 
+> ## Atualizado em 04/08/2026 — anúncios que concluíam a situação legal do leitor
+>
+> Achado pela Pérola ao revisar os documentos de aquisição, e é uma falha de
+> quem escreveu isto aqui: em 01/08 e 03/08 varri estes anúncios atrás de
+> **valores** de multa e de condenação, e limpei todos. Não varri a família de
+> claims que o site inteiro perdeu no mesmo período — conclusão sobre a
+> situação jurídica de quem lê e promessa de conformidade. Nove peças passaram:
+>
+> | Era | Virou | Por quê |
+> |---|---|---|
+> | Multa NR-1: Veja os Valores | Multa da NR-1: Entenda | Prometia número que não publicamos |
+> | Evite Multa por Falta de Canal (2x) | Prove o Que Sua Empresa Fez | Multa + relação de causa que não afirmamos |
+> | Cumpra a NR-1 Sem Complicar (3x) | O Que a NR-1 Pede na Prática | "Cumpre a NR-1" é conclusão jurídica |
+> | Veja se Sua Empresa é Obrigada (3x) | Sua Empresa se Enquadra? | Pergunta no lugar de veredito (frase 4) |
+> | NR-1 Exige Este Canal? (3x) | O Que a NR-1 Pede? | A NR-1 exige *procedimentos*, não "canal" (regra 4) |
+> | ...descubra se sua empresa é obrigada (2x) | ...veja onde o seu caso se enquadra | Idem frase 4 |
+> | ...Regularize sua empresa agora (2x) | ...Veja o que a norma pede | Pressupõe que quem lê está irregular |
+> | Descumprir a NR-1... Regularize antes | Descumprir norma... Entenda o que muda | Idem |
+>
+> Todos os títulos seguem ≤30 e as descrições ≤90 caracteres, conferidos em
+> Unicode (acento conta 1 caractere, não 2 — `awk`/`wc -c` mentem aqui).
+>
+> **Lição para a próxima varredura:** conferir por FAMÍLIA de claim, não por
+> palavra. Buscar "R$" e "multa" não encontra "Cumpra a NR-1".
+
 > ## Atualizado em 01/08/2026
 >
 > A landing mudou depois deste documento ter sido escrito (conferido contra
@@ -647,12 +672,12 @@ Google (30 para título, 90 para descrição).
 
 ### 4.5 Grupo 2.1 — NR-1 Riscos Psicossociais 2026
 **Títulos (15):**
-1. NR-1 Exige Este Canal? (22)
+1. O Que a NR-1 Pede? (18)
 2. Fiscalização NR-1 já Começou (28)
-3. Veja se Sua Empresa é Obrigada (30)
-4. Cumpra a NR-1 Sem Complicar (27)
+3. Sua Empresa se Enquadra? (24)
+4. O Que a NR-1 Pede na Prática (28)
 5. Teste em 3 Perguntas Grátis (27)
-6. Evite Multa por Falta de Canal (30)
+6. Prove o Que Sua Empresa Fez (27)
 7. Sua Empresa Tem CIPA? Veja (26)
 8. Diagnóstico em 3 Perguntas (26)
 9. Canal de Denúncias com Preço (28)
@@ -665,18 +690,18 @@ Google (30 para título, 90 para descrição).
 
 **Descrições (4):**
 1. NR-1 e Lei 14.457 pedem canal para receber denúncias. Veja se sua empresa se enquadra. (86)
-2. Fiscalização de riscos psicossociais da NR-1 já começou. Regularize sua empresa agora. (86)
-3. Faça o diagnóstico gratuito em 3 perguntas e descubra se sua empresa é obrigada. (80)
+2. Fiscalização de riscos psicossociais da NR-1 já começou. Veja o que a norma pede. (81)
+3. Faça o diagnóstico gratuito em 3 perguntas e veja onde o seu caso se enquadra. (78)
 4. Canal de denúncias com preço público, sem cartão. Ative em minutos, sem projeto. (80)
 
 ### 4.6 Grupo 2.2 — CIPA / Lei 14.457
 **Títulos (15):**
 1. Sua Empresa Tem CIPA? Veja (26)
-2. NR-1 Exige Este Canal? (22)
+2. O Que a NR-1 Pede? (18)
 3. Teste em 3 Perguntas Grátis (27)
-4. Cumpra a NR-1 Sem Complicar (27)
+4. O Que a NR-1 Pede na Prática (28)
 5. Canal para Empresa CLT (22)
-6. Veja se Sua Empresa é Obrigada (30)
+6. Sua Empresa se Enquadra? (24)
 7. Relatório Pronto pro Auditor (28)
 8. Ative em Minutos, Sem Projeto (29)
 9. A Partir de R$49/mês (20)
@@ -689,18 +714,18 @@ Google (30 para título, 90 para descrição).
 
 **Descrições (4):**
 1. NR-1 e Lei 14.457 pedem canal para receber denúncias. Veja se sua empresa se enquadra. (86)
-2. Faça o diagnóstico gratuito em 3 perguntas e descubra se sua empresa é obrigada. (80)
+2. Faça o diagnóstico gratuito em 3 perguntas e veja onde o seu caso se enquadra. (78)
 3. Sem projeto de implantação: ative seu canal de denúncias sozinho, em poucos minutos. (84)
 4. A partir de R$49/mês por CNPJ. Teste 30 dias grátis, sem cartão e sem compromisso. (82)
 
 ### 4.7 Grupo 2.3 — Multas e Fiscalização
 **Títulos (15):**
-1. Multa NR-1: Veja os Valores (27)
+1. Multa da NR-1: Entenda (22)
 2. Fiscalização NR-1 já Começou (28)
-3. Evite Multa por Falta de Canal (30)
-4. Cumpra a NR-1 Sem Complicar (27)
-5. NR-1 Exige Este Canal? (22)
-6. Veja se Sua Empresa é Obrigada (30)
+3. Prove o Que Sua Empresa Fez (27)
+4. O Que a NR-1 Pede na Prática (28)
+5. O Que a NR-1 Pede? (18)
+6. Sua Empresa se Enquadra? (24)
 7. Relatório Pronto pro Auditor (28)
 8. Sua Empresa Tem CIPA? Veja (26)
 9. Canal de Denúncias com Preço (28)
@@ -712,18 +737,22 @@ Google (30 para título, 90 para descrição).
 15. Único que Mostra o Preço (24)
 
 **Descrições (4):**
-1. Descumprir a NR-1 sujeita a empresa a autuação e multa. Regularize antes da fiscalização. (89)
-2. Fiscalização de riscos psicossociais da NR-1 já começou. Regularize sua empresa agora. (86)
+1. Descumprir norma regulamentadora sujeita a empresa a autuação. Entenda o que muda. (82)
+2. Fiscalização de riscos psicossociais da NR-1 já começou. Veja o que a norma pede. (81)
 3. NR-1 e Lei 14.457 pedem canal para receber denúncias. Veja se sua empresa se enquadra. (86)
 4. Relatório de conformidade pronto para o auditor. Criptografia AES-256 ponta a ponta. (84)
 
-> O valor de multa citado no título 1 ("Veja os Valores") não fecha número —
-> intencional: o número exato vai na landing (`/base-legal`), marcado como
-> estimativa a validar juridicamente, nunca no anúncio. **Corrigido em
-> 01/08/2026:** a descrição 1 desta lista citava "R$12 mil" — um valor real
-> foi ao ar, violando a própria regra acima. A frase nova espelha a única
-> afirmação que `/base-legal` faz hoje sobre o tema ("sujeita a empresa a
-> autuação e multas administrativas"), sem número nenhum.
+> **Corrigido em 01/08/2026:** a descrição 1 desta lista citava "R$12 mil" —
+> um valor real de multa foi ao ar, violando a própria regra acima.
+>
+> **Corrigido em 04/08/2026:** o título 1 era "Multa NR-1: Veja os Valores".
+> Prometia mostrar números que decidimos não publicar. Além do risco jurídico,
+> é promessa que a landing não cumpre — e promessa não cumprida derruba o
+> Índice de Qualidade, porque a plataforma mede justamente a coerência entre
+> anúncio e página. Virou "Multa da NR-1: Entenda", que casa com a mesma busca
+> e entrega o que a página realmente tem. Nenhum valor aparece em anúncio nem
+> em landing: a única afirmação que fazemos sobre o tema é a de `/base-legal`
+> — "sujeita a empresa a autuação e multas administrativas" —, sem número.
 
 ### 4.8 Grupo 3.1 — Marca FarolSeguro
 **Títulos (15):**
