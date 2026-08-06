@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CopyField } from "@/components/CopyField";
+import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
 import type { SignupResult } from "./actions";
 
 // Tela de sucesso compartilhada entre o cadastro direto (SignupForm, quando
@@ -17,7 +18,8 @@ export function SuccessPanel({ r }: { r: SignupResult }) {
       <h2>Seu canal está no ar ✓</h2>
       <p className="muted" style={{ marginTop: 0 }}>
         Pronto, {r.companyName}! Seu canal de denúncias foi provisionado e os
-        seus 7 primeiros dias são grátis. Guarde os acessos abaixo.
+        seus {TRIAL_TOTAL_DAYS} primeiros dias são grátis. Guarde os acessos
+        abaixo.
       </p>
 
       {r.password && (
