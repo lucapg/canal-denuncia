@@ -124,14 +124,25 @@ export async function POST(request: Request) {
             ? company.intendedBillingCycle
             : "MENSAL";
 
-  // Base da nova vigência: renovação antecipada estende A PARTIR DO FIM da
-  // vigência atual (o cliente não perde os dias já pagos); pagamento em
-  // atraso ou primeira adesão começa de agora.
+  // Base da nova vigência: o cliente nunca perde dias que já tem —
+  // - renovação antecipada estende A PARTIR DO FIM da vigência atual;
+  // - conversão DURANTE o trial começa onde o trial terminaria (a landing
+  //   promete 30 dias grátis antes de pagar; contratar cedo não pode comer
+  //   os dias restantes, senão converter cedo vira punição);
+  // - pagamento em atraso ou sem crédito vigente começa de agora.
   const agora = new Date();
-  const base =
-    company.subscriptionEndsAt && company.subscriptionEndsAt > agora
-      ? company.subscriptionEndsAt
-      : agora;
+  const candidatos = [agora.getTime()];
+  if (company.subscriptionEndsAt && company.subscriptionEndsAt > agora) {
+    candidatos.push(company.subscriptionEndsAt.getTime());
+  }
+  if (
+    company.status === "TRIAL" &&
+    company.trialEndsAt &&
+    company.trialEndsAt > agora
+  ) {
+    candidatos.push(company.trialEndsAt.getTime());
+  }
+  const base = new Date(Math.max(...candidatos));
 
   await prisma.company.update({
     where: { id: company.id },
