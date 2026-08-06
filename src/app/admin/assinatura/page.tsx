@@ -13,12 +13,13 @@ import {
   trialExpirado,
   assinaturaVencida,
   cycleLabel,
-  checkoutUrl,
   diasAte,
   GRACE_DAYS,
   TRIAL_TOTAL_DAYS,
   type BillingCycle,
 } from "@/lib/billing";
+import { asaasConfigured } from "@/lib/asaas";
+import { iniciarCheckout } from "./actions";
 import { SettingsShell } from "../SettingsShell";
 
 export const metadata = {
@@ -37,19 +38,16 @@ function fmtData(d: Date): string {
   return d.toLocaleDateString("pt-BR");
 }
 
-// CTA de pagamento da faixa+ciclo: usa a URL do gateway quando existir
-// (checkoutUrl em src/lib/billing.ts — hoje null) e, enquanto não existe,
-// cai no e-mail comercial com os dados da contratação já preenchidos
-// (faturamento com NFS-e, Pix ou cartão — Cláusula 5 do Termo de Adesão).
+// CTA de pagamento por E-MAIL comercial, com os dados da contratação já
+// preenchidos (faturamento com NFS-e, Pix ou cartão — Cláusula 5 do Termo de
+// Adesão). É o caminho quando o checkout Asaas está desligado (sem
+// ASAAS_API_KEY, conta sem CNPJ) e a alternativa citada nos avisos de erro.
 function paymentHref(
   tier: PriceTier,
   cycle: BillingCycle,
   companyName: string,
   cnpj: string | null,
 ): string {
-  const gateway = checkoutUrl(tier, cycle);
-  if (gateway) return gateway;
-
   const price =
     cycle === "mensal"
       ? `R$ ${brl(tier.monthly)}/mês`
@@ -72,9 +70,16 @@ function paymentHref(
 // validade registrados pelo backoffice na adesão). É para cá que
 // requireCompanyAccess redireciona quando o trial ou a assinatura vencem;
 // por isso ela mesma NÃO usa o guard.
-export default async function AssinaturaPage() {
+export default async function AssinaturaPage(props: {
+  // Next 15: searchParams é Promise. ?checkout= é o retorno da action de
+  // checkout (erro | email | indisponivel) — ver actions.ts.
+  searchParams: Promise<{ checkout?: string | string[] }>;
+}) {
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
+
+  const sp = await props.searchParams;
+  const checkout = Array.isArray(sp.checkout) ? sp.checkout[0] : sp.checkout;
 
   const company = await prisma.company.findUnique({
     where: { id: admin.companyId },
@@ -102,6 +107,12 @@ export default async function AssinaturaPage() {
   const tier = tierForHeadcount(company.headcount);
   const faixaLabel = headcountRangeLabel(company.headcount);
   const ciclo = cycleLabel(company.billingCycle);
+
+  // Checkout self-service Asaas: exige a integração configurada e o CNPJ da
+  // conta (o gateway cobra por CNPJ). Fora disso — e no enterprise — os
+  // botões seguem no caminho por e-mail comercial (paymentHref).
+  const gatewayAtivo =
+    asaasConfigured() && company.cnpj != null && tier !== "ENTERPRISE";
 
   // Destaque da oferta escolhida no cadastro (landing → ?ciclo=): só faz
   // sentido ANTES da adesão registrada — depois, o que vale é billingCycle.
@@ -262,6 +273,30 @@ export default async function AssinaturaPage() {
           {hero.note && <p className="sub-status-note">{hero.note}</p>}
         </section>
 
+        {/* Retorno do checkout Asaas (?checkout= gravado pela action). */}
+        {checkout === "erro" && (
+          <div className="notice notice-warn" style={{ marginBottom: 16 }}>
+            <strong>Não conseguimos abrir o checkout agora.</strong> Nenhuma
+            cobrança foi feita. Tente de novo em instantes — ou use os botões
+            abaixo com o e-mail como alternativa: nosso comercial ativa a
+            assinatura no mesmo dia útil.
+          </div>
+        )}
+        {checkout === "email" && (
+          <div className="notice" style={{ marginBottom: 16 }}>
+            <strong>Assinatura criada!</strong> A cobrança chega no seu e-mail
+            de faturamento com o link para pagar (Pix, boleto ou cartão). A
+            ativação é automática assim que o pagamento for confirmado.
+          </div>
+        )}
+        {checkout === "indisponivel" && (
+          <div className="notice" style={{ marginBottom: 16 }}>
+            O checkout automático não está disponível para a sua conta no
+            momento. Use os botões abaixo para contratar pelo e-mail comercial
+            — ativamos a assinatura no mesmo dia útil.
+          </div>
+        )}
+
         {expirado && (
           <div className="notice" style={{ marginBottom: 16 }}>
             <strong>
@@ -378,12 +413,26 @@ export default async function AssinaturaPage() {
                       <small>/mês</small>
                     </td>
                     <td>
-                      <a
-                        className="btn btn-secondary btn-compact"
-                        href={paymentHref(tier, "mensal", company.name, company.cnpj)}
-                      >
-                        Assinar mensal
-                      </a>
+                      {gatewayAtivo ? (
+                        <form
+                          action={iniciarCheckout.bind(null, "mensal")}
+                          style={{ display: "inline" }}
+                        >
+                          <button
+                            type="submit"
+                            className="btn btn-secondary btn-compact"
+                          >
+                            Assinar mensal
+                          </button>
+                        </form>
+                      ) : (
+                        <a
+                          className="btn btn-secondary btn-compact"
+                          href={paymentHref(tier, "mensal", company.name, company.cnpj)}
+                        >
+                          Assinar mensal
+                        </a>
+                      )}
                     </td>
                   </tr>
                   <tr>
@@ -404,25 +453,50 @@ export default async function AssinaturaPage() {
                       </span>
                     </td>
                     <td>
-                      <a
-                        className="btn btn-beacon btn-compact"
-                        href={paymentHref(tier, "anual", company.name, company.cnpj)}
-                      >
-                        Assinar anual
-                      </a>
+                      {gatewayAtivo ? (
+                        <form
+                          action={iniciarCheckout.bind(null, "anual")}
+                          style={{ display: "inline" }}
+                        >
+                          <button
+                            type="submit"
+                            className="btn btn-beacon btn-compact"
+                          >
+                            Assinar anual
+                          </button>
+                        </form>
+                      ) : (
+                        <a
+                          className="btn btn-beacon btn-compact"
+                          href={paymentHref(tier, "anual", company.name, company.cnpj)}
+                        >
+                          Assinar anual
+                        </a>
+                      )}
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
-            <p className="muted" style={{ marginBottom: 0 }}>
-              Formas de pagamento: faturamento (boleto com NFS-e), Pix ou
-              cartão de crédito. Ao clicar, você fala direto com o nosso
-              comercial e ativamos a assinatura no mesmo dia útil. A faixa
-              declarada determina o preço (Cláusula 4 do Termo de Adesão) — se
-              o número de colaboradores mudou, avise no mesmo contato.
-            </p>
+            {gatewayAtivo ? (
+              <p className="muted" style={{ marginBottom: 0 }}>
+                Ao clicar, você será direcionado ao nosso parceiro de
+                pagamentos (Asaas) para pagar com Pix, boleto ou cartão de
+                crédito — a ativação é automática na confirmação do pagamento,
+                com NFS-e. A faixa declarada determina o preço (Cláusula 4 do
+                Termo de Adesão) — se o número de colaboradores mudou, fale
+                com a gente antes de contratar.
+              </p>
+            ) : (
+              <p className="muted" style={{ marginBottom: 0 }}>
+                Formas de pagamento: faturamento (boleto com NFS-e), Pix ou
+                cartão de crédito. Ao clicar, você fala direto com o nosso
+                comercial e ativamos a assinatura no mesmo dia útil. A faixa
+                declarada determina o preço (Cláusula 4 do Termo de Adesão) — se
+                o número de colaboradores mudou, avise no mesmo contato.
+              </p>
+            )}
           </div>
         )}
       </div>

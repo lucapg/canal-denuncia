@@ -175,29 +175,8 @@ export function annualPriceForTier(tier: PriceTier): number {
   return tier.monthly * ANNUAL_MONTHS_CHARGED;
 }
 
+// Rótulo das ofertas mensal/anual no checkout e no mailto comercial. O
+// checkout self-service (Asaas) vive em src/lib/asaas.ts + na action da
+// página /admin/assinatura — regra de lá: a FAIXA vem sempre do headcount
+// (tierForHeadcount); o cliente escolhe só o ciclo.
 export type BillingCycle = "mensal" | "anual";
-
-// ============================================================================
-// PONTO DE INTEGRAÇÃO DO GATEWAY DE PAGAMENTO (isolado de propósito).
-//
-// Quando um gateway for escolhido (Stripe, Mercado Pago, Asaas...), esta
-// função passa a devolver a URL de checkout da faixa+ciclo — por exemplo, o
-// Payment Link do preço correspondente. Enquanto devolver null, a página
-// /admin/assinatura usa o CTA de contato (e-mail para faturamento/Pix/cartão,
-// conforme a Cláusula 5 do Termo de Adesão) como caminho de pagamento.
-//
-// Regras para quando o gateway entrar:
-// - A FAIXA vem SEMPRE do headcount declarado no cadastro (tierForHeadcount)
-//   — a empresa não escolhe faixa menor no checkout;
-// - O CICLO default do direcionamento pós-trial é o pretendido no cadastro
-//   (Company.intendedBillingCycle — a oferta mensal/anual clicada na landing;
-//   nulo em contas antigas => "mensal"). O cliente PODE trocar o ciclo no
-//   checkout: intendedBillingCycle é intenção, não contrato — a adesão
-//   efetivada é que grava billingCycle/subscription*.
-// ============================================================================
-export function checkoutUrl(
-  _tier: PriceTier,
-  _cycle: BillingCycle,
-): string | null {
-  return null;
-}

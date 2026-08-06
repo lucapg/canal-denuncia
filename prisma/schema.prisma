@@ -38,6 +38,18 @@ model Company {
   subscriptionStartedAt DateTime?
   subscriptionEndsAt    DateTime?
 
+  // Integração com o gateway Asaas (checkout self-service). Só dados
+  // COMERCIAIS da contratante trafegam para lá — nada de denúncias.
+  // asaasCustomerId: cliente no Asaas (reutilizado entre assinaturas).
+  // asaasSubscriptionId: assinatura ATIVA no Asaas — trocada (delete + create)
+  // a cada novo checkout para nunca duplicar cobrança recorrente.
+  // asaasLastPaymentId: último pagamento processado pelo webhook — idempotência
+  // contra reentregas (o Asaas reenvia eventos e CONFIRMED/RECEIVED podem
+  // chegar para o mesmo pagamento). Todos nullable: db push sem perda de dados.
+  asaasCustomerId     String?
+  asaasSubscriptionId String?
+  asaasLastPaymentId  String?
+
   // Ciclo ESCOLHIDO no cadastro (oferta clicada na landing): "MENSAL" |
   // "ANUAL". NÃO confundir com billingCycle (adesão registrada e paga) — este
   // é só a intenção declarada, usada como default do checkout/registro de
