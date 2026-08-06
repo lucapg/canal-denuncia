@@ -36,6 +36,13 @@ services:
       # suba com --profile ia (o serviço não inicia por padrão).
       - OLLAMA_TRIAGE_MODEL=${OLLAMA_TRIAGE_MODEL}
       - OLLAMA_URL=${OLLAMA_URL}
+      # Checkout self-service no gateway Asaas (só dados comerciais da
+      # contratante — nada de denúncias). Sem ASAAS_API_KEY o checkout fica
+      # desligado e a página de assinatura volta ao e-mail comercial; sem
+      # ASAAS_WEBHOOK_TOKEN o endpoint /api/asaas/webhook responde 503 (o
+      # token é o MESMO definido no cadastro do webhook no painel Asaas).
+      - ASAAS_API_KEY=${ASAAS_API_KEY}
+      - ASAAS_WEBHOOK_TOKEN=${ASAAS_WEBHOOK_TOKEN}
     networks:
       - npm_default
       - ia_interna
