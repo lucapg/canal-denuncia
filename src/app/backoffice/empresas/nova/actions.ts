@@ -110,12 +110,10 @@ export async function cadastrarEmpresa(
     if (clash) {
       return { error: "Já existe uma empresa cadastrada com este CNPJ." };
     }
+    // 404 da BrasilAPI NÃO bloqueia (a base espelho atrasa para CNPJ
+    // recém-aberto — mesma regra do cadastro público /comecar); os sinais
+    // ficam vazios e o operador decide.
     const lookup = await lookupCnpj(data.cnpj);
-    if (lookup && !lookup.found) {
-      return {
-        error: "CNPJ não encontrado na Receita Federal. Confira os números.",
-      };
-    }
     cnpjPorte = lookup?.found ? lookup.porte ?? undefined : undefined;
     cnpjCapitalSocial = lookup?.found
       ? lookup.capitalSocial ?? undefined

@@ -144,17 +144,14 @@ export async function submitSignup(
     };
   }
 
-  // Confere na BrasilAPI que o CNPJ existe na Receita Federal. Best-effort:
-  // se a API estiver indisponível (null), o cadastro segue normalmente —
-  // só rejeitamos quando a Receita afirma que o CNPJ não existe.
+  // Confere na BrasilAPI que o CNPJ existe na Receita Federal. Best-effort
+  // nos DOIS sentidos: API indisponível (null) segue normalmente, e 404
+  // TAMBÉM segue — a BrasilAPI espelha a Receita com dumps mensais, então
+  // CNPJ recém-aberto (semanas) legitimamente "não existe" lá. O dígito
+  // verificador já foi validado no schema; o 404 vira cadastro com situação
+  // nula, que o backoffice lista como sinal "revisar" (mesmo tratamento da
+  // API fora do ar). Rejeitar aqui barraria empresa nova de verdade.
   const lookup = await lookupCnpj(data.cnpj);
-  if (lookup && !lookup.found) {
-    return {
-      ok: false,
-      error:
-        "CNPJ não encontrado na Receita Federal. Confira os números e tente novamente.",
-    };
-  }
   // Situação cadastral não-ATIVA (BAIXADA, INAPTA, SUSPENSA, NULA): bloqueia
   // no SERVIDOR — o aviso do formulário era só cosmético e um cadastro
   // mal-intencionado podia ignorá-lo. Empresa nessa situação não contrata
