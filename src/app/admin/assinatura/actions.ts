@@ -17,18 +17,25 @@ import {
   firstPaymentUrl,
 } from "@/lib/asaas";
 
+// Resultado do checkout, consumido pelo CheckoutButton (client): a fatura
+// abre em OUTRA aba para o painel do FarolSeguro continuar aberto — por isso
+// a action devolve a URL em vez de redirecionar (redirect de server action
+// navegaria a aba atual). url null = assinatura criada mas a fatura ainda não
+// materializou; ela chega por e-mail e o botão avisa.
+export type CheckoutResult =
+  | { ok: true; url: string | null }
+  | { ok: false; motivo: "indisponivel" | "erro" };
+
 // Inicia o checkout self-service no Asaas para o ciclo escolhido. A FAIXA vem
 // SEMPRE do headcount gravado no cadastro (tierForHeadcount) — o cliente
 // escolhe só o ciclo; reenquadramento de faixa é com o comercial (Cláusula 4).
 //
 // A ativação da assinatura NÃO acontece aqui: quem grava status/vigência é o
 // webhook (/api/asaas/webhook), na confirmação do pagamento. Aqui só criamos
-// cliente + assinatura no Asaas e mandamos a pessoa para a fatura.
-//
-// ATENÇÃO: redirect() lança NEXT_REDIRECT — por isso nenhuma chamada a
-// redirect fica dentro do try/catch das chamadas de API (senão o catch
-// engoliria a navegação). O destino é decidido antes, o redirect vem depois.
-export async function iniciarCheckout(cycle: BillingCycle): Promise<void> {
+// cliente + assinatura no Asaas e devolvemos a URL da fatura.
+export async function iniciarCheckout(
+  cycle: BillingCycle,
+): Promise<CheckoutResult> {
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
 
@@ -49,14 +56,14 @@ export async function iniciarCheckout(cycle: BillingCycle): Promise<void> {
   // fora do esperado — a página segue oferecendo o caminho por e-mail.
   const cicloValido = cycle === "mensal" || cycle === "anual";
   if (!company || !company.cnpj || !cicloValido || !asaasConfigured()) {
-    redirect("/admin/assinatura?checkout=indisponivel");
+    return { ok: false, motivo: "indisponivel" };
   }
 
   // Enterprise não tem checkout self-service (proposta dedicada) — a página
   // nem mostra os botões, mas o reforço no servidor fica.
   const tier = tierForHeadcount(company.headcount);
   if (tier === "ENTERPRISE") {
-    redirect("/admin/assinatura?checkout=indisponivel");
+    return { ok: false, motivo: "indisponivel" };
   }
 
   const value = cycle === "mensal" ? tier.monthly : annualPriceForTier(tier);
@@ -64,7 +71,6 @@ export async function iniciarCheckout(cycle: BillingCycle): Promise<void> {
     `${BRAND.name} — assinatura ${cycle}, faixa ${tier.label} colaboradores`;
 
   let invoiceUrl: string | null = null;
-  let falhou = false;
   try {
     // ensureCustomer SEMPRE roda (procura por CNPJ e reutiliza): self-heal
     // caso o cliente tenha sido removido no painel do Asaas.
@@ -113,11 +119,8 @@ export async function iniciarCheckout(cycle: BillingCycle): Promise<void> {
       "[checkout] falha na API Asaas:",
       e instanceof Error ? e.message : e,
     );
-    falhou = true;
+    return { ok: false, motivo: "erro" };
   }
 
-  if (falhou) redirect("/admin/assinatura?checkout=erro");
-  // Redirect externo: o Next aceita URL absoluta — vai direto à fatura Asaas.
-  if (invoiceUrl) redirect(invoiceUrl);
-  redirect("/admin/assinatura?checkout=email");
+  return { ok: true, url: invoiceUrl };
 }

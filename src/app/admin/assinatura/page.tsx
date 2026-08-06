@@ -19,7 +19,7 @@ import {
   type BillingCycle,
 } from "@/lib/billing";
 import { asaasConfigured } from "@/lib/asaas";
-import { iniciarCheckout } from "./actions";
+import { CheckoutButton } from "./CheckoutButton";
 import { SettingsShell } from "../SettingsShell";
 
 export const metadata = {
@@ -70,16 +70,9 @@ function paymentHref(
 // validade registrados pelo backoffice na adesão). É para cá que
 // requireCompanyAccess redireciona quando o trial ou a assinatura vencem;
 // por isso ela mesma NÃO usa o guard.
-export default async function AssinaturaPage(props: {
-  // Next 15: searchParams é Promise. ?checkout= é o retorno da action de
-  // checkout (erro | email | indisponivel) — ver actions.ts.
-  searchParams: Promise<{ checkout?: string | string[] }>;
-}) {
+export default async function AssinaturaPage() {
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
-
-  const sp = await props.searchParams;
-  const checkout = Array.isArray(sp.checkout) ? sp.checkout[0] : sp.checkout;
 
   const company = await prisma.company.findUnique({
     where: { id: admin.companyId },
@@ -273,30 +266,6 @@ export default async function AssinaturaPage(props: {
           {hero.note && <p className="sub-status-note">{hero.note}</p>}
         </section>
 
-        {/* Retorno do checkout Asaas (?checkout= gravado pela action). */}
-        {checkout === "erro" && (
-          <div className="notice notice-warn" style={{ marginBottom: 16 }}>
-            <strong>Não conseguimos abrir o checkout agora.</strong> Nenhuma
-            cobrança foi feita. Tente de novo em instantes — ou use os botões
-            abaixo com o e-mail como alternativa: nosso comercial ativa a
-            assinatura no mesmo dia útil.
-          </div>
-        )}
-        {checkout === "email" && (
-          <div className="notice" style={{ marginBottom: 16 }}>
-            <strong>Assinatura criada!</strong> A cobrança chega no seu e-mail
-            de faturamento com o link para pagar (Pix, boleto ou cartão). A
-            ativação é automática assim que o pagamento for confirmado.
-          </div>
-        )}
-        {checkout === "indisponivel" && (
-          <div className="notice" style={{ marginBottom: 16 }}>
-            O checkout automático não está disponível para a sua conta no
-            momento. Use os botões abaixo para contratar pelo e-mail comercial
-            — ativamos a assinatura no mesmo dia útil.
-          </div>
-        )}
-
         {expirado && (
           <div className="notice" style={{ marginBottom: 16 }}>
             <strong>
@@ -414,17 +383,12 @@ export default async function AssinaturaPage(props: {
                     </td>
                     <td>
                       {gatewayAtivo ? (
-                        <form
-                          action={iniciarCheckout.bind(null, "mensal")}
-                          style={{ display: "inline" }}
+                        <CheckoutButton
+                          cycle="mensal"
+                          className="btn btn-secondary btn-compact"
                         >
-                          <button
-                            type="submit"
-                            className="btn btn-secondary btn-compact"
-                          >
-                            Assinar mensal
-                          </button>
-                        </form>
+                          Assinar mensal
+                        </CheckoutButton>
                       ) : (
                         <a
                           className="btn btn-secondary btn-compact"
@@ -454,17 +418,12 @@ export default async function AssinaturaPage(props: {
                     </td>
                     <td>
                       {gatewayAtivo ? (
-                        <form
-                          action={iniciarCheckout.bind(null, "anual")}
-                          style={{ display: "inline" }}
+                        <CheckoutButton
+                          cycle="anual"
+                          className="btn btn-beacon btn-compact"
                         >
-                          <button
-                            type="submit"
-                            className="btn btn-beacon btn-compact"
-                          >
-                            Assinar anual
-                          </button>
-                        </form>
+                          Assinar anual
+                        </CheckoutButton>
                       ) : (
                         <a
                           className="btn btn-beacon btn-compact"
