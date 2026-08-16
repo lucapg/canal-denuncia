@@ -10,10 +10,11 @@ export const metadata: Metadata = {
     "Termo de Adesão do FarolSeguro: trial gratuito de 30 dias, planos, contratação, LGPD e cancelamento.",
 };
 
-// Termo de Adesão (versão v8) — transcrição de docs/termo-de-adesao.md em JSX
+// Termo de Adesão (versão v9) — transcrição de docs/termo-de-adesao.md em JSX
 // estático. Ao atualizar o texto, suba a versão aqui e em TERMS_VERSION
 // (src/app/comecar/actions.ts), pois a versão fica gravada no aceite de cada
-// empresa. MODELO — revisar com advogado antes de publicar em produção.
+// empresa. Texto revisado por advogado em 16/08/2026 — não "melhorar" a
+// redação jurídica sem nova revisão.
 export default function TermosPage() {
   return (
     <div className="lp">
@@ -22,150 +23,284 @@ export default function TermosPage() {
       <main className="container-wide" style={{ maxWidth: 860 }}>
         <h1 style={{ marginTop: 32 }}>Termo de Adesão — {BRAND.name}</h1>
         <p className="muted">
-          Versão v8 · {BRAND.name} · {BRAND.domain}
+          Versão v9 · {BRAND.name} · {BRAND.domain}
         </p>
 
         <div className="card">
           <p>
-            Ao concluir o cadastro e assinalar o aceite, a empresa CONTRATANTE
-            adere aos termos abaixo, que regem o uso do serviço {BRAND.name}{" "}
-            (canal de denúncias em modelo SaaS) prestado por {BRAND.legalName},
-            CNPJ {BRAND.legalCnpj}, que opera o produto {BRAND.name} (marca)
-            (CONTRATADA).
+            <strong>Versão v9 — 16 de agosto de 2026</strong>
+          </p>
+          <p>
+            Ao concluir o cadastro e assinalar expressamente o aceite
+            eletrônico, a pessoa jurídica identificada no formulário de
+            contratação (&quot;CONTRATANTE&quot;) adere integralmente aos
+            presentes termos e condições, que regem o licenciamento e uso da
+            plataforma FarolSeguro, operada por Digital Logic Desenvolvimento
+            de Software Ltda., inscrita no CNPJ/MF sob o nº 68.375.028/0001-47
+            (&quot;CONTRATADA&quot;).
           </p>
 
-          <h2>1. Objeto</h2>
+          <h2>1. Objeto e natureza dos serviços</h2>
           <p>
-            Licença de uso, não exclusiva e intransferível, da plataforma{" "}
-            {BRAND.name}, que opera um canal de denúncias com recebimento,
-            acompanhamento, tratamento e trilha de auditoria de relatos,
-            preservando o anonimato do denunciante. A CONTRATADA fornece a
-            ferramenta; a apuração e o desfecho de cada denúncia são de
-            responsabilidade da CONTRATANTE.
+            1.1. O presente instrumento tem por objeto a concessão de licença
+            de uso temporária, não exclusiva, intransferível e revogável da
+            plataforma FarolSeguro, disponibilizada na modalidade Software as
+            a Service (SaaS), destinada ao recebimento, triagem, acompanhamento
+            interno e trilha de auditoria de relatos e denúncias corporativas,
+            preservando o anonimato do denunciante.
+          </p>
+          <p>
+            1.2. A CONTRATADA fornece exclusivamente a infraestrutura e a
+            ferramenta tecnológica. A CONTRATANTE é a única e exclusiva
+            responsável pela divulgação do canal, triagem de mérito, apuração
+            interna, condução de investigações, aplicação de medidas
+            disciplinares, alimentação do Programa de Gerenciamento de Riscos
+            (PGR/GRO, nos termos da NR-1) e eventual prestação de contas à
+            fiscalização do Ministério do Trabalho e Emprego (MTE) ou a outras
+            autoridades competentes.
+          </p>
+          <p>
+            1.3. São obrigações da CONTRATANTE: divulgar o canal aos seus
+            colaboradores e terceiros; designar e treinar o comitê responsável
+            quanto ao sigilo funcional (sobretudo em relatos identificados, que
+            envolvem dados sensíveis); usar a plataforma conforme a lei e este
+            Termo, sem tentar identificar o denunciante ou quebrar o anonimato;
+            e responsabilizar-se pela apuração e pelo desfecho das denúncias.
           </p>
 
-          <h2>2. Período gratuito (trial)</h2>
+          <h2>2. Período gratuito de avaliação (trial)</h2>
           <p>
-            Os 30 (trinta) primeiros dias de uso são <strong>gratuitos e sem
-            necessidade de cartão</strong>. O canal é provisionado
-            imediatamente após o cadastro. Ao término do período, a continuidade depende da
-            contratação de um plano pago (Cláusula 5); não havendo contratação, o
-            acesso ao canal e ao painel poderá ser suspenso.
+            2.1. A CONTRATANTE terá direito a um período de avaliação gratuita
+            de 30 (trinta) dias corridos, contados da liberação do canal, sem
+            necessidade de inserção de dados de cartão de crédito no cadastro.
+          </p>
+          <p>
+            2.2. Ao término dos 30 (trinta) dias, a continuidade do acesso ao
+            painel administrativo depende da contratação de um plano pago
+            (Cláusula 5). Não havendo contratação ativa, a CONTRATADA poderá
+            suspender o acesso ao painel; o canal público de recebimento de
+            relatos permanece operacional, nos termos da Cláusula 5.3,
+            &quot;c&quot;.
           </p>
 
-          <h2>3. Preço e ofertas</h2>
+          <h2>3. Planos, faixas e anexos de denúncias</h2>
           <p>
-            O serviço tem preço definido por faixa de número de colaboradores,
-            publicado em {BRAND.domain} e cobrado por CNPJ, para empresas com
-            até 1999 (mil novecentos e noventa e nove) colaboradores. Empresas
-            com 2000 (dois mil) ou mais colaboradores contratam mediante
-            proposta dedicada (fale conosco), fora deste termo. Há duas
-            ofertas: mensal e anual — na anual, em qualquer faixa, cobram-se 10
-            (dez) mensalidades por 12 (doze) meses de uso. Todos os recursos
-            estão incluídos em todas as faixas (todas as categorias, inclusive
-            assédio e riscos psicossociais), sem cobrança adicional por usuário
-            ou por denúncia.
+            3.1. O valor do serviço é estipulado por faixa de número total de
+            colaboradores do CNPJ contratante (válido para empresas com até
+            1.999 colaboradores), conforme a tabela de preços pública vigente no
+            momento da adesão em {BRAND.domain}. Empresas com 2.000 (dois mil)
+            ou mais colaboradores contratam mediante proposta dedicada e
+            contrato específico, fora deste Termo. Todos os recursos estão
+            incluídos em todas as faixas (todas as categorias de relato,
+            inclusive assédio e riscos psicossociais), sem cobrança adicional
+            por usuário ou por denúncia.
+          </p>
+          <p>
+            3.2. São oferecidas as modalidades de contratação Mensal ou Anual —
+            na Anual, em qualquer faixa, cobram-se 10 (dez) mensalidades por 12
+            (doze) meses de licenciamento. A cobrança é individualizada por CNPJ
+            (matriz e filiais contratam canais próprios e autônomos).
+          </p>
+          <p>
+            3.3. <strong>Retenção de arquivos e anexos:</strong> arquivos
+            digitais (imagens JPG/PNG ou documentos PDF de até 5 MB cada,
+            limitados a 5 arquivos e 15 MB por relato) anexados pelo
+            denunciante são armazenados de forma cifrada e excluídos
+            automaticamente dos servidores da CONTRATADA 12 (doze) meses após o
+            envio — retenção informada ao denunciante no momento do envio. A
+            CONTRATANTE reconhece essa política técnica de descarte e
+            compromete-se a efetuar o download e a custódia segura, em arquivo
+            próprio, de quaisquer elementos necessários à instrução probatória
+            de suas apurações.
           </p>
 
-          <h2>4. Veracidade das informações, representação autorizada e faixa declarada</h2>
+          <h2>
+            4. Representação legal, veracidade cadastral e reivindicação de
+            conta
+          </h2>
           <p>
-            A CONTRATANTE se compromete com a <strong>veracidade de todas as
-            informações fornecidas no cadastro</strong> — inclusive a{" "}
-            <strong>faixa de número de colaboradores</strong> declarada, que
-            determina o plano e o preço aplicáveis ao término do período
-            gratuito (Cláusula 3). Constatada declaração incorreta da faixa, a
-            CONTRATADA fica autorizada a <strong>reenquadrar a CONTRATANTE na
-            faixa correta</strong>, com efeito sobre as cobranças a partir do
-            reenquadramento, sem prejuízo das demais medidas previstas neste
-            termo.
+            4.1. A pessoa física que realiza o cadastro declara e garante, sob
+            as penas da lei (art. 299 do Código Penal), possuir poderes de
+            representação estatutária, contratual ou delegação expressa para
+            vincular a CONTRATANTE a este Termo.
           </p>
           <p>
-            A pessoa que realiza o cadastro <strong>declara ser representante
-            autorizado da CONTRATANTE</strong>, com poderes para aceitar este
-            termo em nome dela. Cadastro realizado em nome de empresa por
-            pessoa <strong>sem autorização</strong> constitui violação deste
-            termo e autoriza a CONTRATADA a <strong>suspender a conta</strong>{" "}
-            durante a apuração. A CONTRATANTE reconhece o{" "}
-            <strong>processo de reivindicação de conta</strong> descrito em{" "}
-            <Link href="/reivindicar">{BRAND.domain}/reivindicar</Link>, pelo
-            qual a empresa titular do CNPJ pode, mediante comprovação,
-            requerer a suspensão ou a transferência de conta criada
-            indevidamente em seu nome.
+            4.2. A CONTRATANTE atesta a veracidade de todas as informações do
+            cadastro, inclusive o número de colaboradores informado, que
+            determina o plano e o preço aplicáveis. Constatada divergência, ou
+            crescimento do quadro que altere a faixa tarifária, a CONTRATADA
+            notificará a CONTRATANTE e procederá ao reenquadramento na faixa
+            correta, com efeito sobre as cobranças a partir do ciclo
+            subsequente, sem prejuízo das demais medidas previstas neste Termo.
           </p>
-
-          <h2>5. Contratação e formas de pagamento</h2>
           <p>
-            Para converter o trial em assinatura, a CONTRATANTE poderá optar por:{" "}
-            <strong>faturamento (boleto com nota fiscal de serviço)</strong>,{" "}
-            <strong>Pix</strong> ou <strong>cartão de crédito</strong>. A opção de
-            faturamento estará sempre disponível. No faturamento, emite-se a
-            NFS-e e o boleto com vencimento; a cobrança é recorrente (mensal ou
-            anual, conforme escolhido).
+            4.3. <strong>Contas não autorizadas e reivindicação:</strong>{" "}
+            cadastro efetuado por terceiro sem poderes constitui violação deste
+            Termo e autoriza a CONTRATADA, mediante notificação ou denúncia
+            formal, a suspender cautelarmente a conta durante a apuração. A
+            pessoa jurídica titular do CNPJ poderá requerer a titularidade, a
+            suspensão ou o cancelamento da conta mediante comprovação
+            documental de representação legal (Junta Comercial/Receita
+            Federal), conforme o procedimento descrito em{" "}
+            <Link href="/reivindicar">{BRAND.domain}/reivindicar</Link>.
           </p>
 
-          <h2>6. Reajuste e inadimplência</h2>
+          <h2>5. Faturamento, pagamento e inadimplência</h2>
           <p>
-            Reajuste anual pela variação do IPCA/IBGE, a partir do 13º mês. Não
-            há multa nem juros por atraso: vencida a assinatura sem pagamento,
-            a CONTRATANTE tem 7 (sete) dias de carência; após esse prazo o
-            acesso ao painel é suspenso até a regularização, quando é
-            restabelecido sem custo adicional. O canal do denunciante segue no
-            ar durante a suspensão e os dados são preservados nos prazos da
-            cláusula 8.
+            5.1. Para converter o trial em assinatura, a CONTRATANTE poderá
+            optar por faturamento com Nota Fiscal de Serviço eletrônica (NFS-e)
+            e boleto bancário, Pix ou cartão de crédito. A opção de faturamento
+            (NFS-e + boleto) estará sempre disponível.
+          </p>
+          <p>
+            5.2. O faturamento é emitido de forma recorrente (mensal ou anual,
+            conforme a modalidade escolhida), com vencimento determinado na
+            emissão.
+          </p>
+          <p>
+            5.3.{" "}
+            <strong>Inadimplência sem encargos e política de carência:</strong>{" "}
+            sobre valores em atraso não incidem juros moratórios nem multa.
+            Vencida a fatura sem liquidação:
+          </p>
+          <ul>
+            <li>
+              a) a CONTRATANTE gozará de 7 (sete) dias corridos de carência;
+            </li>
+            <li>
+              b) transcorridos os 7 (sete) dias, o acesso dos administradores ao
+              painel de gestão será bloqueado cautelarmente até a compensação
+              financeira, sem taxa de reativação;
+            </li>
+            <li>
+              c) durante a suspensão do painel, o canal público de recebimento
+              de relatos permanecerá operacional, para não prejudicar
+              empregados e terceiros denunciantes, e os dados preexistentes
+              permanecerão íntegros e preservados;
+            </li>
+            <li>
+              d) a permanência do inadimplemento por prazo superior a 30
+              (trinta) dias facultará à CONTRATADA a rescisão unilateral do
+              contrato, observada a Cláusula 9.3.
+            </li>
+          </ul>
+
+          <h2>6. Reajuste</h2>
+          <p>
+            6.1. Os valores serão reajustados anualmente, após transcorridos 12
+            (doze) meses da contratação, pela variação positiva acumulada do
+            IPCA/IBGE (ou índice oficial que o substitua), com notificação à
+            CONTRATANTE com antecedência mínima de 30 (trinta) dias.
           </p>
 
-          <h2>7. Obrigações da CONTRATANTE</h2>
+          <h2>7. Proteção de dados pessoais (LGPD)</h2>
           <p>
-            Divulgar o canal; designar e treinar o comitê responsável quanto ao
-            sigilo funcional (sobretudo em relatos identificados, que envolvem
-            dados sensíveis); usar a plataforma conforme a lei e este termo, sem
-            tentar quebrar o anonimato do denunciante; e responsabilizar-se pela
-            apuração das denúncias.
+            7.1. As partes declaram cumprir a Lei nº 13.709/2018 (LGPD). Quanto
+            aos relatos, mensagens e dados inseridos no canal de denúncias, a
+            CONTRATANTE atua como <strong>Controladora</strong> e a CONTRATADA
+            como <strong>Operadora</strong>, vinculando-se ao Acordo de
+            Tratamento de Dados Pessoais (DPA), disponível em{" "}
+            <Link href="/dpa">{BRAND.domain}/dpa</Link> e integrante deste
+            instrumento.
+          </p>
+          <p>
+            7.2. A CONTRATADA emprega criptografia em trânsito (TLS) e em
+            repouso nos campos sensíveis (AES-256-GCM), armazena senhas apenas
+            como hash (Argon2), segrega logicamente os ambientes e{" "}
+            <strong>não registra IP, user-agent nem geolocalização</strong> dos
+            denunciantes no ato do registro.
+          </p>
+          <p>
+            7.3. A CONTRATANTE reconhece que a plataforma não coleta dados que
+            identifiquem o denunciante anônimo. Caso o denunciante opte por se
+            identificar no corpo da mensagem ou em anexos (inclusive por
+            metadados de arquivos), a responsabilidade pela base legal do
+            tratamento desses dados na apuração caberá à CONTRATANTE, na
+            qualidade de Controladora.
+          </p>
+          <p>
+            7.4. Em caso de incidente de segurança confirmado que possa
+            acarretar risco ou dano relevante aos titulares, a CONTRATADA
+            comunicará a CONTRATANTE em até 48 (quarenta e oito) horas úteis da
+            ciência, prestando as informações técnicas necessárias para que a
+            CONTRATANTE cumpra seu dever de comunicação perante a ANPD e os
+            titulares no prazo de 3 (três) dias úteis previsto na Resolução
+            CD/ANPD nº 15/2024.
           </p>
 
-          <h2>8. Proteção de dados (LGPD)</h2>
+          <h2>8. Relatório estatístico à fiscalização do trabalho</h2>
           <p>
-            Quanto aos dados das denúncias, a CONTRATANTE é{" "}
-            <strong>controladora</strong> e a CONTRATADA é{" "}
-            <strong>operadora</strong>, tratando-os exclusivamente conforme este
-            termo e o Anexo de Tratamento de Dados (DPA), disponível em [LINK]. A
-            CONTRATADA adota criptografia em repouso (AES-256-GCM) e em trânsito
-            (TLS), armazena senhas apenas como hash (argon2) e{" "}
-            <strong>não registra IP, user-agent ou geolocalização</strong> do
-            denunciante. Arquivos anexados ao relato pelo denunciante (JPG, PNG
-            ou PDF, até 5 arquivos de 5 MB) são armazenados criptografados e{" "}
-            <strong>excluídos automaticamente 12 (doze) meses após o envio</strong>
-            — retenção informada ao denunciante no momento do envio. A
-            CONTRATANTE deve baixar e guardar em arquivo próprio os anexos de
-            que precisar além desse prazo.
+            8.1. A CONTRATANTE autoriza expressamente a CONTRATADA a
+            disponibilizar, quando essa funcionalidade estiver disponível,
+            diretamente à auditoria fiscal do trabalho, a órgãos reguladores ou
+            à própria CONTRATANTE, relatórios eletrônicos de verificação
+            atestando a existência e o funcionamento do canal.
+          </p>
+          <p>
+            8.2. Tais relatórios conterão{" "}
+            <strong>
+              única e exclusivamente metadados e indicadores estatísticos
+            </strong>{" "}
+            (datas de abertura, protocolos anonimizados, status de tramitação,
+            categoria genérica assinalada e tempo de resposta), com chave
+            pública de validação de integridade. Em nenhuma hipótese serão
+            divulgados o conteúdo das denúncias, depoimentos, dados pessoais de
+            denunciantes ou anexos.
           </p>
 
-          <h2>9. Vigência e cancelamento</h2>
+          <h2>9. Vigência, cancelamento e encerramento</h2>
           <p>
-            A assinatura vigora por prazo indeterminado após a conversão,
-            renovando-se a cada ciclo. A CONTRATANTE pode cancelar a qualquer
-            tempo, com efeito ao fim do ciclo vigente. Encerrado o contrato, os
-            dados são disponibilizados para exportação por 30 dias e depois
-            eliminados, salvo obrigação legal de guarda.
+            9.1. O contrato vigora pelo prazo correspondente à modalidade
+            contratada (mensal ou anual), renovando-se sucessiva e
+            automaticamente por iguais períodos.
+          </p>
+          <p>
+            9.2. A CONTRATANTE poderá cancelar a qualquer momento, pelo painel
+            ou por solicitação formal ao suporte, operando-se o encerramento ao
+            final do ciclo vigente, sem reembolso proporcional por períodos
+            residuais.
+          </p>
+          <p>
+            9.3. Encerrada a relação contratual, a CONTRATADA disponibilizará
+            os dados estruturados do canal para exportação pela CONTRATANTE
+            pelo prazo de 30 (trinta) dias corridos. Findo esse prazo, todos os
+            dados e arquivos serão definitivamente eliminados dos servidores,
+            ressalvada guarda decorrente de obrigação legal ou ordem judicial.
           </p>
 
           <h2>10. Limitação de responsabilidade</h2>
           <p>
-            A CONTRATADA não responde pelo mérito ou desfecho das apurações.
-            Ressalvado dolo, sua responsabilidade limita-se ao valor pago nos 12
-            meses anteriores ao evento.
+            10.1. A CONTRATADA não responde pelo mérito ou desfecho das
+            apurações, nem por prejuízos decorrentes de má condução de
+            investigações, vazamento de credenciais por membros do comitê da
+            CONTRATANTE, instabilidades gerais da internet, indisponibilidade
+            programada de manutenção previamente comunicada ou eventos de caso
+            fortuito e força maior (art. 393 do Código Civil).
+          </p>
+          <p>
+            10.2. Ressalvadas as hipóteses comprovadas de dolo, a
+            responsabilidade indenizatória total da CONTRATADA por danos
+            diretos limita-se à soma dos valores efetivamente pagos pela
+            CONTRATANTE nos 12 (doze) meses anteriores ao fato gerador.
           </p>
 
-          <h2>11. Disposições gerais</h2>
+          <h2>11. Comunicações, foro e disposições finais</h2>
           <p>
-            Comunicações pelos e-mails cadastrados. Fica eleito o foro de
-            Curitiba/PR. Para condições completas, consulte o Contrato de
-            Prestação de Serviços e o DPA disponibilizados pela CONTRATADA.
+            11.1. As comunicações entre as partes serão feitas pelos e-mails
+            cadastrados. As disposições deste Termo, da Política de Privacidade
+            (<Link href="/privacidade">{BRAND.domain}/privacidade</Link>) e do
+            DPA integram a relação contratual entre as partes para todos os
+            fins de direito.
+          </p>
+          <p>
+            11.2. Fica eleito o Foro Central da Comarca de Curitiba, Estado do
+            Paraná, com exclusão de qualquer outro, por mais privilegiado que
+            seja, para dirimir quaisquer litígios oriundos deste instrumento.
           </p>
 
           <p className="muted" style={{ marginBottom: 0 }}>
-            Versão v8 — 16 de agosto de 2026. Documento modelo; revise com assessoria jurídica
-            antes da publicação definitiva.
+            Versão v9 — 16 de agosto de 2026. Revisado por assessoria jurídica
+            em 16/08/2026.
           </p>
         </div>
 

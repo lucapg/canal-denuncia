@@ -24,7 +24,8 @@ import {
 // v6: representação autorizada + processo de reivindicação (/reivindicar).
 // v7: razão social/CNPJ da Digital Logic e foro Curitiba/PR.
 // v8: sem multa/juros por atraso — carência de 7 dias + suspensão do painel.
-const TERMS_VERSION = "v8";
+// v9: revisão do advogado (16/08) — vigência por modalidade, incidentes 48 h úteis, relatório à fiscalização, ressalvas 14.457/NR-1.
+const TERMS_VERSION = "v9";
 
 // Duração do trial gratuito, a partir do provisionamento (fonte única em
 // src/lib/billing.ts — a página de assinatura usa o mesmo total na barra).

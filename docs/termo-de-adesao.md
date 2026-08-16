@@ -1,116 +1,99 @@
-> **MODELO — revisar com advogado antes de publicar.** Termo de Adesão para
-> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v8
-> (v7 sem encargos de atraso: inadimplência = carência de 7 dias + suspensão do painel).
+> **Revisado por assessoria jurídica em 16/08/2026.** Termo de Adesão para
+> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v9
+> (v8 revisada por advogado em 16/08/2026: cláusulas renumeradas, vigência por
+> modalidade, incidentes 48 h úteis / 3 dias úteis ANPD, relatório estatístico
+> à fiscalização, ressalvas Lei 14.457/NR-1).
 
 # Termo de Adesão — FarolSeguro
 
-Ao concluir o cadastro e assinalar o aceite, a empresa CONTRATANTE adere aos
-termos abaixo, que regem o uso do serviço FarolSeguro (canal de denúncias em
-modelo SaaS) prestado por Digital Logic Desenvolvimento de Software Ltda, CNPJ 68.375.028/0001-47, que opera o produto FarolSeguro (marca)
-(CONTRATADA).
+**Versão v9 — 16 de agosto de 2026**
 
-## 1. Objeto
+Ao concluir o cadastro e assinalar expressamente o aceite eletrônico, a pessoa jurídica identificada no formulário de contratação ("CONTRATANTE") adere integralmente aos presentes termos e condições, que regem o licenciamento e uso da plataforma FarolSeguro, operada por Digital Logic Desenvolvimento de Software Ltda., inscrita no CNPJ/MF sob o nº 68.375.028/0001-47 ("CONTRATADA").
 
-Licença de uso, não exclusiva e intransferível, da plataforma FarolSeguro, que
-opera um canal de denúncias com recebimento, acompanhamento, tratamento e
-trilha de auditoria de relatos, preservando o anonimato do denunciante. A
-CONTRATADA fornece a ferramenta; a apuração e o desfecho de cada denúncia são
-de responsabilidade da CONTRATANTE.
+## 1. Objeto e natureza dos serviços
 
-## 2. Período gratuito (trial)
+1.1. O presente instrumento tem por objeto a concessão de licença de uso temporária, não exclusiva, intransferível e revogável da plataforma FarolSeguro, disponibilizada na modalidade Software as a Service (SaaS), destinada ao recebimento, triagem, acompanhamento interno e trilha de auditoria de relatos e denúncias corporativas, preservando o anonimato do denunciante.
 
-Os 30 (trinta) primeiros dias de uso são **gratuitos e sem necessidade de
-cartão**. O canal é provisionado imediatamente após o cadastro. Ao término do período, a
-continuidade depende da contratação de um plano pago (Cláusula 5); não havendo
-contratação, o acesso ao canal e ao painel poderá ser suspenso.
+1.2. A CONTRATADA fornece exclusivamente a infraestrutura e a ferramenta tecnológica. A CONTRATANTE é a única e exclusiva responsável pela divulgação do canal, triagem de mérito, apuração interna, condução de investigações, aplicação de medidas disciplinares, alimentação do Programa de Gerenciamento de Riscos (PGR/GRO, nos termos da NR-1) e eventual prestação de contas à fiscalização do Ministério do Trabalho e Emprego (MTE) ou a outras autoridades competentes.
 
-## 3. Preço e ofertas
+1.3. São obrigações da CONTRATANTE: divulgar o canal aos seus colaboradores e terceiros; designar e treinar o comitê responsável quanto ao sigilo funcional (sobretudo em relatos identificados, que envolvem dados sensíveis); usar a plataforma conforme a lei e este Termo, sem tentar identificar o denunciante ou quebrar o anonimato; e responsabilizar-se pela apuração e pelo desfecho das denúncias.
 
-O serviço tem preço definido por faixa de número de colaboradores, publicado
-em farolseguro.com.br e cobrado por CNPJ, para empresas com até 1999 (mil
-novecentos e noventa e nove) colaboradores. Empresas com 2000 (dois mil) ou
-mais colaboradores contratam mediante proposta dedicada (fale conosco), fora
-deste termo. Há duas ofertas: mensal e anual — na anual, em qualquer faixa,
-cobram-se 10 (dez) mensalidades por 12 (doze) meses de uso. Todos os recursos
-estão incluídos em todas as faixas (todas as categorias, inclusive assédio e
-riscos psicossociais), sem cobrança adicional por usuário ou por denúncia.
+## 2. Período gratuito de avaliação (trial)
 
-### Anexos de denúncias
+2.1. A CONTRATANTE terá direito a um período de avaliação gratuita de 30 (trinta) dias corridos, contados da liberação do canal, sem necessidade de inserção de dados de cartão de crédito no cadastro.
 
-Arquivos anexados ao relato pelo denunciante (JPG, PNG ou PDF, até 5 arquivos
-de 5 MB cada) são armazenados criptografados e excluídos automaticamente 12
-(doze) meses após o envio — retenção informada ao denunciante no momento do
-envio. A CONTRATANTE deve baixar e guardar em arquivo próprio os anexos de que
-precisar além desse prazo.
+2.2. Ao término dos 30 (trinta) dias, a continuidade do acesso ao painel administrativo depende da contratação de um plano pago (Cláusula 5). Não havendo contratação ativa, a CONTRATADA poderá suspender o acesso ao painel; o canal público de recebimento de relatos permanece operacional, nos termos da Cláusula 5.3, "c".
 
-## 4. Veracidade das informações, representação autorizada e faixa declarada
+## 3. Planos, faixas e anexos de denúncias
 
-A CONTRATANTE se compromete com a **veracidade de todas as informações
-fornecidas no cadastro** — inclusive a **faixa de número de colaboradores**
-declarada, que determina o plano e o preço aplicáveis ao término do período
-gratuito (Cláusula 3). Constatada declaração incorreta da faixa, a CONTRATADA
-fica autorizada a **reenquadrar a CONTRATANTE na faixa correta**, com efeito
-sobre as cobranças a partir do reenquadramento, sem prejuízo das demais
-medidas previstas neste termo.
+3.1. O valor do serviço é estipulado por faixa de número total de colaboradores do CNPJ contratante (válido para empresas com até 1.999 colaboradores), conforme a tabela de preços pública vigente no momento da adesão em farolseguro.com.br. Empresas com 2.000 (dois mil) ou mais colaboradores contratam mediante proposta dedicada e contrato específico, fora deste Termo. Todos os recursos estão incluídos em todas as faixas (todas as categorias de relato, inclusive assédio e riscos psicossociais), sem cobrança adicional por usuário ou por denúncia.
 
-A pessoa que realiza o cadastro **declara ser representante autorizado da
-CONTRATANTE**, com poderes para aceitar este termo em nome dela. Cadastro
-realizado em nome de empresa por pessoa **sem autorização** constitui violação
-deste termo e autoriza a CONTRATADA a **suspender a conta** durante a
-apuração. A CONTRATANTE reconhece o **processo de reivindicação de conta**
-descrito em farolseguro.com.br/reivindicar, pelo qual a empresa titular do
-CNPJ pode, mediante comprovação, requerer a suspensão ou a transferência de
-conta criada indevidamente em seu nome.
+3.2. São oferecidas as modalidades de contratação Mensal ou Anual — na Anual, em qualquer faixa, cobram-se 10 (dez) mensalidades por 12 (doze) meses de licenciamento. A cobrança é individualizada por CNPJ (matriz e filiais contratam canais próprios e autônomos).
 
-## 5. Contratação e formas de pagamento
+3.3. **Retenção de arquivos e anexos:** arquivos digitais (imagens JPG/PNG ou documentos PDF de até 5 MB cada, limitados a 5 arquivos e 15 MB por relato) anexados pelo denunciante são armazenados de forma cifrada e excluídos automaticamente dos servidores da CONTRATADA 12 (doze) meses após o envio — retenção informada ao denunciante no momento do envio. A CONTRATANTE reconhece essa política técnica de descarte e compromete-se a efetuar o download e a custódia segura, em arquivo próprio, de quaisquer elementos necessários à instrução probatória de suas apurações.
 
-Para converter o trial em assinatura, a CONTRATANTE poderá optar por:
-**faturamento (boleto com nota fiscal de serviço)**, **Pix** ou **cartão de
-crédito**. A opção de faturamento estará sempre disponível. No faturamento,
-emite-se a NFS-e e o boleto com vencimento; a cobrança é recorrente
-(mensal ou anual, conforme escolhido).
+## 4. Representação legal, veracidade cadastral e reivindicação de conta
 
-## 6. Reajuste e inadimplência
+4.1. A pessoa física que realiza o cadastro declara e garante, sob as penas da lei (art. 299 do Código Penal), possuir poderes de representação estatutária, contratual ou delegação expressa para vincular a CONTRATANTE a este Termo.
 
-Reajuste anual pela variação do IPCA/IBGE, a partir do 13º mês. Não há multa
-nem juros por atraso: vencida a assinatura sem pagamento, a CONTRATANTE tem
-7 (sete) dias de carência; após esse prazo o acesso ao painel é suspenso até a
-regularização, quando é restabelecido sem custo adicional. O canal do
-denunciante segue no ar durante a suspensão e os dados são preservados nos
-prazos da cláusula 8.
+4.2. A CONTRATANTE atesta a veracidade de todas as informações do cadastro, inclusive o número de colaboradores informado, que determina o plano e o preço aplicáveis. Constatada divergência, ou crescimento do quadro que altere a faixa tarifária, a CONTRATADA notificará a CONTRATANTE e procederá ao reenquadramento na faixa correta, com efeito sobre as cobranças a partir do ciclo subsequente, sem prejuízo das demais medidas previstas neste Termo.
 
-## 7. Obrigações da CONTRATANTE
+4.3. **Contas não autorizadas e reivindicação:** cadastro efetuado por terceiro sem poderes constitui violação deste Termo e autoriza a CONTRATADA, mediante notificação ou denúncia formal, a suspender cautelarmente a conta durante a apuração. A pessoa jurídica titular do CNPJ poderá requerer a titularidade, a suspensão ou o cancelamento da conta mediante comprovação documental de representação legal (Junta Comercial/Receita Federal), conforme o procedimento descrito em farolseguro.com.br/reivindicar.
 
-Divulgar o canal; designar e treinar o comitê responsável quanto ao sigilo
-funcional (sobretudo em relatos identificados, que envolvem dados sensíveis);
-usar a plataforma conforme a lei e este termo, sem tentar quebrar o anonimato
-do denunciante; e responsabilizar-se pela apuração das denúncias.
+## 5. Faturamento, pagamento e inadimplência
 
-## 8. Proteção de dados (LGPD)
+5.1. Para converter o trial em assinatura, a CONTRATANTE poderá optar por faturamento com Nota Fiscal de Serviço eletrônica (NFS-e) e boleto bancário, Pix ou cartão de crédito. A opção de faturamento (NFS-e + boleto) estará sempre disponível.
 
-Quanto aos dados das denúncias, a CONTRATANTE é **controladora** e a CONTRATADA
-é **operadora**, tratando-os exclusivamente conforme este termo e o Anexo de
-Tratamento de Dados (DPA), disponível em [LINK]. A CONTRATADA adota criptografia
-em repouso (AES-256-GCM) e em trânsito (TLS), armazena senhas apenas como hash
-(argon2) e **não registra IP, user-agent ou geolocalização** do denunciante.
+5.2. O faturamento é emitido de forma recorrente (mensal ou anual, conforme a modalidade escolhida), com vencimento determinado na emissão.
 
-## 9. Vigência e cancelamento
+5.3. **Inadimplência sem encargos e política de carência:** sobre valores em atraso não incidem juros moratórios nem multa. Vencida a fatura sem liquidação:
 
-A assinatura vigora por prazo indeterminado após a conversão, renovando-se a
-cada ciclo. A CONTRATANTE pode cancelar a qualquer tempo, com efeito ao fim do
-ciclo vigente. Encerrado o contrato, os dados são disponibilizados para
-exportação por 30 dias e depois eliminados, salvo obrigação legal de guarda.
+a) a CONTRATANTE gozará de 7 (sete) dias corridos de carência;
+
+b) transcorridos os 7 (sete) dias, o acesso dos administradores ao painel de gestão será bloqueado cautelarmente até a compensação financeira, sem taxa de reativação;
+
+c) durante a suspensão do painel, o canal público de recebimento de relatos permanecerá operacional, para não prejudicar empregados e terceiros denunciantes, e os dados preexistentes permanecerão íntegros e preservados;
+
+d) a permanência do inadimplemento por prazo superior a 30 (trinta) dias facultará à CONTRATADA a rescisão unilateral do contrato, observada a Cláusula 9.3.
+
+## 6. Reajuste
+
+6.1. Os valores serão reajustados anualmente, após transcorridos 12 (doze) meses da contratação, pela variação positiva acumulada do IPCA/IBGE (ou índice oficial que o substitua), com notificação à CONTRATANTE com antecedência mínima de 30 (trinta) dias.
+
+## 7. Proteção de dados pessoais (LGPD)
+
+7.1. As partes declaram cumprir a Lei nº 13.709/2018 (LGPD). Quanto aos relatos, mensagens e dados inseridos no canal de denúncias, a CONTRATANTE atua como **Controladora** e a CONTRATADA como **Operadora**, vinculando-se ao Acordo de Tratamento de Dados Pessoais (DPA), disponível em farolseguro.com.br/dpa e integrante deste instrumento.
+
+7.2. A CONTRATADA emprega criptografia em trânsito (TLS) e em repouso nos campos sensíveis (AES-256-GCM), armazena senhas apenas como hash (Argon2), segrega logicamente os ambientes e **não registra IP, user-agent nem geolocalização** dos denunciantes no ato do registro.
+
+7.3. A CONTRATANTE reconhece que a plataforma não coleta dados que identifiquem o denunciante anônimo. Caso o denunciante opte por se identificar no corpo da mensagem ou em anexos (inclusive por metadados de arquivos), a responsabilidade pela base legal do tratamento desses dados na apuração caberá à CONTRATANTE, na qualidade de Controladora.
+
+7.4. Em caso de incidente de segurança confirmado que possa acarretar risco ou dano relevante aos titulares, a CONTRATADA comunicará a CONTRATANTE em até 48 (quarenta e oito) horas úteis da ciência, prestando as informações técnicas necessárias para que a CONTRATANTE cumpra seu dever de comunicação perante a ANPD e os titulares no prazo de 3 (três) dias úteis previsto na Resolução CD/ANPD nº 15/2024.
+
+## 8. Relatório estatístico à fiscalização do trabalho
+
+8.1. A CONTRATANTE autoriza expressamente a CONTRATADA a disponibilizar, quando essa funcionalidade estiver disponível, diretamente à auditoria fiscal do trabalho, a órgãos reguladores ou à própria CONTRATANTE, relatórios eletrônicos de verificação atestando a existência e o funcionamento do canal.
+
+8.2. Tais relatórios conterão **única e exclusivamente metadados e indicadores estatísticos** (datas de abertura, protocolos anonimizados, status de tramitação, categoria genérica assinalada e tempo de resposta), com chave pública de validação de integridade. Em nenhuma hipótese serão divulgados o conteúdo das denúncias, depoimentos, dados pessoais de denunciantes ou anexos.
+
+## 9. Vigência, cancelamento e encerramento
+
+9.1. O contrato vigora pelo prazo correspondente à modalidade contratada (mensal ou anual), renovando-se sucessiva e automaticamente por iguais períodos.
+
+9.2. A CONTRATANTE poderá cancelar a qualquer momento, pelo painel ou por solicitação formal ao suporte, operando-se o encerramento ao final do ciclo vigente, sem reembolso proporcional por períodos residuais.
+
+9.3. Encerrada a relação contratual, a CONTRATADA disponibilizará os dados estruturados do canal para exportação pela CONTRATANTE pelo prazo de 30 (trinta) dias corridos. Findo esse prazo, todos os dados e arquivos serão definitivamente eliminados dos servidores, ressalvada guarda decorrente de obrigação legal ou ordem judicial.
 
 ## 10. Limitação de responsabilidade
 
-A CONTRATADA não responde pelo mérito ou desfecho das apurações. Ressalvado
-dolo, sua responsabilidade limita-se ao valor pago nos 12 meses anteriores ao
-evento.
+10.1. A CONTRATADA não responde pelo mérito ou desfecho das apurações, nem por prejuízos decorrentes de má condução de investigações, vazamento de credenciais por membros do comitê da CONTRATANTE, instabilidades gerais da internet, indisponibilidade programada de manutenção previamente comunicada ou eventos de caso fortuito e força maior (art. 393 do Código Civil).
 
-## 11. Disposições gerais
+10.2. Ressalvadas as hipóteses comprovadas de dolo, a responsabilidade indenizatória total da CONTRATADA por danos diretos limita-se à soma dos valores efetivamente pagos pela CONTRATANTE nos 12 (doze) meses anteriores ao fato gerador.
 
-Comunicações pelos e-mails cadastrados. Fica eleito o foro de Curitiba/PR. Para
-condições completas, consulte o Contrato de Prestação de Serviços e o DPA
-disponibilizados pela CONTRATADA.
+## 11. Comunicações, foro e disposições finais
 
-Versão v8 — 16 de agosto de 2026.
+11.1. As comunicações entre as partes serão feitas pelos e-mails cadastrados. As disposições deste Termo, da Política de Privacidade (farolseguro.com.br/privacidade) e do DPA integram a relação contratual entre as partes para todos os fins de direito.
+
+11.2. Fica eleito o Foro Central da Comarca de Curitiba, Estado do Paraná, com exclusão de qualquer outro, por mais privilegiado que seja, para dirimir quaisquer litígios oriundos deste instrumento.
+
+Versão v9 — 16 de agosto de 2026.
