@@ -6,6 +6,37 @@ Auditoria read-only do código (commit local `6421d5e`) e da VPS de produção
 nem na VPS durante a auditoria. Cinco frentes: autenticação, autorização/IDOR,
 segredos+banco+logs+privacidade, API/entrada/uploads, infraestrutura+backup.
 
+## 0. Deploy — 16/08/2026
+
+**Tudo em produção.** `main` → `origin/main` → VPS em `b2f8375` (os 4 altos, os
+12 médios e o fix do compose). Container recriado, `healthy`, `RestartCount 0`,
+schema aplicado no start ("in sync", 55 ms — coluna `asaasCheckoutIdempotencyKey`
+e tabela `AsaasWebhookEvent` presentes no banco). Backup pré-deploy feito e
+espelhado no B2 antes de subir.
+
+Passo a passo executado: backup → descarte da árvore suja da VPS (idêntica ao
+que já fora trazida ao repo, conferido por hash) → `pull --ff-only` → conferência
+do diff do schema (aditivo) → `build` → `up -d` → healthcheck. Smoke em
+`https://farolseguro.com.br`: `/ /comecar /demo /admin/login /admin/recuperar
+/c/demo /c/demo/acompanhar /backoffice/login` = 200; POST > 2 MB fora de `/c/`
+= 413; HSTS presente; `x-powered-by` removido; limites do container aplicados
+(mem 2 GB, pids 512, 2 CPUs).
+
+A3 operacional também concluído na VPS: backups movidos para
+`/home/ubuntu/backups/farolseguro` (700; arquivos 600), fora do checkout do git;
+`prod.db` em 600 (dono uid 1001 = o próprio container, escrita confirmada);
+script novo instalado em `~/scripts`; cron aponta para o novo caminho de log;
+B2 preservado (124 cópias, sync não apagou nada).
+
+Observação: durante o smoke, o teste de 413 deixou 2 `ECONNRESET/uncaughtException`
+no log (corpo abortado pelo 413) — o Next captura e segue, container nunca
+reiniciou; um upload grande legítimo produziria o mesmo, sem consequência.
+
+Continua pendente (infra/operacional, só o Lucas): trocar a senha da demo em
+produção; cópia offline da `APP_ENCRYPTION_KEY`; allowlist/Tailscale ou TOTP no
+`/backoffice`; `client_max_body_size`/`limit_req` no NPM; restringir 80/443 às
+faixas do Cloudflare; revisão jurídica do termo.
+
 ## 1. Veredito do critério mínimo
 
 | Pergunta | Resposta | Evidência |
