@@ -2,13 +2,13 @@
 
 **Para:** [nome/e-mail do advogado ou escritório]
 **Cc:** [opcional]
-**Assunto:** Solicitação de revisão jurídica — Termo de Adesão e DPA do FarolSeguro
+**Assunto:** Solicitação de revisão jurídica — Termo de Adesão, contrato, DPA e política de privacidade do FarolSeguro
 
 Olá, [nome].
 
 Estamos preparando o lançamento comercial do FarolSeguro, um SaaS de canal de denúncias corporativo operado pela Digital Logic Desenvolvimento de Software Ltda. (Digital LPG), e precisamos concluir a revisão jurídica dos documentos antes de iniciar a aquisição paga e a contratação self-service.
 
-Encaminho para sua análise o Termo de Adesão atualmente estruturado, versão v7, juntamente com os documentos de apoio. O texto ainda contém a indicação de que depende de revisão jurídica e não deve ser considerado aprovado ou definitivo.
+Encaminho para sua análise o Termo de Adesão atualmente publicado, versão v8, o contrato-modelo com o Anexo I (DPA) e os documentos de apoio. Os textos ainda contêm a indicação de que dependem de revisão jurídica e não devem ser considerados aprovados ou definitivos. Importante: o checkout self-service já está no ar e aceita pagamento real, por isso a revisão passou a ser prioritária.
 
 ## O que precisamos validar
 
@@ -32,7 +32,9 @@ Solicito, por favor, uma revisão integral do Termo de Adesão, com atenção es
    - definição de instruções documentadas, suboperadores, segurança, incidentes, atendimento a titulares, auditoria, transferência internacional e término do tratamento;
    - adequação da retenção de anexos por 12 meses e da eliminação/exportação dos dados após o encerramento;
    - validação das afirmações técnicas sobre AES-256-GCM, TLS, Argon2 e não registro de IP, user-agent e geolocalização;
-   - indicação do que deve constar na Política de Privacidade e no fluxo de atendimento ao titular.
+   - indicação do que deve constar na Política de Privacidade e no fluxo de atendimento ao titular;
+   - revisão das seções 8 (incidentes) e 9 (direitos do titular) da Política de Privacidade publicada e das cláusulas A4.1-d, A8.4 e A9.1 do DPA, inclusive o prazo de comunicação de incidentes à ANPD e aos titulares (Resolução CD/ANPD nº 15/2024 — 3 dias úteis) no nosso plano de incidentes;
+   - modelo de "termo de recebimento" para entrega de cópia de backup ao cliente no encerramento (a criar por demanda).
 
 4. **Representação, cadastro indevido e reivindicação de conta**
    - validade da declaração de que a pessoa que realiza o cadastro é representante autorizado da contratante;
@@ -44,7 +46,8 @@ Solicito, por favor, uma revisão integral do Termo de Adesão, com atenção es
    - clareza da regra de preço por faixa de colaboradores e por CNPJ;
    - validade da oferta anual equivalente a 10 mensalidades por 12 meses;
    - conversão do trial para plano pago e necessidade de manifestação expressa da contratante;
-   - regras de faturamento, boleto, NFS-e, Pix, cartão, recorrência, reajuste e inadimplência;
+   - regras de faturamento, boleto, NFS-e, Pix, cartão, recorrência e reajuste;
+   - **inadimplência (decisão comercial já tomada):** não cobramos multa nem juros de mora; vencida a assinatura sem pagamento há 7 dias de carência e depois o acesso ao painel é suspenso até a regularização, sem custo de reativação, mantendo o canal do denunciante no ar e os dados preservados. Pedimos a validação da redação da cláusula 6 do termo e 5.6 do contrato-modelo, e se cabe alguma ressalva adicional;
    - conformidade das regras de cancelamento, suspensão e cobrança com a legislação aplicável às contratações empresariais.
 
 6. **Limitação de responsabilidade e disposições gerais**
@@ -59,7 +62,11 @@ Solicito, por favor, uma revisão integral do Termo de Adesão, com atenção es
    - revisão das mensagens comerciais para evitar promessa de conformidade automática, garantia de resultado ou afirmações jurídicas excessivas;
    - indicação de ressalvas obrigatórias para anúncios e páginas de aquisição.
 
-8. **Documentos e publicação**
+8. **Relatório de conformidade emitido pela plataforma à fiscalização (funcionalidade planejada)**
+   - pretendemos permitir que a Digital Logic, como operadora isenta que vê 100% dos casos, emita diretamente a auditores/fiscalização, a pedido do órgão ou da própria contratante, um relatório de conformidade contendo apenas metadados (quantidade de casos, prazos, status), com código público de verificação de autenticidade e ciência da contratante;
+   - precisamos de uma cláusula no termo/contrato que autorize essa emissão, da base legal adequada na LGPD e de orientação sobre limites (o que pode e o que não pode constar).
+
+9. **Documentos e publicação**
    - quais documentos precisam ser publicados antes da abertura do cadastro: Termo de Adesão, Política de Privacidade, DPA, política de retenção, política de segurança e eventual SLA;
    - revisão dos links e da hierarquia entre esses documentos;
    - confirmação da versão final, data de vigência e histórico de alterações.
@@ -76,8 +83,9 @@ Ao final da análise, gostaríamos de receber:
 
 ## Materiais de apoio
 
-- Termo de Adesão — FarolSeguro, versão v7;
-- Política de Privacidade;
+- Termo de Adesão — FarolSeguro, versão v8 (anexo e em https://farolseguro.com.br/termos);
+- Contrato-modelo SaaS com Anexo I — DPA (anexo);
+- Política de Privacidade (https://farolseguro.com.br/privacidade);
 - página/fluxo de cadastro e aceite;
 - descrição do produto e do fluxo de denúncias;
 - documentação técnica de segurança e retenção;
@@ -92,9 +100,9 @@ Atenciosamente,
 Lucas Pereira Guimarães
 Digital Logic Desenvolvimento de Software Ltda. — Digital LPG
 FarolSeguro
-[CNPJ]
+CNPJ 68.375.028/0001-47
 [telefone]
-[e-mail]
+contato@farolseguro.com.br
 
 ---
 
