@@ -2,7 +2,7 @@
 
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
 import { getSessionAdmin } from "@/lib/session";
 import { hashSecret } from "@/lib/hash";
@@ -172,10 +172,7 @@ export async function createUser(
       },
     });
 
-    const h = await headers();
-    const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-    const proto = h.get("x-forwarded-proto") ?? "http";
-    const inviteUrl = `${proto}://${host}/admin/redefinir?token=${token}`;
+    const inviteUrl = `${await publicBaseUrl()}/admin/redefinir?token=${token}`;
 
     sent = await sendUserInviteEmail({
       to: email,

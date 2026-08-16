@@ -2,7 +2,7 @@
 
 import crypto from "crypto";
 import { z } from "zod";
-import { headers } from "next/headers";
+import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
 import { rateLimit } from "@/lib/ratelimit";
 import { sendPasswordResetEmail } from "@/lib/email";
@@ -57,10 +57,7 @@ export async function requestPasswordReset(
       data: { adminId: admin.id, token, expiresAt },
     });
 
-    const h = await headers();
-    const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-    const proto = h.get("x-forwarded-proto") ?? "http";
-    const resetUrl = `${proto}://${host}/admin/redefinir?token=${token}`;
+    const resetUrl = `${await publicBaseUrl()}/admin/redefinir?token=${token}`;
 
     await sendPasswordResetEmail({
       to: admin.email,

@@ -1,7 +1,7 @@
 "use server";
 
 import crypto from "crypto";
-import { headers } from "next/headers";
+import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
 import { signupSchema } from "@/lib/validation";
 import { rateLimit } from "@/lib/ratelimit";
@@ -67,12 +67,7 @@ const CNPJ_EXISTS_ERROR =
   "Já existe uma conta para este CNPJ. Use a área do responsável para entrar ou fale conosco.";
 
 // Monta a URL pública base a partir do host da requisição (como em /divulgacao).
-async function baseUrl(): Promise<string> {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  return `${proto}://${host}`;
-}
+const baseUrl = publicBaseUrl;
 
 export async function submitSignup(
   _prev: SignupState,

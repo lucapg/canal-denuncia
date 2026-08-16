@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { publicBaseUrl } from "@/lib/public-url";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
@@ -44,10 +44,7 @@ export default async function CartazPage(
     channels[0];
   if (!channel) redirect("/admin/divulgacao");
 
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  const url = `${proto}://${host}/c/${channel.slug}`;
+  const url = `${await publicBaseUrl()}/c/${channel.slug}`;
   const displayUrl = url.replace(/^https?:\/\//, "");
 
   const qrDataUrl = await QRCode.toDataURL(url, { width: 640, margin: 1 });

@@ -43,6 +43,10 @@ services:
       # token é o MESMO definido no cadastro do webhook no painel Asaas).
       - ASAAS_API_KEY=${ASAAS_API_KEY}
       - ASAAS_WEBHOOK_TOKEN=${ASAAS_WEBHOOK_TOKEN}
+      # URL pública do app (opcional). Base dos links enviados por e-mail e do
+      # QR/cartaz. Sem a env, em produção o app usa https://<BRAND.domain>
+      # fixo — nunca o Host/X-Forwarded-Host da requisição (envenenável).
+      - APP_PUBLIC_URL=${APP_PUBLIC_URL}
     networks:
       - npm_default
       - ia_interna

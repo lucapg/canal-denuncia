@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { publicBaseUrl } from "@/lib/public-url";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
@@ -29,11 +29,7 @@ export default async function DivulgacaoPage() {
   });
   const multiUnit = channels.length > 1;
 
-  // Monta a URL pública a partir do host da requisição.
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  const base = `${proto}://${host}`;
+  const base = await publicBaseUrl();
 
   // Um QR por unidade (com uma só, o array tem um item e o layout é o de sempre).
   const cards = await Promise.all(

@@ -12,7 +12,7 @@
 // termsAcceptedAt fica nula e o onboarding assistido cobre a formalização.
 
 import crypto from "crypto";
-import { headers } from "next/headers";
+import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
 import { isBackofficeSession } from "@/lib/backoffice";
 import { backofficeCompanySchema } from "@/lib/validation";
@@ -48,14 +48,7 @@ export type NovaEmpresaState = {
   result?: NovaEmpresaResult;
 };
 
-async function baseUrl(): Promise<string> {
-  const fromEnv = process.env.APP_PUBLIC_URL?.replace(/\/+$/, "");
-  if (fromEnv) return fromEnv;
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  return `${proto}://${host}`;
-}
+const baseUrl = publicBaseUrl;
 
 export async function cadastrarEmpresa(
   _prev: NovaEmpresaState,
