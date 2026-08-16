@@ -22,6 +22,8 @@ import {
 // Versão vigente do Termo de Adesão (docs/termo-de-adesao.md). Suba junto com o
 // texto sempre que o termo mudar — fica gravado no aceite de cada empresa.
 // v6: representação autorizada + processo de reivindicação (/reivindicar).
+// v7: razão social/CNPJ da Digital Logic e foro Curitiba/PR.
+// v8: sem multa/juros por atraso — carência de 7 dias + suspensão do painel.
 const TERMS_VERSION = "v8";
 
 // Duração do trial gratuito, a partir do provisionamento (fonte única em
