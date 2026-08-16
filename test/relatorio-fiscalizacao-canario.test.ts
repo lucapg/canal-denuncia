@@ -494,3 +494,85 @@ test("protocolo anonimizado: estável, independente da empresa, irreversível po
   }
   assert.equal(a, anon.protocoloAnonimizado("AAAA-BBBB-CCCC"));
 });
+
+// ---------------------------------------------------------- documento / csv
+
+type DocMod = typeof import("../src/lib/relatorio-fiscalizacao/documento");
+type CsvMod = typeof import("../src/lib/relatorio-fiscalizacao/csv");
+type CanMod = typeof import("../src/lib/relatorio-fiscalizacao/canonico");
+
+async function documentoDeTeste() {
+  const docMod: DocMod = await import("../src/lib/relatorio-fiscalizacao/documento");
+  const canMod: CanMod = await import("../src/lib/relatorio-fiscalizacao/canonico");
+  const periodo = datas.periodoDeDias(PERIODO.inicioDia, PERIODO.fimDia, AGORA);
+  const snap = await snapshotMod.montarSnapshot(empresaId, periodo, AGORA);
+  const conteudoHash = canMod.sha256Hex(canMod.jsonCanonico(snap));
+  const doc = docMod.montarDocumento(snap, {
+    empresaNome: "Empresa Canário Ltda",
+    empresaCnpj: "12.345.678/0001-90",
+    codigo: "FS-ABCDE-FGHJK-LMNPQ-RSTUV",
+    conteudoHash,
+    emitidoEm: AGORA,
+    solicitanteTipo: "ORGAO_FISCALIZADOR",
+    solicitante: "AFT — SRTb/PR, ofício nº 123/2026",
+    destinatario: "Auditor-Fiscal do Trabalho (SRTb/PR)",
+    urlBase: "https://farolseguro.test/",
+  });
+  return { doc, snap, conteudoHash, docMod };
+}
+
+test("documento: sem sentinelas/protocolo real; traz cabeçalho rotulado, textos fixos, código e hash", async () => {
+  const { doc, snap, conteudoHash, docMod } = await documentoDeTeste();
+  const json = JSON.stringify(doc);
+  semSentinelas(json, "documento");
+  assert.equal(doc.titulo, "Relatório de verificação do canal de denúncias");
+  assert.ok(json.includes("Empresa Canário Ltda"), "nome da empresa só no cabeçalho rotulado");
+  assert.ok(json.includes("12.345.678/0001-90"));
+  assert.ok(json.includes("AFT — SRTb/PR, ofício nº 123/2026"));
+  assert.ok(json.includes(conteudoHash));
+  assert.ok(json.includes("FS-ABCDE-FGHJK-LMNPQ-RSTUV"));
+  assert.equal(doc.urlVerificacao, "https://farolseguro.test/verificar/FS-ABCDE-FGHJK-LMNPQ-RSTUV");
+  assert.ok(json.includes("https://farolseguro.test/c/empresa-canario"), "URL do canal");
+  assert.ok(
+    doc.secoes[0].paragrafos.some((p) => p.includes(docMod.BASE_LEGAL)),
+    "base legal fixa na seção 1",
+  );
+  assert.ok(json.includes("cláusula 8"));
+  assert.ok(json.includes("art. 7º"));
+  assert.ok(json.includes("art. 11"));
+  assert.ok(json.includes("Digital Logic Desenvolvimento de Software Ltda"));
+  assert.ok(json.includes("68.375.028/0001-47"));
+  const titulos = doc.secoes.map((s) => s.titulo);
+  assert.ok(titulos.some((t) => t.includes("NÃO contém")));
+  assert.ok(titulos.some((t) => t.includes("anonimização")));
+  assert.ok(titulos.some((t) => t.includes("autenticidade")));
+  // Todos os códigos anonimizados aparecem; nada de horas nas datas por caso.
+  for (const c of snap.casos) assert.ok(json.includes(c.codigo), `código ${c.codigo} no documento`);
+  const tabelaCasos = doc.secoes.find((s) => s.titulo.includes("Casos"))!.tabelas![0];
+  assert.equal(tabelaCasos.linhas.length, 5);
+  assert.deepEqual(tabelaCasos.linhas[0].slice(0, 5), [
+    snap.casos[0].codigo,
+    "Assédio moral",
+    "Concluída",
+    "02/03/2026",
+    "5 h",
+  ]);
+  assert.ok(!/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/.test(JSON.stringify(tabelaCasos)), "tabela de casos sem hora");
+});
+
+test("csv: BOM + ';' + CRLF, sem sentinelas, com código, hash e URL de verificação", async () => {
+  const { doc, conteudoHash } = await documentoDeTeste();
+  const csvMod: CsvMod = await import("../src/lib/relatorio-fiscalizacao/csv");
+  const bytes = csvMod.renderCsv(doc);
+  const texto = Buffer.from(bytes).toString("utf8");
+  assert.ok(texto.startsWith("﻿"), "BOM UTF-8");
+  assert.ok(texto.includes("\r\n"), "CRLF");
+  assert.ok(texto.includes("Código de verificação;FS-ABCDE-FGHJK-LMNPQ-RSTUV\r\n"));
+  assert.ok(texto.includes(`SHA-256 do conteúdo;${conteudoHash}\r\n`));
+  assert.ok(texto.includes("Verificação;https://farolseguro.test/verificar/FS-ABCDE-FGHJK-LMNPQ-RSTUV"));
+  semSentinelas(texto, "csv");
+  // Campo com ";" ou aspas vai entre aspas duplas (dialeto do painel).
+  assert.equal(csvMod.csvField('a;b'), '"a;b"');
+  assert.equal(csvMod.csvField('diz "oi"'), '"diz ""oi"""');
+  assert.equal(csvMod.csvField("simples"), "simples");
+});
