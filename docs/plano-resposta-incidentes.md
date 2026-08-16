@@ -96,7 +96,8 @@ Responder por escrito, com o que se sabe no momento:
 ## 6. Comunicação
 
 - **À(s) controladora(s) afetada(s):** sem demora injustificada e, sempre que
-  possível, em até 48 horas da ciência (DPA, cláusula A6.1), por e-mail ao
+  possível, em até 48 horas úteis da ciência (DPA, cláusula A6.1; Termo v9,
+  cláusula 7.4), por e-mail ao
   responsável cadastrado, com: o que ocorreu, dados e titulares envolvidos,
   medidas tomadas e recomendadas, e apoio para a avaliação do art. 48.
 - **À ANPD e aos titulares** (quando o FarolSeguro for o controlador — dados

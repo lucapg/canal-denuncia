@@ -21,7 +21,7 @@ export default function PrivacidadePage() {
       <main className="container-wide" style={{ maxWidth: 860 }}>
         <h1 style={{ marginTop: 32 }}>Política de Privacidade</h1>
         <p className="muted">
-          Última atualização: 30 de julho de 2026 · {BRAND.name} ·{" "}
+          Última atualização: 16 de agosto de 2026 · {BRAND.name} ·{" "}
           {BRAND.domain}
         </p>
 
@@ -293,10 +293,13 @@ export default function PrivacidadePage() {
             Mantemos um plano de resposta a incidentes de segurança, que cobre
             detecção, contenção, avaliação de risco aos titulares e
             comunicação. Confirmado um incidente que possa acarretar risco ou
-            dano relevante, comunicaremos a(s) empresa(s) controladora(s)
-            afetada(s) sem demora injustificada e, quando aplicável, a ANPD e
-            os titulares, nos termos do art. 48 da LGPD e da regulamentação da
-            ANPD. <strong>[REVISÃO JURÍDICA]</strong>
+            dano relevante, comunicamos a(s) empresa(s) controladora(s)
+            afetada(s) em até 48 (quarenta e oito) horas úteis da ciência, com
+            as informações técnicas necessárias para que elas comuniquem a ANPD
+            e os titulares no prazo de 3 (três) dias úteis previsto na
+            Resolução CD/ANPD nº 15/2024 (art. 48 da LGPD). Quando o{" "}
+            {BRAND.name} for o próprio controlador dos dados afetados, fazemos
+            essa comunicação diretamente, no mesmo prazo.
           </p>
         </div>
 

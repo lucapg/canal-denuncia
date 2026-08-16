@@ -2,6 +2,10 @@
 > serviço FarolSeguro. Preencha todos os campos entre `[colchetes]` e submeta a
 > um(a) advogado(a) antes do uso. Valores, prazos e cláusulas devem ser
 > conferidos à luz do caso concreto e da legislação vigente.
+>
+> Uso: vendas assistidas (empresas com 2.000 ou mais colaboradores, ou
+> contratação fora do self-service). Para o self-service vale o Termo de Adesão
+> (docs/termo-de-adesao.md), documento autônomo — parecer jurídico de 16/08/2026.
 
 ---
 
@@ -178,7 +182,7 @@ A5.1. Criptografia em repouso (**AES-256-GCM**) dos campos sensíveis; criptogra
 
 ## A6. Incidentes de segurança
 
-A6.1. A CONTRATADA mantém **plano de resposta a incidentes** documentado e comunicará à Controladora qualquer incidente de segurança que possa acarretar risco ou dano relevante aos titulares, **sem demora injustificada** e, sempre que possível, em até **[48] horas** da ciência, com as informações disponíveis para que a Controladora avalie a comunicação à ANPD e aos titulares, nos termos do art. 48 da LGPD e da regulamentação da ANPD.
+A6.1. A CONTRATADA mantém **plano de resposta a incidentes** documentado e comunicará à Controladora qualquer incidente de segurança que possa acarretar risco ou dano relevante aos titulares, **sem demora injustificada** e, sempre que possível, em até **48 (quarenta e oito) horas úteis** da ciência, com as informações disponíveis para que a Controladora cumpra a comunicação à ANPD e aos titulares no prazo de 3 (três) dias úteis da Resolução CD/ANPD nº 15/2024 (art. 48 da LGPD).
 
 ## A7. Direitos dos titulares
 
