@@ -32,7 +32,11 @@ export function SiteFooter({ note }: { note?: string }) {
             <br />
             <Link href="/base-legal">Base legal do canal de denúncias</Link>
             <br />
+            <Link href="/termos">Termo de Adesão</Link>
+            <br />
             <Link href="/privacidade">Política de privacidade</Link>
+            <br />
+            <Link href="/dpa">Acordo de Tratamento de Dados (DPA)</Link>
             <br />
             <Link href="/reivindicar">Reivindicar conta da sua empresa</Link>
           </p>
