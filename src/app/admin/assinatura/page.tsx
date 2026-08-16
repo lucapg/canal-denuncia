@@ -70,9 +70,16 @@ function paymentHref(
 // validade registrados pelo backoffice na adesão). É para cá que
 // requireCompanyAccess redireciona quando o trial ou a assinatura vencem;
 // por isso ela mesma NÃO usa o guard.
+//
+// Papel: só o ADMIN da conta CONTRATA/RENOVA (os botões de checkout e o
+// mailto comercial). O GESTOR chega aqui pelo mesmo redirect de bloqueio
+// (não dá para mandá-lo de volta a /admin — seria um loop) e vê SÓ a
+// situação, com o aviso de que a contratação é com o administrador. A action
+// iniciarCheckout reforça a regra no servidor.
 export default async function AssinaturaPage() {
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
+  const podeOperar = admin.role === "ADMIN";
 
   const company = await prisma.company.findUnique({
     where: { id: admin.companyId },
@@ -230,6 +237,11 @@ export default async function AssinaturaPage() {
       note: "Fale com a gente para reativar o seu canal.",
     };
   }
+  // GESTOR não tem "abaixo" para renovar: as notas viram o encaminhamento.
+  if (!podeOperar && hero.note) {
+    hero.note =
+      "A contratação e a renovação são feitas pelo administrador da conta — fale com ele para regularizar.";
+  }
 
   return (
     <SettingsShell admin={admin} active="assinatura">
@@ -330,7 +342,17 @@ export default async function AssinaturaPage() {
           </div>
         )}
 
-        {tier === "ENTERPRISE" ? (
+        {!podeOperar ? (
+          <div className="card">
+            <h2 style={{ marginTop: 0 }}>Contratação e renovação</h2>
+            <p style={{ marginBottom: 0 }}>
+              Só o <strong>administrador da conta</strong> pode contratar,
+              renovar ou mudar o ciclo da assinatura. Se o painel está
+              bloqueado, peça a ele para regularizar — o canal de denúncias
+              continua no ar e nenhum relato se perde.
+            </p>
+          </div>
+        ) : tier === "ENTERPRISE" ? (
           <div className="card">
             <h2 style={{ marginTop: 0 }}>Proposta dedicada</h2>
             <p>

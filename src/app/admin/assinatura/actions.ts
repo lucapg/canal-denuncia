@@ -4,6 +4,7 @@ import { createHash } from "crypto";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionAdmin } from "@/lib/session";
+import { rateLimit } from "@/lib/ratelimit";
 import { BRAND } from "@/lib/brand";
 import {
   tierForHeadcount,
@@ -41,6 +42,21 @@ export async function iniciarCheckout(
 ): Promise<CheckoutResult> {
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
+
+  // Só o ADMIN da conta opera a assinatura (o menu já esconde a página do
+  // GESTOR, mas a action é chamável direto): um clique aqui APAGA a assinatura
+  // Asaas ativa e cria outra — não é para qualquer papel. Motivo "erro" porque
+  // o CheckoutButton só conhece erro/indisponivel; o GESTOR nem vê o botão.
+  if (admin.role !== "ADMIN") {
+    return { ok: false, motivo: "erro" };
+  }
+
+  // Freio por empresa ANTES de falar com o Asaas: cada checkout deleta e
+  // recria a assinatura lá — cliques em rajada (ou script) não devem virar
+  // dezenas de chamadas à API do gateway.
+  if (!rateLimit(`checkout:${admin.companyId}`, 3, 60_000).ok) {
+    return { ok: false, motivo: "erro" };
+  }
 
   return withCompanyCheckoutLock(admin.companyId, async () => {
     const company = await prisma.company.findUnique({
