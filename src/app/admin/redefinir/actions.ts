@@ -5,7 +5,8 @@ import { tokenKey } from "@/lib/token";
 import { prisma } from "@/lib/db";
 import { hashSecret } from "@/lib/hash";
 import { recordAudit } from "@/lib/audit";
-import { rateLimit } from "@/lib/ratelimit";
+import { rateLimitBySource } from "@/lib/ratelimit";
+import { clientKey } from "@/lib/client-key";
 
 // Mesmo critério de senha do userSchema (mín. 8, máx. 200), com confirmação.
 const resetSchema = z
@@ -33,7 +34,12 @@ export async function resetPassword(
   _prev: ResetState,
   formData: FormData,
 ): Promise<ResetState> {
-  const rl = rateLimit("pwreset-confirm", 10, 60_000);
+  const rl = rateLimitBySource(
+    "pwreset-confirm",
+    await clientKey(),
+    { limit: 10, windowMs: 60_000 },
+    { limit: 300, windowMs: 60_000 },
+  );
   if (!rl.ok) {
     return {
       ok: false,

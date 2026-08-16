@@ -4,7 +4,8 @@ import { newToken, tokenKey } from "@/lib/token";
 import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
 import { signupSchema } from "@/lib/validation";
-import { rateLimit } from "@/lib/ratelimit";
+import { rateLimitBySource } from "@/lib/ratelimit";
+import { clientKey } from "@/lib/client-key";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { provisionCompany } from "@/lib/provisioning";
 import { planFromHeadcount, headcountRangeLabel } from "@/lib/plans";
@@ -73,8 +74,14 @@ export async function submitSignup(
   _prev: SignupState,
   formData: FormData,
 ): Promise<SignupState> {
-  // Rate limit do cadastro (chave lógica, sem qualquer dado pessoal).
-  const rl = rateLimit("signup", 5, 60_000);
+  // Rate limit do cadastro (fluxo da contratante — não do denunciante).
+  // Por origem 3/min; teto global 30/min (cada cadastro envia e-mail).
+  const rl = rateLimitBySource(
+    "signup",
+    await clientKey(),
+    { limit: 3, windowMs: 60_000 },
+    { limit: 30, windowMs: 60_000 },
+  );
   if (!rl.ok) {
     return {
       ok: false,
@@ -362,7 +369,12 @@ export async function confirmSignup(
   }
 
   // Rate limit defensivo do endpoint de confirmação.
-  const rl = rateLimit("signup-confirm", 10, 60_000);
+  const rl = rateLimitBySource(
+    "signup-confirm",
+    await clientKey(),
+    { limit: 10, windowMs: 60_000 },
+    { limit: 200, windowMs: 60_000 },
+  );
   if (!rl.ok) {
     return {
       ok: false,

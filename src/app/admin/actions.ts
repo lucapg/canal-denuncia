@@ -11,7 +11,9 @@ import {
   switchSessionTo,
 } from "@/lib/session";
 import { recordAudit } from "@/lib/audit";
-import { rateLimit } from "@/lib/ratelimit";
+import { rateLimit, rateLimitBySource } from "@/lib/ratelimit";
+import { clientKey } from "@/lib/client-key";
+import { tokenKey } from "@/lib/token";
 
 export type LoginState = { error?: string };
 
@@ -29,8 +31,18 @@ export async function login(
 
   const { email, password } = parsed.data;
 
-  const rl = rateLimit(`login:${email}`, 5, 60_000);
-  if (!rl.ok) {
+  // Por origem (hash efêmero, ver src/lib/client-key.ts) + teto global; e,
+  // por conta, um limite mais folgado em janela maior — protege contra
+  // credential stuffing distribuído sem que 5 erros de um estranho tranquem
+  // o dono da conta por um minuto (o e-mail entra hasheado na chave).
+  const rl = rateLimitBySource(
+    "login",
+    await clientKey(),
+    { limit: 10, windowMs: 60_000 },
+    { limit: 600, windowMs: 60_000 },
+  );
+  const rlAccount = rateLimit(`login:acct:${tokenKey(email)}`, 20, 10 * 60_000);
+  if (!rl.ok || !rlAccount.ok) {
     return { error: "Muitas tentativas de login. Aguarde um minuto." };
   }
 

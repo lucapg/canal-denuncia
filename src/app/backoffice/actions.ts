@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { rateLimit } from "@/lib/ratelimit";
+import { rateLimitBySource } from "@/lib/ratelimit";
+import { clientKey } from "@/lib/client-key";
 import {
   backofficeEnabled,
   checkBackofficePassword,
@@ -15,7 +16,15 @@ export async function loginBackoffice(
   _prev: BackofficeLoginState,
   formData: FormData,
 ): Promise<BackofficeLoginState> {
-  const rl = rateLimit("backoffice-login", 5, 60_000);
+  // Por origem 5/min; teto global 30/min — força bruta distribuída fica em
+  // ~43 mil tentativas/dia contra a senha única (longa) e uma origem sozinha
+  // não tranca o dono para fora.
+  const rl = rateLimitBySource(
+    "backoffice-login",
+    await clientKey(),
+    { limit: 5, windowMs: 60_000 },
+    { limit: 30, windowMs: 60_000 },
+  );
   if (!rl.ok) {
     return { error: "Muitas tentativas. Aguarde um minuto." };
   }

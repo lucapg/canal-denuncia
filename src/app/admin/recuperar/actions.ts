@@ -4,7 +4,8 @@ import { newToken, tokenKey } from "@/lib/token";
 import { z } from "zod";
 import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
-import { rateLimit } from "@/lib/ratelimit";
+import { rateLimitBySource } from "@/lib/ratelimit";
+import { clientKey } from "@/lib/client-key";
 import { sendPasswordResetEmail } from "@/lib/email";
 
 // Validade do link de redefinição de senha: 1h.
@@ -23,7 +24,13 @@ export async function requestPasswordReset(
   _prev: RecoverState,
   formData: FormData,
 ): Promise<RecoverState> {
-  const rl = rateLimit("pwreset-request", 5, 60_000);
+  // Por origem 3/min; teto global 60/min (cada pedido pode enviar e-mail).
+  const rl = rateLimitBySource(
+    "pwreset-request",
+    await clientKey(),
+    { limit: 3, windowMs: 60_000 },
+    { limit: 60, windowMs: 60_000 },
+  );
   if (!rl.ok) {
     return {
       ok: false,
