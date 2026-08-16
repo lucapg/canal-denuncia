@@ -2,7 +2,6 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { Turnstile } from "@/components/Turnstile";
 import { loginBackoffice, type BackofficeLoginState } from "../actions";
 
 function SubmitButton() {
@@ -14,11 +13,7 @@ function SubmitButton() {
   );
 }
 
-export function LoginForm({
-  turnstileSiteKey = null,
-}: {
-  turnstileSiteKey?: string | null;
-}) {
+export function LoginForm() {
   const [state, formAction] = useActionState<BackofficeLoginState, FormData>(
     loginBackoffice,
     {},
@@ -35,7 +30,6 @@ export function LoginForm({
         autoFocus
         autoComplete="current-password"
       />
-      <Turnstile siteKey={turnstileSiteKey} />
       <p style={{ marginTop: 16 }}>
         <SubmitButton />
       </p>
