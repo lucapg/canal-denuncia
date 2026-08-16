@@ -576,3 +576,109 @@ test("csv: BOM + ';' + CRLF, sem sentinelas, com código, hash e URL de verifica
   assert.equal(csvMod.csvField('diz "oi"'), '"diz ""oi"""');
   assert.equal(csvMod.csvField("simples"), "simples");
 });
+
+// ------------------------------------------------------------------- pdf
+
+import zlib from "node:zlib";
+
+// Extrai e infla todos os streams FlateDecode do PDF; devolve o texto
+// "visível" ao parser (streams inflados + o restante do arquivo em latin1).
+// O pdf-lib grava o texto dos operadores Tj como strings HEX (<4653...>) e
+// os metadados não-ASCII em UTF-16BE hex: os dois são decodificados também,
+// senão uma sentinela poderia se esconder na codificação.
+function decodificarHex(texto: string): string {
+  let saida = "";
+  for (const m of texto.matchAll(/<([0-9A-Fa-f\s]{2,})>/g)) {
+    const hex = m[1].replace(/\s+/g, "");
+    if (hex.length % 2) continue;
+    const b = Buffer.from(hex, "hex");
+    if (b.length >= 2 && b[0] === 0xfe && b[1] === 0xff) {
+      saida += b.subarray(2).swap16().toString("utf16le") + "\n";
+    } else {
+      saida += b.toString("latin1") + "\n";
+    }
+  }
+  return saida;
+}
+
+function textoDoPdf(pdf: Uint8Array): { inflado: string; bruto: string; streams: number } {
+  const buf = Buffer.from(pdf);
+  const brutoLatin1 = buf.toString("latin1");
+  const bruto = brutoLatin1 + "\n" + decodificarHex(brutoLatin1);
+  let inflado = "";
+  let streams = 0;
+  // (?<!end): "endstream" também contém "stream".
+  const re = /(?<!end)stream\r?\n/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(brutoLatin1))) {
+    const inicio = m.index + m[0].length;
+    const fim = brutoLatin1.indexOf("endstream", inicio);
+    if (fim < 0) break;
+    const dadosFim = brutoLatin1[fim - 1] === "\n" ? (brutoLatin1[fim - 2] === "\r" ? fim - 2 : fim - 1) : fim;
+    const dados = buf.subarray(inicio, dadosFim);
+    try {
+      inflado += zlib.inflateSync(dados).toString("latin1") + "\n";
+      streams += 1;
+    } catch {
+      // stream não comprimido (ex.: imagem/fonte): entra como está
+      inflado += dados.toString("latin1") + "\n";
+    }
+    re.lastIndex = fim + "endstream".length;
+  }
+  inflado += "\n" + decodificarHex(inflado);
+  return { inflado, bruto, streams };
+}
+
+test("pdf: %PDF, streams inflados sem sentinelas/protocolo real, código e hash em todas as páginas, metadados fixos", async () => {
+  const { doc, conteudoHash } = await documentoDeTeste();
+  const pdfMod = await import("../src/lib/relatorio-fiscalizacao/pdf");
+  const bytes = await pdfMod.renderPdf(doc, { emitidoEm: AGORA });
+  assert.equal(Buffer.from(bytes.subarray(0, 5)).toString("latin1"), "%PDF-");
+  const { inflado, bruto, streams } = textoDoPdf(bytes);
+  assert.ok(streams > 0, "há streams FlateDecode inflados");
+  // Controle positivo: o texto desenhado é legível depois de inflar
+  // (Helvetica/WinAnsi: ASCII entra literal nos operadores Tj).
+  assert.ok(inflado.includes("FS-ABCDE-FGHJK-LMNPQ-RSTUV"), "código nos streams inflados");
+  assert.ok(inflado.includes(conteudoHash), "hash do conteúdo nos streams inflados");
+  assert.ok(inflado.includes("Empresa Can"), "nome da empresa (cabeçalho rotulado)");
+  const paginas = (bruto.match(/\/Type \/Page[^s]/g) ?? []).length;
+  assert.ok(paginas >= 2, `mais de uma página (${paginas})`);
+  for (let i = 1; i <= paginas; i++) {
+    assert.ok(inflado.includes(`gina ${i} de ${paginas}`), `rodapé "página ${i} de ${paginas}"`);
+  }
+  assert.equal((inflado.match(new RegExp(conteudoHash, "g")) ?? []).length >= paginas, true, "hash em todas as páginas");
+  semSentinelas(inflado, "pdf (streams inflados)");
+  semSentinelas(bruto, "pdf (bytes brutos)");
+  // Metadados: datas fixadas em emitidoEm; producer/creator fixos.
+  assert.ok(bruto.includes("/CreationDate (D:20260816150000Z)"), "CreationDate = emitidoEm");
+  assert.ok(bruto.includes("/ModDate (D:20260816150000Z)"), "ModDate = emitidoEm");
+  assert.ok(bruto.includes(pdfMod.PDF_PRODUCER.replace("—", "\\226")) || bruto.includes("relatorio-fiscalizacao"), "producer fixo");
+  // Sem caractere fora da WinAnsi no que foi desenhado.
+  assert.ok(!inflado.includes("→"));
+  // Reprodutível: mesmos bytes para as mesmas entradas.
+  const bytes2 = await pdfMod.renderPdf(doc, { emitidoEm: AGORA });
+  assert.equal(Buffer.from(bytes2).equals(Buffer.from(bytes)), true, "bytes reprodutíveis");
+  fs.writeFileSync(path.join(dir, "amostra.pdf"), bytes);
+  if (process.env.RELATORIO_AMOSTRA) fs.copyFileSync(path.join(dir, "amostra.pdf"), process.env.RELATORIO_AMOSTRA);
+});
+
+test("pdf: textoWinAnsi troca setas e remove o que a Helvetica não codifica; acentos ficam", async () => {
+  const pdfMod = await import("../src/lib/relatorio-fiscalizacao/pdf");
+  assert.equal(pdfMod.textoWinAnsi("Recebida → Concluída"), "Recebida -> Concluída");
+  assert.equal(pdfMod.textoWinAnsi("ção ºª — “ok” • …€"), "ção ºª — “ok” • …€");
+  assert.equal(pdfMod.textoWinAnsi("emoji 🙂 e cjk 漢"), "emoji ? e cjk ?");
+});
+
+test("pdf (controle negativo): uma sentinela injetada no documento É detectada pelo extrator do canário", async () => {
+  const { doc } = await documentoDeTeste();
+  const pdfMod = await import("../src/lib/relatorio-fiscalizacao/pdf");
+  const injetado = structuredClone(doc);
+  injetado.secoes[0].paragrafos.push(`texto com ${S.descricao} dentro`);
+  injetado.secoes[0].tabelas = [{ colunas: ["x"], linhas: [[S.nota]] }];
+  const bytes = await pdfMod.renderPdf(injetado, { emitidoEm: AGORA });
+  const { inflado, bruto } = textoDoPdf(bytes);
+  assert.ok(!bruto.includes(S.descricao), "sem inflar/decodificar, a sentinela não é visível (o extrator é necessário)");
+  assert.ok(inflado.includes(S.descricao), "extrator enxerga a sentinela em parágrafo");
+  assert.ok(inflado.includes(S.nota), "extrator enxerga a sentinela em tabela");
+  assert.throws(() => semSentinelas(inflado, "pdf injetado"));
+});
