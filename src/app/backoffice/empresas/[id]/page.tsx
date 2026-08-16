@@ -22,6 +22,14 @@ import {
   reativarConta,
   cancelarConta,
 } from "./actions";
+import { publicBaseUrl } from "@/lib/public-url";
+import {
+  diaISO,
+  listarEmissoesDaEmpresa,
+  type CodigoErroRelatorio,
+} from "@/lib/relatorio-fiscalizacao";
+import { RelatorioFiscalizacaoCards } from "./RelatorioFiscalizacaoCards";
+import type { ErroFormularioRelatorio } from "./relatorios/actions";
 
 export const metadata = {
   title: "Backoffice · Empresa",
@@ -41,6 +49,28 @@ const MSGS: Record<string, string> = {
   cancelada: "Conta marcada como cancelada.",
   semmudanca: "Nada a fazer: a conta já estava nesse status.",
   invalido: "Dados inválidos — confira ciclo e data e tente de novo.",
+  // Relatório de verificação à fiscalização (Termo v9, cl. 8). "rel-emitido"
+  // não entra aqui: vira o aviso com código/links (RelatorioFiscalizacaoCards).
+  "rel-revogado": "Relatório de verificação revogado — /verificar passa a informar a revogação.",
+};
+
+// Erros da emissão/revogação (?msg=rel-erro&erro=<codigo>): a action só
+// devolve o código; o texto pt-BR nasce aqui (whitelist, nada refletido).
+const ERROS_RELATORIO: Record<CodigoErroRelatorio | ErroFormularioRelatorio, string> = {
+  TERMO_SEM_CLAUSULA_8:
+    "Emissão recusada: a empresa aceitou um Termo de Adesão anterior ao v9, sem a cláusula 8 (relatório à fiscalização).",
+  PERIODO_INVALIDO:
+    "Período inválido: informe início e fim (AAAA-MM-DD), com início até o fim e fim não futuro (horário de Brasília).",
+  DADOS_INVALIDOS:
+    "Dados inválidos: preencha o tipo de solicitante, a identificação e o destinatário (até 300 caracteres cada).",
+  EMPRESA_NAO_ENCONTRADA: "Empresa não encontrada.",
+  CONTEUDO_NAO_PERMITIDO:
+    "Emissão ABORTADA pela guarda de metadados: o snapshot continha texto fora do vocabulário permitido. Nada foi gravado — trate como bug e não emita até apurar.",
+  RELATORIO_NAO_ENCONTRADO: "Relatório não encontrado para esta empresa.",
+  JA_REVOGADO: "Este relatório já estava revogado.",
+  MOTIVO_OBRIGATORIO: "Informe o motivo da revogação.",
+  CONFIRMACAO_OBRIGATORIA: "Marque a confirmação de amparo na cláusula 8 para emitir.",
+  INESPERADO: "Falha inesperada ao processar o relatório — veja o log do servidor. Nada foi gravado.",
 };
 
 // Ações de assinatura registradas pela trilha de auditoria (para o histórico).
@@ -78,7 +108,12 @@ export default async function BackofficeEmpresaPage(props: {
   if (!(await isBackofficeSession())) redirect("/backoffice/login");
   const { id } = await props.params;
   const sp = await props.searchParams;
+  const erroRelatorio =
+    sp.msg === "rel-erro" && typeof sp.erro === "string"
+      ? (ERROS_RELATORIO[sp.erro as keyof typeof ERROS_RELATORIO] ?? ERROS_RELATORIO.INESPERADO)
+      : undefined;
   const msg = typeof sp.msg === "string" ? MSGS[sp.msg] : undefined;
+  const ridEmitido = sp.msg === "rel-emitido" && typeof sp.rid === "string" ? sp.rid : null;
 
   const company = await prisma.company.findUnique({
     where: { id },
@@ -99,10 +134,25 @@ export default async function BackofficeEmpresaPage(props: {
       subscriptionStartedAt: true,
       subscriptionEndsAt: true,
       termsAcceptedAt: true,
+      termsVersion: true,
       createdAt: true,
     },
   });
   if (!company) notFound();
+
+  // Relatório de verificação (Termo v9, cl. 8): emissões anteriores, base
+  // pública para o link /verificar e o dia do canal mais antigo (default do
+  // período — dias em horário de Brasília, como o módulo exige).
+  const [emissoes, urlBase, canalMaisAntigo] = await Promise.all([
+    listarEmissoesDaEmpresa(company.id),
+    publicBaseUrl(),
+    prisma.channel.findFirst({
+      where: { companyId: company.id },
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true },
+    }),
+  ]);
+  const recemEmitida = ridEmitido ? (emissoes.find((e) => e.id === ridEmitido) ?? null) : null;
 
   const audits = await prisma.auditLog.findMany({
     where: { companyId: company.id, action: { in: BILLING_ACTIONS } },
@@ -126,6 +176,11 @@ export default async function BackofficeEmpresaPage(props: {
       {msg && (
         <div className="notice" style={{ marginBottom: 16 }}>
           {msg}
+        </div>
+      )}
+      {erroRelatorio && (
+        <div className="notice notice-warn" role="alert" style={{ marginBottom: 16 }}>
+          {erroRelatorio}
         </div>
       )}
 
@@ -342,6 +397,16 @@ export default async function BackofficeEmpresaPage(props: {
           </form>
         </div>
       </div>
+
+      <RelatorioFiscalizacaoCards
+        companyId={company.id}
+        termsVersion={company.termsVersion}
+        inicioPadrao={diaISO(canalMaisAntigo?.createdAt ?? company.createdAt)}
+        fimPadrao={diaISO(now)}
+        emissoes={emissoes}
+        urlBase={urlBase}
+        recemEmitida={recemEmitida}
+      />
 
       <div className="card">
         <h2 style={{ marginTop: 0 }}>Histórico de assinatura</h2>

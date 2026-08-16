@@ -4880,3 +4880,27 @@ tbody tr:hover {
     animation: none;
   }
 }
+
+/* =========================================================================
+   Relatório de verificação à fiscalização (Termo v9, cl. 8)
+   — backoffice: tabela de emissões (docs/relatorio-fiscalizacao-plano.md §4)
+   ========================================================================= */
+.bo-emissoes td {
+  vertical-align: top;
+}
+/* código dentro da célula: o bloco copiável em tamanho de tabela */
+.bo-emissoes .cred-label {
+  margin-top: 0;
+}
+.bo-emissoes .cred-block .cred-value {
+  font-size: 0.95rem;
+  padding: 9px 12px;
+  letter-spacing: 0.5px;
+}
+.bo-emissoes .cred-block .cred-copy {
+  padding: 0 12px;
+  min-height: 44px;
+}
+.bo-emissoes form label {
+  margin: 0;
+}
