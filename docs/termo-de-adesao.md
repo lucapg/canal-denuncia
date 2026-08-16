@@ -1,6 +1,6 @@
 > **MODELO — revisar com advogado antes de publicar.** Termo de Adesão para
-> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v7
-> (v5 + representação autorizada e processo de reivindicação de conta).
+> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v8
+> (v7 sem encargos de atraso: inadimplência = carência de 7 dias + suspensão do painel).
 
 # Termo de Adesão — FarolSeguro
 
@@ -72,9 +72,12 @@ emite-se a NFS-e e o boleto com vencimento; a cobrança é recorrente
 
 ## 6. Reajuste e inadimplência
 
-Reajuste anual pela variação do IPCA/IBGE, a partir do 13º mês. O atraso no
-pagamento sujeita a CONTRATANTE a multa de 2%, juros de 1% ao mês e correção,
-podendo a CONTRATADA suspender o acesso até a regularização.
+Reajuste anual pela variação do IPCA/IBGE, a partir do 13º mês. Não há multa
+nem juros por atraso: vencida a assinatura sem pagamento, a CONTRATANTE tem
+7 (sete) dias de carência; após esse prazo o acesso ao painel é suspenso até a
+regularização, quando é restabelecido sem custo adicional. O canal do
+denunciante segue no ar durante a suspensão e os dados são preservados nos
+prazos da cláusula 8.
 
 ## 7. Obrigações da CONTRATANTE
 
@@ -110,4 +113,4 @@ Comunicações pelos e-mails cadastrados. Fica eleito o foro de Curitiba/PR. Par
 condições completas, consulte o Contrato de Prestação de Serviços e o DPA
 disponibilizados pela CONTRATADA.
 
-Versão v7 — 4 de agosto de 2026.
+Versão v8 — 16 de agosto de 2026.

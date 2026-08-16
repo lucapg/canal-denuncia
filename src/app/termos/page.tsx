@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Termo de Adesão do FarolSeguro: trial gratuito de 30 dias, planos, contratação, LGPD e cancelamento.",
 };
 
-// Termo de Adesão (versão v7) — transcrição de docs/termo-de-adesao.md em JSX
+// Termo de Adesão (versão v8) — transcrição de docs/termo-de-adesao.md em JSX
 // estático. Ao atualizar o texto, suba a versão aqui e em TERMS_VERSION
 // (src/app/comecar/actions.ts), pois a versão fica gravada no aceite de cada
 // empresa. MODELO — revisar com advogado antes de publicar em produção.
@@ -22,7 +22,7 @@ export default function TermosPage() {
       <main className="container-wide" style={{ maxWidth: 860 }}>
         <h1 style={{ marginTop: 32 }}>Termo de Adesão — {BRAND.name}</h1>
         <p className="muted">
-          Versão v7 · {BRAND.name} · {BRAND.domain}
+          Versão v8 · {BRAND.name} · {BRAND.domain}
         </p>
 
         <div className="card">
@@ -105,10 +105,13 @@ export default function TermosPage() {
 
           <h2>6. Reajuste e inadimplência</h2>
           <p>
-            Reajuste anual pela variação do IPCA/IBGE, a partir do 13º mês. O
-            atraso no pagamento sujeita a CONTRATANTE a multa de 2%, juros de 1%
-            ao mês e correção, podendo a CONTRATADA suspender o acesso até a
-            regularização.
+            Reajuste anual pela variação do IPCA/IBGE, a partir do 13º mês. Não
+            há multa nem juros por atraso: vencida a assinatura sem pagamento,
+            a CONTRATANTE tem 7 (sete) dias de carência; após esse prazo o
+            acesso ao painel é suspenso até a regularização, quando é
+            restabelecido sem custo adicional. O canal do denunciante segue no
+            ar durante a suspensão e os dados são preservados nos prazos da
+            cláusula 8.
           </p>
 
           <h2>7. Obrigações da CONTRATANTE</h2>
@@ -161,7 +164,7 @@ export default function TermosPage() {
           </p>
 
           <p className="muted" style={{ marginBottom: 0 }}>
-            Versão v7 — 4 de agosto de 2026. Documento modelo; revise com assessoria jurídica
+            Versão v8 — 16 de agosto de 2026. Documento modelo; revise com assessoria jurídica
             antes da publicação definitiva.
           </p>
         </div>

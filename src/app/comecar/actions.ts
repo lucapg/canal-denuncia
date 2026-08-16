@@ -22,7 +22,7 @@ import {
 // Versão vigente do Termo de Adesão (docs/termo-de-adesao.md). Suba junto com o
 // texto sempre que o termo mudar — fica gravado no aceite de cada empresa.
 // v6: representação autorizada + processo de reivindicação (/reivindicar).
-const TERMS_VERSION = "v7";
+const TERMS_VERSION = "v8";
 
 // Duração do trial gratuito, a partir do provisionamento (fonte única em
 // src/lib/billing.ts — a página de assinatura usa o mesmo total na barra).
