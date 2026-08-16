@@ -45,10 +45,13 @@ export function SiteFooter({ note }: { note?: string }) {
       {/* Sem "em conformidade" e sem a Lei 12.846/2013 — ver o comentário em
           src/app/layout.tsx e docs/trafego/copy-sem-parecer-juridico.md. O
           rodapé aparece em todas as páginas, então era o claim de conformidade
-          mais exibido do site. */}
+          mais exibido do site. A ressalva de papéis (plataforma × apuração/
+          PGR) veio do parecer jurídico de 16/08/2026 — Termo v9, cláusula 1.2. */}
       <div className="site-footer-legal">
-        {BRAND.name} · {BRAND.domain}. Canal de denúncias para as exigências da
-        Lei 14.457/2022 e da NR-1. Não prestamos consultoria jurídica.
+        {BRAND.name} · {BRAND.domain}. Fornecemos a plataforma tecnológica do
+        canal de denúncias previsto na Lei 14.457/2022 e na NR-1; a apuração
+        das denúncias, o plano de ação e o gerenciamento de riscos cabem à
+        empresa contratante. Não prestamos consultoria jurídica.
         {note ? ` ${note}` : ""}
       </div>
     </footer>
