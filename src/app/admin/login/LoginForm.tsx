@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { login, type LoginState } from "../actions";
 import { validityMsg } from "@/lib/form-validation";
+import { Turnstile } from "@/components/Turnstile";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -15,7 +16,14 @@ function SubmitButton() {
   );
 }
 
-export function LoginForm() {
+// `turnstileSiteKey` vem do servidor (page.tsx), lido em runtime. O widget é
+// reiniciado a cada resposta da action (resetKey): o token é de uso único e a
+// pessoa que erra a senha precisa de outro na tentativa seguinte.
+export function LoginForm({
+  turnstileSiteKey = null,
+}: {
+  turnstileSiteKey?: string | null;
+}) {
   const [state, action] = useActionState<LoginState, FormData>(login, {});
   return (
     <form className="auth-form" action={action}>
@@ -38,6 +46,7 @@ export function LoginForm() {
         autoComplete="current-password"
         {...validityMsg("Informe a senha.")}
       />
+      <Turnstile siteKey={turnstileSiteKey} resetKey={state} />
       <p style={{ marginTop: 22, marginBottom: 0 }}>
         <SubmitButton />
       </p>

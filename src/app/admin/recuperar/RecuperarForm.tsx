@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
+import { Turnstile } from "@/components/Turnstile";
 import { requestPasswordReset, type RecoverState } from "./actions";
 
 function SubmitButton() {
@@ -15,7 +16,13 @@ function SubmitButton() {
   );
 }
 
-export function RecuperarForm() {
+// `turnstileSiteKey` vem do servidor (page.tsx), lido em runtime; o widget é
+// reiniciado a cada resposta da action (token de uso único).
+export function RecuperarForm({
+  turnstileSiteKey = null,
+}: {
+  turnstileSiteKey?: string | null;
+}) {
   const [state, action] = useActionState<RecoverState, FormData>(
     requestPasswordReset,
     { ok: false },
@@ -56,6 +63,7 @@ export function RecuperarForm() {
         autoComplete="username"
         {...validityMsg("Informe um e-mail válido.")}
       />
+      <Turnstile siteKey={turnstileSiteKey} resetKey={state} />
       <p style={{ marginTop: 20 }}>
         <SubmitButton />
       </p>

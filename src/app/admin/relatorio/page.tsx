@@ -63,6 +63,12 @@ const ACTION_LABELS: Record<string, string> = {
   PRIORIDADE_ALTERADA: "Prioridade alterada",
   UNIDADE_CRIADA: "Unidade criada",
   PERSONALIZACAO_ALTERADA: "Personalização alterada",
+  // Eventos de ACESSO (leitura) e de segurança — fora do filtro padrão da
+  // trilha impressa (AuditTrail.DEFAULT_ACTIONS); entram quando o auditor
+  // marca "todas".
+  REPORT_VIEWED: "Caso aberto por avaliador",
+  ATTACHMENT_DOWNLOADED: "Anexo baixado",
+  ADMIN_LOGIN_FALHA: "Tentativa de login com senha incorreta",
 };
 
 function actionLabel(action: string): string {

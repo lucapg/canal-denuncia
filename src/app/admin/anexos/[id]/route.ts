@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requirePainelAccess } from "@/lib/session";
+import { recordAudit } from "@/lib/audit";
 import { isBlockedForAdmin } from "@/lib/screening";
 import { readAttachment } from "@/lib/attachments";
 
@@ -12,8 +13,13 @@ export async function GET(
   props: { params: Promise<{ id: string }> },
 ) {
   const { id } = await props.params;
-  const admin = await getSessionAdmin();
-  if (!admin) return new NextResponse("Não autorizado", { status: 401 });
+  // Login + conta em dia: 401 sem sessão, 403 com painel bloqueado por
+  // cobrança (o mesmo guard das páginas, sem redirect).
+  const acesso = await requirePainelAccess();
+  if (!acesso.ok) {
+    return new NextResponse(acesso.error, { status: acesso.status });
+  }
+  const admin = acesso.admin;
 
   const att = await prisma.attachment.findUnique({
     where: { id },
@@ -37,6 +43,19 @@ export async function GET(
 
   const data = await readAttachment(att.report.id, att.id);
   if (!data) return new NextResponse("Não encontrado", { status: 404 });
+
+  // Trilha: quem baixou qual anexo (id, nunca o nome do arquivo — que é
+  // conteúdo do denunciante) e de qual caso. Sem dedupe: cada download é um
+  // acesso ao conteúdo decriptado.
+  await recordAudit({
+    companyId: admin.companyId,
+    reportId: att.report.id,
+    actorType: "ADMIN",
+    actorId: admin.id,
+    actorLabel: admin.name,
+    action: "ATTACHMENT_DOWNLOADED",
+    detail: `Anexo ${att.id} baixado`,
+  });
 
   return new NextResponse(new Uint8Array(data), {
     headers: {

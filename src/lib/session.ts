@@ -59,14 +59,45 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
 export async function requireCompanyAccess(): Promise<SessionAdmin> {
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
+  if (await empresaBloqueada(admin.companyId)) redirect("/admin/assinatura");
+  return admin;
+}
 
+// Empresa com painel bloqueado por cobrança (trial vencido, suspensa ou
+// assinatura vencida além da carência). Empresa inexistente não bloqueia —
+// mesma tolerância de sempre do guard das páginas.
+async function empresaBloqueada(companyId: string): Promise<boolean> {
   const company = await prisma.company.findUnique({
-    where: { id: admin.companyId },
+    where: { id: companyId },
     select: { status: true, trialEndsAt: true, subscriptionEndsAt: true },
   });
-  if (company && painelBloqueado(company)) redirect("/admin/assinatura");
+  return company != null && painelBloqueado(company);
+}
 
-  return admin;
+export const PAINEL_BLOQUEADO_MSG =
+  "Conta sem acesso ao painel. Regularize a assinatura.";
+
+export type PainelAccess =
+  | { ok: true; admin: SessionAdmin }
+  | { ok: false; admin: null; error: string; status: 401 | 403 };
+
+// Guard das SERVER ACTIONS e ROUTE HANDLERS do painel: a MESMA regra de
+// requireCompanyAccess (login + conta em dia), mas sem redirect — devolve o
+// motivo para a action responder `{ error }` e a route responder 401/403.
+// Sem isto, uma conta suspensa ou com trial vencido só perdia as páginas e
+// continuava operando por POST direto (auditoria 16/08/2026, achado M3).
+// Chamar SEMPRE antes de qualquer mutação. Ficam fora, de propósito, os
+// fluxos que precisam funcionar bloqueados: login/logout, troca de empresa,
+// /admin/senha e /admin/assinatura.
+export async function requirePainelAccess(): Promise<PainelAccess> {
+  const admin = await getSessionAdmin();
+  if (!admin) {
+    return { ok: false, admin: null, error: "Não autorizado.", status: 401 };
+  }
+  if (await empresaBloqueada(admin.companyId)) {
+    return { ok: false, admin: null, error: PAINEL_BLOQUEADO_MSG, status: 403 };
+  }
+  return { ok: true, admin };
 }
 
 // Vínculo pessoa-empresa de um e-mail: uma linha por empresa atendida. É a

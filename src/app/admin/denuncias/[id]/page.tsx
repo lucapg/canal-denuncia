@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
+import { recordAuditDedup } from "@/lib/audit";
 import { decrypt, decryptNullable } from "@/lib/crypto";
 import { categoryLabel, statusLabel } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
@@ -33,6 +34,9 @@ const TABS = [
 
 type TabKey = (typeof TABS)[number]["key"];
 
+// Janela de deduplicação do REPORT_VIEWED (mesmo avaliador, mesmo caso).
+const REPORT_VIEWED_DEDUP_MS = 60 * 60 * 1000;
+
 export default async function CaseDetail(props: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ aba?: string; restringir?: string }>;
@@ -56,6 +60,22 @@ export default async function CaseDetail(props: {
   // Conflito de interesse: avaliador citado no relato não acessa o caso —
   // para ele, é como se não existisse.
   if (isBlockedForAdmin(report.screeningBlockedIds, admin.id)) notFound();
+
+  // Trilha de LEITURA: abrir o caso expõe relato, identidade e mensagens
+  // decriptados, então fica registrado quem acessou. Deduplicado por ator e
+  // caso em 60 min — troca de aba e recarga não viram linhas novas. (A
+  // linha recém-gravada aparece na trilha do caso na próxima renderização.)
+  await recordAuditDedup(
+    {
+      companyId: admin.companyId,
+      reportId: report.id,
+      actorType: "ADMIN",
+      actorId: admin.id,
+      actorLabel: admin.name,
+      action: "REPORT_VIEWED",
+    },
+    REPORT_VIEWED_DEDUP_MS,
+  );
 
   const tab: TabKey = TABS.some((t) => t.key === searchParams.aba)
     ? (searchParams.aba as TabKey)

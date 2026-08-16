@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { rateLimitBySource } from "@/lib/ratelimit";
 import { clientKey } from "@/lib/client-key";
 import { sendPasswordResetEmail } from "@/lib/email";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 // Validade do link de redefinição de senha: 1h.
 const RESET_TTL_MS = 60 * 60 * 1000;
@@ -36,6 +37,12 @@ export async function requestPasswordReset(
       ok: false,
       error: "Muitas tentativas. Aguarde um minuto e tente novamente.",
     };
+  }
+
+  // Anti-bot (quando configurado): mesma checagem do cadastro e do login.
+  const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
+  if (!human) {
+    return { ok: false, error: "Confirme que você é humano e tente de novo." };
   }
 
   const parsed = emailSchema.safeParse({ email: formData.get("email") });

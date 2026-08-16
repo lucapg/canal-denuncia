@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import { statusLabel, categoryLabel } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
 import { validityMsg } from "@/lib/form-validation";
+import { Turnstile } from "@/components/Turnstile";
 import { loadReport, sendReporterMessage, type TrackState } from "./actions";
 
 function fmt(d: Date | string) {
@@ -16,7 +17,18 @@ function Pending({ children, label }: { children: string; label: string }) {
   return <button type="submit">{pending ? label : children}</button>;
 }
 
-export function TrackClient({ slug }: { slug: string }) {
+// `turnstileSiteKey` vem do servidor (page.tsx), lido em runtime. Os dois
+// formulários (acesso por protocolo e nova mensagem) levam o widget: ambos
+// autenticam protocolo + senha no servidor, então os dois são superfície de
+// tentativa de adivinhação. O widget é reiniciado a cada resposta da action
+// (resetKey) — o token é de uso único e o chat envia várias mensagens.
+export function TrackClient({
+  slug,
+  turnstileSiteKey = null,
+}: {
+  slug: string;
+  turnstileSiteKey?: string | null;
+}) {
   const login = loadReport.bind(null, slug);
   const send = sendReporterMessage.bind(null, slug);
 
@@ -54,6 +66,7 @@ export function TrackClient({ slug }: { slug: string }) {
           type="password"
           {...validityMsg("Informe a senha de acesso.")}
         />
+        <Turnstile siteKey={turnstileSiteKey} resetKey={loginState} />
         <p style={{ marginTop: 20 }}>
           <Pending label="Verificando...">Acessar</Pending>
         </p>
@@ -122,6 +135,7 @@ export function TrackClient({ slug }: { slug: string }) {
             required
             {...validityMsg("Escreva a mensagem.")}
           />
+          <Turnstile siteKey={turnstileSiteKey} resetKey={msgState} />
           <p style={{ marginTop: 12 }}>
             <Pending label="Enviando...">Enviar mensagem</Pending>
           </p>
