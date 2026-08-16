@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { tokenKey } from "@/lib/token";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
@@ -24,7 +25,7 @@ export default async function RedefinirPage(
   let valid = false;
   if (token) {
     const reset = await prisma.passwordResetToken.findUnique({
-      where: { token },
+      where: { token: tokenKey(token) },
     });
     valid = Boolean(
       reset && !reset.usedAt && reset.expiresAt > new Date(),
