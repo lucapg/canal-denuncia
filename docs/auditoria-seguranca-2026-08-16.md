@@ -80,6 +80,26 @@ Correção: chave composta ação + `sha256(sal_diário + IP)` (não guarda IP, 
 
 ### MÉDIO
 
+> **Status 16/08 (mesmo dia):** os 12 MÉDIOS foram corrigidos no repositório
+> local em 4 frentes mescladas em `main` (`ae097a3` M4/M5/M6/M12, `0df672b`
+> M7/M11, `b967c83` M1/M2, `2b02d97` M3/M8/M9/M10). `tsc`, `next build` e
+> `npm test` (33 testes) passam; testado em dev: 413 do middleware fora de
+> `/c/`, HSTS e sem `x-powered-by`, `ADMIN_LOGIN_FALHA` e `REPORT_VIEWED`
+> (com dedupe) na trilha, GESTOR em `/admin/assinatura` sem checkout,
+> backoffice com HKDF/24 h, páginas com Turnstile novo renderizam.
+> **Ainda não está em produção.** Efeitos do deploy: cookies antigos do
+> backoffice deixam de valer; trocar `BACKOFFICE_PASSWORD` passa a derrubar
+> a sessão do dono (desejado). Decisões: pagamento em empresa
+> `SUSPENDED`/`CANCELED` (estados manuais) é registrado mas NÃO reativa;
+> webhook recusa pagamento de empresa sem `asaasCustomerId` (hoje só a
+> Digital Logic tem vínculo; Econew e demo são `ACTIVE` sem vencimento e não
+> são afetadas). O que continua sendo infra (não código): allowlist/Tailscale
+> ou TOTP no `/backoffice`, `client_max_body_size`/`limit_req` no NPM,
+> allowlist de IPs do Asaas, senha da demo em produção, cofre offline da
+> chave (runbook em `docs/runbook-restauracao.md`; deploy por
+> `scripts/deploy-farolseguro.sh`).
+
+
 **M1. Webhook Asaas confia no payload; nenhuma verificação do pagamento na API** — `src/app/api/asaas/webhook/route.ts:72-88,147-156`. Com o token (estático; Asaas não assina payload), `PAYMENT_CONFIRMED` + `externalReference=<companyId>` (cuid que aparece em URLs do backoffice e no e-mail de alerta) ativa qualquer empresa por 12 meses sem checar `value`, `customer`, `subscription` nem a existência do `payment.id`; idempotência guarda só o último `paymentId` (sequência A,B,A reprocessa); reativa empresa `SUSPENDED` (`:150`); `request.json()` sem limite. Correção: `GET /payments/{id}` no Asaas e conferir `status ∈ {CONFIRMED,RECEIVED}`, `customer === asaasCustomerId`, `subscription`, valor ≥ preço da faixa; registrar payment ids processados; allowlist de IPs do Asaas no NPM.
 
 **M2. GESTOR acessa `/admin/assinatura` e dispara checkout que apaga a assinatura Asaas ativa** — `assinatura/page.tsx:74` e `assinatura/actions.ts:39-40,93-95` só exigem `getSessionAdmin()`; o item é `adminOnly` só no menu (`SettingsShell.tsx`). Correção: `role !== "ADMIN"` → redirect na página e `{ok:false}` na action; rate limit por empresa em `iniciarCheckout`.
