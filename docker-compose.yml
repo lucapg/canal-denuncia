@@ -12,16 +12,14 @@ services:
       - "3000"
     security_opt:
       - no-new-privileges:true
-    # Limites de recursos (VPS compartilhada com outros containers): um pico
-    # de uploads/actions ou um vazamento não pode derrubar a máquina inteira.
-    # Memória e CPU no mesmo estilo do serviço ollama; pids_limit segura
-    # fork-bomb/explosão de threads. Sem read_only (não validado com o
-    # standalone do Next).
-    deploy:
-      resources:
-        limits:
-          memory: 2g
-          cpus: "2.0"
+    # Limites de recursos (VPS compartilhada): um pico de uploads/actions ou um
+    # vazamento não derruba a máquina inteira. Formato de serviço — fora de
+    # swarm o docker compose aplica mem_limit/cpus/pids_limit de forma
+    # confiável; misturar deploy.resources com pids_limit quebra o parser.
+    # pids_limit segura fork-bomb/explosão de threads. Sem read_only (não
+    # validado com o standalone do Next).
+    mem_limit: 2g
+    cpus: 2.0
     pids_limit: 512
     environment:
       - NODE_ENV=production
