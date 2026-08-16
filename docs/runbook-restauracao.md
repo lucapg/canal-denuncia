@@ -232,6 +232,7 @@ dele. Cada teste percorre §1a → §4 e registra aqui:
 | Data | Cópia usada | Origem | Resultado |
 | --- | --- | --- | --- |
 | 26/07/2026 | `farolseguro_<ts>.db.gz` | B2 (`b2crypt:`) | restauração a partir do B2 testada (`integrity_check` ok) |
+| 16/08/2026 | `farolseguro_2026-08-16_1210Z.db.gz` | local (VPS) | só a etapa 2 (auditoria): `integrity_check` ok, 3 empresas / 36 relatos / 142 eventos de auditoria; cópia temporária apagada. Espelho B2 em dia (12:10Z). Não subiu container de teste. |
 | __/10/2026 | | B2 | |
 
 Se um teste falhar, isso é um incidente de nível 2 (plano §2): abrir registro,
