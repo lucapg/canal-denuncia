@@ -290,3 +290,21 @@ model PasswordResetToken {
 
   admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
 }
+
+// Eventos do webhook Asaas já APLICADOS — idempotência real do webhook
+// (Company.asaasLastPaymentId só lembra o último: a sequência A, B, A
+// reprocessava A). `event` é a AÇÃO deduplicada, não o nome cru do evento:
+// "PAYMENT_PAID" cobre PAYMENT_CONFIRMED e PAYMENT_RECEIVED (o par chega para
+// o mesmo pagamento e credita uma vez só); "PAYMENT_OVERDUE" é o atraso. O
+// unique (paymentId, event) é o cadeado: a criação dentro da mesma transação
+// da mutação faz a reentrega concorrente falhar inteira. Sem relação com
+// Company de propósito (só ids; nada é apagado em cascata — é trilha).
+model AsaasWebhookEvent {
+  id        String   @id @default(cuid())
+  paymentId String
+  event     String
+  companyId String
+  createdAt DateTime @default(now())
+
+  @@unique([paymentId, event])
+}

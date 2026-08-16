@@ -239,3 +239,51 @@ export async function firstPaymentUrl(
   const data = (res.json as { data?: { invoiceUrl?: string }[] })?.data;
   return data?.[0]?.invoiceUrl ?? null;
 }
+
+// Pagamento como o Asaas o conhece — é o que o webhook confere ANTES de
+// mutar qualquer coisa: o payload do webhook é só um aviso (autenticado por
+// token estático, sem assinatura), a verdade é esta consulta. Campos
+// normalizados para string/number ou null; nada pessoal (o Asaas devolve só
+// ids e valores aqui, e é isso que repassamos).
+export type AsaasPayment = {
+  id: string;
+  status: string;
+  customer: string | null;
+  subscription: string | null;
+  externalReference: string | null;
+  value: number | null;
+};
+
+// GET /payments/{id}. null quando o Asaas responde que o pagamento não existe
+// (ou qualquer status != 200); LANÇA em falha de rede/timeout — quem chama
+// distingue "não existe" (ignorar) de "não consegui perguntar" (tentar depois).
+export async function getPayment(
+  paymentId: string,
+): Promise<AsaasPayment | null> {
+  const res = await asaasFetch(
+    "GET",
+    `/payments/${encodeURIComponent(paymentId)}`,
+  );
+  if (res.status !== 200) return null;
+  const p = res.json as {
+    id?: unknown;
+    status?: unknown;
+    customer?: unknown;
+    subscription?: unknown;
+    externalReference?: unknown;
+    value?: unknown;
+  } | null;
+  if (!p || typeof p.id !== "string" || typeof p.status !== "string") {
+    return null;
+  }
+  const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+  return {
+    id: p.id,
+    status: p.status,
+    customer: str(p.customer),
+    subscription: str(p.subscription),
+    externalReference: str(p.externalReference),
+    value:
+      typeof p.value === "number" && Number.isFinite(p.value) ? p.value : null,
+  };
+}
