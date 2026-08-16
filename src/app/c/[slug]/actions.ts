@@ -8,9 +8,12 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import {
   MAX_FILES,
   MAX_FILE_BYTES,
+  MAX_TOTAL_BYTES,
   sniffAttachmentMime,
   saveAttachments,
   purgeExpiredAttachments,
+  verificaCotaDiaria,
+  verificaEspacoParaAnexos,
 } from "@/lib/attachments";
 
 // O <input type="date"> envia "YYYY-MM-DD"; guardamos em pt-BR (dd/mm/aaaa),
@@ -82,7 +85,9 @@ export async function submitReport(
       error: `Envie no máximo ${MAX_FILES} arquivos.`,
     };
   }
-  const files: { name: string; mime: string; data: Buffer }[] = [];
+  // Tamanhos declarados pelo multipart: teto por arquivo e teto agregado do
+  // relato, decididos ANTES de ler qualquer byte para a memória.
+  let totalBytes = 0;
   for (const f of rawFiles) {
     if (f.size > MAX_FILE_BYTES) {
       return {
@@ -90,6 +95,28 @@ export async function submitReport(
         error: `Cada arquivo pode ter no máximo 5 MB (${f.name} excede o limite).`,
       };
     }
+    totalBytes += f.size;
+  }
+  if (totalBytes > MAX_TOTAL_BYTES) {
+    return {
+      ok: false,
+      error: "Os anexos somados podem ter no máximo 15 MB. Reduza ou remova arquivos.",
+    };
+  }
+  if (rawFiles.length > 0) {
+    // Disco: o volume de dados guarda também o banco — perto do limite, os
+    // anexos param antes que o relato seguinte falhe por falta de espaço.
+    // O denunciante pode reenviar sem anexos; nada é gravado nesta tentativa.
+    if (!(await verificaEspacoParaAnexos())) {
+      return {
+        ok: false,
+        error:
+          "Anexos temporariamente indisponíveis; envie o relato sem anexos.",
+      };
+    }
+  }
+  const files: { name: string; mime: string; data: Buffer }[] = [];
+  for (const f of rawFiles) {
     const buf = Buffer.from(await f.arrayBuffer());
     const mime = sniffAttachmentMime(buf);
     if (!mime) {
@@ -99,6 +126,20 @@ export async function submitReport(
       };
     }
     files.push({ name: f.name, mime, data: buf });
+  }
+  // Cota diária de bytes por empresa (chave lógica; sem IP), reservada só
+  // depois de os arquivos passarem na validação — erro de formato não gasta
+  // cota. Ao estourar, o relato NÃO é gravado: o denunciante decide se envia
+  // sem anexos.
+  if (totalBytes > 0) {
+    const cota = verificaCotaDiaria(`anexos:${channel.companyId}`, totalBytes);
+    if (!cota.ok) {
+      return {
+        ok: false,
+        error:
+          "Limite diário de anexos deste canal atingido; envie o relato sem anexos ou tente amanhã.",
+      };
+    }
   }
 
   // Identificação estruturada: guardamos como JSON (criptografado) apenas os

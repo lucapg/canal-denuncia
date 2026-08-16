@@ -10,6 +10,7 @@
     "test": "node --import tsx --test",
     "db:push": "prisma db push --skip-generate",
     "seed": "prisma db push --skip-generate && tsx prisma/seed.ts",
+    "test": "node --import tsx --test",
     "company:create": "tsx prisma/create-company.ts",
     "postinstall": "prisma generate"
   },

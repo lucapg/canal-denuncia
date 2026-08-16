@@ -5,7 +5,8 @@ anexos, backups e credenciais). É dimensionado para a operação real — uma
 pessoa responde por todos os papéis técnicos — e por isso não inventa comitês:
 o que existe aqui é o que será executado.
 
-Última revisão: 30/07/2026. Revisão e teste: anuais (ver seção 10).
+Última revisão: 16/08/2026. Revisão e teste: anuais (ver seção 10); teste de
+restauração: trimestral (ver seção 11 e `docs/runbook-restauracao.md`).
 
 ## 1. Papéis
 
@@ -49,7 +50,8 @@ Sinais que disparam este plano:
   volume atípico de requisições, falhas de autenticação em série;
 - **Healthcheck / verificação de disponibilidade** — indisponibilidade da
   aplicação ou do canal público;
-- **Log do backup** (`backups/backup.log`) — falha ou ausência de backup;
+- **Log do backup** (`/home/ubuntu/backups/farolseguro/backup.log`) — falha
+  ou ausência de backup;
 - **Trilha de auditoria do painel** — ações administrativas inesperadas;
 - **Avisos externos** — contratantes, denunciantes (via chat do caso),
   provedor de hospedagem, Cloudflare, pesquisadores de segurança.
@@ -117,9 +119,16 @@ atualização. Nunca minimizar por escrito o que ainda não foi apurado.
    credencial).
 2. Reconstruir a partir de imagem/fonte limpos (`docker compose build` novo,
    nunca "remendar" container comprometido).
-3. Restaurar dados do backup mais recente íntegro, se houve perda; validar
-   integridade antes de religar.
-4. Religar com monitoramento reforçado nas 72 horas seguintes (logs diários).
+3. Restaurar dados do backup mais recente íntegro, se houve perda, seguindo
+   `docs/runbook-restauracao.md` (baixar do B2 ou da cópia local →
+   `integrity_check` → container de teste com a `APP_ENCRYPTION_KEY` →
+   decifrar um relato → só então promover). Nunca religar sobre um banco não
+   validado.
+4. Subir código novo (patch da causa raiz) apenas pelo
+   `scripts/deploy-farolseguro.sh`: ele exige árvore limpa, mostra o diff do
+   schema, faz backup pré-deploy e espera o healthcheck — em incidente é
+   quando mais se erra por pressa.
+5. Religar com monitoramento reforçado nas 72 horas seguintes (logs diários).
 
 ## 8. Lições aprendidas
 
@@ -140,3 +149,42 @@ realista — ex.: "credencial do painel de um gestor vazou" ou "a VPS foi
 comprometida" — percorrendo as seções 2 a 6 deste plano, cronometrando as
 etapas e registrando o resultado como se fosse um incidente real. Revisar o
 plano na sequência.
+
+Além do exercício anual, **a cada trimestre** executa-se uma restauração real
+a partir do B2 conforme `docs/runbook-restauracao.md` (§1a a §4), com o
+resultado registrado na tabela "Testes de restauração" do próprio runbook
+(§6). Último teste registrado: 26/07/2026 (B2, `integrity_check` ok).
+
+## 11. Custódia das chaves e o que precisa de cópia fora da VPS
+
+Um backup só vale junto com as chaves que o abrem. Os `.db.gz` no B2 e no
+disco da VPS guardam os campos sensíveis cifrados (AES-256-GCM); **sem a
+`APP_ENCRYPTION_KEY` eles são metadado** — protocolo, datas, categoria — e
+os relatos são irrecuperáveis. Por isso:
+
+- A `APP_ENCRYPTION_KEY` tem **cópia offline obrigatória**, guardada pelo
+  responsável **fora da VPS e separada do backup** (nunca no mesmo bucket,
+  nunca no mesmo diretório, nunca no repositório): cofre/gerenciador de
+  senhas com cópia fora de linha (impressa ou mídia removível em local
+  físico distinto). Quem consegue o backup não pode, só com ele, ler os
+  relatos; quem consegue a chave não tem os dados.
+- Toda rotação ou geração de segredo termina com a atualização da cópia
+  offline no mesmo ato — segredo sem cópia é segredo perdido no próximo
+  incidente.
+
+Além da chave de cifra, precisam de cópia no mesmo cofre (todos vivem hoje só
+no `.env` da VPS ou no `rclone.conf`):
+
+| Segredo | Para quê | Se perder |
+| --- | --- | --- |
+| `APP_ENCRYPTION_KEY` | decifrar relatos e anexos | **relatos irrecuperáveis** — não há como regenerar |
+| Senhas do rclone crypt (`password`/`password2`; Keychain do Mac: `farolseguro-backup-crypt` e `farolseguro-backup-crypt-salt`) | abrir a cópia remota no B2 | cópia externa inútil; sobra só a local |
+| Credenciais do B2 / `rclone.conf` | baixar a cópia remota | regeráveis no painel do Backblaze, mas custam tempo no pior momento |
+| `BACKOFFICE_PASSWORD` | área interna /backoffice | regerável — mas o processo de reset exige acesso à VPS |
+| `ASAAS_WEBHOOK_TOKEN` (e `ASAAS_API_KEY`) | cobrança: webhook do Asaas para o app | precisa recadastrar o webhook no painel Asaas com o token novo; até lá, pagamentos não confirmam |
+| `BREVO_API_KEY`, `TURNSTILE_SITE_KEY`/`TURNSTILE_SECRET_KEY` | e-mail transacional e anti-bot | regeráveis nos respectivos painéis |
+| Senha/chave SSH da VPS | tudo acima | recuperação pelo painel do provedor |
+
+Verificação: o teste trimestral de restauração (`docs/runbook-restauracao.md`
+§6) parte da cópia offline da chave e das senhas do Keychain — se o teste
+passa, a custódia está provada; se falha, é incidente de nível 2.
