@@ -31,3 +31,16 @@ test("métodos sem corpo relevante nunca são barrados", () => {
   assert.equal(deveRejeitarPorTamanho("HEAD", "/comecar", String(50 * MB)), false);
   assert.equal(deveRejeitarPorTamanho("DELETE", "/comecar", String(50 * MB)), false);
 });
+
+import { backofficeBloqueadoPorHost } from "../src/middleware";
+
+test("backoffice é invisível no domínio público, acessível pelos caminhos internos", () => {
+  assert.equal(backofficeBloqueadoPorHost("/backoffice", "farolseguro.com.br"), true);
+  assert.equal(backofficeBloqueadoPorHost("/backoffice/empresas", "www.farolseguro.com.br"), true);
+  assert.equal(backofficeBloqueadoPorHost("/backoffice", "farolseguro.com.br:443"), true);
+  assert.equal(backofficeBloqueadoPorHost("/backoffice", "droops.tail33cab9.ts.net:8443"), false);
+  assert.equal(backofficeBloqueadoPorHost("/backoffice", "localhost:3300"), false);
+  assert.equal(backofficeBloqueadoPorHost("/backoffice", null), false);
+  assert.equal(backofficeBloqueadoPorHost("/", "farolseguro.com.br"), false);
+  assert.equal(backofficeBloqueadoPorHost("/c/demo", "farolseguro.com.br"), false);
+});

@@ -34,7 +34,19 @@ const nextConfig = {
   // Anexos do relato (até 5 x 5 MB): o limite padrão de 1 MB das server
   // actions não comporta o upload.
   experimental: {
-    serverActions: { bodySizeLimit: "30mb" },
+    serverActions: {
+      bodySizeLimit: "30mb",
+      // Origens extras das server actions para o caminho interno do
+      // /backoffice (tailscale serve e túnel SSH) — sem isso o Next recusa o
+      // POST de login quando Origin e Host divergem do domínio público.
+      // Nome MagicDNS da tailnet; não é segredo (só resolve dentro dela).
+      allowedOrigins: [
+        "droops.tail33cab9.ts.net",
+        "droops.tail33cab9.ts.net:8443",
+        "localhost:3300",
+        "127.0.0.1:3300",
+      ],
+    },
   },
   // Build enxuto para o Docker: .next/standalone traz server.js + só os
   // node_modules realmente usados (sem devDependencies).

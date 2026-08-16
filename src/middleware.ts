@@ -26,7 +26,38 @@ export function deveRejeitarPorTamanho(
   return n > limite;
 }
 
+// /backoffice é a área do dono e não deve existir para o público: a partir de
+// 16/08 ela só responde fora do domínio público — na prática, pela porta
+// interna 127.0.0.1:3300 (compose) exposta à tailnet via `tailscale serve`
+// (https://droops.tail33cab9.ts.net:8443) ou por túnel SSH. O único caminho
+// que chega aqui com o Host público é o proxy (NPM/Cloudflare), então
+// bloquear esses Hosts fecha a porta da internet sem depender de IP — que,
+// atrás do Cloudflare, é sempre o do visitante, nunca o da tailnet.
+// (auditoria 16/08, pendência M4/61-3.)
+const HOSTS_PUBLICOS = new Set(["farolseguro.com.br", "www.farolseguro.com.br"]);
+
+export function backofficeBloqueadoPorHost(
+  pathname: string,
+  host: string | null,
+): boolean {
+  if (pathname !== "/backoffice" && !pathname.startsWith("/backoffice/")) {
+    return false;
+  }
+  const h = (host ?? "").split(":")[0].toLowerCase();
+  return HOSTS_PUBLICOS.has(h);
+}
+
 export function middleware(req: NextRequest) {
+  if (
+    backofficeBloqueadoPorHost(
+      req.nextUrl.pathname,
+      req.headers.get("x-forwarded-host") ?? req.headers.get("host"),
+    )
+  ) {
+    // 404 (não 403): não confirma ao público que a área existe.
+    return new NextResponse("Não encontrado", { status: 404 });
+  }
+
   if (
     deveRejeitarPorTamanho(
       req.method,

@@ -10,6 +10,13 @@ services:
       - ./data:/app/data
     expose:
       - "3000"
+    # Porta interna do backoffice: só o loopback da VPS — o público continua
+    # entrando pelo NPM (rede npm_default). O `tailscale serve` publica
+    # 127.0.0.1:3300 para a tailnet (https://droops.tail33cab9.ts.net:8443);
+    # o middleware esconde /backoffice do domínio público. Bind em 127.0.0.1
+    # de propósito: não depende do tailscale já estar de pé no boot.
+    ports:
+      - "127.0.0.1:3300:3000"
     security_opt:
       - no-new-privileges:true
     # Limites de recursos (VPS compartilhada): um pico de uploads/actions ou um
