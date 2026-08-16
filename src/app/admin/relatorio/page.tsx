@@ -14,6 +14,8 @@ import { AdminShell } from "../AdminShell";
 import { PrintButton } from "./PrintButton";
 import { PaginatedTable } from "./PaginatedTable";
 import { AuditTrail, type AuditRow } from "./AuditTrail";
+import { EmissoesPlataforma, paraPainel } from "./EmissoesPlataforma";
+import { listarEmissoesDaEmpresa } from "@/lib/relatorio-fiscalizacao";
 
 // O relatório NUNCA exibe conteúdo de denúncias (relatos, notas, mensagens são
 // criptografados). Apenas metadados: protocolo, categoria, status, datas e
@@ -170,6 +172,14 @@ export default async function RelatorioPage() {
     (a) => !a.reportId || !blockedReportIds.has(a.reportId),
   );
 
+  // Relatórios de verificação emitidos PELA PLATAFORMA (Termo v9, cl. 8):
+  // listagem só para o papel ADMIN (decisão 2 do plano — cobre 100% dos
+  // casos, inclusive os bloqueados pela triagem); GESTOR nem consulta.
+  const emissoesPlataforma =
+    admin.role === "ADMIN"
+      ? (await listarEmissoesDaEmpresa(admin.companyId)).map(paraPainel)
+      : [];
+
   // Resolve nomes atuais dos admins que aparecem na trilha (actorType=ADMIN).
   const adminIds = Array.from(
     new Set(
@@ -311,6 +321,9 @@ export default async function RelatorioPage() {
             <PrintButton />
           </div>
         </div>
+
+        {/* ---- Relatórios emitidos pela plataforma (só na tela) ---- */}
+        <EmissoesPlataforma role={admin.role} emissoes={emissoesPlataforma} />
 
         {/* ---- Cabeçalho do relatório (aparece na impressão) ---- */}
         <div className="card report-header">
