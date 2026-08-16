@@ -46,9 +46,10 @@ model Company {
   // asaasLastPaymentId: último pagamento processado pelo webhook — idempotência
   // contra reentregas (o Asaas reenvia eventos e CONFIRMED/RECEIVED podem
   // chegar para o mesmo pagamento). Todos nullable: db push sem perda de dados.
-  asaasCustomerId     String?
-  asaasSubscriptionId String?
-  asaasLastPaymentId  String?
+  asaasCustomerId           String?
+  asaasSubscriptionId       String?
+  asaasCheckoutIdempotencyKey String?
+  asaasLastPaymentId        String?
 
   // Ciclo ESCOLHIDO no cadastro (oferta clicada na landing): "MENSAL" |
   // "ANUAL". NÃO confundir com billingCycle (adesão registrada e paga) — este

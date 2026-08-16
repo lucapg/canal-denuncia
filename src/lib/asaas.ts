@@ -26,6 +26,7 @@ async function asaasFetch(
   method: "GET" | "POST" | "DELETE",
   path: string,
   body?: unknown,
+  idempotencyKey?: string,
 ): Promise<{ status: number; json: unknown }> {
   const key = process.env.ASAAS_API_KEY;
   if (!key) throw new Error("Asaas não configurado (ASAAS_API_KEY ausente).");
@@ -39,6 +40,7 @@ async function asaasFetch(
       headers: {
         access_token: key,
         "Content-Type": "application/json",
+        ...(idempotencyKey ? { "idempotency-key": idempotencyKey } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -125,6 +127,7 @@ export async function createSubscription(input: {
   value: number;
   cycle: AsaasCycle;
   description: string;
+  idempotencyKey?: string;
 }): Promise<string> {
   const res = await asaasFetch("POST", "/subscriptions", {
     customer: input.customerId,
@@ -134,7 +137,7 @@ export async function createSubscription(input: {
     nextDueDate: firstDueDate(),
     description: input.description,
     externalReference: input.companyId,
-  });
+  }, input.idempotencyKey);
   if (res.status !== 200) {
     throw new Error(
       `Asaas recusou a assinatura: ${errorDescription(res.json)}`,
@@ -157,6 +160,49 @@ export async function deleteSubscription(subscriptionId: string): Promise<void> 
     throw new Error(
       `Asaas recusou a remoção da assinatura: ${errorDescription(res.json)}`,
     );
+  }
+}
+
+// Cobranças antigas não são removidas automaticamente ao excluir uma
+// assinatura. Cancelamos somente PENDING/OVERDUE; estados pagos nunca recebem
+// DELETE. A API não oferece uma operação de "cancelar todas" com essa garantia,
+// por isso listamos e examinamos cada pagamento antes de cancelar.
+export async function cancelOutstandingPayments(
+  subscriptionId: string,
+): Promise<void> {
+  let offset = 0;
+  while (true) {
+    const res = await asaasFetch(
+      "GET",
+      `/payments?subscription=${encodeURIComponent(subscriptionId)}&limit=100&offset=${offset}`,
+    );
+    if (res.status !== 200) {
+      throw new Error(
+        `Asaas não permitiu listar pagamentos antigos: ${errorDescription(res.json)}`,
+      );
+    }
+    const page = res.json as {
+      data?: { id?: string; status?: string }[];
+      hasMore?: boolean;
+    };
+    for (const payment of page.data ?? []) {
+      if (
+        payment.id &&
+        (payment.status === "PENDING" || payment.status === "OVERDUE")
+      ) {
+        const canceled = await asaasFetch(
+          "DELETE",
+          `/payments/${encodeURIComponent(payment.id)}`,
+        );
+        if (![200, 204, 404].includes(canceled.status)) {
+          throw new Error(
+            `Asaas recusou o cancelamento da cobrança antiga: ${errorDescription(canceled.json)}`,
+          );
+        }
+      }
+    }
+    if (!page.hasMore || (page.data ?? []).length === 0) return;
+    offset += page.data?.length ?? 0;
   }
 }
 

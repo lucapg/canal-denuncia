@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "crypto";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionAdmin } from "@/lib/session";
@@ -12,10 +13,12 @@ import {
 import {
   asaasConfigured,
   ensureCustomer,
+  cancelOutstandingPayments,
   deleteSubscription,
   createSubscription,
   firstPaymentUrl,
 } from "@/lib/asaas";
+import { withCompanyCheckoutLock } from "@/lib/checkout-lock";
 
 // Resultado do checkout, consumido pelo CheckoutButton (client): a fatura
 // abre em OUTRA aba para o painel do FarolSeguro continuar aberto — por isso
@@ -39,18 +42,20 @@ export async function iniciarCheckout(
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
 
-  const company = await prisma.company.findUnique({
-    where: { id: admin.companyId },
-    select: {
-      id: true,
-      name: true,
-      cnpj: true,
-      headcount: true,
-      billingEmail: true,
-      asaasCustomerId: true,
-      asaasSubscriptionId: true,
-    },
-  });
+  return withCompanyCheckoutLock(admin.companyId, async () => {
+    const company = await prisma.company.findUnique({
+      where: { id: admin.companyId },
+      select: {
+        id: true,
+        name: true,
+        cnpj: true,
+        headcount: true,
+        billingEmail: true,
+        asaasCustomerId: true,
+        asaasSubscriptionId: true,
+        asaasCheckoutIdempotencyKey: true,
+      },
+    });
 
   // Guarda-chuvas: sem gateway configurado, sem CNPJ (contas antigas) ou ciclo
   // fora do esperado — a página segue oferecendo o caminho por e-mail.
@@ -87,12 +92,42 @@ export async function iniciarCheckout(
       });
     }
 
-    // Clique novo = intenção nova (renovação ou troca de ciclo): remove a
-    // assinatura anterior no Asaas para nunca haver duas cobranças
-    // recorrentes ativas (404 é tolerado dentro de deleteSubscription).
+    // A mesma empresa/ciclo no mesmo dia reutiliza a chave por 24h. Ela fica
+    // persistida antes do POST para que um timeout possa ser repetido com a
+    // mesma idempotency-key, sem depender da memória deste processo.
+    const idempotencyKey = createHash("sha256")
+      .update(`${company.id}:${cycle}:${new Date().toISOString().slice(0, 10)}`)
+      .digest("hex");
+
+    // Retry depois de o POST e a gravação terem terminado: não cancela a
+    // assinatura que já foi criada, nem abre outra.
+    if (
+      company.asaasCheckoutIdempotencyKey === idempotencyKey &&
+      company.asaasSubscriptionId
+    ) {
+      invoiceUrl = await firstPaymentUrl(company.asaasSubscriptionId).catch(
+        () => null,
+      );
+      return { ok: true, url: invoiceUrl };
+    }
+
+    // Clique novo = intenção nova: primeiro cancela apenas cobranças antigas
+    // PENDING/OVERDUE, preservando qualquer pagamento recebido, e então remove
+    // a assinatura recorrente anterior.
     if (company.asaasSubscriptionId) {
+      await cancelOutstandingPayments(company.asaasSubscriptionId);
       await deleteSubscription(company.asaasSubscriptionId);
     }
+
+    // Limpa o id local antes do POST: se houver timeout, o retry sabe que ainda
+    // deve repetir a criação usando a mesma chave, não o id antigo.
+    await prisma.company.update({
+      where: { id: company.id },
+      data: {
+        asaasSubscriptionId: null,
+        asaasCheckoutIdempotencyKey: idempotencyKey,
+      },
+    });
 
     const subscriptionId = await createSubscription({
       customerId,
@@ -100,6 +135,7 @@ export async function iniciarCheckout(
       value,
       cycle: cycle === "mensal" ? "MONTHLY" : "YEARLY",
       description,
+      idempotencyKey,
     });
     await prisma.company.update({
       where: { id: company.id },
@@ -122,5 +158,6 @@ export async function iniciarCheckout(
     return { ok: false, motivo: "erro" };
   }
 
-  return { ok: true, url: invoiceUrl };
+    return { ok: true, url: invoiceUrl };
+  });
 }
