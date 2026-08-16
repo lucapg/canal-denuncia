@@ -18,6 +18,13 @@ numa VPS via Docker (`ssh vps`, app em `/home/ubuntu/farolseguro-app`).
 - **Privacidade**: relatos e campos sensíveis são criptografados; relatórios só
   expõem metadados; nenhum dado vai a serviço externo (IA é local via Ollama na
   rede interna da VPS).
+- **Relatório à fiscalização** (`src/lib/relatorio-fiscalizacao/`, docs em
+  `docs/relatorio-fiscalizacao.md`): o módulo nunca importa `src/lib/crypto.ts`,
+  `screening.ts` nem `reports.ts`; toda leitura Prisma usa as seleções
+  whitelist de `selecao.ts`; qualquer campo novo no snapshot passa pela guarda
+  (`guarda.ts`) e pelo canário (T1). Antes de mexer, rodar
+  `node --import tsx --test test/relatorio-fiscalizacao-*.test.ts` e
+  `npx tsc --noEmit -p .`.
 - **Publicação**: commit local livre; push e deploy só com pedido explícito do
   Lucas.
 - **Checkout da VPS é só para build**: nunca editar arquivos, rodar

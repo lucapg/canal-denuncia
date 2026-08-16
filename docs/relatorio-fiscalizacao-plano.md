@@ -1,5 +1,7 @@
 # Plano — Relatório de conformidade emitido pela plataforma à fiscalização
 
+> **IMPLEMENTADO em 16/08/2026 — ver `docs/relatorio-fiscalizacao.md`.**
+
 > Plano de implementação elaborado em 16/08/2026 a partir do parecer jurídico
 > (`docs/revisao-juridica/parecer-2026-08-16.md`, §3.5) e da cláusula 8 do
 > Termo v9. Decisões da seção 6 tomadas em 16/08/2026; implementação autorizada

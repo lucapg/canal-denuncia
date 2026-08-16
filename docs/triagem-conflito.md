@@ -2,7 +2,8 @@
 
 Documentação técnica do mecanismo que impede um avaliador citado numa denúncia
 de ver o próprio caso. Escrita a partir do código em produção; cada afirmação
-tem o arquivo-fonte indicado. Última revisão: 2026-07-30 (commit `45f9819`).
+tem o arquivo-fonte indicado. Última revisão: 2026-08-16 (relatório emitido
+pela plataforma — §6/§8; commits `2524bdf`, `5467ab4`).
 
 ## Resumo rápido
 
@@ -210,6 +211,7 @@ avaliador bloqueado não vê o caso nem infere a existência dele por números:
 | Download de anexos | `src/app/admin/anexos/[id]/route.ts` | negado por caso bloqueado |
 | Mensagens e notas | via detalhe do caso (404) | inalcançáveis |
 | Contagem de stand-by | `src/app/admin/usuarios/page.tsx` | ver §7 |
+| Relatórios emitidos pela plataforma (listagem, download, eventos na trilha) | `src/app/admin/relatorio/EmissoesPlataforma.tsx`, `emitidos/[rid]/[formato]/route.ts`, `page.tsx` | **exceção controlada** — o relatório da plataforma cobre 100% dos casos; por isso listagem, downloads e os eventos `RELATORIO_FISCALIZACAO_*` da trilha só aparecem ao papel ADMIN (ver §8) |
 
 ## 7. Stand-by (todos os avaliadores bloqueados)
 
@@ -246,8 +248,28 @@ Registrados de propósito — o mecanismo é bom, não mágico:
 - **Relatório gerado por quem tem bloqueio sai sem os casos vedados.** É o
   comportamento correto para a tela (quem gera não pode ver o que lhe é
   vedado), mas significa que o documento exportado por essa pessoa fica
-  incompleto como retrato da empresa. Um relatório oficial emitido pela
-  plataforma (não por um avaliador) está em discussão.
+  incompleto como retrato da empresa. Para o retrato completo existe, desde
+  16/08/2026, o **relatório de verificação emitido pela plataforma**
+  (`docs/relatorio-fiscalizacao.md`; Termo v9, cl. 8): emitido pela
+  operadora no backoffice, a pedido de órgão fiscalizador ou da própria
+  empresa, e não por um avaliador — por isso inclui **100% dos casos do
+  período**, inclusive os bloqueados pela triagem e os em stand-by (o módulo
+  `src/lib/relatorio-fiscalizacao/` não importa `screening.ts` de
+  propósito). Ele traz só metadados (contagens, datas por dia, protocolos
+  anonimizados por HMAC), mas totais e datas de abertura bastariam para um
+  avaliador bloqueado inferir a existência de um caso vedado — o que
+  contradiria a promessa "não infere por números" do §6. Como isso convive
+  com a triagem (**decisão 2 do plano, 16/08/2026**): no painel, a listagem
+  das emissões, os downloads (`/admin/relatorio/emitidos/...` responde 404 a
+  GESTOR) e os eventos `RELATORIO_FISCALIZACAO_*` da trilha só aparecem ao
+  papel **ADMIN**; GESTOR vê apenas o parágrafo explicativo. O PDF/CSV, com
+  os totais completos, só chega a ADMIN pelo painel, ao próprio destinatário
+  informado na emissão e à página pública `/verificar/<código>` (que mostra
+  o total do período, mas cujo código não é enumerável e não é exibido a
+  GESTOR). Limite assumido: um **ADMIN** bloqueado num caso continua vendo a
+  listagem e o total — a empresa escolhe quem é ADMIN sabendo disso; a
+  alternativa (esconder de todos e entregar o documento por fora) foi
+  descartada por tirar da empresa a prova de que a operadora emitiu.
 - **Falsos positivos assumidos.** Homônimos e palavras genéricas de setor
   ("TI", "produção") bloqueiam por precaução; o refino por IA reduz parte
   disso, mas mantém o bloqueio sempre que há dúvida — inclusive nos próprios
