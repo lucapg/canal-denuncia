@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requirePainelAccess } from "@/lib/session";
 import { recordAudit } from "@/lib/audit";
 // Validação por magic bytes (nunca pelo Content-Type declarado) e limite de
 // tamanho ficam em src/lib/image.ts — "use server" só pode exportar async.
@@ -32,8 +32,10 @@ export async function uploadLogo(
   _prev: BrandingState,
   formData: FormData,
 ): Promise<BrandingState> {
-  const admin = await getSessionAdmin();
-  if (!admin) return { error: "Não autorizado." };
+  // Login + conta em dia (bloqueio por cobrança vale também para actions).
+  const acesso = await requirePainelAccess();
+  if (!acesso.ok) return { error: acesso.error };
+  const admin = acesso.admin;
 
   const file = formData.get("logo");
   if (!(file instanceof File) || file.size === 0) {
@@ -62,8 +64,9 @@ export async function uploadLogo(
 }
 
 export async function removeLogo(): Promise<void> {
-  const admin = await getSessionAdmin();
-  if (!admin) return;
+  const acesso = await requirePainelAccess();
+  if (!acesso.ok) return;
+  const admin = acesso.admin;
 
   await prisma.company.update({
     where: { id: admin.companyId },

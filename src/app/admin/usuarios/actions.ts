@@ -5,7 +5,7 @@ import { newToken, tokenKey } from "@/lib/token";
 import { revalidatePath } from "next/cache";
 import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requirePainelAccess } from "@/lib/session";
 import { hashSecret } from "@/lib/hash";
 import { recordAudit } from "@/lib/audit";
 import { userSchema } from "@/lib/validation";
@@ -24,8 +24,10 @@ export async function createUser(
   _prev: UserActionState,
   formData: FormData,
 ): Promise<UserActionState> {
-  const admin = await getSessionAdmin();
-  if (!admin) return { error: "Não autorizado." };
+  // Login + conta em dia (bloqueio por cobrança vale também para actions).
+  const acesso = await requirePainelAccess();
+  if (!acesso.ok) return { error: acesso.error };
+  const admin = acesso.admin;
   if (admin.role !== "ADMIN") {
     return { error: "Apenas administradores podem cadastrar usuários." };
   }
@@ -213,8 +215,10 @@ export async function deleteUser(
   _prev: UserActionState,
   formData: FormData,
 ): Promise<UserActionState> {
-  const admin = await getSessionAdmin();
-  if (!admin) return { error: "Não autorizado." };
+  // Login + conta em dia (bloqueio por cobrança vale também para actions).
+  const acesso = await requirePainelAccess();
+  if (!acesso.ok) return { error: acesso.error };
+  const admin = acesso.admin;
   if (admin.role !== "ADMIN") {
     return { error: "Apenas administradores podem excluir usuários." };
   }

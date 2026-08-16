@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { Report } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requirePainelAccess, type SessionAdmin } from "@/lib/session";
 import { encrypt } from "@/lib/crypto";
 import { recordAudit } from "@/lib/audit";
 import { statusLabel } from "@/lib/constants";
@@ -32,15 +33,29 @@ export type ActionState = {
   suggest?: { id: string; name: string }[];
 };
 
-// Garante que o admin logado so opera em denuncias da propria empresa e que
-// não está impedido pela triagem de conflito de interesse.
-async function authorize(reportId: string) {
-  const admin = await getSessionAdmin();
-  if (!admin) return null;
+type AuthorizedCase = { admin: SessionAdmin; report: Report };
+
+// Garante que o admin logado está com a conta em dia (bloqueio por cobrança
+// vale também para actions), só opera em denúncias da própria empresa e não
+// está impedido pela triagem de conflito de interesse. Devolve a mensagem de
+// erro pronta para a action — a de cobrança é distinta para o usuário saber
+// o que regularizar; as demais são o genérico "Não autorizado.".
+type AuthorizeResult =
+  | { ctx: AuthorizedCase; error?: undefined }
+  | { ctx?: undefined; error: string };
+
+async function authorize(reportId: string): Promise<AuthorizeResult> {
+  const acesso = await requirePainelAccess();
+  if (!acesso.ok) return { error: acesso.error };
+  const admin = acesso.admin;
   const report = await prisma.report.findUnique({ where: { id: reportId } });
-  if (!report || report.companyId !== admin.companyId) return null;
-  if (isBlockedForAdmin(report.screeningBlockedIds, admin.id)) return null;
-  return { admin, report };
+  if (!report || report.companyId !== admin.companyId) {
+    return { error: "Não autorizado." };
+  }
+  if (isBlockedForAdmin(report.screeningBlockedIds, admin.id)) {
+    return { error: "Não autorizado." };
+  }
+  return { ctx: { admin, report } };
 }
 
 export async function changeStatus(
@@ -53,8 +68,8 @@ export async function changeStatus(
   });
   if (!parsed.success) return { error: "Status inválido." };
 
-  const ctx = await authorize(parsed.data.reportId);
-  if (!ctx) return { error: "Não autorizado." };
+  const { ctx, error } = await authorize(parsed.data.reportId);
+  if (!ctx) return { error };
 
   await prisma.report.update({
     where: { id: parsed.data.reportId },
@@ -84,8 +99,8 @@ export async function changePriority(
   });
   if (!parsed.success) return { error: "Prioridade inválida." };
 
-  const ctx = await authorize(parsed.data.reportId);
-  if (!ctx) return { error: "Não autorizado." };
+  const { ctx, error } = await authorize(parsed.data.reportId);
+  if (!ctx) return { error };
 
   await prisma.report.update({
     where: { id: parsed.data.reportId },
@@ -150,8 +165,8 @@ export async function restrictEvaluator(
 
   // Mesmo guard das demais actions: empresa do admin + não estar ele próprio
   // bloqueado no caso (quem foi restringido não restringe ninguém aqui).
-  const ctx = await authorize(parsed.data.reportId);
-  if (!ctx) return { error: "Não autorizado." };
+  const { ctx, error } = await authorize(parsed.data.reportId);
+  if (!ctx) return { error };
 
   // O alvo precisa ser avaliador DA MESMA EMPRESA (auto-restrição permitida).
   const target = await prisma.admin.findUnique({
@@ -225,8 +240,8 @@ export async function addNote(
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
-  const ctx = await authorize(parsed.data.reportId);
-  if (!ctx) return { error: "Não autorizado." };
+  const { ctx, error } = await authorize(parsed.data.reportId);
+  if (!ctx) return { error };
 
   await prisma.internalNote.create({
     data: {
@@ -265,8 +280,8 @@ export async function replyToReporter(
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
-  const ctx = await authorize(parsed.data.reportId);
-  if (!ctx) return { error: "Não autorizado." };
+  const { ctx, error } = await authorize(parsed.data.reportId);
+  if (!ctx) return { error };
 
   await prisma.message.create({
     data: {

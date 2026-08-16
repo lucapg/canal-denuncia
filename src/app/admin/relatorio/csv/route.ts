@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { requirePainelAccess } from "@/lib/session";
 import { recordAudit } from "@/lib/audit";
 import { categoryLabel, statusLabel } from "@/lib/constants";
 import { isBlockedForAdmin } from "@/lib/screening";
@@ -36,8 +36,13 @@ function csvField(value: string | number): string {
 }
 
 export async function GET() {
-  const admin = await getSessionAdmin();
-  if (!admin) return new NextResponse("Não autorizado", { status: 401 });
+  // Login + conta em dia: 401 sem sessão, 403 com painel bloqueado por
+  // cobrança (o mesmo guard das páginas, sem redirect).
+  const acesso = await requirePainelAccess();
+  if (!acesso.ok) {
+    return new NextResponse(acesso.error, { status: acesso.status });
+  }
+  const admin = acesso.admin;
 
   const allReports = await prisma.report.findMany({
     where: { companyId: admin.companyId },

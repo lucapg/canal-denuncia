@@ -9,6 +9,7 @@ import {
   type ReporterView,
 } from "@/lib/reports";
 import { rateLimit } from "@/lib/ratelimit";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export type TrackState = {
   ok: boolean;
@@ -31,6 +32,15 @@ export async function loadReport(
   // no escopo da EMPRESA — o denunciante pode acompanhar por qualquer unidade.
   const channel = await prisma.channel.findUnique({ where: { slug } });
   if (!channel) return { ok: false, error: "Canal não encontrado." };
+
+  // Anti-bot (quando configurado). Não coleta dados do denunciante — mesma
+  // checagem do formulário de denúncia. A senha de acesso é curta e o
+  // protocolo é conhecido: sem isto, só o rate limit por slug segurava a
+  // adivinhação (auditoria 16/08/2026, achado M8).
+  const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
+  if (!human) {
+    return { ok: false, error: "Confirme que você é humano e tente de novo." };
+  }
 
   const parsed = trackSchema.safeParse({
     protocol: formData.get("protocol"),
@@ -68,6 +78,13 @@ export async function sendReporterMessage(
 
   const channel = await prisma.channel.findUnique({ where: { slug } });
   if (!channel) return { ok: false, error: "Canal não encontrado." };
+
+  // Anti-bot também aqui: o envio autentica protocolo + senha de novo, logo é
+  // a mesma superfície de adivinhação do acesso.
+  const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
+  if (!human) {
+    return { ok: false, error: "Confirme que você é humano e tente de novo." };
+  }
 
   const parsed = trackMessageSchema.safeParse({
     protocol: formData.get("protocol"),

@@ -23,3 +23,29 @@ export async function recordAudit(input: AuditInput): Promise<void> {
     },
   });
 }
+
+// Grava o evento SÓ se o mesmo ator ainda não tem a mesma ação no mesmo caso
+// dentro da janela — para eventos de LEITURA (ex.: REPORT_VIEWED), em que
+// cada recarga/troca de aba geraria uma linha e afogaria a trilha. Devolve
+// true quando gravou. Ator sem id nunca deduplica (grava sempre).
+export async function recordAuditDedup(
+  input: AuditInput,
+  windowMs: number,
+): Promise<boolean> {
+  if (input.actorId) {
+    const recent = await prisma.auditLog.findFirst({
+      where: {
+        companyId: input.companyId,
+        reportId: input.reportId ?? null,
+        actorType: input.actorType,
+        actorId: input.actorId,
+        action: input.action,
+        createdAt: { gte: new Date(Date.now() - windowMs) },
+      },
+      select: { id: true },
+    });
+    if (recent) return false;
+  }
+  await recordAudit(input);
+  return true;
+}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { BrandGlyph } from "@/components/BrandLogo";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { TrackClient } from "./TrackClient";
 
 export default async function AcompanharPage(
@@ -61,7 +62,10 @@ export default async function AcompanharPage(
         </div>
       </header>
       <main className="container">
-        <TrackClient slug={channel.slug} />
+        <TrackClient
+          slug={channel.slug}
+          turnstileSiteKey={turnstileSiteKey()}
+        />
       </main>
     </div>
   );

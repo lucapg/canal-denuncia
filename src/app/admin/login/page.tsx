@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getSessionAdmin } from "@/lib/session";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { BrandMark } from "@/components/BrandLogo";
 import { LoginForm } from "./LoginForm";
 
@@ -42,7 +43,7 @@ export default async function LoginPage() {
               Acesso restrito à equipe que trata as denúncias.
             </p>
           </header>
-          <LoginForm />
+          <LoginForm turnstileSiteKey={turnstileSiteKey()} />
           <p className="auth-foot muted">
             Ainda não tem conta? <Link href="/comecar">Comece grátis</Link> ·{" "}
             <Link href="/">Voltar ao site</Link>

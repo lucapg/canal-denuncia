@@ -3,17 +3,19 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { loginSchema } from "@/lib/validation";
-import { verifySecret } from "@/lib/hash";
+import { verifySecret, verifySecretDummy } from "@/lib/hash";
 import {
   createSession,
   destroySession,
   getSessionAdmin,
+  requirePainelAccess,
   switchSessionTo,
 } from "@/lib/session";
 import { recordAudit } from "@/lib/audit";
 import { rateLimit, rateLimitBySource } from "@/lib/ratelimit";
 import { clientKey } from "@/lib/client-key";
 import { tokenKey } from "@/lib/token";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export type LoginState = { error?: string };
 
@@ -46,6 +48,12 @@ export async function login(
     return { error: "Muitas tentativas de login. Aguarde um minuto." };
   }
 
+  // Anti-bot (quando configurado): mesma checagem do cadastro e da denúncia.
+  const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
+  if (!human) {
+    return { error: "Confirme que você é humano e tente de novo." };
+  }
+
   // Avaliador multi-empresas: o mesmo e-mail pode ter um vínculo (Admin) por
   // empresa. A credencial é unificada por e-mail, mas verificamos contra cada
   // hash para cobrir qualquer divergência de legado.
@@ -55,7 +63,14 @@ export async function login(
   });
   // Mensagem generica para nao revelar se o e-mail existe.
   const invalid = { error: "E-mail ou senha incorretos." };
-  if (admins.length === 0) return invalid;
+  if (admins.length === 0) {
+    // E-mail inexistente: gasta o mesmo tempo de uma verificação real para a
+    // resposta não denunciar, pelo relógio, que a conta não existe. Nada vai
+    // à trilha aqui — registrar tentativas de e-mails desconhecidos só
+    // poluiria a auditoria com enumeração.
+    await verifySecretDummy(password);
+    return invalid;
+  }
 
   let matched: (typeof admins)[number] | null = null;
   for (const a of admins) {
@@ -64,7 +79,22 @@ export async function login(
       break;
     }
   }
-  if (!matched) return invalid;
+  if (!matched) {
+    // Senha errada de conta existente: fica na trilha de cada empresa do
+    // e-mail (sem senha, sem IP), para credential stuffing lento ficar
+    // visível no relatório de conformidade.
+    for (const a of admins) {
+      await recordAudit({
+        companyId: a.companyId,
+        actorType: "ADMIN",
+        actorId: a.id,
+        actorLabel: a.name,
+        action: "ADMIN_LOGIN_FALHA",
+        detail: "Senha incorreta (tentativa não autenticada).",
+      });
+    }
+    return invalid;
+  }
 
   await createSession(matched.id);
   await recordAudit({
@@ -117,10 +147,10 @@ export async function switchCompany(formData: FormData): Promise<void> {
 // Chamada quando a pessoa CONCLUI ou PULA o tour — fechar com Esc não marca,
 // de propósito: o tour volta no próximo acesso até uma decisão explícita.
 export async function completeTour(): Promise<void> {
-  const admin = await getSessionAdmin();
-  if (!admin) return;
+  const acesso = await requirePainelAccess();
+  if (!acesso.ok) return;
   await prisma.admin.update({
-    where: { id: admin.id },
+    where: { id: acesso.admin.id },
     data: { tourCompletedAt: new Date() },
   });
 }
