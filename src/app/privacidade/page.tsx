@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
@@ -192,6 +193,15 @@ export default function PrivacidadePage() {
             essa retenção é informada na própria tela de envio. A empresa
             contratante é orientada a baixar e conservar em arquivo próprio os
             anexos necessários à apuração além desse prazo.
+          </p>
+          <p>
+            Detalhes por tipo de dado — relatos, anexos, cadastro, trilha de
+            auditoria, backups, logs, e-mails, sessões e o que acontece no
+            encerramento do contrato — na{" "}
+            <Link href="/retencao">
+              Política de Retenção e Descarte de Dados
+            </Link>
+            .
           </p>
           <p className="muted">
             Orientação à empresa contratante: por recomendação jurídica, as

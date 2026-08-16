@@ -202,6 +202,8 @@ A8.3. Encerrado o contrato e transcorrido o prazo de exportação (Cláusula 7.3
 
 A8.4. **Entrega mediante termo de recebimento:** encerrado o contrato, a CONTRATADA entregará à Controladora, mediante **termo de recebimento**, cópia de segurança **cifrada** dos dados do Canal (banco e anexos vigentes), como condição prévia à eliminação definitiva prevista em A8.3; formalizado o recebimento — ou transcorrido o prazo da Cláusula 7.3 do Contrato sem manifestação da Controladora —, a CONTRATADA procederá à eliminação. **[REVISÃO JURÍDICA]**
 
+A8.5. Os prazos e mecanismos de retenção e descarte de cada tipo de dado (relatos, anexos, cadastro, trilha de auditoria, backups, logs, e-mails e sessões) estão detalhados na Política de Retenção e Descarte de Dados (`docs/politica-retencao.md`, publicada em farolseguro.com.br/retencao), que integra este Anexo.
+
 ## A9. Transferência internacional
 
 A9.1. O armazenamento primário dos dados ocorre no **Brasil** (região de São Paulo), e a triagem assistida por IA, quando ativa, executa **localmente** na infraestrutura da CONTRATADA, em rede isolada, sem envio de dados a provedores externos de IA. Cópias de segurança espelhadas no suboperador da alínea "d" de A4.1 situam-se fora do país, com os campos sensíveis cifrados. Caso algum suboperador processe dados fora do país, a CONTRATADA assegurará salvaguardas compatíveis com a LGPD (arts. 33 e seguintes). **[REVISÃO JURÍDICA]**

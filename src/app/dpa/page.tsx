@@ -217,6 +217,15 @@ export default function DpaPage() {
             CONTRATADA procederá à eliminação.{" "}
             <strong>[REVISÃO JURÍDICA]</strong>
           </p>
+          <p>
+            A8.5. Os prazos e mecanismos de retenção e descarte de cada tipo
+            de dado (relatos, anexos, cadastro, trilha de auditoria, backups,
+            logs, e-mails e sessões) estão detalhados na{" "}
+            <Link href="/retencao">
+              Política de Retenção e Descarte de Dados
+            </Link>
+            , que integra este Anexo.
+          </p>
 
           <h2>A9. Transferência internacional</h2>
           <p>

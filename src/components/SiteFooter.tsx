@@ -38,6 +38,8 @@ export function SiteFooter({ note }: { note?: string }) {
             <br />
             <Link href="/dpa">Acordo de Tratamento de Dados (DPA)</Link>
             <br />
+            <Link href="/retencao">Política de Retenção e Descarte de Dados</Link>
+            <br />
             <Link href="/reivindicar">Reivindicar conta da sua empresa</Link>
           </p>
         </div>
