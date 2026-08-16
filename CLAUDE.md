@@ -20,3 +20,9 @@ numa VPS via Docker (`ssh vps`, app em `/home/ubuntu/farolseguro-app`).
   rede interna da VPS).
 - **Publicação**: commit local livre; push e deploy só com pedido explícito do
   Lucas.
+- **Checkout da VPS é só para build**: nunca editar arquivos, rodar
+  `npm install`/`next build` nem criar arquivos em `/home/ubuntu/farolseguro-app`
+  fora do `git pull` + `docker compose build`. Todo código nasce no repositório
+  local e chega lá pelo git (em 13/08 código foi editado direto na VPS e ficou
+  fora do versionamento — auditoria 16/08, achado A2). Antes de cada deploy:
+  `git status` limpo na VPS, backup (`backup-farolseguro.sh`) e diff do schema.
