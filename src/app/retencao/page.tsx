@@ -362,6 +362,46 @@ const ROWS: Row[] = [
   {
     tipo: (
       <>
+        <strong>
+          Registro de emissão de relatório de verificação à fiscalização
+        </strong>{" "}
+        (Termo, cláusula 8) — código público de verificação, período coberto,
+        data da emissão, tipo e identificação do solicitante e do
+        destinatário, total de casos, resumos SHA-256 e o PDF/CSV exatamente
+        como entregues. Contém <strong>só metadados e indicadores</strong>{" "}
+        (contagens, datas por dia, protocolos anonimizados) mais o nome e o
+        CNPJ da empresa; nunca conteúdo de relatos, mensagens, anexos ou
+        identidade de denunciante
+      </>
+    ),
+    onde: <>Banco da plataforma</>,
+    prazo: (
+      <>
+        <strong>
+          5 (cinco) anos contados da emissão, mesmo após o encerramento do
+          contrato
+        </strong>
+      </>
+    ),
+    descarte: (
+      <>
+        Eliminação executada pela CONTRATADA, mediante procedimento
+        documentado, ao fim do prazo. A revogação de uma emissão não apaga o
+        registro: marca-o como revogado, com o motivo, e a página pública de
+        verificação passa a informar a revogação
+      </>
+    ),
+    base: (
+      <>
+        Evidência do que a operadora entregou à fiscalização ou à empresa
+        (exercício regular de direitos, art. 7º, VI; cumprimento de obrigação
+        legal/regulatória, art. 7º, II); Termo 8; DPA A8.6
+      </>
+    ),
+  },
+  {
+    tipo: (
+      <>
         <strong>Cópias de segurança locais</strong> — instantâneo do banco e
         arquivo dos anexos, a cada 6 (seis) horas
       </>
@@ -758,8 +798,9 @@ export default function RetencaoPage() {
               CONTRATADA elimina, mediante procedimento documentado e em até 30
               (trinta) dias, relatos, mensagens, notas, anexos, usuários,
               trilha de auditoria e cadastro da empresa (ressalvados o registro
-              do aceite e os dados de faturamento conservados por obrigação
-              legal, seção 2).
+              do aceite, os dados de faturamento conservados por obrigação
+              legal e o registro de emissão de relatórios de verificação à
+              fiscalização, mantido por 5 anos da emissão — seção 2).
             </li>
             <li>
               <strong>Rotação das cópias de segurança</strong> — até 14
@@ -794,7 +835,7 @@ export default function RetencaoPage() {
               esta política detalha como esses prazos são cumpridos.
             </li>
             <li>
-              <Link href="/dpa">DPA (Anexo I)</Link> — A8.1 a A8.5 (retenção e
+              <Link href="/dpa">DPA (Anexo I)</Link> — A8.1 a A8.6 (retenção e
               eliminação, termo de recebimento): esta política é o detalhamento
               por tipo de dado; A4.1 (suboperadores) e A9 (transferência
               internacional) explicam onde ficam as cópias de segurança e os

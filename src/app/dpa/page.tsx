@@ -226,6 +226,22 @@ export default function DpaPage() {
             </Link>
             , que integra este Anexo.
           </p>
+          <p>
+            A8.6. <strong>Registro de emissão de relatórios de verificação:</strong>{" "}
+            os relatórios eletrônicos de verificação emitidos pela CONTRATADA
+            à auditoria fiscal, a órgãos reguladores ou à própria CONTRATANTE
+            (Cláusula 8 do Termo de Adesão ou autorização equivalente da
+            CONTRATANTE) ficam registrados na plataforma —
+            código público de verificação, período coberto, data da emissão,
+            solicitante, destinatário, total de casos, resumos de integridade
+            e o documento entregue, que contém exclusivamente metadados e
+            indicadores estatísticos, além do nome e do CNPJ da CONTRATANTE. O
+            registro é conservado por{" "}
+            <strong>5 (cinco) anos contados da emissão, ainda que encerrado
+            o contrato</strong>, como evidência do que foi disponibilizado, e
+            é eliminado ao fim desse prazo; a eliminação prevista em A8.3 não o
+            alcança. <strong>[REVISÃO JURÍDICA]</strong>
+          </p>
 
           <h2>A9. Transferência internacional</h2>
           <p>

@@ -204,6 +204,8 @@ A8.4. **Entrega mediante termo de recebimento:** encerrado o contrato, a CONTRAT
 
 A8.5. Os prazos e mecanismos de retenção e descarte de cada tipo de dado (relatos, anexos, cadastro, trilha de auditoria, backups, logs, e-mails e sessões) estão detalhados na Política de Retenção e Descarte de Dados (`docs/politica-retencao.md`, publicada em farolseguro.com.br/retencao), que integra este Anexo.
 
+A8.6. **Registro de emissão de relatórios de verificação:** os relatórios eletrônicos de verificação emitidos pela CONTRATADA à auditoria fiscal, a órgãos reguladores ou à própria CONTRATANTE (Cláusula 8 do Termo de Adesão ou autorização equivalente da CONTRATANTE) ficam registrados na plataforma — código público de verificação, período coberto, data da emissão, solicitante, destinatário, total de casos, resumos de integridade e o documento entregue, que contém exclusivamente metadados e indicadores estatísticos, além do nome e do CNPJ da CONTRATANTE. O registro é conservado por **5 (cinco) anos contados da emissão, ainda que encerrado o contrato**, como evidência do que foi disponibilizado, e é eliminado ao fim desse prazo; a eliminação prevista em A8.3 não o alcança. **[REVISÃO JURÍDICA]**
+
 ## A9. Transferência internacional
 
 A9.1. O armazenamento primário dos dados ocorre no **Brasil** (região de São Paulo), e a triagem assistida por IA, quando ativa, executa **localmente** na infraestrutura da CONTRATADA, em rede isolada, sem envio de dados a provedores externos de IA. Cópias de segurança espelhadas no suboperador da alínea "d" de A4.1 situam-se fora do país, com os campos sensíveis cifrados. Caso algum suboperador processe dados fora do país, a CONTRATADA assegurará salvaguardas compatíveis com a LGPD (arts. 33 e seguintes). **[REVISÃO JURÍDICA]**

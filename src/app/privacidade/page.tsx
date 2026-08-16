@@ -163,6 +163,19 @@ export default function PrivacidadePage() {
             denunciante e o conteúdo é criptografado.
           </p>
           <p>
+            <strong>Relatório de verificação à fiscalização:</strong> a
+            pedido de órgão fiscalizador ou da própria empresa contratante, e
+            nos termos da cláusula 8 do Termo de Adesão, a plataforma pode
+            emitir um relatório eletrônico que atesta a existência e o
+            funcionamento do canal, com código público de verificação de
+            integridade. Ele contém <strong>somente metadados e
+            indicadores</strong> — contagens, datas por dia, protocolos
+            anonimizados, status e categoria genérica, tempos de resposta — e{" "}
+            <strong>nunca</strong> o conteúdo de relatos, mensagens, anexos ou
+            a identidade de denunciantes; o bloqueio desses campos é feito no
+            código e verificado por testes automatizados.
+          </p>
+          <p>
             Nossa política de comunicação segue a mesma lógica: não enviamos
             e-mails não solicitados — os únicos e-mails do produto são
             transacionais (confirmação de cadastro, boas-vindas, convites de
@@ -193,6 +206,15 @@ export default function PrivacidadePage() {
             essa retenção é informada na própria tela de envio. A empresa
             contratante é orientada a baixar e conservar em arquivo próprio os
             anexos necessários à apuração além desse prazo.
+          </p>
+          <p>
+            <strong>Registro de emissão de relatórios de verificação</strong>{" "}
+            (seção 5): cada emissão feita a pedido da fiscalização ou da
+            empresa fica registrada — código, período, data, solicitante,
+            total de casos, resumos de integridade e o próprio documento, que
+            contém só metadados e o nome/CNPJ da empresa — e é conservada por{" "}
+            <strong>5 anos a partir da emissão, mesmo após o encerramento do
+            contrato</strong>, como evidência do que foi entregue.
           </p>
           <p>
             Detalhes por tipo de dado — relatos, anexos, cadastro, trilha de

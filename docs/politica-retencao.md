@@ -59,6 +59,7 @@ Princípios que orientam os prazos:
 | **Sessões e cookies** — cookie de sessão do painel (httpOnly, essencial) com registro no servidor; cookie de sessão da área interna de administração da CONTRATADA. Nenhum outro cookie: sem analytics nem rastreadores; o widget anti-bot (Cloudflare Turnstile), quando ativo nos formulários de relato e cadastro, é executado pela Cloudflare e a plataforma não guarda o token de validação | Navegador do usuário; banco da plataforma (só a sessão do painel) | Painel: **8 (oito) horas** ou até sair; área interna da CONTRATADA: **24 (vinte e quatro) horas** | Ao sair, cookie e registro são apagados; na troca de senha, as sessões dos outros dispositivos são encerradas; em incidente, revogação em massa (plano de resposta a incidentes). Sessões vencidas tornam-se inválidas no vencimento e os registros são removidos periodicamente pela CONTRATADA | Execução do contrato; segurança |
 | **Trilha de auditoria** — ação, tipo e nome do autor, data/hora, detalhe e caso relacionado (nunca o conteúdo do relato) | Banco da plataforma | Enquanto a conta existir (vigência + prazo de exportação); sobrevive à exclusão de usuários e ao expurgo de anexos; não é editável pelo painel | Junto dos dados da empresa, no encerramento (em até 30 dias após o término do prazo de exportação) | Registro das operações de tratamento (LGPD art. 37); evidência de diligência da controladora; DPA A3.5 |
 | **Relatório de conformidade e exportação CSV** (só metadados: protocolo, categoria, status, datas, contagens) | Gerados sob demanda no painel; a plataforma não guarda cópia | Não retidos | Não se aplica (cabe à empresa arquivar o que baixar) | Prestação de contas da controladora |
+| **Registro de emissão de relatório de verificação à fiscalização** (Termo, cláusula 8) — código público de verificação, período coberto, data da emissão, tipo e identificação do solicitante e do destinatário, total de casos, resumos SHA-256 e o PDF/CSV exatamente como entregues. Contém **só metadados e indicadores** (contagens, datas por dia, protocolos anonimizados) mais o nome e o CNPJ da empresa; nunca conteúdo de relatos, mensagens, anexos ou identidade de denunciante | Banco da plataforma | **5 (cinco) anos contados da emissão, mesmo após o encerramento do contrato** | Eliminação executada pela CONTRATADA, mediante procedimento documentado, ao fim do prazo. A revogação de uma emissão não apaga o registro: marca-o como revogado, com o motivo, e a página pública de verificação passa a informar a revogação | Evidência do que a operadora entregou à fiscalização ou à empresa (exercício regular de direitos, art. 7º, VI; cumprimento de obrigação legal/regulatória, art. 7º, II); Termo 8; DPA A8.6 |
 | **Cópias de segurança locais** — instantâneo do banco e arquivo dos anexos, a cada 6 (seis) horas | Disco do servidor da CONTRATADA (Brasil), em diretório de acesso restrito ao operador. Contêm os campos cifrados (a chave de cifra não acompanha a cópia); não contêm IP nem cadastro do denunciante | **14 (quatorze) dias** | **Eliminação automática pela rotação**: cópias com mais de 14 dias são removidas a cada nova execução do backup | Continuidade do serviço e integridade da evidência (plano de resposta a incidentes; runbook de restauração) |
 | **Espelho externo das cópias de segurança** (Backblaze B2, EUA) | Repositório privado; as cópias são cifradas integralmente no servidor da CONTRATADA (conteúdo e nomes de arquivo) antes do envio — o provedor recebe apenas blocos opacos | Mesmos **14 (quatorze) dias**: o espelhamento replica a rotação local, e o que sai do disco sai do repositório externo na sincronização seguinte (até 6 horas depois) | **Eliminação automática pela sincronização**, que espelha as exclusões da rotação local | Continuidade (cópia geográfica); transferência internacional com salvaguarda de cifra (LGPD arts. 33 e ss.); DPA A4.1-d e A9 |
 | **Registros técnicos da aplicação** (logs de execução) | Servidor da CONTRATADA; não contêm dados pessoais — a aplicação não registra IP, user-agent, e-mail, protocolo, senha ou token | Vida útil operacional curta: substituídos a cada nova versão publicada do serviço e limitados por rotação | Rotação/substituição na atualização do serviço; em incidente, cópia preservada como evidência e descartada com o encerramento do registro do incidente, em até 30 (trinta) dias | Segurança e operação (art. 7º, IX) |
@@ -130,8 +131,9 @@ de uma eliminação a pedido exige repetir a eliminação sobre a cópia restaur
    30 dias sem manifestação: a CONTRATADA elimina, mediante procedimento
    documentado e em até 30 (trinta) dias, relatos, mensagens, notas, anexos,
    usuários, trilha de auditoria e cadastro da empresa (ressalvados o registro
-   do aceite e os dados de faturamento conservados por obrigação legal,
-   seção 2).
+   do aceite, os dados de faturamento conservados por obrigação legal e o
+   registro de emissão de relatórios de verificação à fiscalização, mantido
+   por 5 anos da emissão — seção 2).
 5. **Rotação das cópias de segurança** — até 14 (quatorze) dias depois da
    eliminação, as cópias que ainda continham os dados são removidas pela
    rotação (local e espelho externo).
@@ -151,7 +153,7 @@ as obrigações legais de guarda da controladora e as ressalvas da seção 4.
   (retenção de anexos por 12 meses e dever da contratante de baixar as provas)
   e cláusula 9.3 (30 dias de exportação e eliminação): esta política detalha
   como esses prazos são cumpridos.
-- **DPA (Anexo I)** (`/dpa`, `docs/contrato-modelo-saas.md`) — A8.1 a A8.5
+- **DPA (Anexo I)** (`/dpa`, `docs/contrato-modelo-saas.md`) — A8.1 a A8.6
   (retenção e eliminação, termo de recebimento): esta política é o
   detalhamento por tipo de dado; A4.1 (suboperadores) e A9 (transferência
   internacional) explicam onde ficam as cópias de segurança e os e-mails.
@@ -193,6 +195,7 @@ página**.
 | Evidências de incidente descartadas "em até 30 dias após o encerramento do registro do incidente" | assumido | O plano de incidentes (§4) manda preservar, não diz quando apagar |
 | Registro do aceite/dados de faturamento conservados "pelo tempo necessário" a obrigações fiscais/litígio | redação genérica | Prazo concreto a definir com o advogado (prescrição contratual/fiscal) |
 | Registros técnicos "limitados por rotação"; log do backup com "rotação periódica" | assumido | Docker sem `max-size/max-file` (auditoria B12); `backup.log` é append infinito |
+| Registro de emissão de relatório de verificação (`RelatorioFiscalizacao`) eliminado "ao fim do prazo" de 5 anos | decisão 5 do plano (`docs/relatorio-fiscalizacao-plano.md` §6), 16/08/2026 | Não há rotina; primeiro vencimento só em 2031. A tabela não tem `onDelete: Cascade` — uma futura exclusão de empresa precisa preservá-la (ou o registro perde a relação) |
 
 ### B. Fatos do código que a redação pública suaviza (mas não contradiz)
 
@@ -243,6 +246,10 @@ página**.
       vencidos/consumidos.
 - [ ] Exclusão de empresa (dados + anexos + trilha) pelo backoffice, com
       confirmação forte e registro — hoje é SQL manual.
+- [ ] Na exclusão de empresa, preservar `RelatorioFiscalizacao` (5 anos da
+      emissão) — hoje a relação sem cascade impediria o DELETE da empresa
+      enquanto houver emissão; decidir: desvincular (guardar nome/CNPJ no
+      próprio registro) ou só eliminar após o prazo.
 - [ ] Exportação estruturada do canal (Termo 9.3) e formato da entrega cifrada
       do DPA A8.4; decidir se o painel fica acessível pelos 30 dias.
 - [ ] Rotação de logs do Docker (`max-size`/`max-file`) e do `backup.log`.
