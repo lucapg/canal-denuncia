@@ -168,8 +168,16 @@ export default async function RelatorioPage() {
       report: { select: { protocol: true } },
     },
   });
+  // Os eventos RELATORIO_FISCALIZACAO_* (relatório emitido PELA PLATAFORMA,
+  // Termo v9 cl. 8) trazem no detail o código público e o total de casos do
+  // período — 100% dos casos, inclusive os bloqueados pela triagem. Um GESTOR
+  // bloqueado poderia usar o código em /verificar e comparar totais; por
+  // isso, como a listagem (decisão 2 do plano), esses eventos só aparecem
+  // ao papel ADMIN.
   const audits = allAudits.filter(
-    (a) => !a.reportId || !blockedReportIds.has(a.reportId),
+    (a) =>
+      (!a.reportId || !blockedReportIds.has(a.reportId)) &&
+      (admin.role === "ADMIN" || !a.action.startsWith("RELATORIO_FISCALIZACAO_")),
   );
 
   // Relatórios de verificação emitidos PELA PLATAFORMA (Termo v9, cl. 8):

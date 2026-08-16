@@ -16,6 +16,9 @@ export type AuditRow = {
 // Ações que demonstram o tratamento das denúncias — é o que interessa à
 // auditoria por padrão. O restante (logins, personalização, gestão de
 // usuários) fica disponível via filtro para quando o auditor exigir tudo.
+// Os relatórios de verificação emitidos/revogados PELA PLATAFORMA (Termo v9,
+// cl. 8) entram por padrão: são fatos relevantes para o cliente. O download
+// deles (_BAIXADO) é evento de acesso e fica fora, como REPORT_VIEWED.
 const DEFAULT_ACTIONS = new Set([
   "REPORT_CREATED",
   "REPORTER_MESSAGE",
@@ -23,6 +26,8 @@ const DEFAULT_ACTIONS = new Set([
   "NOTE_ADDED",
   "STATUS_CHANGED",
   "PRIORIDADE_ALTERADA",
+  "RELATORIO_FISCALIZACAO_EMITIDO",
+  "RELATORIO_FISCALIZACAO_REVOGADO",
 ]);
 
 export function AuditTrail({ rows }: { rows: AuditRow[] }) {
