@@ -1,0 +1,496 @@
+// T1 — canário fim a fim do relatório à fiscalização (camada 4 do bloqueio
+// estrutural — docs/relatorio-fiscalizacao-plano.md §3/§5).
+//
+// Semeia num SQLite descartável uma empresa (termo v9) com casos cujos campos
+// sensíveis carregam SENTINELAS únicas (relato, local, testemunhas,
+// evidências, identidade, mensagens, notas, nome de anexo, data do incidente,
+// nomes/e-mails de avaliadores, nome do canal), inclusive um caso em
+// stand-by (todos os avaliadores bloqueados pela triagem) e transições de
+// status na trilha. Depois afirma que NENHUMA sentinela — nem o protocolo
+// real — aparece no snapshot, no documento, no CSV nem no PDF (com os
+// streams FlateDecode inflados), e que contagens/tempos batem.
+//
+// Rodar: node --import tsx --test test/relatorio-fiscalizacao-canario.test.ts
+
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "farol-relatorio-"));
+process.env.DATABASE_URL = `file:${path.join(dir, "test.db")}`;
+process.env.APP_ENCRYPTION_KEY = "0123456789abcdef".repeat(4);
+
+type Prisma = typeof import("../src/lib/db").prisma;
+type Mod = typeof import("../src/lib/relatorio-fiscalizacao");
+type Cripto = typeof import("../src/lib/crypto");
+type Datas = typeof import("../src/lib/relatorio-fiscalizacao/datas");
+type SnapshotMod = typeof import("../src/lib/relatorio-fiscalizacao/snapshot");
+type Anon = typeof import("../src/lib/relatorio-fiscalizacao/anonimizacao");
+let prisma: Prisma;
+let mod: Mod;
+let cripto: Cripto;
+let datas: Datas;
+let snapshotMod: SnapshotMod;
+let anon: Anon;
+
+// Sentinelas: cada uma única e improvável de surgir por acaso.
+const S = {
+  descricao: "SENTINELA-DESCRICAO-7f3a9",
+  local: "SENTINELA-LOCAL-2b8c1",
+  testemunhas: "SENTINELA-TESTEMUNHA-9d4e2",
+  evidencias: "SENTINELA-EVIDENCIA-5a1f7",
+  identidade: "SENTINELA-IDENTIDADE-3c6b8",
+  msgDenunciante: "SENTINELA-MSG-DENUNCIANTE-8e2d4",
+  msgEquipe: "SENTINELA-MSG-EQUIPE-1f9a6",
+  nota: "SENTINELA-NOTA-INTERNA-4b7c3",
+  anexo: "SENTINELA-ANEXO-6d2e9.pdf",
+  incidente: "SENTINELA-DATA-INCIDENTE-0a5f1",
+  adminNome: "Sentinela Avaliadora Primeira",
+  adminEmail: "sentinela.primeira@example.test",
+  admin2Nome: "Sentinela Avaliador Segundo",
+  canalNome: "SENTINELA-NOME-CANAL-9c1a2",
+  screeningInfo: "SENTINELA-SCREENING-INFO-7e3d5",
+  restricaoDetail: "SENTINELA-DETAIL-RESTRICAO-2a4b6",
+};
+const SENTINELAS = Object.values(S);
+
+const AGORA = new Date("2026-08-16T15:00:00.000Z");
+const PERIODO = { inicioDia: "2026-01-01", fimDia: "2026-08-16" };
+
+let empresaId: string;
+let empresaPreV9Id: string;
+let outraEmpresaId: string;
+let protocolos: Record<string, string> = {};
+
+async function semear() {
+  const enc = cripto.encrypt;
+  const empresa = await prisma.company.create({
+    data: {
+      name: "Empresa Canário Ltda",
+      slug: "empresa-canario",
+      cnpj: "12.345.678/0001-90",
+      status: "ACTIVE",
+      termsVersion: "v9",
+      termsAcceptedAt: new Date("2026-08-12T10:00:00.000Z"),
+      createdAt: new Date("2026-01-10T12:00:00.000Z"),
+    },
+  });
+  empresaId = empresa.id;
+  const canal1 = await prisma.channel.create({
+    data: {
+      companyId: empresa.id,
+      slug: "empresa-canario",
+      name: S.canalNome,
+      createdAt: new Date("2026-01-10T12:00:00.000Z"),
+    },
+  });
+  const canal2 = await prisma.channel.create({
+    data: {
+      companyId: empresa.id,
+      slug: "empresa-canario-filial",
+      name: "Filial " + S.canalNome,
+      createdAt: new Date("2026-02-01T12:00:00.000Z"),
+    },
+  });
+  const admin1 = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: S.adminEmail,
+      name: S.adminNome,
+      passwordHash: "x",
+      sector: "Recursos Humanos",
+    },
+  });
+  const admin2 = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: "segundo@example.test",
+      name: S.admin2Nome,
+      passwordHash: "x",
+      sector: "Jurídico",
+    },
+  });
+
+  async function caso(o: {
+    chave: string;
+    protocol: string;
+    channelId: string;
+    category: string;
+    status: string;
+    createdAt: string;
+    anonimo?: boolean;
+    blocked?: string[];
+  }) {
+    const r = await prisma.report.create({
+      data: {
+        companyId: empresa.id,
+        channelId: o.channelId,
+        protocol: o.protocol,
+        accessPasswordHash: "hash",
+        category: o.category,
+        status: o.status,
+        descriptionEnc: enc(`${S.descricao} ${o.chave}`),
+        locationEnc: enc(S.local),
+        witnessesEnc: enc(S.testemunhas),
+        evidenceEnc: enc(S.evidencias),
+        identityEnc: o.anonimo === false ? enc(S.identidade) : null,
+        isAnonymous: o.anonimo !== false,
+        incidentDate: S.incidente,
+        reporterRelation: "colaborador",
+        screeningBlockedIds: o.blocked ? JSON.stringify(o.blocked) : null,
+        screeningInfoEnc: enc(S.screeningInfo),
+        createdAt: new Date(o.createdAt),
+      },
+    });
+    protocolos[o.chave] = o.protocol;
+    await prisma.auditLog.create({
+      data: {
+        companyId: empresa.id,
+        reportId: r.id,
+        actorType: "REPORTER",
+        actorLabel: "Denunciante",
+        action: "REPORT_CREATED",
+        detail: `Categoria: ${o.category}`,
+        createdAt: new Date(o.createdAt),
+      },
+    });
+    return r;
+  }
+  const msg = (reportId: string, sender: "REPORTER" | "ADMIN", em: string, authorId?: string) =>
+    prisma.message.create({
+      data: {
+        reportId,
+        sender,
+        authorId: authorId ?? null,
+        bodyEnc: enc(sender === "ADMIN" ? S.msgEquipe : S.msgDenunciante),
+        createdAt: new Date(em),
+      },
+    });
+  const transicao = (reportId: string, de: string, para: string, em: string) =>
+    prisma.auditLog.create({
+      data: {
+        companyId: empresa.id,
+        reportId,
+        actorType: "ADMIN",
+        actorId: admin1.id,
+        actorLabel: S.adminNome,
+        action: "STATUS_CHANGED",
+        detail: `${de} → ${para}`,
+        createdAt: new Date(em),
+      },
+    });
+
+  // c1: concluída em 19 dias, 1ª resposta em 5 h, anexo e nota com sentinela.
+  const c1 = await caso({
+    chave: "c1",
+    protocol: "AAAA-BBBB-CCCC",
+    channelId: canal1.id,
+    category: "ASSEDIO_MORAL",
+    status: "CONCLUIDA",
+    createdAt: "2026-03-02T13:00:00.000Z",
+  });
+  await msg(c1.id, "ADMIN", "2026-03-02T18:00:00.000Z", admin1.id);
+  await msg(c1.id, "REPORTER", "2026-03-03T09:00:00.000Z");
+  await msg(c1.id, "ADMIN", "2026-03-04T09:00:00.000Z", admin1.id);
+  await transicao(c1.id, "Recebida", "Em análise", "2026-03-03T10:00:00.000Z");
+  await transicao(c1.id, "Em análise", "Concluída", "2026-03-21T13:00:00.000Z");
+  await prisma.internalNote.create({
+    data: { reportId: c1.id, authorId: admin1.id, bodyEnc: enc(S.nota) },
+  });
+  await prisma.attachment.create({
+    data: {
+      reportId: c1.id,
+      filename: S.anexo,
+      mime: "application/pdf",
+      size: 12345,
+      createdAt: new Date("2026-03-02T13:00:00.000Z"),
+      expiresAt: new Date("2027-03-02T13:00:00.000Z"),
+    },
+  });
+  await prisma.auditLog.create({
+    data: {
+      companyId: empresa.id,
+      reportId: c1.id,
+      actorType: "ADMIN",
+      actorId: admin1.id,
+      actorLabel: S.adminNome,
+      action: "RESTRICAO_MANUAL",
+      detail: S.restricaoDetail,
+      createdAt: new Date("2026-03-05T10:00:00.000Z"),
+    },
+  });
+
+  // c2: identificado, sem resposta da equipe, em análise.
+  const c2 = await caso({
+    chave: "c2",
+    protocol: "DDDD-EEEE-FFFF",
+    channelId: canal1.id,
+    category: "FRAUDE",
+    status: "EM_ANALISE",
+    createdAt: "2026-04-10T12:00:00.000Z",
+    anonimo: false,
+  });
+  await transicao(c2.id, "Recebida", "Em análise", "2026-04-11T12:00:00.000Z");
+  await msg(c2.id, "REPORTER", "2026-04-12T12:00:00.000Z");
+
+  // c3: STAND-BY — todos os avaliadores bloqueados pela triagem. Tem de
+  // entrar no relatório (100% dos casos).
+  await caso({
+    chave: "c3",
+    protocol: "GGGG-HHHH-JJJJ",
+    channelId: canal1.id,
+    category: "DISCRIMINACAO",
+    status: "RECEBIDA",
+    createdAt: "2026-05-05T12:00:00.000Z",
+    blocked: [admin1.id, admin2.id],
+  });
+
+  // c4: 1ª resposta só após 10 dias (fora dos 7), arquivada.
+  const c4 = await caso({
+    chave: "c4",
+    protocol: "KKKK-LLLL-MMMM",
+    channelId: canal1.id,
+    category: "CORRUPCAO",
+    status: "ARQUIVADA",
+    createdAt: "2026-05-20T12:00:00.000Z",
+  });
+  await msg(c4.id, "ADMIN", "2026-05-30T12:00:00.000Z", admin2.id);
+  await transicao(c4.id, "Recebida", "Arquivada", "2026-06-01T12:00:00.000Z");
+
+  // c5: FORA do período (2025) — não pode aparecer.
+  await caso({
+    chave: "c5",
+    protocol: "NNNN-PPPP-QQQQ",
+    channelId: canal1.id,
+    category: "OUTROS",
+    status: "RECEBIDA",
+    createdAt: "2025-12-15T12:00:00.000Z",
+  });
+
+  // c6: filial, respondida em 1 h, em investigação.
+  const c6 = await caso({
+    chave: "c6",
+    protocol: "RRRR-SSSS-TTTT",
+    channelId: canal2.id,
+    category: "SEGURANCA_TRABALHO",
+    status: "EM_INVESTIGACAO",
+    createdAt: "2026-06-30T12:00:00.000Z",
+  });
+  await msg(c6.id, "ADMIN", "2026-06-30T13:00:00.000Z", admin1.id);
+  await transicao(c6.id, "Recebida", "Em investigação", "2026-07-01T12:00:00.000Z");
+
+  // Outra empresa (v9) com um caso no mesmo período — isolamento por empresa.
+  const outra = await prisma.company.create({
+    data: {
+      name: "Outra Empresa SA",
+      slug: "outra-empresa",
+      cnpj: "98.765.432/0001-10",
+      termsVersion: "v9",
+      termsAcceptedAt: AGORA,
+    },
+  });
+  outraEmpresaId = outra.id;
+  await prisma.channel.create({
+    data: { companyId: outra.id, slug: "outra-empresa", name: "Principal" },
+  });
+  await prisma.report.create({
+    data: {
+      companyId: outra.id,
+      protocol: "UUUU-VVVV-WWWW",
+      accessPasswordHash: "hash",
+      category: "OUTROS",
+      status: "RECEBIDA",
+      descriptionEnc: enc("outra empresa"),
+      createdAt: new Date("2026-04-01T12:00:00.000Z"),
+    },
+  });
+
+  // Empresa pré-v9 (termo v8): a emissão tem de ser recusada.
+  const preV9 = await prisma.company.create({
+    data: {
+      name: "Empresa Antiga ME",
+      slug: "empresa-antiga",
+      cnpj: "11.111.111/0001-11",
+      termsVersion: "v8",
+      termsAcceptedAt: AGORA,
+    },
+  });
+  empresaPreV9Id = preV9.id;
+}
+
+before(async () => {
+  execFileSync(
+    "npx",
+    ["prisma", "db", "push", "--skip-generate", "--accept-data-loss"],
+    {
+      cwd: path.join(__dirname, ".."),
+      env: { ...process.env, CHECKPOINT_DISABLE: "1" },
+      stdio: "ignore",
+    },
+  );
+  ({ prisma } = await import("../src/lib/db"));
+  mod = await import("../src/lib/relatorio-fiscalizacao");
+  cripto = await import("../src/lib/crypto");
+  datas = await import("../src/lib/relatorio-fiscalizacao/datas");
+  snapshotMod = await import("../src/lib/relatorio-fiscalizacao/snapshot");
+  anon = await import("../src/lib/relatorio-fiscalizacao/anonimizacao");
+  await semear();
+});
+
+after(async () => {
+  await prisma.$disconnect();
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+function semSentinelas(texto: string, onde: string) {
+  for (const s of SENTINELAS) {
+    assert.ok(!texto.includes(s), `${onde} contém a sentinela "${s}"`);
+  }
+  for (const [chave, p] of Object.entries(protocolos)) {
+    assert.ok(!texto.includes(p), `${onde} contém o protocolo real de ${chave} (${p})`);
+  }
+}
+
+// ---------------------------------------------------------------- snapshot
+
+test("snapshot: 100% dos casos do período (inclusive stand-by), sem sentinelas nem protocolo real", async () => {
+  const periodo = datas.periodoDeDias(PERIODO.inicioDia, PERIODO.fimDia, AGORA);
+  const snap = await snapshotMod.montarSnapshot(empresaId, periodo, AGORA);
+  const json = JSON.stringify(snap);
+  semSentinelas(json, "snapshot");
+  assert.ok(!json.includes("Empresa Canário"), "snapshot não leva o nome da empresa");
+  assert.ok(!json.includes("Recursos Humanos"), "snapshot não leva setor de avaliador");
+
+  // c1, c2, c3 (stand-by), c4, c6 — c5 está fora do período; a outra empresa não entra.
+  assert.equal(snap.totais.casos, 5);
+  assert.equal(snap.casos.length, 5);
+  assert.deepEqual(
+    snap.casos.map((c) => c.categoria),
+    ["ASSEDIO_MORAL", "FRAUDE", "DISCRIMINACAO", "CORRUPCAO", "SEGURANCA_TRABALHO"],
+  );
+  assert.equal(snap.totais.porCategoria.DISCRIMINACAO, 1, "caso em stand-by conta");
+  assert.equal(snap.totais.porCategoria.OUTROS, 0, "caso fora do período não conta");
+  assert.deepEqual(snap.totais.porStatus, {
+    RECEBIDA: 1,
+    EM_ANALISE: 1,
+    EM_INVESTIGACAO: 1,
+    CONCLUIDA: 1,
+    ARQUIVADA: 1,
+  });
+  assert.deepEqual(snap.totais.porUnidade, { "empresa-canario": 4, "empresa-canario-filial": 1 });
+  assert.equal(snap.totais.anonimos, 4);
+  assert.equal(snap.totais.identificados, 1);
+  assert.equal(snap.empresa.avaliadores, 2);
+  assert.equal(snap.empresa.termosVersao, "v9");
+  assert.equal(snap.empresa.situacaoConta, "ACTIVE");
+  assert.deepEqual(
+    snap.canais.map((c) => c.slug),
+    ["empresa-canario", "empresa-canario-filial"],
+  );
+  assert.equal(snap.periodo.inicio, "2026-01-01");
+  assert.equal(snap.periodo.fim, "2026-08-16");
+});
+
+test("snapshot: 1ª resposta, encerramento, contagens de mensagens/anexos e datas por dia", async () => {
+  const periodo = datas.periodoDeDias(PERIODO.inicioDia, PERIODO.fimDia, AGORA);
+  const snap = await snapshotMod.montarSnapshot(empresaId, periodo, AGORA);
+  const [c1, c2, c3, c4, c6] = snap.casos;
+
+  assert.equal(c1.aberturaDia, "2026-03-02");
+  assert.equal(c1.primeiraRespostaHoras, 5);
+  assert.equal(c1.encerradoComo, "CONCLUIDA");
+  assert.equal(c1.encerramentoDia, "2026-03-21");
+  assert.equal(c1.encerramentoDias, 19);
+  assert.equal(c1.mensagensEquipe, 2);
+  assert.equal(c1.mensagensDenunciante, 1);
+  assert.equal(c1.anexos, 1);
+  assert.equal(c1.transicoesDeStatus, 2);
+  assert.equal(c1.abertoNoFimDoPeriodo, false);
+  assert.match(c1.codigo, /^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{2}$/);
+  // Nada de hora no snapshot por caso: só dias e inteiros.
+  for (const [k, v] of Object.entries(c1)) {
+    if (typeof v === "string") assert.ok(!/T\d{2}:\d{2}/.test(v), `${k} não deve ter hora`);
+  }
+
+  assert.equal(c2.anonimo, false);
+  assert.equal(c2.primeiraRespostaHoras, null);
+  assert.equal(c2.encerradoComo, null);
+  assert.equal(c2.abertoNoFimDoPeriodo, true);
+  assert.equal(c2.mensagensDenunciante, 1);
+
+  assert.equal(c3.statusAtual, "RECEBIDA");
+  assert.equal(c3.transicoesDeStatus, 0);
+
+  assert.equal(c4.primeiraRespostaHoras, 240);
+  assert.equal(c4.encerradoComo, "ARQUIVADA");
+  assert.equal(c4.encerramentoDias, 12);
+
+  assert.equal(c6.unidade, "empresa-canario-filial");
+  assert.equal(c6.primeiraRespostaHoras, 1);
+  assert.equal(c6.statusAtual, "EM_INVESTIGACAO");
+
+  assert.equal(snap.totais.comResposta, 3);
+  assert.equal(snap.totais.respondidosEm7Dias, 2);
+  assert.equal(snap.totais.abertosNoFimDoPeriodo, 3);
+  assert.equal(snap.totais.encerradosNoPeriodo, 2);
+  assert.equal(snap.totais.primeiraResposta.n, 3);
+  assert.equal(snap.totais.primeiraResposta.medianaHoras, 5);
+  assert.equal(snap.totais.primeiraResposta.mediaHoras, 82);
+  assert.equal(snap.totais.encerramento.n, 2);
+  assert.equal(snap.totais.encerramento.mediaDias, 15.5);
+});
+
+test("snapshot: período recorta por dia; período só com o stand-by continua a incluí-lo", async () => {
+  const p = datas.periodoDeDias("2026-05-05", "2026-05-05", AGORA);
+  const snap = await snapshotMod.montarSnapshot(empresaId, p, AGORA);
+  assert.equal(snap.totais.casos, 1);
+  assert.equal(snap.casos[0].categoria, "DISCRIMINACAO");
+  // c4 (20/05) encerrado em 01/06: num período até 25/05 ele estava aberto.
+  const p2 = datas.periodoDeDias("2026-05-01", "2026-05-25", AGORA);
+  const snap2 = await snapshotMod.montarSnapshot(empresaId, p2, AGORA);
+  assert.equal(snap2.totais.casos, 2);
+  const c4 = snap2.casos.find((c) => c.categoria === "CORRUPCAO")!;
+  assert.equal(c4.abertoNoFimDoPeriodo, true);
+  assert.equal(c4.encerradoComo, "ARQUIVADA", "encerramento posterior ao período ainda é informado");
+  assert.equal(snap2.totais.encerradosNoPeriodo, 0);
+});
+
+test("snapshot: período vazio é válido (zero casos) e período inválido lança PERIODO_INVALIDO", async () => {
+  const p = datas.periodoDeDias("2026-07-15", "2026-07-20", AGORA);
+  const snap = await snapshotMod.montarSnapshot(empresaId, p, AGORA);
+  assert.equal(snap.totais.casos, 0);
+  assert.equal(snap.totais.primeiraResposta.mediaHoras, null);
+  for (const [i, f] of [
+    ["2026-13-01", "2026-08-01"],
+    ["2026-02-30", "2026-08-01"],
+    ["2026-08-10", "2026-08-01"],
+    ["2026-01-01", "2026-08-17"], // amanhã em relação a AGORA
+    ["01/01/2026", "2026-08-01"],
+  ]) {
+    assert.throws(
+      () => datas.periodoDeDias(i, f, AGORA),
+      (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "PERIODO_INVALIDO",
+      `${i}..${f}`,
+    );
+  }
+});
+
+test("protocolo anonimizado: estável, independente da empresa, irreversível por forma", () => {
+  const a = anon.protocoloAnonimizado("AAAA-BBBB-CCCC");
+  assert.equal(a, anon.protocoloAnonimizado("aaaa-bbbb-cccc "), "normaliza caixa/espaço");
+  assert.match(a, /^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{2}$/);
+  assert.notEqual(a, anon.protocoloAnonimizado("AAAA-BBBB-CCCD"));
+  assert.ok(!a.includes("AAAA"));
+  // Chave diferente => código diferente (depende da APP_ENCRYPTION_KEY).
+  const chave = process.env.APP_ENCRYPTION_KEY;
+  process.env.APP_ENCRYPTION_KEY = "fedcba9876543210".repeat(4);
+  try {
+    assert.notEqual(a, anon.protocoloAnonimizado("AAAA-BBBB-CCCC"));
+  } finally {
+    process.env.APP_ENCRYPTION_KEY = chave;
+  }
+  assert.equal(a, anon.protocoloAnonimizado("AAAA-BBBB-CCCC"));
+});
