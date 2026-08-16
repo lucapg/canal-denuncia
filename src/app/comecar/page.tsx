@@ -59,7 +59,8 @@ export default async function ComecarPage(props: {
 
         <p className="muted" style={{ margin: "20px 0 48px", fontSize: "0.9rem" }}>
           Ao criar o canal, você concorda com o{" "}
-          <Link href="/termos">Termo de Adesão</Link> e a{" "}
+          <Link href="/termos">Termo de Adesão</Link>, o{" "}
+          <Link href="/dpa">Acordo de Tratamento de Dados (DPA)</Link> e a{" "}
           <Link href="/privacidade">Política de Privacidade</Link>. Já tem conta?{" "}
           <Link href="/admin/login">Entrar no painel</Link>.
         </p>

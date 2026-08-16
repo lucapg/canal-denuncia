@@ -85,6 +85,10 @@ export function ConfirmPanel({
         Ao ativar, você confirma o aceite do{" "}
         <Link href="/termos" target="_blank">
           Termo de Adesão
+        </Link>
+        , do{" "}
+        <Link href="/dpa" target="_blank">
+          Acordo de Tratamento de Dados (DPA)
         </Link>{" "}
         e da{" "}
         <Link href="/privacidade" target="_blank">

@@ -338,6 +338,14 @@ export function SignupForm({
               onClick={(e) => e.stopPropagation()}
             >
               Termo de Adesão
+            </Link>
+            , o{" "}
+            <Link
+              href="/dpa"
+              target="_blank"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Acordo de Tratamento de Dados (DPA)
             </Link>{" "}
             e a{" "}
             <Link
