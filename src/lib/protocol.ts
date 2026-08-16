@@ -1,9 +1,13 @@
 import crypto from "crypto";
 
-// Alfabeto sem caracteres ambiguos (0/O, 1/I) para leitura humana.
-const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+// Alfabeto sem caracteres ambiguos (0/O, 1/I) para leitura humana. 32
+// símbolos = 5 bits por caractere. Exportado para o código de verificação do
+// relatório à fiscalização (src/lib/relatorio-fiscalizacao/codigo.ts).
+export const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-function randomChars(n: number): string {
+// n caracteres aleatórios do alfabeto (CSPRNG). 256 % 32 == 0: o módulo não
+// introduz viés.
+export function randomChars(n: number): string {
   const bytes = crypto.randomBytes(n);
   let out = "";
   for (let i = 0; i < n; i++) out += ALPHABET[bytes[i] % ALPHABET.length];
