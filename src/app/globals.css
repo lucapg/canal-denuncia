@@ -4885,22 +4885,508 @@ tbody tr:hover {
    Relatório de verificação à fiscalização (Termo v9, cl. 8)
    — backoffice: tabela de emissões (docs/relatorio-fiscalizacao-plano.md §4)
    ========================================================================= */
-.bo-emissoes td {
-  vertical-align: top;
+.bo-emissoes-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
-/* código dentro da célula: o bloco copiável em tamanho de tabela */
-.bo-emissoes .cred-label {
-  margin-top: 0;
+.bo-emissao {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px 16px;
+  background: #fbfcfd;
 }
-.bo-emissoes .cred-block .cred-value {
+.bo-emissao--revogada {
+  background: #f4f6f8;
+}
+/* revogada: dados riscados; o motivo, o código e as ações continuam legíveis */
+.bo-emissao--revogada .bo-emissao-topo > span:not(.badge),
+.bo-emissao--revogada .bo-emissao-dados div:not(:last-child) dd {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.bo-emissao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.bo-emissao-quando {
+  font-weight: 700;
+  color: var(--ink);
+}
+.bo-emissao-dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 20px;
+  margin: 12px 0 0;
+}
+.bo-emissao-dados dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.bo-emissao-dados dd {
+  margin: 2px 0 0;
   font-size: 0.95rem;
-  padding: 9px 12px;
-  letter-spacing: 0.5px;
 }
-.bo-emissoes .cred-block .cred-copy {
-  padding: 0 12px;
+.bo-emissao-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.bo-emissao-codigo .cred-label {
+  margin-top: 12px;
+}
+.bo-emissao-codigo .cred-block .cred-value {
+  font-size: 1rem;
+  padding: 10px 14px;
+}
+.bo-emissao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bo-emissao-revogar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-left: auto;
+  flex: 1 1 320px;
+  justify-content: flex-end;
+}
+.bo-emissao-revogar label {
+  margin: 0;
+  flex: 1 1 100%;
+  font-size: 0.8rem;
+}
+.bo-emissao-revogar input {
+  flex: 1 1 200px;
+  padding: 8px 10px;
+  font-size: 0.92rem;
+}
+
+/* =========================================================================
+   Verificação pública de relatório (/verificar, /verificar/[codigo])
+   — o cais escuro do farol e, sobre ele, a folha do documento carimbado.
+   Sem recurso externo; contraste AA; movimento só com
+   prefers-reduced-motion: no-preference. (docs/relatorio-fiscalizacao-plano.md §4)
+   ========================================================================= */
+.vf-page {
+  --vf-texto: #eaf1f6;
+  --vf-texto-suave: #b8c7d4;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: var(--vf-texto);
+  overflow: hidden;
+  background:
+    /* horizonte: linha âmbar fina, a assinatura da casa */
+    linear-gradient(90deg, transparent 4%, rgba(246, 168, 33, 0.55) 50%, transparent 96%)
+      bottom / 100% 1px no-repeat,
+    /* reflexo da luz sobre a água */
+    radial-gradient(48% 40px at 50% 100%, rgba(246, 168, 33, 0.2), transparent 75%),
+    /* claridade da lanterna, no alto à direita */
+    radial-gradient(90% 70% at 88% -10%, rgba(246, 168, 33, 0.14) 0%, transparent 46%),
+    linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
+}
+/* facho do farol varrendo — o mesmo gesto do hero da landing */
+.vf-page::before {
+  content: "";
+  position: absolute;
+  inset: -60% -20% -20% 20%;
+  z-index: -1;
+  pointer-events: none;
+  background: conic-gradient(
+    from 210deg at 86% 6%,
+    transparent 0deg,
+    rgba(246, 168, 33, 0.16) 10deg,
+    rgba(246, 168, 33, 0.04) 20deg,
+    transparent 30deg,
+    transparent 360deg
+  );
+  transform-origin: 86% 6%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vf-page::before {
+    animation: beam 14s ease-in-out infinite alternate;
+  }
+  .vf-folha {
+    animation: vf-subir 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .vf-selo {
+    animation: vf-carimbar 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.25s both;
+  }
+}
+/* Entradas só por transformação (e opacidade parcial): se a linha do tempo
+   das animações não avançar (aba/webview em segundo plano), o conteúdo
+   continua legível — nada nasce invisível. */
+@keyframes vf-subir {
+  from {
+    transform: translateY(16px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes vf-carimbar {
+  from {
+    opacity: 0.35;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.vf-topo {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 26px 20px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+}
+.vf-brand {
+  color: #fff;
+  font-size: 1.25rem;
+}
+.vf-eyebrow {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--beacon);
+}
+
+.vf-main {
+  flex: 1;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 20px 40px;
+}
+
+/* a folha: documento claro sobre o cais escuro */
+.vf-folha {
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-lg);
+  padding: 28px 30px 30px;
+  box-shadow:
+    0 30px 60px -30px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  border-top: 4px solid var(--beacon);
+}
+@media (max-width: 560px) {
+  .vf-folha {
+    padding: 22px 18px 24px;
+    border-radius: var(--radius);
+  }
+}
+.vf-titulo {
+  font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.2rem);
+  margin: 6px 0 10px;
+}
+.vf-titulo em {
+  color: var(--beacon-text);
+  font-style: italic;
+}
+.vf-lead,
+.vf-texto {
+  color: var(--muted);
+  margin: 0 0 14px;
+  max-width: 62ch;
+}
+.vf-h2 {
+  font-size: 1.05rem;
+  margin: 26px 0 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* selo de resultado — grande, primeiro, legível sem depender só de cor
+   (ícone + texto); role=status para leitores de tela */
+.vf-selo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  margin: 0 0 20px;
+  border: 1px solid transparent;
+}
+.vf-selo-icone {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  border: 2.5px solid currentColor;
+}
+.vf-selo-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.vf-selo-texto strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1rem + 1.4vw, 1.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.008em;
+}
+.vf-selo-texto span {
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+/* autêntico: âmbar da lanterna com tinta navy (contraste > 9:1) */
+.vf-selo--ok {
+  background: var(--beacon);
+  color: var(--ink);
+  box-shadow: var(--shadow-beacon);
+}
+.vf-selo--ok .vf-selo-icone {
+  background: var(--ink);
+  color: var(--beacon);
+  border-color: var(--ink);
+}
+/* não encontrado / muitas consultas: neutro, sem alarme */
+.vf-selo--neutro {
+  background: #f2f5f8;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.vf-selo--neutro .vf-selo-icone {
+  color: var(--ink-700);
+}
+/* revogado: vermelho de aviso sobre tinta clara (AA) */
+.vf-selo--revogado {
+  background: var(--danger-tint);
+  color: var(--danger);
+  border-color: #f0c9c5;
+}
+.vf-selo--revogado .vf-selo-texto span {
+  color: #7a2a24;
+}
+
+.vf-codigo-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin: 0 0 6px;
+}
+.vf-codigo-rotulo {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.vf-codigo {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+/* dados da emissão: grade de rótulo/valor */
+.vf-dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px 22px;
+  margin: 0;
+}
+.vf-dados > div {
+  border-left: 3px solid var(--beacon-tint);
+  padding-left: 12px;
+}
+.vf-dados dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 2px;
+}
+.vf-dados dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+.vf-dados-sub {
+  display: block;
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* hashes: o bloco copiável em mono menor, quebrando (64 hex) */
+.vf-hashes .cred-label {
+  margin-top: 12px;
+}
+.vf-hashes .cred-block .cred-value {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: normal;
+  word-break: break-all;
+  overflow-x: visible;
+  padding: 10px 12px;
+}
+.vf-hashes .cred-block .cred-copy {
   min-height: 44px;
 }
-.bo-emissoes form label {
+
+/* conferência local do arquivo */
+.vf-conferir-label {
+  margin-top: 0;
+}
+.vf-conferir input[type="file"] {
+  padding: 10px;
+  background: #f7f9fb;
+  cursor: pointer;
+}
+.vf-conferir-nota {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.vf-conferir-status {
+  margin: 12px 0 0;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+.vf-conferir-status--nao {
+  color: var(--danger);
+}
+.vf-conferir-resultado {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+.vf-conferir-resultado--sim {
+  background: #e9f5ee;
+  border-color: #bfe0cc;
+  color: #145c39;
+}
+.vf-conferir-resultado--nao {
+  background: var(--danger-tint);
+  border-color: #f0c9c5;
+  color: var(--danger);
+}
+.vf-conferir-veredito {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.vf-conferir-detalhe {
   margin: 0;
+  font-size: 0.88rem;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vf-conferir-detalhe code {
+  word-break: break-all;
+  font-size: 0.82rem;
+}
+
+/* formulário do código (GET) */
+.vf-form {
+  margin-top: 6px;
+}
+.vf-form-label {
+  margin-top: 0;
+}
+.vf-form-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.vf-form-linha input {
+  flex: 1 1 260px;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  min-height: 46px;
+}
+.vf-form-linha input::placeholder {
+  text-transform: none;
+  letter-spacing: 0.3px;
+}
+.vf-form-linha .btn-beacon {
+  flex: 0 0 auto;
+  min-height: 46px;
+}
+.vf-form-ajuda {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+
+/* rodapé: o que contém / não contém, termos, privacidade, encarregado */
+.vf-rodape {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 20px 34px;
+  color: var(--vf-texto-suave);
+  font-size: 0.9rem;
+}
+.vf-rodape-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px 28px;
+}
+.vf-rodape-titulo {
+  color: var(--vf-texto);
+  font-size: 0.95rem;
+  margin: 0 0 6px;
+}
+.vf-rodape p {
+  margin: 0;
+  line-height: 1.5;
+}
+.vf-rodape-legal {
+  margin-top: 18px !important;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.vf-rodape a {
+  color: #fff;
+  text-decoration-color: rgba(246, 168, 33, 0.7);
+}
+.vf-rodape a:hover {
+  color: var(--beacon);
 }

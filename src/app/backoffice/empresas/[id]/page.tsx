@@ -28,7 +28,7 @@ import {
   listarEmissoesDaEmpresa,
   type CodigoErroRelatorio,
 } from "@/lib/relatorio-fiscalizacao";
-import { RelatorioFiscalizacaoCards } from "./RelatorioFiscalizacaoCards";
+import { NoticeEmissao, RelatorioFiscalizacaoCards } from "./RelatorioFiscalizacaoCards";
 import type { ErroFormularioRelatorio } from "./relatorios/actions";
 
 export const metadata = {
@@ -182,6 +182,9 @@ export default async function BackofficeEmpresaPage(props: {
         <div className="notice notice-warn" role="alert" style={{ marginBottom: 16 }}>
           {erroRelatorio}
         </div>
+      )}
+      {recemEmitida && (
+        <NoticeEmissao companyId={company.id} emissao={recemEmitida} urlBase={urlBase} />
       )}
 
       <div className="card">
@@ -404,8 +407,6 @@ export default async function BackofficeEmpresaPage(props: {
         inicioPadrao={diaISO(canalMaisAntigo?.createdAt ?? company.createdAt)}
         fimPadrao={diaISO(now)}
         emissoes={emissoes}
-        urlBase={urlBase}
-        recemEmitida={recemEmitida}
       />
 
       <div className="card">

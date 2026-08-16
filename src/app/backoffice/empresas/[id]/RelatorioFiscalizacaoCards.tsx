@@ -27,10 +27,6 @@ type Props = {
   inicioPadrao: string;
   fimPadrao: string;
   emissoes: EmissaoResumo[];
-  // Base pública (publicBaseUrl) para o link /verificar copiável.
-  urlBase: string;
-  // Emissão recém-feita (?msg=rel-emitido&rid=…) — mostra o aviso com código.
-  recemEmitida: EmissaoResumo | null;
 };
 
 function fmtDataHora(d: Date): string {
@@ -49,46 +45,58 @@ function downloadHref(companyId: string, rid: string, formato: "pdf" | "csv"): s
   return `/backoffice/empresas/${companyId}/relatorios/${rid}/${formato}`;
 }
 
+
+// Aviso pós-emissão (?msg=rel-emitido&rid=…): código, link público copiável
+// e downloads. A página o renderiza no topo, junto das outras mensagens.
+export function NoticeEmissao({
+  companyId,
+  emissao,
+  urlBase, // base pública (publicBaseUrl) para o link /verificar copiável
+}: {
+  companyId: string;
+  emissao: EmissaoResumo;
+  urlBase: string;
+}) {
+  const recemEmitida = emissao;
+  return (
+    <div className="notice" style={{ marginBottom: 16 }}>
+      <p style={{ marginTop: 0 }}>
+        <strong>Relatório de verificação emitido</strong> —{" "}
+        {recemEmitida.totalCasos} caso(s) no período{" "}
+        {diaBR(recemEmitida.periodoInicioDia)} a {diaBR(recemEmitida.periodoFimDia)}.
+        A emissão foi registrada na trilha de auditoria da empresa.
+      </p>
+      <CopyField label="Código de verificação" value={recemEmitida.codigo} />
+      <CopyField
+        label="Link público de verificação"
+        value={urlVerificar(urlBase, recemEmitida.codigo)}
+      />
+      <p style={{ marginBottom: 0, marginTop: 12, display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <a className="btn btn-beacon btn-compact" href={downloadHref(companyId, recemEmitida.id, "pdf")}>
+          Baixar PDF
+        </a>
+        <a className="btn btn-secondary btn-compact" href={downloadHref(companyId, recemEmitida.id, "csv")}>
+          Baixar CSV
+        </a>
+        <a className="btn btn-secondary btn-compact" href={`/verificar/${recemEmitida.codigo}`}>
+          Abrir /verificar
+        </a>
+      </p>
+    </div>
+  );
+}
+
 export function RelatorioFiscalizacaoCards({
   companyId,
   termsVersion,
   inicioPadrao,
   fimPadrao,
   emissoes,
-  urlBase,
-  recemEmitida,
 }: Props) {
   const autorizado = termoAutorizaRelatorio(termsVersion);
 
   return (
     <>
-      {recemEmitida && (
-        <div className="notice" style={{ marginBottom: 16 }}>
-          <p style={{ marginTop: 0 }}>
-            <strong>Relatório de verificação emitido</strong> —{" "}
-            {recemEmitida.totalCasos} caso(s) no período{" "}
-            {diaBR(recemEmitida.periodoInicioDia)} a {diaBR(recemEmitida.periodoFimDia)}.
-            A emissão foi registrada na trilha de auditoria da empresa.
-          </p>
-          <CopyField label="Código de verificação" value={recemEmitida.codigo} />
-          <CopyField
-            label="Link público de verificação"
-            value={urlVerificar(urlBase, recemEmitida.codigo)}
-          />
-          <p style={{ marginBottom: 0, marginTop: 12, display: "flex", flexWrap: "wrap", gap: 10 }}>
-            <a className="btn btn-beacon btn-compact" href={downloadHref(companyId, recemEmitida.id, "pdf")}>
-              Baixar PDF
-            </a>
-            <a className="btn btn-secondary btn-compact" href={downloadHref(companyId, recemEmitida.id, "csv")}>
-              Baixar CSV
-            </a>
-            <a className="btn btn-secondary btn-compact" href={`/verificar/${recemEmitida.codigo}`}>
-              Abrir /verificar
-            </a>
-          </p>
-        </div>
-      )}
-
       <div className="card">
         <h2 style={{ marginTop: 0 }}>Relatório à fiscalização (Termo v9, cl. 8)</h2>
         <p className="muted" style={{ marginTop: 0 }}>
@@ -131,7 +139,7 @@ export function RelatorioFiscalizacaoCards({
               <label style={{ flex: "1 1 220px", margin: 0 }}>
                 Solicitante
                 <br />
-                <select name="solicitanteTipo" defaultValue="ORGAO_FISCALIZADOR" required>
+                <select name="solicitanteTipo" defaultValue="ORGAO_FISCALIZADOR" required style={{ minHeight: 46 }}>
                   {(Object.keys(SOLICITANTE_TIPO_LABEL) as (keyof typeof SOLICITANTE_TIPO_LABEL)[]).map((k) => (
                     <option key={k} value={k}>
                       {SOLICITANTE_TIPO_LABEL[k]}
@@ -186,80 +194,81 @@ export function RelatorioFiscalizacaoCards({
             Nenhum relatório de verificação emitido para esta empresa.
           </p>
         ) : (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Emitido em</th>
-                  <th>Período</th>
-                  <th>Solicitante</th>
-                  <th>Casos</th>
-                  <th>Código</th>
-                  <th>Arquivos</th>
-                  <th>Situação</th>
-                </tr>
-              </thead>
-              <tbody>
-                {emissoes.map((e) => {
-                  const revogada = e.revogadoEm != null;
-                  const riscado = revogada ? { textDecoration: "line-through" as const, opacity: 0.7 } : undefined;
-                  return (
-                    <tr key={e.id}>
-                      <td style={riscado}>{fmtDataHora(e.emitidoEm)}</td>
-                      <td style={riscado}>
-                        {diaBR(e.periodoInicioDia)} a {diaBR(e.periodoFimDia)}
-                      </td>
-                      <td style={riscado}>
-                        <span style={{ display: "block", fontSize: "0.85rem", color: "var(--muted)" }}>
-                          {SOLICITANTE_TIPO_LABEL[e.solicitanteTipo]}
-                        </span>
-                        {e.solicitante}
-                        <span style={{ display: "block", fontSize: "0.85rem", color: "var(--muted)" }}>
-                          para: {e.destinatario}
-                        </span>
-                      </td>
-                      <td style={riscado}>{e.totalCasos}</td>
-                      <td style={{ minWidth: 260 }}>
-                        <div style={riscado}>
-                          <CopyField label="Código" value={e.codigo} />
-                        </div>
-                        <a href={`/verificar/${e.codigo}`} style={{ fontSize: "0.9rem" }}>
-                          /verificar/{e.codigo}
-                        </a>
-                      </td>
-                      <td style={{ whiteSpace: "nowrap" }}>
-                        <a href={downloadHref(companyId, e.id, "pdf")}>PDF</a>
-                        {" · "}
-                        <a href={downloadHref(companyId, e.id, "csv")}>CSV</a>
-                      </td>
-                      <td style={{ minWidth: 220 }}>
-                        {revogada ? (
-                          <>
-                            <strong>Revogada</strong> em {fmtData(e.revogadoEm as Date)}
-                            <span style={{ display: "block", fontSize: "0.85rem", color: "var(--muted)" }}>
-                              Motivo: {e.revogadoMotivo}
-                            </span>
-                          </>
-                        ) : (
-                          <form action={revogarRelatorioFiscalizacao}>
-                            <input type="hidden" name="companyId" value={companyId} />
-                            <input type="hidden" name="rid" value={e.id} />
-                            <label style={{ margin: 0, fontWeight: 500, fontSize: "0.85rem" }}>
-                              Motivo da revogação
-                              <input type="text" name="motivo" maxLength={300} required style={{ marginTop: 4 }} />
-                            </label>
-                            <button type="submit" className="btn-danger btn-compact" style={{ marginTop: 6 }}>
-                              Revogar
-                            </button>
-                          </form>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ul className="bo-emissoes-lista">
+            {emissoes.map((e) => {
+              const revogada = e.revogadoEm != null;
+              return (
+                <li key={e.id} className={`bo-emissao${revogada ? " bo-emissao--revogada" : ""}`}>
+                  <div className="bo-emissao-topo">
+                    <span className="bo-emissao-quando">{fmtDataHora(e.emitidoEm)}</span>
+                    <span>
+                      Período <strong>{diaBR(e.periodoInicioDia)} a {diaBR(e.periodoFimDia)}</strong>
+                    </span>
+                    <span>
+                      <strong>{e.totalCasos}</strong> caso(s)
+                    </span>
+                    <span>Termo {e.termosVersao ?? "—"}</span>
+                    {revogada ? (
+                      <span className="badge badge-arquivada">Revogada em {fmtData(e.revogadoEm as Date)}</span>
+                    ) : (
+                      <span className="badge badge-concluida">Vigente</span>
+                    )}
+                  </div>
+                  <dl className="bo-emissao-dados">
+                    <div>
+                      <dt>Solicitante</dt>
+                      <dd>
+                        {SOLICITANTE_TIPO_LABEL[e.solicitanteTipo]}
+                        <span className="bo-emissao-sub">{e.solicitante}</span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Destinatário</dt>
+                      <dd>{e.destinatario}</dd>
+                    </div>
+                    {revogada && (
+                      <div>
+                        <dt>Motivo da revogação</dt>
+                        <dd>{e.revogadoMotivo}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  <div className="bo-emissao-codigo">
+                    <CopyField label="Código de verificação" value={e.codigo} />
+                  </div>
+                  <div className="bo-emissao-acoes">
+                    <a className="btn btn-secondary btn-compact" href={downloadHref(companyId, e.id, "pdf")}>
+                      Baixar PDF
+                    </a>
+                    <a className="btn btn-secondary btn-compact" href={downloadHref(companyId, e.id, "csv")}>
+                      Baixar CSV
+                    </a>
+                    <a className="btn btn-secondary btn-compact" href={`/verificar/${e.codigo}`}>
+                      Abrir /verificar
+                    </a>
+                    {!revogada && (
+                      <form action={revogarRelatorioFiscalizacao} className="bo-emissao-revogar">
+                        <input type="hidden" name="companyId" value={companyId} />
+                        <input type="hidden" name="rid" value={e.id} />
+                        <label htmlFor={`motivo-${e.id}`}>Motivo da revogação</label>
+                        <input
+                          id={`motivo-${e.id}`}
+                          type="text"
+                          name="motivo"
+                          maxLength={300}
+                          placeholder="obrigatório — vai para a trilha da empresa"
+                          required
+                        />
+                        <button type="submit" className="btn-danger btn-compact">
+                          Revogar
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
     </>
