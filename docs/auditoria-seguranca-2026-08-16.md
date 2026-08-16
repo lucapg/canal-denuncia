@@ -27,6 +27,16 @@ seguida.
 
 ## 2. Achados
 
+> **Status 16/08 (mesmo dia):** os 4 achados ALTOS foram corrigidos no
+> repositório local, na ordem da seção 4 — commits `0fa745f` (A1), `49608f3`
+> + `b592086` (A2), `98322d1` + fixup do GET de redefinir (A3), `2e7faab` (A4).
+> `tsc`, `next build` e `npm test` (6 testes) passam; login/logout, pedido de
+> redefinição, link cru × hash e redefinição completa testados em dev pelo
+> portal. **Ainda não está em produção** — ver "O que falta na VPS" ao fim
+> desta seção. Sessões abertas e links de reset/confirmação pendentes deixam
+> de valer no deploy (novo login / novo link).
+
+
 ### ALTO
 
 **A1. Envenenamento do link de redefinição/convite/confirmação via `X-Forwarded-Host` (tomada de conta)** — CONFIRMADO de ponta a ponta.
@@ -47,6 +57,26 @@ Correção: `backups/` no `.gitignore` e `.dockerignore`; `chmod 700 backups` + 
 **A4. Rate limit é contador GLOBAL (não por IP): DoS trivial dos fluxos de autenticação e cadastro; lockout dirigido por e-mail**
 `src/lib/ratelimit.ts` chaveia por nome lógico: `pwreset-request` 5/min (`recuperar/actions.ts:26`), `pwreset-confirm` 10/min (`redefinir:35`), `pwchange` 5/min (`senha:36`), `signup` 5/min (`comecar:82`), `backoffice-login` 5/min (`backoffice/actions.ts:18`), `cnpj-lookup` 30/min. Um cliente com 5 req/min bloqueia recuperação de senha, cadastro e login do backoffice **para toda a plataforma**; `login:${email}` (`admin/actions.ts:32`) permite trancar um admin conhecido indefinidamente. Não há `limit_req` no NPM e a origem 80/443 é alcançável direto (bypass do Cloudflare). O `Map` nunca é expurgado (chaves controladas pelo atacante: `report:${slug}`, `login:${email}`).
 Correção: chave composta ação + `sha256(sal_diário + IP)` (não guarda IP, preserva a política de privacidade) além da chave por conta; global só como teto alto; expurgo periódico/LRU; `limit_req` no NPM ou rate limiting do Cloudflare nos caminhos públicos.
+
+**O que falta na VPS para os ALTOS valerem (exige deploy — pedido explícito):**
+- A1: só o deploy. Opcional, defesa extra no NPM (host farolseguro, aba
+  Advanced): `proxy_set_header X-Forwarded-Host $host;`.
+- A2: no deploy, o `git pull` vai conflitar com a árvore suja — descartar as
+  edições locais da VPS (já estão no repo): `git checkout -- . && git clean -fd
+  -e backups/` (o `backups/` fica; será movido no passo A3) e só então
+  `git pull` + `docker compose build`.
+- A3: mover os backups para fora do checkout ANTES de trocar o script (senão
+  o `rclone sync` apaga as cópias no B2): `mkdir -p ~/backups && chmod 700
+  ~/backups && mv ~/farolseguro-app/backups ~/backups/farolseguro && chmod 700
+  ~/backups/farolseguro && chmod 600 ~/backups/farolseguro/*`; copiar
+  `scripts/backup-farolseguro.sh` para `~/scripts/`; `chmod 600
+  ~/farolseguro-app/data/prod.db` (o container roda como uid 1001 — conferir
+  que o dono do arquivo continua conseguindo escrever: o arquivo é criado pelo
+  container, então o dono é 1001; use `chmod 600` sem `chown`).
+- A4: nada além do deploy. Complemento de infra recomendado: `limit_req` no
+  NPM ou rate limiting do Cloudflare nos caminhos `/admin/login`,
+  `/admin/recuperar`, `/comecar`, `/backoffice` — e restringir 80/443 às
+  faixas do Cloudflare (B11) para ninguém forjar `cf-connecting-ip` na origem.
 
 ### MÉDIO
 
