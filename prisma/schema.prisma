@@ -95,6 +95,7 @@ model Company {
   reports  Report[]
   audits   AuditLog[]
   channels Channel[]
+  relatoriosFiscalizacao RelatorioFiscalizacao[]
 }
 
 // Canal (unidade) de uma empresa: cada unidade tem seu próprio slug público
@@ -307,4 +308,46 @@ model AsaasWebhookEvent {
   createdAt DateTime @default(now())
 
   @@unique([paymentId, event])
+}
+
+// Emissão de relatório de verificação à fiscalização (Termo v9, cláusula 8;
+// docs/relatorio-fiscalizacao-plano.md). Guarda o artefato exato entregue
+// (PDF/CSV) e o snapshot canônico de metadados que o originou. NADA aqui vem
+// de campo cifrado: o módulo src/lib/relatorio-fiscalizacao/ só lê contadores,
+// datas, enums e o protocolo (que vira um código anonimizado por HMAC — o
+// protocolo real nunca é gravado nem impresso). Sem onDelete: Cascade — é
+// trilha da operadora, retida por 5 anos após a emissão mesmo com o contrato
+// encerrado. `db push` cria a tabela sem aviso de perda (só adição).
+model RelatorioFiscalizacao {
+  id              String    @id @default(cuid())
+  companyId       String
+  // Código público de verificação: 20 chars do alfabeto de src/lib/protocol.ts,
+  // formato FS-XXXXX-XXXXX-XXXXX-XXXXX (100 bits, não enumerável).
+  codigo          String    @unique
+  emitidoEm       DateTime  @default(now())
+  // Período coberto, em DIAS (horário de Brasília): início às 00:00 e fim às
+  // 23:59:59.999 do dia informado. Casos com createdAt no intervalo entram.
+  periodoInicio   DateTime
+  periodoFim      DateTime
+  solicitanteTipo String              // "ORGAO_FISCALIZADOR" | "EMPRESA"
+  solicitante     String              // identificação (ex.: "AFT — SRTb/PR, ofício nº …")
+  destinatario    String              // a quem o documento foi entregue
+  baseLegal       String              // texto fixo gravado na emissão (Termo v9 cl. 8; LGPD art. 7º II/VI, art. 11 II "a")
+  // Fixo em "TERMO_V9": a emissão exige Company.termsVersion v9 ou posterior
+  // (decisão 1 do plano, 16/08/2026 — não há caminho de autorização escrita).
+  autorizacao     String
+  termosVersao    String?             // Company.termsVersion no momento
+  totalCasos      Int
+  conteudoJson    String              // snapshot canônico (só metadados)
+  conteudoHash    String              // sha256(conteudoJson) — impresso no PDF/CSV
+  pdfHash         String              // sha256 dos bytes do PDF — exibido em /verificar
+  csvHash         String
+  pdf             Bytes
+  csv             Bytes
+  revogadoEm      DateTime?
+  revogadoMotivo  String?
+
+  company Company @relation(fields: [companyId], references: [id])
+
+  @@index([companyId, emitidoEm])
 }

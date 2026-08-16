@@ -70,6 +70,13 @@ model RelatorioFiscalizacao {
 ```
 E em `Company`: `relatoriosFiscalizacao RelatorioFiscalizacao[]`.
 
+> **Aplicado em 16/08/2026 (passo 1):** o schema acima está em
+> `prisma/schema.prisma` (só adição: tabela nova + relação em `Company`).
+> Checklist do próximo deploy: o `git diff` do schema na VPS deve mostrar
+> apenas essas adições; o `db push` do start cria a tabela sem aviso de
+> perda. Diferença em relação ao esboço: `autorizacao` é sempre `"TERMO_V9"`
+> (decisão 1) e o comentário do período registra a semântica por dia.
+
 Notas: sem `onDelete: Cascade` (é trilha da operadora); `Bytes` vira BLOB no SQLite (PDF de dezenas/centenas de KB — o backup do `prod.db` já cobre); `db push` cria a tabela sem aviso de perda. Não se altera `Report` (data de encerramento é derivada da trilha, como já faz o painel).
 
 ---
