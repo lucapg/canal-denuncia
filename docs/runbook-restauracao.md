@@ -25,7 +25,7 @@ Regras que não se negociam:
 | Item | Onde vive | Onde está a cópia de segurança |
 | --- | --- | --- |
 | `APP_ENCRYPTION_KEY` (32 bytes hex) | `/home/ubuntu/farolseguro-app/.env` na VPS | **Cofre offline do responsável**, fora da VPS e fora do bucket de backup (ver plano §11). Se essa cópia não existir hoje, criar antes de qualquer outra coisa deste runbook. |
-| Senhas do rclone crypt (`password` e `password2`) | `~/.config/rclone/rclone.conf` na VPS (remote `b2crypt`) | Keychain do Mac do Lucas: itens **`farolseguro-backup-crypt`** (password) e **`farolseguro-backup-crypt-salt`** (password2). Ler com `security find-generic-password -s farolseguro-backup-crypt -w`. |
+| Senhas do rclone crypt (`password` e `password2`) | `~/.config/rclone/rclone.conf` na VPS (remote `b2crypt`) | Bitwarden do Lucas: nota segura **"FarolSeguro — rclone crypt (backup B2)"**, campos ocultos `password` e `password2`. (Rotacionadas em 16/08/2026; os itens antigos do Keychain do Mac foram removidos.) |
 | Credenciais do B2 (key id / application key) | `~/.config/rclone/rclone.conf` na VPS (remote `b2`) | Painel do Backblaze (gera-se outra); cópia do `rclone.conf` no cofre offline. |
 | `rclone.conf` completo | `~/.config/rclone/rclone.conf` na VPS | Cópia no cofre offline — evita ter que remontar os remotes de memória. |
 | Demais segredos do `.env` (`BACKOFFICE_PASSWORD`, `BREVO_API_KEY`, `TURNSTILE_*`, `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `OLLAMA_*`) | `.env` na VPS | Cofre offline (lista em plano §11). Não são necessários para **ler** os dados; são necessários para o serviço voltar completo. |
@@ -65,7 +65,7 @@ rclone copy b2crypt:farolseguro-anexos_<ts>.tar.gz .   # se existir para esse <t
 
 Se estiver numa máquina nova, monte o `rclone.conf` antes: remote `b2` (tipo
 b2, key id + application key) e remote `b2crypt` (tipo crypt, `remote =
-b2:<bucket>`, `password`/`password2` do Keychain, obscurecidos com `rclone
+b2:<bucket>/backups-v2`, `password`/`password2` do Bitwarden, obscurecidos com `rclone
 obscure`), ou copie o `rclone.conf` do cofre.
 
 **b) A partir da cópia local** (banco corrompido, deploy errado, VPS íntegra):

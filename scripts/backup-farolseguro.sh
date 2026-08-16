@@ -26,9 +26,10 @@ LOG="${DEST}/backup.log"
 # O espelhamento sai pelo remote "b2crypt" (rclone crypt sobre o bucket):
 # conteúdo E nomes de arquivo são cifrados no servidor antes do upload — o B2
 # só recebe blobs opacos. As senhas do crypt (password/password2) vivem no
-# rclone.conf da VPS e no Keychain do Mac do Lucas (itens
-# "farolseguro-backup-crypt" e "farolseguro-backup-crypt-salt"); sem elas o
-# backup remoto é irrecuperável — não perder.
+# rclone.conf da VPS (ofuscadas) e, em claro, no Bitwarden do Lucas (item
+# "FarolSeguro — rclone crypt (backup B2)"); sem elas o backup remoto é
+# irrecuperável — não perder. Rotacionadas em 16/08/2026 (remote passou a
+# apontar para backups-v2/ no bucket).
 B2_REMOTE="b2crypt:"
 
 TS="$(date -u +%Y-%m-%d_%H%MZ)"
