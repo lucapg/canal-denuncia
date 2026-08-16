@@ -12,6 +12,7 @@
 // termsAcceptedAt fica nula e o onboarding assistido cobre a formalização.
 
 import crypto from "crypto";
+import { newToken, tokenKey } from "@/lib/token";
 import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
 import { isBackofficeSession } from "@/lib/backoffice";
@@ -159,11 +160,11 @@ export async function cadastrarEmpresa(
 
   // Convite: reaproveita o fluxo de redefinição (/admin/redefinir), como o
   // cadastro de usuários do painel — token de uso único, 48h.
-  const token = crypto.randomBytes(32).toString("hex");
+  const token = newToken();
   await prisma.passwordResetToken.create({
     data: {
       adminId: result.admin.id,
-      token,
+      token: tokenKey(token),
       expiresAt: new Date(Date.now() + INVITE_TTL_MS),
     },
   });

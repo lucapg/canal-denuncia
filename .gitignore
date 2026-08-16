@@ -12,3 +12,5 @@ tsconfig.tsbuildinfo
 .maestri
 data
 data/
+backups
+backups/

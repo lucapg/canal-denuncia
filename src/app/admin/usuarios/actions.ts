@@ -1,6 +1,7 @@
 "use server";
 
 import crypto from "crypto";
+import { newToken, tokenKey } from "@/lib/token";
 import { revalidatePath } from "next/cache";
 import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
@@ -163,11 +164,11 @@ export async function createUser(
   } else {
     // O convite reaproveita o fluxo de redefinição de senha (/admin/redefinir),
     // que já valida o token, exige confirmação e marca o link como usado.
-    const token = crypto.randomBytes(32).toString("hex");
+    const token = newToken();
     await prisma.passwordResetToken.create({
       data: {
         adminId: user.id,
-        token,
+        token: tokenKey(token),
         expiresAt: new Date(Date.now() + INVITE_TTL_MS),
       },
     });

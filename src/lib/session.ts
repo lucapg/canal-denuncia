@@ -1,4 +1,4 @@
-import crypto from "crypto";
+import { newToken, tokenKey } from "./token";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "./db";
@@ -16,9 +16,11 @@ export type SessionAdmin = {
 };
 
 export async function createSession(adminId: string): Promise<void> {
-  const token = crypto.randomBytes(32).toString("hex");
+  const token = newToken();
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-  await prisma.session.create({ data: { token, adminId, expiresAt } });
+  await prisma.session.create({
+    data: { token: tokenKey(token), adminId, expiresAt },
+  });
 
   (await cookies()).set(COOKIE_NAME, token, {
     httpOnly: true,
@@ -34,7 +36,7 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
   if (!token) return null;
 
   const session = await prisma.session.findUnique({
-    where: { token },
+    where: { token: tokenKey(token) },
     include: { admin: true },
   });
   if (!session || session.expiresAt <= new Date()) return null;
@@ -104,7 +106,7 @@ export async function getCompanyLinks(email: string): Promise<CompanyLink[]> {
 export async function switchSessionTo(targetAdminId: string): Promise<void> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (token) {
-    await prisma.session.deleteMany({ where: { token } });
+    await prisma.session.deleteMany({ where: { token: tokenKey(token) } });
   }
   await createSession(targetAdminId);
 }
@@ -117,7 +119,7 @@ export async function destroyOtherSessions(email: string): Promise<void> {
   await prisma.session.deleteMany({
     where: {
       admin: { email },
-      ...(token ? { token: { not: token } } : {}),
+      ...(token ? { token: { not: tokenKey(token) } } : {}),
     },
   });
 }
@@ -125,7 +127,7 @@ export async function destroyOtherSessions(email: string): Promise<void> {
 export async function destroySession(): Promise<void> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (token) {
-    await prisma.session.deleteMany({ where: { token } });
+    await prisma.session.deleteMany({ where: { token: tokenKey(token) } });
   }
   (await cookies()).delete(COOKIE_NAME);
 }

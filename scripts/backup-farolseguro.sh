@@ -8,7 +8,17 @@
 set -euo pipefail
 
 DB_SRC="/home/ubuntu/farolseguro-app/data/prod.db"
-DEST="/home/ubuntu/farolseguro-app/backups"
+# Fora do checkout do app (auditoria 16/08/2026, achado A3): dentro de
+# farolseguro-app/ um `git add -A` commitaria o banco. Só o dono lê o
+# diretório e os arquivos (umask 077 + chmod 700) — o backup local fica em
+# claro no mesmo host da APP_ENCRYPTION_KEY, então a permissão é a barreira.
+DEST="/home/ubuntu/backups/farolseguro"
+# INSTALAÇÃO da mudança de DEST (uma vez, antes de trocar o script na VPS):
+#   mkdir -p /home/ubuntu/backups && chmod 700 /home/ubuntu/backups
+#   mv /home/ubuntu/farolseguro-app/backups /home/ubuntu/backups/farolseguro
+#   chmod 700 /home/ubuntu/backups/farolseguro && chmod 600 /home/ubuntu/backups/farolseguro/*
+# Sem o mv, o `rclone sync` abaixo veria o diretório novo quase vazio e
+# APAGARIA as cópias remotas no B2 (sync espelha exclusões).
 RETENTION_DAYS=14
 LOG="${DEST}/backup.log"
 # Fase 2 — cópia externa: bucket privado no Backblaze B2 (free tier 10 GB).
@@ -24,7 +34,9 @@ B2_REMOTE="b2crypt:"
 TS="$(date -u +%Y-%m-%d_%H%MZ)"
 OUT="${DEST}/farolseguro_${TS}.db"
 
+umask 077
 mkdir -p "$DEST"
+chmod 700 "$DEST"
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG"; }
 
 log "Iniciando backup (${TS})..."

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { tokenKey } from "@/lib/token";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
@@ -32,7 +33,9 @@ export default async function ConfirmarPage(
       />
     );
   } else {
-    const pending = await prisma.pendingSignup.findUnique({ where: { token } });
+    const pending = await prisma.pendingSignup.findUnique({
+      where: { token: tokenKey(token) },
+    });
     const now = new Date();
 
     if (!pending || pending.consumedAt || pending.expiresAt <= now) {

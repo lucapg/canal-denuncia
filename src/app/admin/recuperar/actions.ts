@@ -1,6 +1,6 @@
 "use server";
 
-import crypto from "crypto";
+import { newToken, tokenKey } from "@/lib/token";
 import { z } from "zod";
 import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
@@ -51,10 +51,10 @@ export async function requestPasswordReset(
       where: { admin: { email }, usedAt: null },
     });
 
-    const token = crypto.randomBytes(32).toString("hex");
+    const token = newToken();
     const expiresAt = new Date(Date.now() + RESET_TTL_MS);
     await prisma.passwordResetToken.create({
-      data: { adminId: admin.id, token, expiresAt },
+      data: { adminId: admin.id, token: tokenKey(token), expiresAt },
     });
 
     const resetUrl = `${await publicBaseUrl()}/admin/redefinir?token=${token}`;

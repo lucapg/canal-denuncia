@@ -1,6 +1,6 @@
 "use server";
 
-import crypto from "crypto";
+import { newToken, tokenKey } from "@/lib/token";
 import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
 import { signupSchema } from "@/lib/validation";
@@ -290,11 +290,11 @@ export async function submitSignup(
     where: { adminEmail, consumedAt: null },
   });
 
-  const token = crypto.randomBytes(32).toString("hex");
+  const token = newToken();
   const expiresAt = new Date(Date.now() + PENDING_TTL_MS);
   await prisma.pendingSignup.create({
     data: {
-      token,
+      token: tokenKey(token),
       companyName: data.companyName,
       cnpj: cnpjFormatted,
       adminName: data.adminName,
@@ -370,7 +370,9 @@ export async function confirmSignup(
     };
   }
 
-  const pending = await prisma.pendingSignup.findUnique({ where: { token } });
+  const pending = await prisma.pendingSignup.findUnique({
+    where: { token: tokenKey(token) },
+  });
   if (!pending) {
     return { ok: false, error: "invalid" };
   }

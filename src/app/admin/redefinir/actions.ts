@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { tokenKey } from "@/lib/token";
 import { prisma } from "@/lib/db";
 import { hashSecret } from "@/lib/hash";
 import { recordAudit } from "@/lib/audit";
@@ -55,7 +56,7 @@ export async function resetPassword(
   const { token, password } = parsed.data;
 
   const reset = await prisma.passwordResetToken.findUnique({
-    where: { token },
+    where: { token: tokenKey(token) },
     include: { admin: true },
   });
   if (!reset || reset.usedAt || reset.expiresAt <= new Date()) {
