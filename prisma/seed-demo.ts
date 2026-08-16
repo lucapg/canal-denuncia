@@ -1,6 +1,23 @@
 import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
+// Guarda: este seed não apaga nada, mas cria a conta pública
+// admin@demo.com / Demo@12345 (senha versionada no repositório). Recusa com
+// NODE_ENV=production ou DATABASE_URL apontando para um banco "prod"; em
+// produção a demo deve ser criada com SEED_FORCE=1 e a senha trocada em
+// seguida em /admin/senha.
+if (process.env.SEED_FORCE !== "1") {
+  const dbUrl = process.env.DATABASE_URL ?? "";
+  if (process.env.NODE_ENV === "production" || /prod/i.test(dbUrl)) {
+    console.error(
+      "[seed-demo] Recusado: ambiente de produção (NODE_ENV ou DATABASE_URL). " +
+        "Cria a conta pública da demo com senha versionada. Use SEED_FORCE=1 " +
+        "se tiver certeza e troque a senha em /admin/senha depois.",
+    );
+    process.exit(1);
+  }
+}
+
 import { PrismaClient } from "@prisma/client";
 import { hashSecret } from "../src/lib/hash";
 import { createReport } from "../src/lib/reports";
@@ -8,12 +25,14 @@ import { encrypt } from "../src/lib/crypto";
 import { fimDaVigencia } from "../src/lib/billing";
 
 // Cria APENAS a empresa de demonstração (slug "demo") usada pelo botão "Ver
-// demonstração" da landing. Ao contrário de seed.ts, NÃO apaga nada — é seguro
-// rodar em produção ao lado de empresas reais. Idempotente: se o canal "demo"
-// já existir, encerra sem fazer nada.
+// demonstração" da landing. Ao contrário de seed.ts, NÃO apaga nada — pode
+// rodar ao lado de empresas reais. Idempotente: se o canal "demo" já existir,
+// encerra sem fazer nada. Em produção exige SEED_FORCE=1 (a senha da demo é
+// pública no repositório) e a troca da senha em /admin/senha logo depois.
 //
 // Uso:
 //   npx tsx prisma/seed-demo.ts
+//   SEED_FORCE=1 npx tsx prisma/seed-demo.ts   # em produção
 
 const prisma = new PrismaClient();
 

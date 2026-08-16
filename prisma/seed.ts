@@ -1,6 +1,28 @@
 import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
+// Guarda contra rodar em produção: este seed APAGA todas as tabelas e cria a
+// conta pública admin@demo.com / Demo@12345. Recusa com NODE_ENV=production ou
+// DATABASE_URL apontando para um banco "prod" (ex.: file:/app/data/prod.db).
+// SEED_FORCE=1 pula a checagem de forma explícita e consciente.
+if (process.env.SEED_FORCE !== "1") {
+  const dbUrl = process.env.DATABASE_URL ?? "";
+  if (process.env.NODE_ENV === "production") {
+    console.error(
+      "[seed] Recusado: NODE_ENV=production. Este script apaga todos os dados " +
+        "e cria a conta pública da demo. Use SEED_FORCE=1 se tiver certeza.",
+    );
+    process.exit(1);
+  }
+  if (/prod/i.test(dbUrl)) {
+    console.error(
+      `[seed] Recusado: DATABASE_URL parece ser de produção (${dbUrl}). ` +
+        "Use SEED_FORCE=1 se tiver certeza.",
+    );
+    process.exit(1);
+  }
+}
+
 import { PrismaClient } from "@prisma/client";
 import { hashSecret } from "../src/lib/hash";
 import { createReport } from "../src/lib/reports";

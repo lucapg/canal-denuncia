@@ -32,6 +32,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 - Painel administrativo: <http://localhost:3000/admin/login>
   - Administrador (gerencia usuários): `admin@demo.com` / `Demo@12345`
   - Gestor (só trata denúncias): `maria@demo.com` / `Demo@12345`
+  - Só para desenvolvimento local; em produção a senha da demo deve ser
+    trocada em `/admin/senha` (o seed recusa rodar com `NODE_ENV=production`
+    ou `DATABASE_URL` de produção, salvo `SEED_FORCE=1`).
 
 O `npm run seed` também imprime no terminal o protocolo e a senha de acesso de
 cada denúncia de exemplo, para testar o acompanhamento anônimo em

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { rateLimitBySource } from "@/lib/ratelimit";
 import { clientKey } from "@/lib/client-key";
+import { verifyTurnstile } from "@/lib/turnstile";
 import {
   backofficeEnabled,
   checkBackofficePassword,
@@ -29,7 +30,16 @@ export async function loginBackoffice(
     return { error: "Muitas tentativas. Aguarde um minuto." };
   }
   if (!backofficeEnabled()) {
-    return { error: "Backoffice não configurado (defina BACKOFFICE_PASSWORD)." };
+    return {
+      error:
+        "Backoffice não configurado (defina BACKOFFICE_PASSWORD e APP_ENCRYPTION_KEY).",
+    };
+  }
+  // Anti-bot (quando configurado) — mesmo padrão dos formulários públicos;
+  // roda antes de comparar a senha para não dar tentativas de graça a scripts.
+  const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
+  if (!human) {
+    return { error: "Confirme que você é humano e tente de novo." };
   }
   const password = String(formData.get("password") ?? "");
   if (!checkBackofficePassword(password)) {
