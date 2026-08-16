@@ -162,7 +162,7 @@ Diretório único, isolado e auditável: **`src/lib/relatorio-fiscalizacao/`**
 
 ## 6. Riscos e decisões em aberto (para o dono)
 
-1. **Empresas pré-v9 (sem cláusula 8)**: exigir autorização escrita da contratante (campo obrigatório) ou não permitir emissão até re-aceite do v9? Recomendo o campo obrigatório com referência (e-mail/ofício), gravado em `autorizacao`.
+1. **Empresas pré-v9 (sem cláusula 8)** — DECIDIDO 16/08 (Lucas): as empresas com termo v6–v8 são todas de teste; não há caminho de "autorização escrita". A emissão exige `Company.termsVersion === "v9"` (ou posterior); para as demais o backoffice recusa com aviso. O campo `autorizacao` do schema fica fixo em "TERMO_V9".
 2. **Quem vê a listagem/download no painel**: só papel ADMIN (recomendado) ou todos? Mesmo com protocolos anonimizados por HMAC, o total e as datas de abertura permitem a um avaliador bloqueado inferir a existência de um caso vedado — o relatório contradiz por natureza a promessa "não infere por números" da triagem (`docs/triagem-conflito.md` §6). Alternativa mais estrita: painel mostra a emissão sem o PDF (o documento vai à empresa por outro meio). Registrar a escolha em `docs/triagem-conflito.md`.
 3. **Granularidade das datas por caso**: dia (recomendado, reduz reidentificação por horário) vs. data/hora (o parecer fala em "data/hora"). Tempos de resposta em horas/dias, nunca minutos.
 4. **CNPJ da empresa na `/verificar`**: exibir completo (é dado público da PJ) ou só razão social.
