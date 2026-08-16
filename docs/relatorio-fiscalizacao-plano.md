@@ -2,8 +2,8 @@
 
 > Plano de implementação elaborado em 16/08/2026 a partir do parecer jurídico
 > (`docs/revisao-juridica/parecer-2026-08-16.md`, §3.5) e da cláusula 8 do
-> Termo v9. **Ainda não implementado** — aguarda decisões do dono (seção 6) e
-> autorização para começar. Cada passo da seção 7 é um commit.
+> Termo v9. Decisões da seção 6 tomadas em 16/08/2026; implementação autorizada
+> na mesma data. Cada passo da seção 7 é um commit.
 
 ## 0. Leitura de contexto (o que condiciona o desenho)
 
@@ -160,16 +160,16 @@ Diretório único, isolado e auditável: **`src/lib/relatorio-fiscalizacao/`**
 
 ---
 
-## 6. Riscos e decisões em aberto (para o dono)
+## 6. Riscos e decisões — DECIDIDAS em 16/08/2026 (Lucas: "vai com as recomendações")
 
 1. **Empresas pré-v9 (sem cláusula 8)** — DECIDIDO 16/08 (Lucas): as empresas com termo v6–v8 são todas de teste; não há caminho de "autorização escrita". A emissão exige `Company.termsVersion === "v9"` (ou posterior); para as demais o backoffice recusa com aviso. O campo `autorizacao` do schema fica fixo em "TERMO_V9".
-2. **Quem vê a listagem/download no painel**: só papel ADMIN (recomendado) ou todos? Mesmo com protocolos anonimizados por HMAC, o total e as datas de abertura permitem a um avaliador bloqueado inferir a existência de um caso vedado — o relatório contradiz por natureza a promessa "não infere por números" da triagem (`docs/triagem-conflito.md` §6). Alternativa mais estrita: painel mostra a emissão sem o PDF (o documento vai à empresa por outro meio). Registrar a escolha em `docs/triagem-conflito.md`.
-3. **Granularidade das datas por caso**: dia (recomendado, reduz reidentificação por horário) vs. data/hora (o parecer fala em "data/hora"). Tempos de resposta em horas/dias, nunca minutos.
-4. **CNPJ da empresa na `/verificar`**: exibir completo (é dado público da PJ) ou só razão social.
-5. **Retenção do registro de emissão**: manter `RelatorioFiscalizacao` por 5 anos mesmo após encerramento do contrato (é a evidência do que a operadora entregou; contém só metadados e nome da empresa) — precisa constar na Política de Privacidade §6 / DPA e na futura "Política de Retenção e Descarte" (pendência do parecer). Não há hoje fluxo de exclusão de empresa; documentar a exceção.
-6. **Revogação**: manter (recomendado — erro de emissão, período errado) com motivo, ou tornar as emissões imutáveis.
-7. **Fonte no PDF**: Helvetica padrão (zero risco, sem arquivos) vs. embutir Besley/Archivo (identidade; +TTF no repositório e `@pdf-lib/fontkit`).
-8. **`pdf-lib` vs. `pdfkit`**: `pdf-lib` está estável mas sem release desde 2021; `pdfkit` é mais mantido, porém maior. Ambos locais e sem nativo. Recomendo `pdf-lib`; se preferir `pdfkit`, muda só `pdf.ts`.
+2. **Quem vê a listagem/download no painel** — DECIDIDO: só papel ADMIN vê listagem e downloads; GESTOR vê apenas o parágrafo explicativo. Registrar em docs/triagem-conflito.md.: só papel ADMIN (recomendado) ou todos? Mesmo com protocolos anonimizados por HMAC, o total e as datas de abertura permitem a um avaliador bloqueado inferir a existência de um caso vedado — o relatório contradiz por natureza a promessa "não infere por números" da triagem (`docs/triagem-conflito.md` §6). Alternativa mais estrita: painel mostra a emissão sem o PDF (o documento vai à empresa por outro meio). Registrar a escolha em `docs/triagem-conflito.md`.
+3. **Granularidade das datas por caso** — DECIDIDO: dia (sem hora); tempos em horas/dias.: dia (recomendado, reduz reidentificação por horário) vs. data/hora (o parecer fala em "data/hora"). Tempos de resposta em horas/dias, nunca minutos.
+4. **CNPJ da empresa na `/verificar`** — DECIDIDO: exibir completo (dado público da PJ).: exibir completo (é dado público da PJ) ou só razão social.
+5. **Retenção do registro de emissão** — DECIDIDO: 5 anos após a emissão, mesmo após encerramento do contrato; constar na Privacidade §6, no DPA e na Política de Retenção.: manter `RelatorioFiscalizacao` por 5 anos mesmo após encerramento do contrato (é a evidência do que a operadora entregou; contém só metadados e nome da empresa) — precisa constar na Política de Privacidade §6 / DPA e na futura "Política de Retenção e Descarte" (pendência do parecer). Não há hoje fluxo de exclusão de empresa; documentar a exceção.
+6. **Revogação** — DECIDIDO: manter, com motivo obrigatório; /verificar mostra "Revogado em".: manter (recomendado — erro de emissão, período errado) com motivo, ou tornar as emissões imutáveis.
+7. **Fonte no PDF** — DECIDIDO: Helvetica padrão (sem embutir TTF).: Helvetica padrão (zero risco, sem arquivos) vs. embutir Besley/Archivo (identidade; +TTF no repositório e `@pdf-lib/fontkit`).
+8. **`pdf-lib` vs. `pdfkit`** — DECIDIDO: pdf-lib.: `pdf-lib` está estável mas sem release desde 2021; `pdfkit` é mais mantido, porém maior. Ambos locais e sem nativo. Recomendo `pdf-lib`; se preferir `pdfkit`, muda só `pdf.ts`.
 9. **Riscos técnicos**: (a) o `detail` de `STATUS_CHANGED` é texto com rótulos — se um rótulo em `constants.ts` mudar, encerramentos antigos deixam de ser reconhecidos (o painel já tem essa fragilidade; alternativa futura: coluna `Report.closedAt`); (b) `RELATORIO_GERADO` do painel e o novo evento têm nomes parecidos — usar sempre `RELATORIO_FISCALIZACAO_*`; (c) o `db push` na subida cria a tabela — conferir o diff antes do deploy (regra do CLAUDE.md); (d) `/verificar` é rota pública nova no domínio — sem Turnstile (só leitura, código de 100 bits, rate limit por origem).
 10. **Texto do Termo 8.1** ("quando essa funcionalidade estiver disponível") pode ficar como está; ajustar só numa próxima revisão jurídica (evita v10 agora).
 
