@@ -121,7 +121,7 @@ test("buscarPorCodigoPublico: DTO público sem solicitante/destinatário/bytes; 
   assert.equal(await mod.buscarPorCodigoPublico("FS-ABCDE-FGHJK-LMNPQ-RSTUV"), null);
   assert.equal(await mod.buscarPorCodigoPublico(""), null);
 
-  await mod.revogarRelatorio({ id: r.id, motivo: "teste", agora });
+  await mod.revogarRelatorio({ id: r.id, motivo: "teste", companyId: empresaId, agora });
   const rev = await mod.buscarPorCodigoPublico(r.codigo);
   assert.equal(rev?.revogadoEm?.getTime(), agora.getTime());
   assert.equal(rev?.pdfHash, r.pdfHash, "hashes seguem disponíveis para conferência");

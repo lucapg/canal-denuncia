@@ -36,6 +36,9 @@ export async function recordAudit(input: AuditInput, db: AuditDb = prisma): Prom
 export async function recordAuditDedup(
   input: AuditInput,
   windowMs: number,
+  // matchDetail: a janela só colapsa eventos com o MESMO detail (ex.: downloads
+  // de relatórios diferentes ou formatos diferentes geram linhas distintas).
+  opts: { matchDetail?: boolean } = {},
 ): Promise<boolean> {
   if (input.actorId) {
     const recent = await prisma.auditLog.findFirst({
@@ -45,6 +48,7 @@ export async function recordAuditDedup(
         actorType: input.actorType,
         actorId: input.actorId,
         action: input.action,
+        ...(opts.matchDetail ? { detail: input.detail ?? null } : {}),
         createdAt: { gte: new Date(Date.now() - windowMs) },
       },
       select: { id: true },

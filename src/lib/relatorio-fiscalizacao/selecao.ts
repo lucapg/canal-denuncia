@@ -37,7 +37,14 @@ export type Proibidos =
   | "notes"
   | "authorId"
   | "actorId"
-  | "actorLabel";
+  | "actorLabel"
+  | "billingEmail"
+  | "billingPhone"
+  | "token"
+  | "asaasCustomerId"
+  | "asaasSubscriptionId"
+  | "asaasCheckoutIdempotencyKey"
+  | "asaasLastPaymentId";
 
 // Percorre o objeto de seleção em profundidade (select/where/orderBy
 // aninhados) e resolve para `true` só se nenhuma chave proibida aparecer.

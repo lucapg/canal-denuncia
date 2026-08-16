@@ -47,6 +47,7 @@ export async function GET(
         (arq.revogadoEm ? " — emissão revogada" : ""),
     },
     DEDUP_JANELA_MS,
+    { matchDetail: true }, // PDF e CSV, ou relatórios distintos, geram linhas próprias
   );
 
   return new NextResponse(new Uint8Array(arq.bytes), {

@@ -263,3 +263,24 @@ operadora). Nada nesta tabela vem de campo cifrado.
 5. Após subir: emitir um relatório de teste numa empresa v9 pelo backoffice,
    abrir o PDF, `shasum -a 256 relatorio-verificacao-<código>.pdf` bate com
    `/verificar/<código>`; revogar o teste com motivo "teste de deploy".
+
+## Ressalvas do check de segurança (16/08/2026) e tratamento
+
+- Dedupe do `RELATORIO_FISCALIZACAO_BAIXADO` agora casa também o `detail`
+  (código + formato): PDF e CSV, ou relatórios distintos, geram linhas
+  próprias na trilha; a janela de 2 min só colapsa o duplo clique.
+- `obterArquivo` e `revogarRelatorio` exigem `companyId` (painel: o da
+  sessão; backoffice: o da URL) — sem escopo por empresa não há leitura.
+- União `Proibidos` de `selecao.ts` ampliada com `billingEmail`,
+  `billingPhone`, `token` e os campos `asaas*`.
+- `pdf.ts` usa também `qrcode` (dependência pré-existente, MIT) para o QR
+  do link de verificação.
+- Página "Muitas consultas" e "Código não encontrado" respondem HTTP 200
+  (limitação de páginas do App Router); o texto é o sinal.
+- Rate limit por origem depende do `cf-connecting-ip`: a VPS só aceita
+  80/443 dos ranges da Cloudflare (docker-firewall, auditoria 16/08).
+- Registrado, de design: código anonimizado de 40 bits pode colidir entre
+  casos da mesma empresa (probabilidade ~n²/2⁴¹); o motivo da revogação vai à
+  trilha visível ao ADMIN da empresa.
+- Pendente: teste de integração das rotas/actions (IDOR, GESTOR → 404).
+

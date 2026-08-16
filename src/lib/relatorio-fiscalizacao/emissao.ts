@@ -177,7 +177,7 @@ export async function revogarRelatorio(input: {
   id: string;
   motivo: string;
   // Se informado, a revogação só vale para relatório desta empresa.
-  companyId?: string;
+  companyId: string; // obrigatório: escopo por empresa (anti-IDOR)
   agora?: Date;
 }): Promise<{ id: string; codigo: string; revogadoEm: Date }> {
   const motivo = (typeof input.motivo === "string" ? input.motivo : "").trim();
@@ -185,7 +185,7 @@ export async function revogarRelatorio(input: {
   if (motivo.length > MAX_TEXTO) throw new ErroRelatorio("DADOS_INVALIDOS", `O motivo é longo demais (máx. ${MAX_TEXTO} caracteres).`);
   const agora = input.agora ?? new Date();
   const r = await prisma.relatorioFiscalizacao.findFirst({
-    where: { id: input.id, ...(input.companyId ? { companyId: input.companyId } : {}) },
+    where: { id: input.id, companyId: input.companyId },
     select: { id: true, codigo: true, companyId: true, revogadoEm: true },
   });
   if (!r) throw new ErroRelatorio("RELATORIO_NAO_ENCONTRADO", "Relatório não encontrado.");
@@ -336,17 +336,19 @@ export type ArquivoRelatorio = {
   revogadoEm: Date | null;
 };
 
-// Bytes gravados na emissão (o artefato exato). `companyId` opcional
-// restringe à empresa (painel); sem ele, qualquer relatório (backoffice).
-// null se não existir/pertencer a outra empresa/formato inválido.
+// Bytes gravados na emissão (o artefato exato). `companyId` é OBRIGATÓRIO
+// (painel: o da sessão; backoffice: o da URL) — sem escopo por empresa não
+// há leitura, para que uma omissão futura não vire IDOR. null se não
+// existir/pertencer a outra empresa/formato inválido.
 export async function obterArquivo(
   id: string,
   formato: FormatoArquivo,
-  opcoes: { companyId?: string } = {},
+  opcoes: { companyId: string },
 ): Promise<ArquivoRelatorio | null> {
   if (formato !== "pdf" && formato !== "csv") return null;
+  if (!opcoes.companyId) return null;
   const r = await prisma.relatorioFiscalizacao.findFirst({
-    where: { id, ...(opcoes.companyId ? { companyId: opcoes.companyId } : {}) },
+    where: { id, companyId: opcoes.companyId },
     select: {
       codigo: true,
       companyId: true,

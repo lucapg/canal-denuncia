@@ -841,7 +841,7 @@ test("emissão: período sem casos emite com totalCasos = 0 (atesta a existênci
     agora: AGORA,
   });
   assert.equal(r.totalCasos, 0);
-  const arq = await mod.obterArquivo(r.id, "csv");
+  const arq = await mod.obterArquivo(r.id, "csv", { companyId: empresaId });
   assert.ok(arq && Buffer.from(arq.bytes).toString("utf8").includes("Nenhum caso foi aberto no período coberto."));
 });
 
@@ -856,7 +856,7 @@ test("listar/obterArquivo/revogar: listagem sem bytes; bytes exatos por formato;
   const alvo = lista.find((e) => e.totalCasos === 5)!;
   const linha = await prisma.relatorioFiscalizacao.findUniqueOrThrow({ where: { id: alvo.id } });
 
-  const pdf = await mod.obterArquivo(alvo.id, "pdf");
+  const pdf = await mod.obterArquivo(alvo.id, "pdf", { companyId: empresaId });
   assert.ok(pdf);
   assert.equal(pdf.nomeArquivo, `relatorio-verificacao-${alvo.codigo}.pdf`);
   assert.equal(pdf.contentType, "application/pdf");
@@ -865,22 +865,23 @@ test("listar/obterArquivo/revogar: listagem sem bytes; bytes exatos por formato;
   const csv = await mod.obterArquivo(alvo.id, "csv", { companyId: empresaId });
   assert.ok(csv && csv.contentType.startsWith("text/csv") && Buffer.from(csv.bytes).equals(Buffer.from(linha.csv)));
   assert.equal(await mod.obterArquivo(alvo.id, "pdf", { companyId: outraEmpresaId }), null, "empresa errada => null");
-  assert.equal(await mod.obterArquivo(alvo.id, "xml" as never), null);
-  assert.equal(await mod.obterArquivo("nao-existe", "pdf"), null);
+  assert.equal(await mod.obterArquivo(alvo.id, "xml" as never, { companyId: empresaId }), null);
+  assert.equal(await mod.obterArquivo("nao-existe", "pdf", { companyId: empresaId }), null);
+  assert.equal(await mod.obterArquivo(alvo.id, "pdf", { companyId: "" }), null, "sem companyId => null (anti-IDOR)");
 
   // Revogação.
-  await assert.rejects(mod.revogarRelatorio({ id: alvo.id, motivo: "  " }), (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "MOTIVO_OBRIGATORIO");
+  await assert.rejects(mod.revogarRelatorio({ id: alvo.id, motivo: "  ", companyId: empresaId }), (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "MOTIVO_OBRIGATORIO");
   await assert.rejects(mod.revogarRelatorio({ id: alvo.id, motivo: "x", companyId: outraEmpresaId }), (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "RELATORIO_NAO_ENCONTRADO");
-  const rev = await mod.revogarRelatorio({ id: alvo.id, motivo: "Período informado errado", agora: AGORA });
+  const rev = await mod.revogarRelatorio({ id: alvo.id, motivo: "Período informado errado", companyId: empresaId, agora: AGORA });
   assert.equal(rev.codigo, alvo.codigo);
   const depois = await prisma.relatorioFiscalizacao.findUniqueOrThrow({ where: { id: alvo.id } });
   assert.equal(depois.revogadoEm?.getTime(), AGORA.getTime());
   assert.equal(depois.revogadoMotivo, "Período informado errado");
-  await assert.rejects(mod.revogarRelatorio({ id: alvo.id, motivo: "de novo" }), (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "JA_REVOGADO");
+  await assert.rejects(mod.revogarRelatorio({ id: alvo.id, motivo: "de novo", companyId: empresaId }), (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "JA_REVOGADO");
   const ev = await prisma.auditLog.findFirst({ where: { action: "RELATORIO_FISCALIZACAO_REVOGADO", companyId: empresaId } });
   assert.ok(ev && ev.actorType === "SYSTEM" && ev.detail?.includes(alvo.codigo));
   const publica = await mod.buscarPorCodigoPublico(alvo.codigo);
   assert.equal(publica?.revogadoEm?.getTime(), AGORA.getTime());
   // O arquivo continua disponível (a página avisa "revogado").
-  assert.ok((await mod.obterArquivo(alvo.id, "pdf"))?.revogadoEm);
+  assert.ok((await mod.obterArquivo(alvo.id, "pdf", { companyId: empresaId }))?.revogadoEm);
 });
