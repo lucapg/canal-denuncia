@@ -20,14 +20,13 @@ export function gerarCodigo(): string {
 }
 
 // Aceita o que um humano digita: maiúsculas/minúsculas, com ou sem hífens,
-// espaços, com ou sem o prefixo "FS". Devolve o código canônico
-// ("FS-…") ou null se não for um código bem formado. Também troca 0→O e 1→I
-// (o alfabeto não os contém; são erros de leitura comuns).
+// espaços/pontos, com ou sem o prefixo "FS". Devolve o código canônico
+// ("FS-…") ou null se não for um código bem formado (0/O/1/I não existem no
+// alfabeto: um código com eles é inválido).
 export function normalizarCodigo(input: string): string | null {
   if (typeof input !== "string") return null;
   let s = input.toUpperCase().replace(/[\s\-_.]/g, "");
   if (s.startsWith(PREFIXO)) s = s.slice(PREFIXO.length);
-  s = s.replace(/0/g, "O").replace(/1/g, "I");
   if (!REGEX_CORPO.test(s)) return null;
   return formatar(s);
 }

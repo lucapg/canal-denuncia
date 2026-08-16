@@ -682,3 +682,205 @@ test("pdf (controle negativo): uma sentinela injetada no documento É detectada 
   assert.ok(inflado.includes(S.nota), "extrator enxerga a sentinela em tabela");
   assert.throws(() => semSentinelas(inflado, "pdf injetado"));
 });
+
+// --------------------------------------------------------------- emissão
+
+test("emissão: grava registro + auditoria na mesma transação; hashes batem; artefatos sem sentinelas", async () => {
+  const antes = await prisma.auditLog.count({ where: { action: "RELATORIO_FISCALIZACAO_EMITIDO" } });
+  const r = await mod.emitirRelatorio({
+    companyId: empresaId,
+    periodo: PERIODO,
+    solicitanteTipo: "ORGAO_FISCALIZADOR",
+    solicitante: "AFT — SRTb/PR, ofício nº 123/2026",
+    destinatario: "Auditor-Fiscal do Trabalho (SRTb/PR)",
+    urlBase: "https://farolseguro.test",
+    agora: AGORA,
+  });
+  assert.match(r.codigo, /^FS-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}$/);
+  assert.equal(r.totalCasos, 5);
+  assert.equal(r.urlVerificacao, `https://farolseguro.test/verificar/${r.codigo}`);
+  assert.equal(r.emitidoEm.getTime(), AGORA.getTime());
+
+  const linha = await prisma.relatorioFiscalizacao.findUniqueOrThrow({ where: { id: r.id } });
+  assert.equal(linha.companyId, empresaId);
+  assert.equal(linha.codigo, r.codigo);
+  assert.equal(linha.autorizacao, "TERMO_V9");
+  assert.equal(linha.termosVersao, "v9");
+  assert.equal(linha.solicitanteTipo, "ORGAO_FISCALIZADOR");
+  assert.equal(linha.totalCasos, 5);
+  assert.ok(linha.baseLegal.includes("cláusula 8") && linha.baseLegal.includes("art. 7º"));
+  assert.equal(datas.diaISO(linha.periodoInicio), "2026-01-01");
+  assert.equal(datas.diaISO(linha.periodoFim), "2026-08-16");
+  assert.equal(linha.revogadoEm, null);
+
+  // Hashes: conteudoHash = sha256(conteudoJson); pdfHash/csvHash = sha256 dos bytes gravados.
+  const canMod: CanMod = await import("../src/lib/relatorio-fiscalizacao/canonico");
+  assert.equal(linha.conteudoHash, canMod.sha256Hex(linha.conteudoJson));
+  assert.equal(linha.conteudoHash, r.conteudoHash);
+  assert.equal(linha.pdfHash, canMod.sha256Hex(new Uint8Array(linha.pdf)));
+  assert.equal(linha.csvHash, canMod.sha256Hex(new Uint8Array(linha.csv)));
+  assert.equal(linha.pdfHash, r.pdfHash);
+  assert.equal(linha.csvHash, r.csvHash);
+  // conteudoJson é canônico (chaves ordenadas) e o snapshot dentro dele passa na guarda.
+  const snap = JSON.parse(linha.conteudoJson);
+  assert.equal(canMod.jsonCanonico(snap), linha.conteudoJson);
+  const guarda = await import("../src/lib/relatorio-fiscalizacao/guarda");
+  guarda.assertSomenteMetadados(snap);
+  assert.equal(snap.totais.casos, 5);
+
+  // Artefatos gravados: sem sentinelas, com código e hash.
+  semSentinelas(linha.conteudoJson, "conteudoJson gravado");
+  const csvTexto = Buffer.from(linha.csv).toString("utf8");
+  semSentinelas(csvTexto, "csv gravado");
+  assert.ok(csvTexto.includes(r.codigo) && csvTexto.includes(r.conteudoHash));
+  const pdfBytes = new Uint8Array(linha.pdf);
+  assert.equal(Buffer.from(pdfBytes.subarray(0, 5)).toString("latin1"), "%PDF-");
+  const { inflado, bruto } = textoDoPdf(pdfBytes);
+  semSentinelas(inflado, "pdf gravado (inflado)");
+  semSentinelas(bruto, "pdf gravado (bruto)");
+  assert.ok(inflado.includes(r.codigo) && inflado.includes(r.conteudoHash));
+
+  // Auditoria na trilha da empresa, ator SYSTEM "Backoffice — Digital Logic".
+  const eventos = await prisma.auditLog.findMany({
+    where: { action: "RELATORIO_FISCALIZACAO_EMITIDO" },
+    orderBy: { createdAt: "asc" },
+  });
+  assert.equal(eventos.length, antes + 1);
+  const ev = eventos[eventos.length - 1];
+  assert.equal(ev.companyId, empresaId);
+  assert.equal(ev.actorType, "SYSTEM");
+  assert.equal(ev.actorLabel, "Backoffice — Digital Logic");
+  assert.equal(ev.reportId, null);
+  assert.ok(ev.detail?.includes(r.codigo));
+  semSentinelas(ev.detail ?? "", "detail da auditoria");
+});
+
+test("emissão: código anonimizado é estável entre emissões (mesmo caso, mesmo código)", async () => {
+  const [a, b] = await prisma.relatorioFiscalizacao.findMany({
+    where: { companyId: empresaId },
+    orderBy: { emitidoEm: "asc" },
+    select: { conteudoJson: true },
+    take: 2,
+  }).then(async (ls) => {
+    if (ls.length >= 2) return ls;
+    await mod.emitirRelatorio({
+      companyId: empresaId,
+      periodo: PERIODO,
+      solicitanteTipo: "EMPRESA",
+      solicitante: "Empresa — DPO",
+      destinatario: "Arquivo da empresa",
+      urlBase: "https://farolseguro.test",
+      agora: new Date(AGORA.getTime() + 60_000),
+    });
+    return prisma.relatorioFiscalizacao.findMany({
+      where: { companyId: empresaId },
+      orderBy: { emitidoEm: "asc" },
+      select: { conteudoJson: true },
+      take: 2,
+    });
+  });
+  const codigosA = JSON.parse(a.conteudoJson).casos.map((c: { codigo: string }) => c.codigo);
+  const codigosB = JSON.parse(b.conteudoJson).casos.map((c: { codigo: string }) => c.codigo);
+  assert.deepEqual(codigosA, codigosB);
+  assert.equal(new Set(codigosA).size, 5, "códigos distintos por caso");
+});
+
+test("emissão: empresa com termo v8 (sem cláusula 8) é recusada com TERMO_SEM_CLAUSULA_8, sem gravar nada", async () => {
+  const antes = await prisma.relatorioFiscalizacao.count();
+  const auditAntes = await prisma.auditLog.count({ where: { action: "RELATORIO_FISCALIZACAO_EMITIDO" } });
+  await assert.rejects(
+    mod.emitirRelatorio({
+      companyId: empresaPreV9Id,
+      periodo: PERIODO,
+      solicitanteTipo: "ORGAO_FISCALIZADOR",
+      solicitante: "AFT",
+      destinatario: "AFT",
+      urlBase: "https://farolseguro.test",
+      agora: AGORA,
+    }),
+    (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "TERMO_SEM_CLAUSULA_8" && /v8/.test(e.message),
+  );
+  assert.equal(await prisma.relatorioFiscalizacao.count(), antes);
+  assert.equal(await prisma.auditLog.count({ where: { action: "RELATORIO_FISCALIZACAO_EMITIDO" } }), auditAntes);
+  // Regra da versão: v9 e posteriores autorizam; anteriores, nulo e lixo não.
+  for (const [v, ok] of [["v9", true], ["v10", true], ["v12", true], ["v8", false], ["v6", false], [null, false], ["9", false], ["v9-beta", false]] as const) {
+    assert.equal(mod.termoAutorizaRelatorio(v), ok, String(v));
+  }
+});
+
+test("emissão: dados inválidos, empresa inexistente e período inválido são erros tipados", async () => {
+  const base = {
+    companyId: empresaId,
+    periodo: PERIODO,
+    solicitanteTipo: "ORGAO_FISCALIZADOR" as const,
+    solicitante: "AFT",
+    destinatario: "AFT",
+    urlBase: "https://farolseguro.test",
+    agora: AGORA,
+  };
+  const codigoDe = async (p: Promise<unknown>) => {
+    try { await p; return null; } catch (e) { return e instanceof mod.ErroRelatorio ? e.codigo : `outro:${String(e)}`; }
+  };
+  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, solicitante: "  " })), "DADOS_INVALIDOS");
+  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, destinatario: "" })), "DADOS_INVALIDOS");
+  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, solicitante: "x".repeat(301) })), "DADOS_INVALIDOS");
+  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, solicitanteTipo: "OUTRO" as never })), "DADOS_INVALIDOS");
+  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, periodo: { inicioDia: "2026-08-10", fimDia: "2026-08-01" } })), "PERIODO_INVALIDO");
+  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, periodo: { inicioDia: "2026-01-01", fimDia: "2026-08-17" } })), "PERIODO_INVALIDO");
+  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, companyId: "nao-existe" })), "EMPRESA_NAO_ENCONTRADA");
+});
+
+test("emissão: período sem casos emite com totalCasos = 0 (atesta a existência do canal)", async () => {
+  const r = await mod.emitirRelatorio({
+    companyId: empresaId,
+    periodo: { inicioDia: "2026-07-15", fimDia: "2026-07-20" },
+    solicitanteTipo: "EMPRESA",
+    solicitante: "Empresa — RH",
+    destinatario: "Arquivo",
+    urlBase: "https://farolseguro.test",
+    agora: AGORA,
+  });
+  assert.equal(r.totalCasos, 0);
+  const arq = await mod.obterArquivo(r.id, "csv");
+  assert.ok(arq && Buffer.from(arq.bytes).toString("utf8").includes("Nenhum caso foi aberto no período coberto."));
+});
+
+test("listar/obterArquivo/revogar: listagem sem bytes; bytes exatos por formato; revogação com motivo e auditoria", async () => {
+  const lista = await mod.listarEmissoesDaEmpresa(empresaId);
+  assert.ok(lista.length >= 2);
+  for (const e of lista) {
+    assert.ok(!("pdf" in e) && !("csv" in e) && !("conteudoJson" in e), "listagem sem bytes/snapshot");
+    assert.match(e.periodoInicioDia, /^\d{4}-\d{2}-\d{2}$/);
+  }
+  assert.deepEqual(await mod.listarEmissoesDaEmpresa(outraEmpresaId), [], "outra empresa não vê");
+  const alvo = lista.find((e) => e.totalCasos === 5)!;
+  const linha = await prisma.relatorioFiscalizacao.findUniqueOrThrow({ where: { id: alvo.id } });
+
+  const pdf = await mod.obterArquivo(alvo.id, "pdf");
+  assert.ok(pdf);
+  assert.equal(pdf.nomeArquivo, `relatorio-verificacao-${alvo.codigo}.pdf`);
+  assert.equal(pdf.contentType, "application/pdf");
+  assert.equal(pdf.hash, linha.pdfHash);
+  assert.ok(Buffer.from(pdf.bytes).equals(Buffer.from(linha.pdf)), "bytes exatos do PDF");
+  const csv = await mod.obterArquivo(alvo.id, "csv", { companyId: empresaId });
+  assert.ok(csv && csv.contentType.startsWith("text/csv") && Buffer.from(csv.bytes).equals(Buffer.from(linha.csv)));
+  assert.equal(await mod.obterArquivo(alvo.id, "pdf", { companyId: outraEmpresaId }), null, "empresa errada => null");
+  assert.equal(await mod.obterArquivo(alvo.id, "xml" as never), null);
+  assert.equal(await mod.obterArquivo("nao-existe", "pdf"), null);
+
+  // Revogação.
+  await assert.rejects(mod.revogarRelatorio({ id: alvo.id, motivo: "  " }), (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "MOTIVO_OBRIGATORIO");
+  await assert.rejects(mod.revogarRelatorio({ id: alvo.id, motivo: "x", companyId: outraEmpresaId }), (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "RELATORIO_NAO_ENCONTRADO");
+  const rev = await mod.revogarRelatorio({ id: alvo.id, motivo: "Período informado errado", agora: AGORA });
+  assert.equal(rev.codigo, alvo.codigo);
+  const depois = await prisma.relatorioFiscalizacao.findUniqueOrThrow({ where: { id: alvo.id } });
+  assert.equal(depois.revogadoEm?.getTime(), AGORA.getTime());
+  assert.equal(depois.revogadoMotivo, "Período informado errado");
+  await assert.rejects(mod.revogarRelatorio({ id: alvo.id, motivo: "de novo" }), (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "JA_REVOGADO");
+  const ev = await prisma.auditLog.findFirst({ where: { action: "RELATORIO_FISCALIZACAO_REVOGADO", companyId: empresaId } });
+  assert.ok(ev && ev.actorType === "SYSTEM" && ev.detail?.includes(alvo.codigo));
+  const publica = await mod.buscarPorCodigoPublico(alvo.codigo);
+  assert.equal(publica?.revogadoEm?.getTime(), AGORA.getTime());
+  // O arquivo continua disponível (a página avisa "revogado").
+  assert.ok((await mod.obterArquivo(alvo.id, "pdf"))?.revogadoEm);
+});

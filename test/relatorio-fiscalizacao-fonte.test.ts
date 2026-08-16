@@ -152,6 +152,17 @@ test("`detail` só aparece em transicoes.ts (e na whitelist de seleção que o e
       assert.match(fonte, /SELECAO_TRANSICAO = \{[^}]*detail: true/);
       continue;
     }
+    if (nome === "emissao.ts") {
+      // emissao.ts ESCREVE o detail dos próprios eventos de auditoria
+      // (texto fixo, dentro de recordAudit) — nunca lê `.detail` nem o
+      // seleciona do banco.
+      assert.ok(!/\.detail\b/.test(fonte), "emissao.ts lê .detail");
+      assert.ok(!/detail:\s*true/.test(fonte), "emissao.ts seleciona detail do banco");
+      const escritas = fonte.match(/\bdetail\b/g) ?? [];
+      const dentroDeAudit = fonte.match(/recordAudit\(\s*\{[\s\S]*?\bdetail:/g) ?? [];
+      assert.equal(escritas.length, dentroDeAudit.length, "emissao.ts: `detail` só como chave de recordAudit");
+      continue;
+    }
     assert.ok(!/\bdetail\b/.test(fonte), `${path.relative(RAIZ, arq)} toca em detail`);
   }
 });

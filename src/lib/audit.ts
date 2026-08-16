@@ -1,4 +1,9 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "./db";
+
+// Cliente aceito por recordAudit: o prisma global ou o `tx` de uma
+// $transaction (para gravar o evento na mesma transação da mutação).
+export type AuditDb = Pick<Prisma.TransactionClient, "auditLog">;
 
 type AuditInput = {
   companyId: string;
@@ -10,8 +15,8 @@ type AuditInput = {
   detail?: string | null;
 };
 
-export async function recordAudit(input: AuditInput): Promise<void> {
-  await prisma.auditLog.create({
+export async function recordAudit(input: AuditInput, db: AuditDb = prisma): Promise<void> {
+  await db.auditLog.create({
     data: {
       companyId: input.companyId,
       reportId: input.reportId ?? null,

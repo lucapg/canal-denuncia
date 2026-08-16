@@ -63,6 +63,11 @@ const ACTION_LABELS: Record<string, string> = {
   PRIORIDADE_ALTERADA: "Prioridade alterada",
   UNIDADE_CRIADA: "Unidade criada",
   PERSONALIZACAO_ALTERADA: "Personalização alterada",
+  // Relatório de verificação emitido PELA PLATAFORMA à fiscalização (Termo v9,
+  // cl. 8) — src/lib/relatorio-fiscalizacao/. Não confundir com RELATORIO_GERADO.
+  RELATORIO_FISCALIZACAO_EMITIDO: "Relatório de verificação emitido pela plataforma",
+  RELATORIO_FISCALIZACAO_REVOGADO: "Relatório de verificação revogado pela plataforma",
+  RELATORIO_FISCALIZACAO_BAIXADO: "Relatório de verificação baixado",
   // Eventos de ACESSO (leitura) e de segurança — fora do filtro padrão da
   // trilha impressa (AuditTrail.DEFAULT_ACTIONS); entram quando o auditor
   // marca "todas".
