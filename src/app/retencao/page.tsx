@@ -3,8 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRAND } from "@/lib/brand";
 import { CURRENT_TERMS_VERSION } from "@/lib/terms";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteNav } from "@/components/SiteNav";
+import { PaginaLegal, RodapeVersao } from "@/components/PaginaLegal";
 
 export const metadata: Metadata = {
   title: `Política de Retenção e Descarte de Dados — ${BRAND.name}`,
@@ -36,8 +35,8 @@ const ROWS: Row[] = [
     tipo: (
       <>
         <strong>Relato</strong> — descrição, local, testemunhas, indicação de
-        evidências, data aproximada, relação declarada com a empresa,
-        categoria, status, prioridade, protocolo
+        evidências, data aproximada, relação declarada com a empresa, categoria,
+        status, prioridade, protocolo
       </>
     ),
     onde: (
@@ -55,10 +54,10 @@ const ROWS: Row[] = [
     ),
     descarte: (
       <>
-        Eliminação executada pela CONTRATADA, mediante procedimento
-        documentado, em até 30 (trinta) dias após o término do prazo de
-        exportação. Eliminação antecipada de um caso específico a pedido da
-        empresa controladora, pelo encarregado, em até 30 (trinta) dias
+        Eliminação executada pela CONTRATADA, mediante procedimento documentado,
+        em até 30 (trinta) dias após o término do prazo de exportação.
+        Eliminação antecipada de um caso específico a pedido da empresa
+        controladora, pelo encarregado, em até 30 (trinta) dias
       </>
     ),
     base: (
@@ -88,8 +87,8 @@ const ROWS: Row[] = [
   {
     tipo: (
       <>
-        <strong>Identificação opcional do denunciante</strong> (só existe se
-        ele decidiu se identificar) e <strong>senha de acompanhamento</strong>
+        <strong>Identificação opcional do denunciante</strong> (só existe se ele
+        decidiu se identificar) e <strong>senha de acompanhamento</strong>
       </>
     ),
     onde: (
@@ -137,8 +136,8 @@ const ROWS: Row[] = [
   {
     tipo: (
       <>
-        <strong>Anexos de denúncias</strong> (JPG, PNG ou PDF; até 5 arquivos
-        de 5 MB, 15 MB por relato) e seu registro (nome, tipo, tamanho, data de
+        <strong>Anexos de denúncias</strong> (JPG, PNG ou PDF; até 5 arquivos de
+        5 MB, 15 MB por relato) e seu registro (nome, tipo, tamanho, data de
         envio e de expiração)
       </>
     ),
@@ -163,11 +162,7 @@ const ROWS: Row[] = [
         pela rotação em até 14 (quatorze) dias (seção 4)
       </>
     ),
-    base: (
-      <>
-        Necessidade e adequação (LGPD art. 6º, III); Termo 3.3; DPA A8.2
-      </>
-    ),
+    base: <>Necessidade e adequação (LGPD art. 6º, III); Termo 3.3; DPA A8.2</>,
   },
   {
     tipo: (
@@ -182,24 +177,24 @@ const ROWS: Row[] = [
     onde: <>Banco da plataforma</>,
     prazo: (
       <>
-        Enquanto a conta existir (vigência + prazo de exportação). O registro
-        do aceite do Termo, os dados de faturamento e o histórico de cobrança
-        são conservados após o encerramento pelo tempo necessário ao
-        cumprimento de obrigações fiscais e ao exercício regular de direitos
-        em eventual litígio, e eliminados em seguida
+        Enquanto a conta existir (vigência + prazo de exportação). O registro do
+        aceite do Termo, os dados de faturamento e o histórico de cobrança são
+        conservados após o encerramento pelo tempo necessário ao cumprimento de
+        obrigações fiscais e ao exercício regular de direitos em eventual
+        litígio, e eliminados em seguida
       </>
     ),
     descarte: (
       <>
-        Eliminação executada pela CONTRATADA, mediante procedimento
-        documentado, em até 30 (trinta) dias após o término do prazo de
-        exportação (ressalvados os registros conservados por obrigação legal)
+        Eliminação executada pela CONTRATADA, mediante procedimento documentado,
+        em até 30 (trinta) dias após o término do prazo de exportação
+        (ressalvados os registros conservados por obrigação legal)
       </>
     ),
     base: (
       <>
-        Execução do contrato (art. 7º, V); obrigação legal/regulatória (art.
-        7º, II); exercício regular de direitos (art. 7º, VI)
+        Execução do contrato (art. 7º, V); obrigação legal/regulatória (art. 7º,
+        II); exercício regular de direitos (art. 7º, VI)
       </>
     ),
   },
@@ -208,14 +203,14 @@ const ROWS: Row[] = [
       <>
         <strong>Dados comerciais de cobrança</strong> — cliente, assinatura e
         pagamentos no gateway de pagamento (Asaas); na plataforma ficam só os
-        identificadores e o registro dos eventos de pagamento (id do
-        pagamento, evento, empresa, data)
+        identificadores e o registro dos eventos de pagamento (id do pagamento,
+        evento, empresa, data)
       </>
     ),
     onde: (
       <>
-        Gateway de pagamento (só dados comerciais da contratante; nunca
-        conteúdo de denúncias) e banco da plataforma
+        Gateway de pagamento (só dados comerciais da contratante; nunca conteúdo
+        de denúncias) e banco da plataforma
       </>
     ),
     prazo: (
@@ -226,8 +221,8 @@ const ROWS: Row[] = [
     ),
     descarte: (
       <>
-        Identificadores locais: junto dos dados da empresa. No gateway:
-        conforme a política de retenção do provedor
+        Identificadores locais: junto dos dados da empresa. No gateway: conforme
+        a política de retenção do provedor
       </>
     ),
     base: <>Execução do contrato; obrigação fiscal</>,
@@ -248,15 +243,14 @@ const ROWS: Row[] = [
       <>
         <strong>Imediata pelo painel</strong>: um administrador da empresa pode
         excluir usuários a qualquer momento (sessões e tokens de senha caem
-        junto). O nome do autor permanece na trilha de auditoria e como autor
-        de mensagens/notas já enviadas. No encerramento do contrato, junto dos
+        junto). O nome do autor permanece na trilha de auditoria e como autor de
+        mensagens/notas já enviadas. No encerramento do contrato, junto dos
         dados da empresa
       </>
     ),
     base: (
       <>
-        Execução do contrato (art. 7º, V); rastreabilidade (trilha de
-        auditoria)
+        Execução do contrato (art. 7º, V); rastreabilidade (trilha de auditoria)
       </>
     ),
   },
@@ -282,25 +276,21 @@ const ROWS: Row[] = [
         utilizados são removidos periodicamente pela CONTRATADA
       </>
     ),
-    base: (
-      <>Procedimentos preliminares ao contrato (art. 7º, V); segurança</>
-    ),
+    base: <>Procedimentos preliminares ao contrato (art. 7º, V); segurança</>,
   },
   {
     tipo: (
       <>
         <strong>Sessões e cookies</strong> — cookie de sessão do painel
-        (httpOnly, essencial) com registro no servidor; cookie de sessão da
-        área interna de administração da CONTRATADA. Nenhum outro cookie: sem
+        (httpOnly, essencial) com registro no servidor; cookie de sessão da área
+        interna de administração da CONTRATADA. Nenhum outro cookie: sem
         analytics nem rastreadores; o widget anti-bot (Cloudflare Turnstile),
         quando ativo nos formulários de relato e cadastro, é executado pela
         Cloudflare e a plataforma não guarda o token de validação
       </>
     ),
     onde: (
-      <>
-        Navegador do usuário; banco da plataforma (só a sessão do painel)
-      </>
+      <>Navegador do usuário; banco da plataforma (só a sessão do painel)</>
     ),
     prazo: (
       <>
@@ -311,10 +301,10 @@ const ROWS: Row[] = [
     descarte: (
       <>
         Ao sair, cookie e registro são apagados; na troca de senha, as sessões
-        dos outros dispositivos são encerradas; em incidente, revogação em
-        massa (plano de resposta a incidentes). Sessões vencidas tornam-se
-        inválidas no vencimento e os registros são removidos periodicamente
-        pela CONTRATADA
+        dos outros dispositivos são encerradas; em incidente, revogação em massa
+        (plano de resposta a incidentes). Sessões vencidas tornam-se inválidas
+        no vencimento e os registros são removidos periodicamente pela
+        CONTRATADA
       </>
     ),
     base: <>Execução do contrato; segurança</>,
@@ -353,9 +343,7 @@ const ROWS: Row[] = [
         metadados: protocolo, categoria, status, datas, contagens)
       </>
     ),
-    onde: (
-      <>Gerados sob demanda no painel; a plataforma não guarda cópia</>
-    ),
+    onde: <>Gerados sob demanda no painel; a plataforma não guarda cópia</>,
     prazo: <>Não retidos</>,
     descarte: <>Não se aplica (cabe à empresa arquivar o que baixar)</>,
     base: <>Prestação de contas da controladora</>,
@@ -367,12 +355,11 @@ const ROWS: Row[] = [
           Registro de emissão de relatório de verificação à fiscalização
         </strong>{" "}
         (Termo, cláusula 8) — código público de verificação, período coberto,
-        data da emissão, tipo e identificação do solicitante e do
-        destinatário, total de casos, resumos SHA-256 e o PDF/CSV exatamente
-        como entregues. Contém <strong>só metadados e indicadores</strong>{" "}
-        (contagens, datas por dia, protocolos anonimizados) mais o nome e o
-        CNPJ da empresa; nunca conteúdo de relatos, mensagens, anexos ou
-        identidade de denunciante
+        data da emissão, tipo e identificação do solicitante e do destinatário,
+        total de casos, resumos SHA-256 e o PDF/CSV exatamente como entregues.
+        Contém <strong>só metadados e indicadores</strong> (contagens, datas por
+        dia, protocolos anonimizados) mais o nome e o CNPJ da empresa; nunca
+        conteúdo de relatos, mensagens, anexos ou identidade de denunciante
       </>
     ),
     onde: <>Banco da plataforma</>,
@@ -386,10 +373,10 @@ const ROWS: Row[] = [
     ),
     descarte: (
       <>
-        Eliminação executada pela CONTRATADA, mediante procedimento
-        documentado, ao fim do prazo. A revogação de uma emissão não apaga o
-        registro: marca-o como revogado, com o motivo, e a página pública de
-        verificação passa a informar a revogação
+        Eliminação executada pela CONTRATADA, mediante procedimento documentado,
+        ao fim do prazo. A revogação de uma emissão não apaga o registro:
+        marca-o como revogado, com o motivo, e a página pública de verificação
+        passa a informar a revogação
       </>
     ),
     base: (
@@ -414,7 +401,11 @@ const ROWS: Row[] = [
         acompanha a cópia); não contêm IP nem cadastro do denunciante
       </>
     ),
-    prazo: <><strong>14 (quatorze) dias</strong></>,
+    prazo: (
+      <>
+        <strong>14 (quatorze) dias</strong>
+      </>
+    ),
     descarte: (
       <>
         <strong>Eliminação automática pela rotação</strong>: cópias com mais de
@@ -431,15 +422,15 @@ const ROWS: Row[] = [
   {
     tipo: (
       <>
-        <strong>Espelho externo das cópias de segurança</strong> (Backblaze
-        B2, EUA)
+        <strong>Espelho externo das cópias de segurança</strong> (Backblaze B2,
+        EUA)
       </>
     ),
     onde: (
       <>
-        Repositório privado; as cópias são cifradas integralmente no servidor
-        da CONTRATADA (conteúdo e nomes de arquivo) antes do envio — o
-        provedor recebe apenas blocos opacos
+        Repositório privado; as cópias são cifradas integralmente no servidor da
+        CONTRATADA (conteúdo e nomes de arquivo) antes do envio — o provedor
+        recebe apenas blocos opacos
       </>
     ),
     prazo: (
@@ -483,8 +474,8 @@ const ROWS: Row[] = [
     descarte: (
       <>
         Rotação/substituição na atualização do serviço; em incidente, cópia
-        preservada como evidência e descartada com o encerramento do registro
-        do incidente, em até 30 (trinta) dias
+        preservada como evidência e descartada com o encerramento do registro do
+        incidente, em até 30 (trinta) dias
       </>
     ),
     base: <>Segurança e operação (art. 7º, IX)</>,
@@ -504,9 +495,7 @@ const ROWS: Row[] = [
       </>
     ),
     descarte: (
-      <>
-        Não gerados (proxy) / não controlados pela CONTRATADA (Cloudflare)
-      </>
+      <>Não gerados (proxy) / não controlados pela CONTRATADA (Cloudflare)</>
     ),
     base: <>Minimização</>,
   },
@@ -526,9 +515,9 @@ const ROWS: Row[] = [
     tipo: (
       <>
         <strong>E-mails transacionais</strong> — verificação de cadastro,
-        boas-vindas, convites e liberação de acesso, redefinição de senha,
-        aviso interno de cadastro novo (nome da empresa, CNPJ, nome e e-mail
-        do responsável, faixa de colaboradores)
+        boas-vindas, convites e liberação de acesso, redefinição de senha, aviso
+        interno de cadastro novo (nome da empresa, CNPJ, nome e e-mail do
+        responsável, faixa de colaboradores)
       </>
     ),
     onde: (
@@ -548,9 +537,7 @@ const ROWS: Row[] = [
     descarte: (
       <>No provedor, conforme a política dele; nada a eliminar localmente</>
     ),
-    base: (
-      <>Execução do contrato / comunicações operacionais; DPA A4.1-c</>
-    ),
+    base: <>Execução do contrato / comunicações operacionais; DPA A4.1-c</>,
   },
   {
     tipo: (
@@ -589,14 +576,12 @@ const ROWS: Row[] = [
     ),
     descarte: (
       <>
-        Eliminação executada pela CONTRATADA, mediante procedimento
-        documentado; a qualquer tempo antes disso, a pedido da empresa (e-mail
-        de contato ou encarregado), em até 30 (trinta) dias
+        Eliminação executada pela CONTRATADA, mediante procedimento documentado;
+        a qualquer tempo antes disso, a pedido da empresa (e-mail de contato ou
+        encarregado), em até 30 (trinta) dias
       </>
     ),
-    base: (
-      <>Procedimentos preliminares/execução do contrato (art. 7º, V)</>
-    ),
+    base: <>Procedimentos preliminares/execução do contrato (art. 7º, V)</>,
   },
 ];
 
@@ -604,280 +589,276 @@ const cellStyle = { verticalAlign: "top" as const, fontSize: "0.88rem" };
 
 export default function RetencaoPage() {
   return (
-    <div className="lp">
-      <SiteNav />
-
-      <main className="container-wide" style={{ maxWidth: 860 }}>
-        <h1 style={{ marginTop: 32 }}>
-          Política de Retenção e Descarte de Dados — {BRAND.name}
-        </h1>
-        <p className="muted">
+    <PaginaLegal
+      titulo={<>Política de Retenção e Descarte de Dados — {BRAND.name}</>}
+      subtitulo={
+        <>
           Versão de 16 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do{" "}
-          <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link>, o A8 do{" "}
-          <Link href="/dpa">DPA</Link> e a seção 6 da{" "}
+          <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link>, o
+          A8 do <Link href="/dpa">DPA</Link> e a seção 6 da{" "}
           <Link href="/privacidade">Política de Privacidade</Link>
-        </p>
-
-        <div className="card">
-          <h2>1. Alcance e princípios</h2>
-          <p>
-            Esta política descreve, para cada tipo de dado tratado pela
-            plataforma {BRAND.name} (operada por {BRAND.legalName}, a
-            CONTRATADA), onde ele fica, por quanto tempo é mantido, como é
-            eliminado e com que fundamento. Aplica-se aos dados das denúncias
-            (dos quais a empresa contratante é controladora e a CONTRATADA,
-            operadora) e aos dados de cadastro das empresas e dos usuários do
-            painel (dos quais a CONTRATADA é controladora).
-          </p>
-          <p>Princípios que orientam os prazos:</p>
-          <ul>
-            <li>
-              <strong>Minimização</strong> — o dado mais protegido é o que não
-              existe: a plataforma não coleta IP, user-agent, geolocalização
-              nem cadastro do denunciante, então não há o que reter nem
-              descartar nessa categoria.
-            </li>
-            <li>
-              <strong>Retenção pela finalidade</strong> — os dados do canal
-              existem para a apuração pela empresa e ficam disponíveis enquanto
-              o contrato durar; anexos, por serem volumosos e não constituírem
-              repositório de provas, têm prazo próprio e curto.
-            </li>
-            <li>
-              <strong>Cifra em repouso</strong> — relato, mensagens, notas
-              internas, identificação opcional e anexos são armazenados
-              criptografados (AES-256-GCM); a eliminação definitiva de qualquer
-              cópia depende de apagar o dado ou de tornar a chave inacessível.
-            </li>
-            <li>
-              <strong>Descarte verificável</strong> — cada tipo de dado tem um
-              mecanismo nomeado (automático ou executado pela CONTRATADA), um
-              prazo e um responsável.
-            </li>
-          </ul>
-        </div>
-
-        <div className="card">
-          <h2>2. Tabela de retenção por tipo de dado</h2>
-          <div className="table-wrap">
-            <table style={{ minWidth: 980 }}>
-              <thead>
-                <tr>
-                  <th style={{ verticalAlign: "top" }}>Tipo de dado</th>
-                  <th style={{ verticalAlign: "top" }}>Onde fica</th>
-                  <th style={{ verticalAlign: "top" }}>Por quanto tempo</th>
-                  <th style={{ verticalAlign: "top" }}>Como é eliminado</th>
-                  <th style={{ verticalAlign: "top" }}>Base / justificativa</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ROWS.map((r, i) => (
-                  <tr key={i}>
-                    <td style={cellStyle}>{r.tipo}</td>
-                    <td style={cellStyle}>{r.onde}</td>
-                    <td style={cellStyle}>{r.prazo}</td>
-                    <td style={cellStyle}>{r.descarte}</td>
-                    <td style={cellStyle}>{r.base}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card">
-          <h2>3. Como o descarte acontece</h2>
-          <p>
-            <strong>Automático (sem intervenção humana):</strong>
-          </p>
-          <ul>
-            <li>
-              expurgo de anexos vencidos (12 meses após o envio) — rotina que
-              roda continuamente durante a operação normal do serviço;
-            </li>
-            <li>
-              rotação das cópias de segurança locais (14 dias) — a cada
-              execução do backup, de 6 em 6 horas;
-            </li>
-            <li>
-              rotação do espelho externo — a sincronização replica no
-              repositório externo as exclusões da rotação local;
-            </li>
-            <li>
-              invalidação de sessões (8 h / 24 h), cadastros pendentes (24 h) e
-              tokens de senha (1 h) no vencimento.
-            </li>
-          </ul>
-          <p>
-            <strong>
-              Executado pela CONTRATADA, mediante procedimento documentado:
-            </strong>
-          </p>
-          <ul>
-            <li>
-              eliminação dos dados de uma empresa após o encerramento do
-              contrato (seção 5) e das contas de avaliação não convertidas
-              (90 dias após o término da avaliação);
-            </li>
-            <li>
-              eliminação de dados a pedido de titular ou da empresa
-              controladora, quando cabível (caso específico, identificação
-              opcional): a solicitação chega ao encarregado (
-              <a href={`mailto:${BRAND.privacyEmail}`}>{BRAND.privacyEmail}</a>
-              ), é registrada e executada em até 30 (trinta) dias, com registro
-              do atendimento;
-            </li>
-            <li>
-              remoção periódica dos registros já vencidos de sessões, cadastros
-              pendentes e tokens de senha;
-            </li>
-            <li>
-              descarte de registros técnicos e evidências copiados durante um
-              incidente, em até 30 (trinta) dias após o encerramento do
-              registro do incidente.
-            </li>
-          </ul>
-          <p>
-            <strong>Executado pela empresa contratante, no painel:</strong>
-          </p>
-          <ul>
-            <li>exclusão de usuários do painel (imediata);</li>
-            <li>
-              download de anexos e do relatório/CSV antes dos prazos de
-              expurgo — a plataforma não é repositório de provas.
-            </li>
-          </ul>
-          <p>
-            Os procedimentos da CONTRATADA são executados pelo responsável
-            técnico pela operação, com acesso ao servidor exclusivamente por
-            rede privada; toda intervenção direta nos dados é precedida de
-            cópia de segurança e registrada.
-          </p>
-        </div>
-
-        <div className="card">
-          <h2>4. Cópias de segurança e cópias residuais</h2>
-          <p>
-            Um dado eliminado do banco ou do disco de anexos ainda pode existir
-            dentro de uma cópia de segurança por até 14 (quatorze) dias (local
-            e espelho externo). Isso vale inclusive para os anexos expurgados
-            automaticamente aos 12 meses e para os dados apagados a pedido. As
-            cópias são cifradas (campos sensíveis pela aplicação; o arquivo
-            inteiro, no espelho externo, antes do envio) e só são restauradas
-            nos casos previstos no runbook de restauração — nunca para
-            &quot;recuperar&quot; um dado que foi eliminado de propósito.
-            Restaurar uma cópia depois de uma eliminação a pedido exige repetir
-            a eliminação sobre a cópia restaurada.
-          </p>
-        </div>
-
-        <div className="card">
-          <h2>5. Encerramento do contrato — linha do tempo</h2>
-          <ol>
-            <li>
-              <strong>Fim da vigência</strong> (cancelamento ao fim do ciclo,
-              Termo 9.2, ou rescisão).
-            </li>
-            <li>
-              <strong>Carência de 7 (sete) dias</strong>: o painel continua
-              acessível, e a empresa pode baixar anexos e o relatório/CSV.
-              Depois disso o painel é bloqueado; o canal público do denunciante
-              nunca é bloqueado.
-            </li>
-            <li>
-              <strong>Prazo de exportação de 30 (trinta) dias corridos</strong>{" "}
-              (Termo 9.3): a CONTRATADA entrega, mediante{" "}
-              <strong>termo de recebimento</strong>, cópia de segurança cifrada
-              dos dados do canal (banco e anexos vigentes) — DPA A8.4. A
-              solicitação é feita pelo e-mail de contato (
-              <a href={`mailto:${BRAND.contactEmail}`}>{BRAND.contactEmail}</a>
-              ).
-            </li>
-            <li>
-              <strong>Eliminação definitiva</strong> — formalizado o
-              recebimento, ou transcorridos os 30 dias sem manifestação: a
-              CONTRATADA elimina, mediante procedimento documentado e em até 30
-              (trinta) dias, relatos, mensagens, notas, anexos, usuários,
-              trilha de auditoria e cadastro da empresa (ressalvados o registro
-              do aceite, os dados de faturamento conservados por obrigação
-              legal e o registro de emissão de relatórios de verificação à
-              fiscalização, mantido por 5 anos da emissão — seção 2).
-            </li>
-            <li>
-              <strong>Rotação das cópias de segurança</strong> — até 14
-              (quatorze) dias depois da eliminação, as cópias que ainda
-              continham os dados são removidas pela rotação (local e espelho
-              externo).
-            </li>
-          </ol>
-        </div>
-
-        <div className="card">
-          <h2>6. Direitos dos titulares</h2>
-          <p>
-            Denunciantes anônimos exercem seus direitos sobre o próprio caso,
-            com protocolo e senha, no acompanhamento — inclusive complementar
-            ou corrigir o relato — sem identificação. Denunciantes que optaram
-            por se identificar, usuários do painel e contratantes podem pedir
-            eliminação ao encarregado (
-            <a href={`mailto:${BRAND.privacyEmail}`}>{BRAND.privacyEmail}</a>
-            ); o pedido é atendido no prazo da LGPD, observadas as obrigações
-            legais de guarda da controladora e as ressalvas da seção 4.
-          </p>
-        </div>
-
-        <div className="card">
-          <h2>7. Relação com os demais documentos</h2>
-          <ul>
-            <li>
-              <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link> — cláusula 3.3
-              (retenção de anexos por 12 meses e dever da contratante de baixar
-              as provas) e cláusula 9.3 (30 dias de exportação e eliminação):
-              esta política detalha como esses prazos são cumpridos.
-            </li>
-            <li>
-              <Link href="/dpa">DPA (Anexo I)</Link> — A8.1 a A8.6 (retenção e
-              eliminação, termo de recebimento): esta política é o detalhamento
-              por tipo de dado; A4.1 (suboperadores) e A9 (transferência
-              internacional) explicam onde ficam as cópias de segurança e os
-              e-mails.
-            </li>
-            <li>
-              <Link href="/privacidade">Política de Privacidade</Link> — seção
-              6 (armazenamento e retenção) resume esta política; seções 2 e 8
-              detalham o que não é coletado e o que sai do Brasil.
-            </li>
-          </ul>
-          <p>
-            Em caso de divergência entre este documento e os demais quanto a
-            prazos e mecanismos de retenção, prevalece esta política; os
-            documentos contratuais são ajustados junto.
-          </p>
-        </div>
-
-        <div className="card">
-          <h2>8. Alterações</h2>
-          <p>
-            Mudanças nesta política atualizam a data no topo desta página. Se
-            um mecanismo de descarte mudar no serviço (por exemplo, o prazo de
-            expurgo dos anexos ou a rotação das cópias de segurança), esta
-            política muda junto — e o Termo 3.3, o DPA A8 e a Privacidade §6
-            são conferidos.
-          </p>
-          <p className="muted" style={{ marginBottom: 0 }}>
-            Versão de 16 de agosto de 2026. Leia também o{" "}
-            <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link>, o{" "}
-            <Link href="/dpa">DPA</Link> e a{" "}
-            <Link href="/privacidade">Política de Privacidade</Link>.
-          </p>
-        </div>
-
-        <p className="muted" style={{ margin: "24px 0 48px" }}>
+        </>
+      }
+      rodape={
+        <>
           Voltar para <Link href="/">a página inicial</Link> ou{" "}
           <Link href="/comecar">começar grátis</Link>.
+        </>
+      }
+    >
+      <div className="card">
+        <h2>1. Alcance e princípios</h2>
+        <p>
+          Esta política descreve, para cada tipo de dado tratado pela plataforma{" "}
+          {BRAND.name} (operada por {BRAND.legalName}, a CONTRATADA), onde ele
+          fica, por quanto tempo é mantido, como é eliminado e com que
+          fundamento. Aplica-se aos dados das denúncias (dos quais a empresa
+          contratante é controladora e a CONTRATADA, operadora) e aos dados de
+          cadastro das empresas e dos usuários do painel (dos quais a CONTRATADA
+          é controladora).
         </p>
-      </main>
-      <SiteFooter />
-    </div>
+        <p>Princípios que orientam os prazos:</p>
+        <ul>
+          <li>
+            <strong>Minimização</strong> — o dado mais protegido é o que não
+            existe: a plataforma não coleta IP, user-agent, geolocalização nem
+            cadastro do denunciante, então não há o que reter nem descartar
+            nessa categoria.
+          </li>
+          <li>
+            <strong>Retenção pela finalidade</strong> — os dados do canal
+            existem para a apuração pela empresa e ficam disponíveis enquanto o
+            contrato durar; anexos, por serem volumosos e não constituírem
+            repositório de provas, têm prazo próprio e curto.
+          </li>
+          <li>
+            <strong>Cifra em repouso</strong> — relato, mensagens, notas
+            internas, identificação opcional e anexos são armazenados
+            criptografados (AES-256-GCM); a eliminação definitiva de qualquer
+            cópia depende de apagar o dado ou de tornar a chave inacessível.
+          </li>
+          <li>
+            <strong>Descarte verificável</strong> — cada tipo de dado tem um
+            mecanismo nomeado (automático ou executado pela CONTRATADA), um
+            prazo e um responsável.
+          </li>
+        </ul>
+      </div>
+
+      <div className="card">
+        <h2>2. Tabela de retenção por tipo de dado</h2>
+        <div className="table-wrap">
+          <table style={{ minWidth: 980 }}>
+            <thead>
+              <tr>
+                <th style={{ verticalAlign: "top" }}>Tipo de dado</th>
+                <th style={{ verticalAlign: "top" }}>Onde fica</th>
+                <th style={{ verticalAlign: "top" }}>Por quanto tempo</th>
+                <th style={{ verticalAlign: "top" }}>Como é eliminado</th>
+                <th style={{ verticalAlign: "top" }}>Base / justificativa</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ROWS.map((r, i) => (
+                <tr key={i}>
+                  <td style={cellStyle}>{r.tipo}</td>
+                  <td style={cellStyle}>{r.onde}</td>
+                  <td style={cellStyle}>{r.prazo}</td>
+                  <td style={cellStyle}>{r.descarte}</td>
+                  <td style={cellStyle}>{r.base}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card">
+        <h2>3. Como o descarte acontece</h2>
+        <p>
+          <strong>Automático (sem intervenção humana):</strong>
+        </p>
+        <ul>
+          <li>
+            expurgo de anexos vencidos (12 meses após o envio) — rotina que roda
+            continuamente durante a operação normal do serviço;
+          </li>
+          <li>
+            rotação das cópias de segurança locais (14 dias) — a cada execução
+            do backup, de 6 em 6 horas;
+          </li>
+          <li>
+            rotação do espelho externo — a sincronização replica no repositório
+            externo as exclusões da rotação local;
+          </li>
+          <li>
+            invalidação de sessões (8 h / 24 h), cadastros pendentes (24 h) e
+            tokens de senha (1 h) no vencimento.
+          </li>
+        </ul>
+        <p>
+          <strong>
+            Executado pela CONTRATADA, mediante procedimento documentado:
+          </strong>
+        </p>
+        <ul>
+          <li>
+            eliminação dos dados de uma empresa após o encerramento do contrato
+            (seção 5) e das contas de avaliação não convertidas (90 dias após o
+            término da avaliação);
+          </li>
+          <li>
+            eliminação de dados a pedido de titular ou da empresa controladora,
+            quando cabível (caso específico, identificação opcional): a
+            solicitação chega ao encarregado (
+            <a href={`mailto:${BRAND.privacyEmail}`}>{BRAND.privacyEmail}</a>
+            ), é registrada e executada em até 30 (trinta) dias, com registro do
+            atendimento;
+          </li>
+          <li>
+            remoção periódica dos registros já vencidos de sessões, cadastros
+            pendentes e tokens de senha;
+          </li>
+          <li>
+            descarte de registros técnicos e evidências copiados durante um
+            incidente, em até 30 (trinta) dias após o encerramento do registro
+            do incidente.
+          </li>
+        </ul>
+        <p>
+          <strong>Executado pela empresa contratante, no painel:</strong>
+        </p>
+        <ul>
+          <li>exclusão de usuários do painel (imediata);</li>
+          <li>
+            download de anexos e do relatório/CSV antes dos prazos de expurgo —
+            a plataforma não é repositório de provas.
+          </li>
+        </ul>
+        <p>
+          Os procedimentos da CONTRATADA são executados pelo responsável técnico
+          pela operação, com acesso ao servidor exclusivamente por rede privada;
+          toda intervenção direta nos dados é precedida de cópia de segurança e
+          registrada.
+        </p>
+      </div>
+
+      <div className="card">
+        <h2>4. Cópias de segurança e cópias residuais</h2>
+        <p>
+          Um dado eliminado do banco ou do disco de anexos ainda pode existir
+          dentro de uma cópia de segurança por até 14 (quatorze) dias (local e
+          espelho externo). Isso vale inclusive para os anexos expurgados
+          automaticamente aos 12 meses e para os dados apagados a pedido. As
+          cópias são cifradas (campos sensíveis pela aplicação; o arquivo
+          inteiro, no espelho externo, antes do envio) e só são restauradas nos
+          casos previstos no runbook de restauração — nunca para
+          &quot;recuperar&quot; um dado que foi eliminado de propósito.
+          Restaurar uma cópia depois de uma eliminação a pedido exige repetir a
+          eliminação sobre a cópia restaurada.
+        </p>
+      </div>
+
+      <div className="card">
+        <h2>5. Encerramento do contrato — linha do tempo</h2>
+        <ol>
+          <li>
+            <strong>Fim da vigência</strong> (cancelamento ao fim do ciclo,
+            Termo 9.2, ou rescisão).
+          </li>
+          <li>
+            <strong>Carência de 7 (sete) dias</strong>: o painel continua
+            acessível, e a empresa pode baixar anexos e o relatório/CSV. Depois
+            disso o painel é bloqueado; o canal público do denunciante nunca é
+            bloqueado.
+          </li>
+          <li>
+            <strong>Prazo de exportação de 30 (trinta) dias corridos</strong>{" "}
+            (Termo 9.3): a CONTRATADA entrega, mediante{" "}
+            <strong>termo de recebimento</strong>, cópia de segurança cifrada
+            dos dados do canal (banco e anexos vigentes) — DPA A8.4. A
+            solicitação é feita pelo e-mail de contato (
+            <a href={`mailto:${BRAND.contactEmail}`}>{BRAND.contactEmail}</a>
+            ).
+          </li>
+          <li>
+            <strong>Eliminação definitiva</strong> — formalizado o recebimento,
+            ou transcorridos os 30 dias sem manifestação: a CONTRATADA elimina,
+            mediante procedimento documentado e em até 30 (trinta) dias,
+            relatos, mensagens, notas, anexos, usuários, trilha de auditoria e
+            cadastro da empresa (ressalvados o registro do aceite, os dados de
+            faturamento conservados por obrigação legal e o registro de emissão
+            de relatórios de verificação à fiscalização, mantido por 5 anos da
+            emissão — seção 2).
+          </li>
+          <li>
+            <strong>Rotação das cópias de segurança</strong> — até 14 (quatorze)
+            dias depois da eliminação, as cópias que ainda continham os dados
+            são removidas pela rotação (local e espelho externo).
+          </li>
+        </ol>
+      </div>
+
+      <div className="card">
+        <h2>6. Direitos dos titulares</h2>
+        <p>
+          Denunciantes anônimos exercem seus direitos sobre o próprio caso, com
+          protocolo e senha, no acompanhamento — inclusive complementar ou
+          corrigir o relato — sem identificação. Denunciantes que optaram por se
+          identificar, usuários do painel e contratantes podem pedir eliminação
+          ao encarregado (
+          <a href={`mailto:${BRAND.privacyEmail}`}>{BRAND.privacyEmail}</a>
+          ); o pedido é atendido no prazo da LGPD, observadas as obrigações
+          legais de guarda da controladora e as ressalvas da seção 4.
+        </p>
+      </div>
+
+      <div className="card">
+        <h2>7. Relação com os demais documentos</h2>
+        <ul>
+          <li>
+            <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link>{" "}
+            — cláusula 3.3 (retenção de anexos por 12 meses e dever da
+            contratante de baixar as provas) e cláusula 9.3 (30 dias de
+            exportação e eliminação): esta política detalha como esses prazos
+            são cumpridos.
+          </li>
+          <li>
+            <Link href="/dpa">DPA (Anexo I)</Link> — A8.1 a A8.6 (retenção e
+            eliminação, termo de recebimento): esta política é o detalhamento
+            por tipo de dado; A4.1 (suboperadores) e A9 (transferência
+            internacional) explicam onde ficam as cópias de segurança e os
+            e-mails.
+          </li>
+          <li>
+            <Link href="/privacidade">Política de Privacidade</Link> — seção 6
+            (armazenamento e retenção) resume esta política; seções 2 e 8
+            detalham o que não é coletado e o que sai do Brasil.
+          </li>
+        </ul>
+        <p>
+          Em caso de divergência entre este documento e os demais quanto a
+          prazos e mecanismos de retenção, prevalece esta política; os
+          documentos contratuais são ajustados junto.
+        </p>
+      </div>
+
+      <div className="card">
+        <h2>8. Alterações</h2>
+        <p>
+          Mudanças nesta política atualizam a data no topo desta página. Se um
+          mecanismo de descarte mudar no serviço (por exemplo, o prazo de
+          expurgo dos anexos ou a rotação das cópias de segurança), esta
+          política muda junto — e o Termo 3.3, o DPA A8 e a Privacidade §6 são
+          conferidos.
+        </p>
+        <RodapeVersao>
+          Versão de 16 de agosto de 2026. Leia também o{" "}
+          <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link>, o{" "}
+          <Link href="/dpa">DPA</Link> e a{" "}
+          <Link href="/privacidade">Política de Privacidade</Link>.
+        </RodapeVersao>
+      </div>
+    </PaginaLegal>
   );
 }
