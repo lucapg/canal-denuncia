@@ -10,12 +10,12 @@ numa VPS via Docker (`ssh vps`, app em `/home/ubuntu/farolseguro-app`).
   produto prevalecem).
 - **Preços e faixas**: fonte única em `src/lib/billing/plans.ts` — nunca hardcodar
   valores em outro lugar.
-- **Termos**: qualquer mudança no texto de `src/app/termos/page.tsx` exige
-  registrar a versão nova em `TERMS_HISTORY` e subir `CURRENT_TERMS_VERSION`
-  em `src/lib/termo/versoes.ts` (fonte única — resumo, data, material/effectiveFrom),
-  sincronizar `docs/termo-de-adesao.md` e arquivar a versão que sai em
-  `docs/termos-historico/` + `src/content/termos/`. Passo a passo em
-  `docs/termos-versionamento.md`.
+- **Termos**: qualquer mudança no texto de `src/content/legal/termos.tsx`
+  exige registrar a versão nova em `TERMS_HISTORY` e subir
+  `CURRENT_TERMS_VERSION` em `src/lib/termo/versoes.ts` (fonte única — resumo,
+  data, material/effectiveFrom) e sincronizar `docs/termo-de-adesao.md`. O site
+  publica só a versão vigente: não há histórico público de versões. Passo a
+  passo em `docs/termos-versionamento.md`.
 - **Idioma do código**: **camada Prisma/schema em inglês** — nomes de models,
   campos, enums e tudo que o Prisma Client gera (`Report.descriptionEnc`,
   `Company.subscriptionEndsAt`, `AuditLog.actorType`) continua como está.

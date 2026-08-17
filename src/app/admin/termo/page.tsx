@@ -13,7 +13,6 @@ import {
   fmtDataBr,
 } from "@/lib/termo/versoes";
 import { estadoTermo } from "@/lib/termo/aceite";
-import { termoHistorico } from "@/content/termos";
 import { AdminShell } from "../AdminShell";
 import { aceitarTermo } from "./actions";
 import { FormComAviso } from "@/components/FormComAviso";
@@ -34,10 +33,10 @@ export const metadata = {
 // As recusas do aceite aparecem no próprio formulário, pelo estado devolvido
 // pela action (antes vinham em `?erro=` e um dicionário aqui — Fase 2 §6).
 //
-// Ajuste preventivo do parecer jurídico de 17/08/2026 (§3.5): enquanto houver
-// versão nova pendente, a página oferece o link para o texto integral da
-// versão que a empresa aceitou (/termos/historico/vN), para comparação
-// durante o prazo de deliberação.
+// Não há histórico público de versões (o site publica só a vigente): a versão
+// que a empresa aceitou fica registrada na conta e é fornecida mediante
+// solicitação ao contato da cláusula 11.1 — é o que diz a cláusula 12.1 e o
+// que esta página informa durante o prazo de deliberação.
 
 export default async function TermoPage() {
   const acesso = await requirePainelAccess();
@@ -65,16 +64,7 @@ export default async function TermoPage() {
     (t) => termsVersionNumber(t.version) > aceitaN,
   );
 
-  // Versão aceita pela empresa, para comparar lado a lado com a nova: só
-  // quando ela existe, não é a publicada e tem texto arquivado em
-  // src/content/termos/ (as demais caem no histórico geral).
   const versaoAceita = company.termsVersion;
-  const linkVersaoAceita =
-    versaoAceita != null &&
-    versaoAceita !== CURRENT_TERMS_VERSION &&
-    termoHistorico(versaoAceita) != null
-      ? `/termos/historico/${versaoAceita}`
-      : null;
 
   const assuntoCancelamento = `Cancelamento — ${company.name} — não aceito o Termo de Adesão ${cur.version}`;
   const corpoCancelamento = [
@@ -125,7 +115,6 @@ export default async function TermoPage() {
             </p>
             <p style={{ marginBottom: 0 }}>
               <Link href="/termos">Ler o Termo vigente</Link> ·{" "}
-              <Link href="/termos/historico">Histórico de versões</Link> ·{" "}
               <Link href="/admin">Voltar ao painel</Link>
             </p>
           </div>
@@ -173,16 +162,13 @@ export default async function TermoPage() {
                 <Link href="/termos">
                   Termo de Adesão {cur.version} (o novo)
                 </Link>
-                {linkVersaoAceita && (
-                  <>
-                    {" · "}
-                    <Link href={linkVersaoAceita}>
-                      Ler a versão {versaoAceita} que sua empresa aceitou
-                    </Link>
-                  </>
-                )}{" "}
-                · <Link href="/termos/historico">histórico de versões</Link>{" "}
-                (com o texto de cada versão anterior).
+                . A versão{versaoAceita ? ` ${versaoAceita}` : ""} que a sua
+                empresa aceitou fica registrada na conta e é fornecida mediante
+                solicitação a{" "}
+                <a href={`mailto:${BRAND.contactEmail}`}>
+                  {BRAND.contactEmail}
+                </a>{" "}
+                (cláusula 12.1).
               </p>
             </div>
 

@@ -33,8 +33,6 @@ export function SiteFooter({ note }: { note?: string }) {
             <Link href="/base-legal">Base legal do canal de denúncias</Link>
             <br />
             <Link href="/termos">Termo de Adesão</Link>
-            {" · "}
-            <Link href="/termos/historico">Histórico de versões</Link>
             <br />
             <Link href="/privacidade">Política de privacidade</Link>
             <br />

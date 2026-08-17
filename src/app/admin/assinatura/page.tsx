@@ -232,9 +232,8 @@ export default async function AssinaturaPage() {
             </table>
           </div>
           <p className="muted" style={{ marginBottom: 0 }}>
-            <Link href="/termos">Termo vigente</Link> ·{" "}
-            <Link href="/termos/historico">Histórico de versões</Link> · o
-            aceite fica na trilha de auditoria da conta (cláusula 12.6).
+            <Link href="/termos">Termo vigente</Link> · o aceite fica na
+            trilha de auditoria da conta (cláusula 12.6).
           </p>
         </div>
 

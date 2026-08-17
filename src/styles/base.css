@@ -797,7 +797,7 @@ tbody tr:hover {
    porque painel.css deixou de ser global (layout aninhado de /admin):
    .sr-only (landing e PricingSection), o medidor de força de senha
    (/comecar/confirmar e /admin/senha) e o selo de escolha do cadastro
-   (/termos/historico e /admin/assinatura).
+   (/admin/assinatura).
    ========================================================================= */
 .sr-only {
   position: absolute;
@@ -851,7 +851,7 @@ tbody tr:hover {
 /* =========================================================================
    Celular: filtros e tabelas largas. Estava em painel.css, mas não é do
    painel — vale para toda tela com `.inline-actions` ou tabela dentro de
-   `.container-wide` (/termos/historico, /retencao, /backoffice, /comecar).
+   `.container-wide` (/retencao, /backoffice, /comecar).
    Com painel.css fora do CSS global, precisava mudar de casa.
    ========================================================================= */
 @media (max-width: 640px) {

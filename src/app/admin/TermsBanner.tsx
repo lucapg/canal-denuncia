@@ -34,7 +34,7 @@ export async function TermsBanner({
           <strong>Termo de Adesão:</strong> o administrador da conta precisa
           aceitar a nova versão ({estado.materialEmVigor.version}) do Termo de
           Adesão. O painel segue funcionando normalmente até lá.{" "}
-          <Link href="/termos/historico">Ver o que mudou</Link>
+          <Link href="/termos">Ler o Termo</Link>
         </p>
       </div>
     );
@@ -56,11 +56,8 @@ export async function TermsBanner({
         {cur.summary}
       </p>
       <div className="ash-terms-actions">
-        <Link
-          href="/termos/historico"
-          className="btn btn-secondary btn-compact"
-        >
-          Ler o que mudou
+        <Link href="/termos" className="btn btn-secondary btn-compact">
+          Ler o Termo
         </Link>
         <Link href="/admin/termo" className="btn btn-beacon btn-compact">
           Aceitar agora

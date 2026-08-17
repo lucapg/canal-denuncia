@@ -97,7 +97,6 @@ export async function notificarTermoDesatualizado(
         summary: cur.summary,
         material: cur.material,
         termosUrl: `${base}/termos`,
-        historicoUrl: `${base}/termos/historico`,
         aceiteUrl: `${base}/admin/termo`,
       });
       (sent ? ok : erro).push(a.email);

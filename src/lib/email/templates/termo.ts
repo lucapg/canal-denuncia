@@ -13,7 +13,6 @@ export type TermsUpdateInput = {
   summary: string;
   material: boolean;
   termosUrl: string;
-  historicoUrl: string;
   aceiteUrl: string; // /admin/termo
 };
 
@@ -46,8 +45,8 @@ export function novaVersaoDoTermo(input: TermsUpdateInput): EmailMontado {
     <p><strong>O que mudou:</strong> ${esc(input.summary)}</p>
     ${acao}
     <p>Texto integral: <a href="${input.termosUrl}">${input.termosUrl}</a><br>
-    Histórico de versões, com o resumo do que mudou em cada uma:
-    <a href="${input.historicoUrl}">${input.historicoUrl}</a></p>
+    A versão que a sua empresa aceitou fica registrada na conta e é fornecida
+    mediante solicitação — basta responder este e-mail (cláusula 12.1).</p>
     <p>Se não concordar com a nova versão, sua empresa pode rescindir o
     contrato sem qualquer ônus até ${esc(input.effectiveFrom)}, com efeito ao
     final do ciclo pago vigente (cláusula 12.5) — basta responder este e-mail.</p>`,
