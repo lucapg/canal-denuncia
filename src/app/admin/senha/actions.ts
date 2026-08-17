@@ -9,7 +9,7 @@ import { publicBaseUrl } from "@/lib/public-url";
 import { sendPasswordChangeConfirmEmail } from "@/lib/email";
 import { maskEmail } from "@/lib/mask-email";
 import { recordAudit } from "@/lib/audit";
-import { rateLimitBySource } from "@/lib/ratelimit";
+import { rateLimit, rateLimitBySource } from "@/lib/ratelimit";
 import { clientKey } from "@/lib/client-key";
 
 // Validade do link de confirmação da troca: 1h (como o de redefinição).
@@ -82,6 +82,17 @@ export async function requestPasswordChange(
   const record = await prisma.admin.findUnique({ where: { id: admin.id } });
   if (!record) return { ok: false, error: "Não autorizado." };
 
+  // Bucket por CONTA além do por origem: uma sessão roubada não pode usar
+  // esta action como oráculo da senha atual espalhando tentativas por IPs
+  // (check de segurança 16/08, ressalva 1). 5 tentativas/10 min por e-mail.
+  const rlConta = rateLimit(`pwchange:acct:${tokenKey(admin.email)}`, 5, 10 * 60_000);
+  if (!rlConta.ok) {
+    return {
+      ok: false,
+      error: "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
+    };
+  }
+
   const valid = await verifySecret(record.passwordHash, parsed.data.current);
   if (!valid) return { ok: false, error: "Senha atual incorreta." };
 
@@ -94,10 +105,12 @@ export async function requestPasswordChange(
     // são invalidados; os já vencidos são apagados (retenção — ver
     // docs/politica-retencao.md, anexo interno).
     prisma.passwordChangeRequest.deleteMany({
-      where: { adminId: admin.id, expiresAt: { lt: now } },
+      where: { admin: { email: admin.email }, expiresAt: { lt: now } },
     }),
+    // Por E-MAIL (não por adminId): avaliador multi-empresas tem vários
+    // vínculos, e um pedido novo deve invalidar os pendentes de todos.
     prisma.passwordChangeRequest.updateMany({
-      where: { adminId: admin.id, usedAt: null },
+      where: { admin: { email: admin.email }, usedAt: null },
       data: { usedAt: now },
     }),
     prisma.passwordChangeRequest.create({

@@ -165,18 +165,6 @@ export async function switchSessionTo(targetAdminId: string): Promise<void> {
   await createSession(targetAdminId);
 }
 
-// Derruba todas as sessões da PESSOA (todos os vínculos do e-mail) EXCETO a
-// atual — usado na troca de senha pelo próprio usuário: como a credencial é
-// unificada por e-mail, os outros dispositivos caem em todas as empresas.
-export async function destroyOtherSessions(email: string): Promise<void> {
-  const token = (await cookies()).get(COOKIE_NAME)?.value;
-  await prisma.session.deleteMany({
-    where: {
-      admin: { email },
-      ...(token ? { token: { not: tokenKey(token) } } : {}),
-    },
-  });
-}
 
 export async function destroySession(): Promise<void> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;

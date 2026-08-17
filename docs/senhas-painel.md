@@ -35,3 +35,14 @@ anexo interno de `docs/politica-retencao.md`.
 | Sessões (encerrar todas / as demais) | `src/lib/session.ts` |
 | Rótulos da trilha (`SENHA_TROCA_SOLICITADA`, `SENHA_ALTERADA`, `SENHA_REDEFINIDA`) | `src/app/admin/relatorio/page.tsx` (`ACTION_LABELS`) |
 | Esqueci minha senha (pedido) / nova senha pelo link | `src/app/admin/recuperar/actions.ts` / `src/app/admin/redefinir/{page.tsx,RedefinirForm.tsx,actions.ts}` |
+
+## Ressalvas do check de segurança (16/08/2026) e tratamento
+
+- Rate limit por CONTA (5 tentativas/10 min por e-mail) além do por origem, no
+  pedido de troca — sessão roubada não vira oráculo da senha atual.
+- Consumo do token de confirmação é atômico (`updateMany` com `usedAt: null`
+  na condição); confirmações concorrentes: uma vence, a outra vê "inválido".
+- Pedidos pendentes são invalidados por e-mail (todos os vínculos da pessoa).
+- Limpeza de pedidos vencidos segue oportunista (backlog da retenção).
+- `destroyOtherSessions` removido (sem uso após o novo fluxo).
+

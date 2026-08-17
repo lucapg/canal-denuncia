@@ -55,17 +55,23 @@ export async function confirmPasswordChange(
   // vale para TODOS os vínculos da pessoa. Marca o pedido como usado e derruba
   // TODAS as sessões do e-mail — inclusive a que pediu a troca (força novo
   // login em qualquer dispositivo, em qualquer empresa).
-  await prisma.$transaction([
-    prisma.admin.updateMany({
+  // Consumo ATÔMICO do token: só quem marcar usedAt (de null → agora) aplica a
+  // senha. Duas confirmações concorrentes → uma vence, a outra vê "inválido"
+  // (check de segurança 16/08, ressalva 2).
+  const aplicado = await prisma.$transaction(async (tx) => {
+    const consumido = await tx.passwordChangeRequest.updateMany({
+      where: { id: request.id, usedAt: null, expiresAt: { gt: new Date() } },
+      data: { usedAt: new Date() },
+    });
+    if (consumido.count !== 1) return false;
+    await tx.admin.updateMany({
       where: { email },
       data: { passwordHash: request.newPasswordHash },
-    }),
-    prisma.passwordChangeRequest.update({
-      where: { id: request.id },
-      data: { usedAt: new Date() },
-    }),
-    prisma.session.deleteMany({ where: { admin: { email } } }),
-  ]);
+    });
+    await tx.session.deleteMany({ where: { admin: { email } } });
+    return true;
+  });
+  if (!aplicado) return { ok: false, error: INVALID_MSG };
   // Se quem confirmou está no mesmo navegador que pediu, limpa o cookie
   // (a sessão já não existe no banco).
   await destroySession();
