@@ -225,7 +225,13 @@ export function TextoDpa() {
           formalizado o recebimento — ou transcorrido o prazo da Cláusula 9.3 do
           Termo de Adesão ou da Cláusula 7.3 do Contrato de Prestação de
           Serviços sem manifestação da Controladora —, a CONTRATADA procederá à
-          eliminação.
+          eliminação. O termo de recebimento segue o modelo{" "}
+          <strong>
+            Termo de Entrega e Recebimento de Cópia de Segurança (Backup de
+            Encerramento)
+          </strong>
+          , que registra o identificador do arquivo, o resumo SHA-256, o
+          algoritmo de cifragem e a autorização de expurgo.
         </p>
         <p>
           A8.5. Os prazos e mecanismos de retenção e descarte de cada tipo de

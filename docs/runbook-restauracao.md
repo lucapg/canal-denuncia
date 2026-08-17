@@ -7,8 +7,10 @@ teste trimestral quanto para o incidente real (perda da VPS, banco corrompido,
 schema aplicado errado num deploy).
 
 Complementa `docs/plano-resposta-incidentes.md` (§7 e §11) e
-`scripts/backup-farolseguro.sh` (como o backup é feito). Última revisão:
-16/08/2026.
+`scripts/backup-farolseguro.sh` (como o backup é feito); o §5b trata do outro
+uso da cópia — a entrega à contratante no encerramento, com o termo de
+recebimento de `docs/termo-recebimento-backup.md` (DPA A8.4). Última revisão:
+17/08/2026.
 
 Regras que não se negociam:
 
@@ -222,6 +224,27 @@ Se a VPS foi perdida por completo: `git clone` do repositório em
 `/home/ubuntu/farolseguro-app`, recriar o `.env` a partir do cofre (§0),
 recriar a rede `npm_default` do proxy e o `rclone.conf`, `docker compose build
 app`, e então os passos 3–5 com `data/` no lugar de `restore-teste/dados`.
+
+## 5b. Entrega da cópia no encerramento do contrato (DPA A8.4)
+
+Não é restauração: é o outro uso da cópia de segurança — entregar à empresa
+que encerrou o contrato, antes de eliminar os dados. O documento a usar é
+`docs/termo-recebimento-backup.md` ("Termo de Entrega e Recebimento de Cópia
+de Segurança (Backup de Encerramento)", modelo do parecer jurídico de
+17/08/2026), exigido pela cláusula **A8.4** do DPA.
+
+1. Gerar a cópia cifrada dos dados do canal (banco e anexos vigentes) da
+   empresa e calcular `shasum -a 256` do arquivo.
+2. Preencher o termo (`[RAZÃO SOCIAL]`, `[CNPJ]`, `[SLUG/IDENTIFICADOR]`,
+   `[NOME_DO_ARQUIVO.enc]`, `[INSERIR_HASH_HEXADECIMAL]`, cidade e data) e
+   enviá-lo junto da cópia; a chave de descriptografia vai por canal seguro
+   separado, ao administrador da conta.
+3. **Só depois** de formalizado o recebimento — ou transcorridos 30 dias da
+   disponibilização sem impugnação — executar a eliminação definitiva (DPA
+   A8.3), preservando o que a Política de Retenção manda guardar por 5 anos
+   (registro do aceite e trilha contratual, faturamento/NFS-e e registro de
+   emissão de relatórios à fiscalização).
+4. Arquivar o termo assinado junto do registro do encerramento.
 
 ## 6. Testes de restauração (registro)
 
