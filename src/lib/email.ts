@@ -271,3 +271,108 @@ export async function sendPasswordResetEmail(input: {
     label: "redefinição de senha",
   });
 }
+
+// Confirmação da TROCA de senha pedida pelo próprio usuário logado
+// (/admin/senha): a senha nova só entra em vigor quando a pessoa abre o link
+// (/admin/senha/confirmar) e clica em confirmar. Vale 1 hora, uso único.
+export async function sendPasswordChangeConfirmEmail(input: {
+  to: string;
+  adminName: string;
+  confirmUrl: string;
+}): Promise<boolean> {
+  const html = `
+    <p>Olá, ${esc(input.adminName)}!</p>
+    <p>Recebemos um pedido para trocar a senha do seu acesso ao painel
+    ${BRAND.name}. Se foi você, confirme pelo link abaixo em até 1 hora.</p>
+    <p><a href="${input.confirmUrl}">Confirmar a troca de senha</a></p>
+    <p>Se não foi você, ignore este e-mail: a senha NÃO será alterada e
+    recomendamos trocar sua senha atual.</p>
+    <p>— Equipe ${BRAND.name}</p>
+  `;
+  return sendBrevoEmail({
+    to: input.to,
+    subject: `${BRAND.name} — confirme a troca de senha`,
+    html,
+    label: "confirmação de troca de senha",
+  });
+}
+
+// Aviso enviado DEPOIS que a troca de senha foi confirmada pelo link: se a
+// pessoa não reconhece a alteração, o caminho é "Esqueci minha senha" (o link
+// de recuperação vai para o mesmo e-mail) e avisar o responsável da empresa.
+export async function sendPasswordChangedNoticeEmail(input: {
+  to: string;
+  adminName: string;
+  loginUrl: string;
+}): Promise<boolean> {
+  const html = `
+    <p>Olá, ${esc(input.adminName)}!</p>
+    <p>A senha do seu acesso ao painel ${BRAND.name} foi alterada agora, depois
+    da confirmação pelo link enviado a este e-mail. Por segurança, todas as
+    sessões abertas foram encerradas — entre de novo com a nova senha:</p>
+    <p><a href="${input.loginUrl}">Entrar no painel</a></p>
+    <p>Não foi você? Use "Esqueci minha senha" na tela de login para definir
+    outra senha imediatamente e avise o responsável pelo canal na sua empresa.</p>
+    <p>— Equipe ${BRAND.name}</p>
+  `;
+  return sendBrevoEmail({
+    to: input.to,
+    subject: `${BRAND.name} — sua senha foi alterada`,
+    html,
+    label: "aviso de senha alterada",
+  });
+}
+
+// Aviso de NOVA VERSÃO do Termo de Adesão aos administradores das empresas
+// (cláusula 12.2), disparado pelo backoffice. Diz o que mudou, quando passa a
+// valer e o que fazer: mudança material → aceitar no painel; não material →
+// nada a fazer, o uso continuado vale (cláusula 12.3). Sempre com o direito
+// de rescindir sem ônus até a vigência (cláusula 12.5). Best-effort como os
+// demais; o chamador registra TERMO_NOTIFICADO só quando algum envio deu certo.
+export async function sendTermsUpdateEmail(input: {
+  to: string;
+  adminName: string;
+  companyName: string;
+  version: string; // "v10"
+  effectiveFrom: string; // "DD/MM/AAAA"
+  summary: string;
+  material: boolean;
+  termosUrl: string;
+  historicoUrl: string;
+  aceiteUrl: string; // /admin/termo
+}): Promise<boolean> {
+  const acao = input.material
+    ? `<p><strong>O que você precisa fazer:</strong> esta versão traz mudança
+    material (cláusula 12.4) e depende do aceite expresso do administrador da
+    conta no painel. A partir de ${esc(input.effectiveFrom)}, o painel do
+    administrador pedirá o aceite ao entrar; até lá — e até o aceite — continua
+    valendo a versão que a sua empresa aceitou. Para aceitar agora:
+    <a href="${input.aceiteUrl}">${input.aceiteUrl}</a></p>`
+    : `<p><strong>O que você precisa fazer:</strong> nada. Esta versão não
+    agrava obrigações da sua empresa (cláusula 12.3) e passa a valer pelo uso
+    continuado do serviço a partir de ${esc(input.effectiveFrom)}. Se preferir,
+    registre o aceite expresso no painel:
+    <a href="${input.aceiteUrl}">${input.aceiteUrl}</a></p>`;
+  const html = `
+    <p>Olá, ${esc(input.adminName)}!</p>
+    <p>Publicamos a versão <strong>${esc(input.version)}</strong> do Termo de
+    Adesão do ${BRAND.name}, que rege o uso do canal de denúncias de
+    <strong>${esc(input.companyName)}</strong>. Ela passa a valer em
+    <strong>${esc(input.effectiveFrom)}</strong>.</p>
+    <p><strong>O que mudou:</strong> ${esc(input.summary)}</p>
+    ${acao}
+    <p>Texto integral: <a href="${input.termosUrl}">${input.termosUrl}</a><br>
+    Histórico de versões, com o resumo do que mudou em cada uma:
+    <a href="${input.historicoUrl}">${input.historicoUrl}</a></p>
+    <p>Se não concordar com a nova versão, sua empresa pode rescindir o
+    contrato sem qualquer ônus até ${esc(input.effectiveFrom)}, com efeito ao
+    final do ciclo pago vigente (cláusula 12.5) — basta responder este e-mail.</p>
+    <p>— Equipe ${BRAND.name}</p>
+  `;
+  return sendBrevoEmail({
+    to: input.to,
+    subject: `${BRAND.name} — nova versão do Termo de Adesão (${input.version})`,
+    html,
+    label: "aviso de nova versão do Termo",
+  });
+}
