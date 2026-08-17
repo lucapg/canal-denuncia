@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionAdmin } from "@/lib/session";
@@ -19,6 +20,13 @@ import {
   type BillingCycle,
 } from "@/lib/billing";
 import { asaasConfigured } from "@/lib/asaas";
+import {
+  CURRENT_TERMS_VERSION,
+  currentTerms,
+  termsEffectiveFrom,
+  fmtDataBr,
+} from "@/lib/terms";
+import { estadoTermo } from "@/lib/terms-accept";
 import { CheckoutButton } from "./CheckoutButton";
 import { SettingsShell } from "../SettingsShell";
 
@@ -36,6 +44,17 @@ function brl(value: number): string {
 
 function fmtData(d: Date): string {
   return d.toLocaleDateString("pt-BR");
+}
+
+function fmtDataHora(d: Date): string {
+  return d.toLocaleString("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 // CTA de pagamento por E-MAIL comercial, com os dados da contratação já
@@ -76,7 +95,10 @@ function paymentHref(
 // (não dá para mandá-lo de volta a /admin — seria um loop) e vê SÓ a
 // situação, com o aviso de que a contratação é com o administrador. A action
 // iniciarCheckout reforça a regra no servidor.
-export default async function AssinaturaPage() {
+export default async function AssinaturaPage(props: {
+  searchParams: Promise<{ termo?: string }>;
+}) {
+  const searchParams = await props.searchParams;
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
   const podeOperar = admin.role === "ADMIN";
@@ -93,11 +115,17 @@ export default async function AssinaturaPage() {
       intendedBillingCycle: true,
       subscriptionStartedAt: true,
       subscriptionEndsAt: true,
+      termsVersion: true,
+      termsAcceptedAt: true,
     },
   });
   if (!company) redirect("/admin/login");
 
   const now = new Date();
+  // Termo de Adesão aceito pela conta (cláusula 12.6: versão + data/hora no
+  // painel). ?termo=aceito é a volta de /admin/termo logo após o aceite.
+  const termo = estadoTermo(company.termsVersion, company.termsAcceptedAt, now);
+  const termoRecemAceito = searchParams.termo === "aceito";
   const expirado = trialExpirado(company, now);
   const emTrial = company.status === "TRIAL" && !expirado;
 
@@ -341,6 +369,64 @@ export default async function AssinaturaPage() {
             </div>
           </div>
         )}
+
+        {termoRecemAceito && (
+          <div className="notice" style={{ marginBottom: 16 }} role="status">
+            <strong>Termo de Adesão {CURRENT_TERMS_VERSION} aceito.</strong> O
+            aceite ficou registrado na trilha de auditoria da conta, com data,
+            hora e versão.
+          </div>
+        )}
+
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>Termo de Adesão</h2>
+          <div className="table-wrap">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row">Versão aceita</th>
+                  <td>
+                    <strong>{company.termsVersion ?? "nenhuma registrada"}</strong>
+                    {company.termsAcceptedAt && (
+                      <>, aceita em {fmtDataHora(company.termsAcceptedAt)}</>
+                    )}
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Versão vigente</th>
+                  <td>
+                    {CURRENT_TERMS_VERSION} (desde{" "}
+                    {fmtDataBr(termsEffectiveFrom(currentTerms()))})
+                    {termo.desatualizado ? (
+                      <>
+                        {" "}
+                        —{" "}
+                        {podeOperar ? (
+                          <Link href="/admin/termo">
+                            {termo.materialEmVigor
+                              ? "aceite pendente (obrigatório)"
+                              : "ver o que mudou e aceitar"}
+                          </Link>
+                        ) : (
+                          <span className="muted">
+                            aceite pendente com o administrador
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="muted"> — em dia</span>
+                    )}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="muted" style={{ marginBottom: 0 }}>
+            <Link href="/termos">Termo vigente</Link> ·{" "}
+            <Link href="/termos/historico">Histórico de versões</Link> · o
+            aceite fica na trilha de auditoria da conta (cláusula 12.6).
+          </p>
+        </div>
 
         {!podeOperar ? (
           <div className="card">

@@ -4,6 +4,13 @@ import { prisma } from "@/lib/db";
 import { isBackofficeSession } from "@/lib/backoffice";
 import { headcountRangeLabel, monthlyPriceForHeadcount } from "@/lib/plans";
 import { assinaturaVencida, cycleLabel } from "@/lib/billing";
+import {
+  currentTerms,
+  isTermsOutdated,
+  termsEffectiveFrom,
+  fmtDataBr,
+} from "@/lib/terms";
+import { notificarTermoDesatualizado } from "./actions";
 
 export const metadata = {
   title: "Backoffice · Empresas",
@@ -24,8 +31,22 @@ function fmtData(d: Date): string {
 
 // Lista de empresas do backoffice — porta de entrada para a visão comercial
 // de cada uma (registrar adesão/renovação, corrigir, suspender/cancelar).
-export default async function BackofficeEmpresasPage() {
+// Só números na URL de retorno da notificação do Termo (nada refletido).
+function n(v: string | undefined): number {
+  const x = Number(v);
+  return Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0;
+}
+
+export default async function BackofficeEmpresasPage(props: {
+  searchParams: Promise<{
+    termo?: string;
+    enviados?: string;
+    falhas?: string;
+    puladas?: string;
+  }>;
+}) {
   if (!(await isBackofficeSession())) redirect("/backoffice/login");
+  const searchParams = await props.searchParams;
 
   const companies = await prisma.company.findMany({
     select: {
@@ -38,11 +59,41 @@ export default async function BackofficeEmpresasPage() {
       billingCycle: true,
       subscriptionEndsAt: true,
       createdAt: true,
+      termsVersion: true,
+      _count: { select: { admins: { where: { role: "ADMIN" } } } },
     },
     orderBy: { createdAt: "desc" },
   });
 
   const now = new Date();
+
+  // Termo de Adesão (cláusula 12.2): empresas ativas (não CANCELED) em versão
+  // anterior à vigente, e quantas delas já receberam o aviso desta versão.
+  const termo = currentTerms();
+  const desatualizadas = companies.filter(
+    (c) => c.status !== "CANCELED" && isTermsOutdated(c.termsVersion),
+  );
+  const semAdmin = desatualizadas.filter((c) => c._count.admins === 0).length;
+  const notificadas = desatualizadas.length
+    ? await prisma.auditLog.groupBy({
+        by: ["companyId"],
+        where: {
+          companyId: { in: desatualizadas.map((c) => c.id) },
+          action: "TERMO_NOTIFICADO",
+          detail: { startsWith: `Termo de Adesão ${termo.version} —` },
+        },
+      })
+    : [];
+  const jaNotificadas = notificadas.length;
+  const aNotificar = desatualizadas.length - jaNotificadas - semAdmin;
+  const resultado =
+    searchParams.termo === "notificado"
+      ? {
+          enviados: n(searchParams.enviados),
+          falhas: n(searchParams.falhas),
+          puladas: n(searchParams.puladas),
+        }
+      : null;
 
   return (
     <main className="container-wide" style={{ paddingTop: 24 }}>
@@ -68,6 +119,52 @@ export default async function BackofficeEmpresasPage() {
       </div>
 
       <div className="card">
+        <h2 style={{ marginTop: 0 }}>
+          Termo de Adesão — versão vigente {termo.version} (vigência{" "}
+          {fmtDataBr(termsEffectiveFrom(termo))}
+          {termo.material ? ", mudança material" : ", não material"})
+        </h2>
+        {resultado && (
+          <div className="notice" role="status">
+            Aviso do Termo {termo.version}: <strong>{resultado.enviados}</strong>{" "}
+            e-mail(s) enviado(s), <strong>{resultado.falhas}</strong> falha(s)
+            {resultado.puladas > 0
+              ? `, ${resultado.puladas} empresa(s) já notificada(s) antes (puladas)`
+              : ""}
+            .
+            {resultado.falhas > 0 && !process.env.BREVO_API_KEY
+              ? " Sem BREVO_API_KEY neste ambiente — nenhum e-mail sai de verdade."
+              : ""}
+          </div>
+        )}
+        <p style={{ marginTop: 0 }}>
+          <strong>{desatualizadas.length}</strong> empresa(s) ativa(s) em versão
+          anterior à vigente
+          {desatualizadas.length > 0 && (
+            <>
+              {" "}
+              — {jaNotificadas} já notificada(s) desta versão
+              {semAdmin > 0 ? `, ${semAdmin} sem administrador com e-mail` : ""},{" "}
+              <strong>{Math.max(0, aNotificar)}</strong> a notificar
+            </>
+          )}
+          . O aviso vai a cada ADMIN da empresa (um e-mail por pessoa), com o
+          resumo, a vigência e o que fazer; a trilha da empresa recebe
+          TERMO_NOTIFICADO. Empresas já notificadas desta versão e as
+          canceladas ficam de fora.
+        </p>
+        <form action={notificarTermoDesatualizado}>
+          <button
+            type="submit"
+            className="btn btn-beacon btn-compact"
+            disabled={aNotificar <= 0}
+          >
+            Notificar administradores das empresas desatualizadas
+          </button>
+        </form>
+      </div>
+
+      <div className="card">
         <div className="table-wrap">
           <table>
             <thead>
@@ -79,6 +176,7 @@ export default async function BackofficeEmpresasPage() {
                 <th>Status</th>
                 <th>Ciclo</th>
                 <th>Válida até</th>
+                <th>Termo</th>
                 <th></th>
               </tr>
             </thead>
@@ -111,6 +209,12 @@ export default async function BackofficeEmpresasPage() {
                     )}
                   </td>
                   <td>
+                    {c.termsVersion ?? "—"}
+                    {c.status !== "CANCELED" && isTermsOutdated(c.termsVersion)
+                      ? " · desatualizado"
+                      : ""}
+                  </td>
+                  <td>
                     <Link
                       className="btn btn-secondary btn-compact"
                       href={`/backoffice/empresas/${c.id}`}
@@ -122,7 +226,7 @@ export default async function BackofficeEmpresasPage() {
               ))}
               {companies.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="muted">
+                  <td colSpan={9} className="muted">
                     Nenhuma empresa cadastrada ainda.
                   </td>
                 </tr>

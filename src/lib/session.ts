@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "./db";
 import { painelBloqueado } from "./billing";
+import { materialChangeInForce } from "./terms";
 
 const COOKIE_NAME = "cd_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8; // 8 horas
@@ -55,11 +56,33 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
 // (GRACE_DAYS em src/lib/billing.ts), redireciona para /admin/assinatura até
 // regularizar. Só o painel passa por aqui — o canal público do denunciante
 // (/c/[slug]) nunca é bloqueado por cobrança. Ficam fora do guard, de
-// propósito: /admin/login, /admin/senha e a própria /admin/assinatura.
+// propósito: /admin/login, /admin/senha, /admin/assinatura e /admin/termo.
+//
+// Termo de Adesão (cláusula 12.4): mudança MATERIAL já em vigor sem aceite
+// leva o ADMIN a /admin/termo até aceitar (interstitial). O GESTOR não é
+// bloqueado (não tem poder de aceitar — vê só um aviso no shell), e as
+// server actions/route handlers (requirePainelAccess) também não: até o
+// aceite vale a versão anterior, e o serviço segue.
 export async function requireCompanyAccess(): Promise<SessionAdmin> {
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
-  if (await empresaBloqueada(admin.companyId)) redirect("/admin/assinatura");
+  const company = await prisma.company.findUnique({
+    where: { id: admin.companyId },
+    select: {
+      status: true,
+      trialEndsAt: true,
+      subscriptionEndsAt: true,
+      termsVersion: true,
+    },
+  });
+  if (company != null && painelBloqueado(company)) redirect("/admin/assinatura");
+  if (
+    company != null &&
+    admin.role === "ADMIN" &&
+    materialChangeInForce(company.termsVersion) != null
+  ) {
+    redirect("/admin/termo");
+  }
   return admin;
 }
 

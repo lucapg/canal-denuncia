@@ -4014,6 +4014,71 @@ tbody tr:hover {
   margin-top: 4px;
 }
 
+/* faixa do Termo de Adesão no topo do painel (cláusula 12): âmbar contido,
+   texto navy, ações à direita; no mobile empilha. Não é modal nem bloqueia. */
+.ash-terms {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  padding: 12px 28px;
+  background: linear-gradient(90deg, var(--beacon-tint) 0%, #fdf6e7 100%);
+  border-bottom: 1px solid #f0d9a5;
+  border-left: 4px solid var(--beacon-600);
+  color: var(--ink);
+}
+.ash-terms-text {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.45;
+  flex: 1 1 420px;
+}
+.ash-terms-text a {
+  color: var(--ink-700);
+  font-weight: 600;
+}
+.ash-terms-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ash-terms-actions .btn {
+  min-height: 44px;
+}
+.ash-terms-dismiss {
+  min-height: 44px;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink-700);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.ash-terms-dismiss:hover {
+  background: rgba(10, 30, 48, 0.06);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.ash-terms-gestor {
+  background: var(--tide-tint);
+  border-bottom-color: #c4dfe5;
+  border-left-color: var(--tide);
+}
+@media (max-width: 900px) {
+  .ash-terms {
+    padding: 12px 16px;
+  }
+}
+@media print {
+  .ash-terms {
+    display: none !important;
+  }
+}
+
 /* barra + drawer do mobile (a pílula navy vem de .lp-nav-burger) */
 .ash-mobilebar {
   display: none;

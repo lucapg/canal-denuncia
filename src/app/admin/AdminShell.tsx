@@ -6,6 +6,7 @@ import { getSessionAdmin, getCompanyLinks } from "@/lib/session";
 import { logout, switchCompany } from "./actions";
 import { AdminMobileNav } from "./AdminMobileNav";
 import { AdminTour, TourReplayButton } from "./AdminTour";
+import { TermsBanner } from "./TermsBanner";
 
 // Shell da área do cliente: sidebar fixa à esquerda no desktop (Dashboard,
 // Denúncias, Configurações), canvas claro à direita. No mobile a sidebar vira
@@ -95,6 +96,7 @@ export async function AdminShell({
   title,
   lede,
   actions,
+  semAvisoTermo = false,
   children,
 }: {
   admin: { name: string; role: string };
@@ -103,6 +105,8 @@ export async function AdminShell({
   title?: string;
   lede?: ReactNode;
   actions?: ReactNode;
+  // /admin/termo (a própria página de aceite) não repete a faixa do Termo.
+  semAvisoTermo?: boolean;
   children: ReactNode;
 }) {
   // O drawer mobile precisa saber se há 2+ vínculos para oferecer a troca de
@@ -175,6 +179,10 @@ export async function AdminShell({
       />
 
       <div className="ash-main">
+        {/* faixa do Termo de Adesão (cláusula 12): nova versão / aceite pendente */}
+        {!semAvisoTermo && session && (
+          <TermsBanner role={admin.role} companyId={session.companyId} />
+        )}
         <main className="ash-content">
           {(title || actions) && (
             <header className="ash-head">
