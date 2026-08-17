@@ -4,12 +4,16 @@
 // nova versão do Termo de Adesão (cláusula 12.2): um e-mail por ADMIN das
 // empresas ativas em versão anterior à vigente, com TERMO_NOTIFICADO na
 // trilha de cada empresa. Idempotente por versão: empresa que já tem
-// TERMO_NOTIFICADO da versão vigente na trilha não recebe de novo. Resultado
-// volta pela URL (?termo=notificado&enviados=…&falhas=…&puladas=…), só números.
+// TERMO_NOTIFICADO da versão vigente na trilha não recebe de novo.
+//
+// O resultado (contagens) volta em ESTADO (`ActionState`), não na URL: antes
+// era `?termo=notificado&enviados=…&falhas=…&puladas=…` (Fase 2 §6 — estado
+// em URL vaza no histórico e no Referer, e a mensagem reaparecia a cada
+// recarga).
 
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { sucesso, type ActionState } from "@/lib/action-state";
 import { requireBackoffice } from "@/lib/backoffice";
 import { publicBaseUrl } from "@/lib/public-url";
 import { sendTermsUpdateEmail } from "@/lib/email";
@@ -21,7 +25,22 @@ import {
   fmtDataBr,
 } from "@/lib/terms";
 
-export async function notificarTermoDesatualizado(): Promise<void> {
+// Contagens do envio + a versão avisada (a mensagem é montada na tela) e o
+// sinal de ambiente sem BREVO_API_KEY, que explica falhas em massa no dev.
+export type ResultadoNotificacao = {
+  versao: string;
+  enviados: number;
+  falhas: number;
+  puladas: number;
+  semChaveBrevo: boolean;
+};
+
+export type NotificarTermoState = ActionState<ResultadoNotificacao>;
+
+export async function notificarTermoDesatualizado(
+  _anterior: NotificarTermoState,
+  _formData: FormData,
+): Promise<NotificarTermoState> {
   await requireBackoffice();
 
   const cur = currentTerms();
@@ -102,7 +121,11 @@ export async function notificarTermoDesatualizado(): Promise<void> {
   }
 
   revalidatePath("/backoffice/empresas");
-  redirect(
-    `/backoffice/empresas?termo=notificado&enviados=${enviados}&falhas=${falhas}&puladas=${puladas}`,
-  );
+  return sucesso({
+    versao: cur.version,
+    enviados,
+    falhas,
+    puladas,
+    semChaveBrevo: !process.env.BREVO_API_KEY,
+  });
 }

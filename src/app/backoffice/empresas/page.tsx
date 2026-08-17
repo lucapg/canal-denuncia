@@ -9,8 +9,7 @@ import {
   termsEffectiveFrom,
   fmtDataBr,
 } from "@/lib/terms";
-import { notificarTermoDesatualizado } from "./actions";
-import { Notice } from "@/components/Notice";
+import { NotificarTermoForm } from "./NotificarTermoForm";
 import { fmtBRL, fmtDataCurta } from "@/lib/formato";
 
 export const metadata = {
@@ -23,23 +22,11 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 // Lista de empresas do backoffice — porta de entrada para a visão comercial
-// de cada uma (registrar adesão/renovação, corrigir, suspender/cancelar).
-// Só números na URL de retorno da notificação do Termo (nada refletido).
-function n(v: string | undefined): number {
-  const x = Number(v);
-  return Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0;
-}
-
-export default async function BackofficeEmpresasPage(props: {
-  searchParams: Promise<{
-    termo?: string;
-    enviados?: string;
-    falhas?: string;
-    puladas?: string;
-  }>;
-}) {
+// de cada uma (registrar adesão/renovação, corrigir, suspender/cancelar). O
+// resultado da notificação do Termo vem no estado da action (Fase 2 §6), não
+// mais na URL.
+export default async function BackofficeEmpresasPage() {
   await requireBackoffice();
-  const searchParams = await props.searchParams;
 
   const companies = await prisma.company.findMany({
     select: {
@@ -79,14 +66,6 @@ export default async function BackofficeEmpresasPage(props: {
     : [];
   const jaNotificadas = notificadas.length;
   const aNotificar = desatualizadas.length - jaNotificadas - semAdmin;
-  const resultado =
-    searchParams.termo === "notificado"
-      ? {
-          enviados: n(searchParams.enviados),
-          falhas: n(searchParams.falhas),
-          puladas: n(searchParams.puladas),
-        }
-      : null;
 
   return (
     <main className="container-wide" style={{ paddingTop: 24 }}>
@@ -117,45 +96,26 @@ export default async function BackofficeEmpresasPage(props: {
           {fmtDataBr(termsEffectiveFrom(termo))}
           {termo.material ? ", mudança material" : ", não material"})
         </h2>
-        {resultado && (
-          <Notice role="status">
-            Aviso do Termo {termo.version}:{" "}
-            <strong>{resultado.enviados}</strong> e-mail(s) enviado(s),{" "}
-            <strong>{resultado.falhas}</strong> falha(s)
-            {resultado.puladas > 0
-              ? `, ${resultado.puladas} empresa(s) já notificada(s) antes (puladas)`
-              : ""}
-            .
-            {resultado.falhas > 0 && !process.env.BREVO_API_KEY
-              ? " Sem BREVO_API_KEY neste ambiente — nenhum e-mail sai de verdade."
-              : ""}
-          </Notice>
-        )}
-        <p style={{ marginTop: 0 }}>
-          <strong>{desatualizadas.length}</strong> empresa(s) ativa(s) em versão
-          anterior à vigente
-          {desatualizadas.length > 0 && (
-            <>
-              {" "}
-              — {jaNotificadas} já notificada(s) desta versão
-              {semAdmin > 0 ? `, ${semAdmin} sem administrador com e-mail` : ""}
-              , <strong>{Math.max(0, aNotificar)}</strong> a notificar
-            </>
-          )}
-          . O aviso vai a cada ADMIN da empresa (um e-mail por pessoa), com o
-          resumo, a vigência e o que fazer; a trilha da empresa recebe
-          TERMO_NOTIFICADO. Empresas já notificadas desta versão e as canceladas
-          ficam de fora.
-        </p>
-        <form action={notificarTermoDesatualizado}>
-          <button
-            type="submit"
-            className="btn btn-beacon btn-compact"
-            disabled={aNotificar <= 0}
-          >
-            Notificar administradores das empresas desatualizadas
-          </button>
-        </form>
+        <NotificarTermoForm desabilitado={aNotificar <= 0}>
+          <p style={{ marginTop: 0 }}>
+            <strong>{desatualizadas.length}</strong> empresa(s) ativa(s) em
+            versão anterior à vigente
+            {desatualizadas.length > 0 && (
+              <>
+                {" "}
+                — {jaNotificadas} já notificada(s) desta versão
+                {semAdmin > 0
+                  ? `, ${semAdmin} sem administrador com e-mail`
+                  : ""}
+                , <strong>{Math.max(0, aNotificar)}</strong> a notificar
+              </>
+            )}
+            . O aviso vai a cada ADMIN da empresa (um e-mail por pessoa), com o
+            resumo, a vigência e o que fazer; a trilha da empresa recebe
+            TERMO_NOTIFICADO. Empresas já notificadas desta versão e as
+            canceladas ficam de fora.
+          </p>
+        </NotificarTermoForm>
       </div>
 
       <div className="card">
