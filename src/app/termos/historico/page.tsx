@@ -6,8 +6,13 @@ import { SiteNav } from "@/components/SiteNav";
 import {
   TERMS_HISTORY,
   CURRENT_TERMS_VERSION,
+  currentTerms,
+  termsAguardandoVigencia,
+  termsInForce,
+  termsPublishedAt,
   termsValidityRange,
   fmtDataBr,
+  type TermsVersion,
 } from "@/lib/termo/versoes";
 import { termoHistorico } from "@/content/termos";
 
@@ -19,12 +24,23 @@ export const metadata: Metadata = {
 
 // Histórico público das versões do Termo (cláusula 12.1): a tabela nasce do
 // registro único src/lib/termo/versoes.ts; o texto de cada versão anterior vem de
-// src/content/termos/ (fonte canônica: docs/termos-historico/). A vigente
+// src/content/termos/ (fonte canônica: docs/termos-historico/). A publicada
 // aponta para /termos. Mesmo layout de /termos.
+//
+// Duas condições distintas, por causa do rito dos 30 dias (cláusula 12.2):
+// PUBLICADA (CURRENT_TERMS_VERSION, o texto de /termos) e EM VIGOR HOJE
+// (termsInForce). Durante o aviso prévio elas são versões diferentes — a
+// v11 está publicada desde 17/08/2026 e só vige em 16/09/2026, enquanto a
+// v10 continua em vigor. Por isso a página revalida: o "em vigor" vira sozinho.
+export const revalidate = 3600;
 
-function vigenciaLabel(version: string): string {
-  const r = termsValidityRange(version);
+function vigenciaLabel(t: TermsVersion): string {
+  const r = termsValidityRange(t.version);
   if (!r) return "—";
+  const publicada = termsPublishedAt(t);
+  if (publicada !== r.start) {
+    return `publicada em ${fmtDataBr(publicada)}, vigente a partir de ${fmtDataBr(r.start)}`;
+  }
   if (r.end == null) return `desde ${fmtDataBr(r.start)} (vigente)`;
   if (r.end < r.start) {
     return `${fmtDataBr(r.start)} (substituída no mesmo dia)`;
@@ -35,6 +51,9 @@ function vigenciaLabel(version: string): string {
 
 export default function TermosHistoricoPage() {
   const rows = [...TERMS_HISTORY].reverse();
+  const publicada = currentTerms();
+  const emVigor = termsInForce();
+  const aguardando = termsAguardandoVigencia(publicada);
   return (
     <div className="lp">
       <SiteNav />
@@ -44,8 +63,19 @@ export default function TermosHistoricoPage() {
           Histórico de versões do Termo de Adesão
         </h1>
         <p className="muted">
-          {BRAND.name} · {BRAND.domain} · versão vigente:{" "}
+          {BRAND.name} · {BRAND.domain} · versão publicada:{" "}
           <Link href="/termos">{CURRENT_TERMS_VERSION}</Link>
+          {aguardando ? (
+            <>
+              {" "}
+              (vigente a partir de {fmtDataBr(publicada.date)}) · em vigor hoje:{" "}
+              <Link href={`/termos/historico/${emVigor.version}`}>
+                {emVigor.version}
+              </Link>
+            </>
+          ) : (
+            <> (em vigor)</>
+          )}
         </p>
 
         <div className="card">
@@ -55,6 +85,21 @@ export default function TermosHistoricoPage() {
             que mudou em cada uma e o texto integral. Versões anteriores à v5
             nunca chegaram a valer para nenhuma contratante e não constam.
           </p>
+          {aguardando && (
+            <p style={{ marginTop: 0 }}>
+              Uma nova versão é{" "}
+              <strong>publicada com 30 (trinta) dias de antecedência</strong> da
+              sua vigência (cláusula 12.2): até lá continua valendo a versão
+              anterior. Hoje, o texto publicado é a{" "}
+              <Link href="/termos">{publicada.version}</Link> (vigente a partir
+              de {fmtDataBr(publicada.date)}) e a versão{" "}
+              <strong>em vigor</strong> é a{" "}
+              <Link href={`/termos/historico/${emVigor.version}`}>
+                {emVigor.version}
+              </Link>
+              .
+            </p>
+          )}
           <div className="table-wrap">
             <table>
               <thead>
@@ -67,8 +112,9 @@ export default function TermosHistoricoPage() {
               </thead>
               <tbody>
                 {rows.map((t) => {
-                  const vigente = t.version === CURRENT_TERMS_VERSION;
-                  const temTexto = vigente || termoHistorico(t.version) != null;
+                  const atual = t.version === CURRENT_TERMS_VERSION;
+                  const vigente = t.version === emVigor.version;
+                  const temTexto = atual || termoHistorico(t.version) != null;
                   return (
                     <tr key={t.version}>
                       <td>
@@ -76,19 +122,38 @@ export default function TermosHistoricoPage() {
                         {vigente && (
                           <>
                             {" "}
-                            <span className="choice-badge">vigente</span>
+                            <span className="choice-badge">em vigor</span>
+                          </>
+                        )}
+                        {atual && !vigente && (
+                          <>
+                            {" "}
+                            <span className="choice-badge">publicada</span>
+                          </>
+                        )}
+                      </td>
+                      <td
+                        style={{
+                          whiteSpace: atual && !vigente ? "normal" : "nowrap",
+                          minWidth: atual && !vigente ? 200 : undefined,
+                        }}
+                      >
+                        {vigenciaLabel(t)}
+                      </td>
+                      <td>
+                        {t.summary}
+                        {t.nota && (
+                          <>
+                            {" "}
+                            <em className="muted">{t.nota}</em>
                           </>
                         )}
                       </td>
                       <td style={{ whiteSpace: "nowrap" }}>
-                        {vigenciaLabel(t.version)}
-                      </td>
-                      <td>{t.summary}</td>
-                      <td style={{ whiteSpace: "nowrap" }}>
                         {temTexto ? (
                           <Link
                             href={
-                              vigente
+                              atual
                                 ? "/termos"
                                 : `/termos/historico/${t.version}`
                             }

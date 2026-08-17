@@ -16,6 +16,9 @@ import {
   currentTerms,
   termsEffectiveFrom,
   termsValidityRange,
+  termsPublishedAt,
+  termsAguardandoVigencia,
+  termsInForce,
   todayBrasilia,
   fmtDataBr,
 } from "../src/lib/termo/versoes";
@@ -44,11 +47,49 @@ test("TERMS_HISTORY: ordem crescente, datas AAAA-MM-DD, vigente é a última", (
     CURRENT_TERMS_VERSION,
   );
   assert.equal(currentTerms().version, CURRENT_TERMS_VERSION);
-  assert.equal(currentTerms().version, "v10");
   assert.equal(currentTerms().material, false);
+  // publishedAt, quando existe, é ANTERIOR à vigência (rito da cláusula 12.2).
+  for (const t of TERMS_HISTORY) {
+    if (t.publishedAt) {
+      assert.match(t.publishedAt, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(t.publishedAt < t.date);
+    }
+  }
 });
 
-test("isTermsOutdated: anterior à vigente ou nula → true; vigente → false", () => {
+test("v10 traz a nota de transição do parecer de 17/08/2026 (rito dos 30 dias vale das revisões seguintes)", () => {
+  const v10 = TERMS_HISTORY.find((t) => t.version === "v10");
+  assert.ok(v10);
+  assert.equal(
+    v10.nota,
+    "Versão instituidora do procedimento de alteração contratual (Cláusula 12), com vigência a partir da publicação e aplicação do rito prévio de 30 dias para as revisões subsequentes.",
+  );
+  // A instituidora vigorou na própria publicação: sem publishedAt.
+  assert.equal(v10.publishedAt, undefined);
+  assert.equal(termsPublishedAt(v10), v10.date);
+});
+
+test("rito dos 30 dias (cl. 12.2): a versão publicada só entra em vigor 30 dias depois; até lá vige a anterior", () => {
+  const cur = currentTerms();
+  const anterior = TERMS_HISTORY[TERMS_HISTORY.length - 2];
+  // Publicação anterior à vigência, com pelo menos 30 dias de intervalo.
+  const publicada = new Date(`${termsPublishedAt(cur)}T12:00:00Z`);
+  const vigencia = new Date(`${cur.date}T12:00:00Z`);
+  const dias = (vigencia.getTime() - publicada.getTime()) / 86_400_000;
+  assert.ok(dias >= 30, `aviso prévio de ${dias} dias (mínimo 30)`);
+
+  const vespera = new Date(`${cur.date}T02:00:00Z`); // ainda o dia anterior em Brasília
+  const naVigencia = new Date(`${cur.date}T03:00:00Z`);
+  assert.equal(termsAguardandoVigencia(cur, vespera), true);
+  assert.equal(termsInForce(vespera).version, anterior.version);
+  assert.equal(termsAguardandoVigencia(cur, naVigencia), false);
+  assert.equal(termsInForce(naVigencia).version, cur.version);
+  // Antes da publicação da instituidora, quem vigorava era a v9.
+  assert.equal(termsInForce(new Date("2026-08-16T12:00:00Z")).version, "v9");
+});
+
+test("isTermsOutdated: anterior à publicada ou nula → true; publicada → false", () => {
+  assert.equal(isTermsOutdated("v10"), true);
   assert.equal(isTermsOutdated("v9"), true);
   assert.equal(isTermsOutdated("v5"), true);
   assert.equal(isTermsOutdated(null), true);
@@ -57,9 +98,10 @@ test("isTermsOutdated: anterior à vigente ou nula → true; vigente → false",
 });
 
 test("pendingMaterialChange: maior versão material acima da aceita, ou null", () => {
-  // v10 não é material: quem está em v9 não tem mudança material pendente.
+  // v10 e v11 não são materiais: quem está em v9 não tem pendência material.
   assert.equal(pendingMaterialChange("v9"), null);
   assert.equal(pendingMaterialChange("v10"), null);
+  assert.equal(pendingMaterialChange("v11"), null);
   // v8 → v9 (material). v5 → v9 (a MAIOR material, não a próxima).
   assert.equal(pendingMaterialChange("v8")?.version, "v9");
   assert.equal(pendingMaterialChange("v5")?.version, "v9");
@@ -128,10 +170,19 @@ test("termsValidityRange: fim = dia anterior à próxima; vigente sem fim; desco
     start: "2026-08-16",
     end: "2026-08-16",
   });
+  // A v10 NÃO foi substituída em 17/08: vigora até a véspera da vigência da
+  // v11 (publicada em 17/08, vigente em 16/09).
   assert.deepEqual(termsValidityRange("v10"), {
     start: "2026-08-17",
+    end: "2026-09-15",
+  });
+  assert.deepEqual(termsValidityRange("v11"), {
+    start: "2026-09-16",
     end: null,
   });
+  const v11 = TERMS_HISTORY.find((t) => t.version === "v11");
+  assert.ok(v11);
+  assert.equal(termsPublishedAt(v11), "2026-08-17");
   assert.equal(termsValidityRange("v99"), null);
   assert.equal(fmtDataBr("2026-08-17"), "17/08/2026");
 });

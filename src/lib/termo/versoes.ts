@@ -18,6 +18,13 @@ export type TermsVersion = {
   // AAAA-MM-DD; a partir de quando a versão passa a ser exigida (materiais:
   // date + 30 dias, cláusula 12.2). Ausente → vale a própria `date`.
   effectiveFrom?: string;
+  // AAAA-MM-DD da PUBLICAÇÃO, quando ela antecede a vigência (`date`): é o
+  // rito da cláusula 12.2 — a versão fica pública 30 dias antes de valer, e
+  // até lá vige a anterior. Ausente → publicada e vigente no mesmo dia.
+  publishedAt?: string;
+  // Observação de registro sobre a própria versão (transição, ressalva de
+  // vigência). Exibida em /termos/historico; não é o `summary`.
+  nota?: string;
 };
 
 // Ordem CRESCENTE. v1–v4 nunca chegaram à produção e não constam.
@@ -71,10 +78,28 @@ export const TERMS_HISTORY: readonly TermsVersion[] = [
     material: false,
     summary:
       "Cláusula de alterações do Termo: aviso com 30 dias, aceite expresso para mudanças materiais, direito de rescindir sem ônus; histórico público de versões.",
+    // Ressalva de transição ditada pelo parecer jurídico de 17/08/2026 (§3.1):
+    // a própria v10 entrou em vigor na publicação; o rito dos 30 dias vale das
+    // revisões seguintes em diante (a v11 é a primeira a cumpri-lo).
+    nota: "Versão instituidora do procedimento de alteração contratual (Cláusula 12), com vigência a partir da publicação e aplicação do rito prévio de 30 dias para as revisões subsequentes.",
+  },
+  {
+    version: "v11",
+    // PUBLICADA em 17/08/2026 e VIGENTE em 16/09/2026: primeira revisão a
+    // cumprir o aviso prévio de 30 dias da cláusula 12.2. Até 15/09 vige a
+    // v10 (/termos/historico/v10).
+    date: "2026-09-16",
+    publishedAt: "2026-08-17",
+    // Não material (cláusula 12.3): amplia a proteção da CONTRATANTE — o rol
+    // do 12.4 vira exemplificativo e o 8.2 passa a declarar a retenção do
+    // registro de emissão. Vale pelo uso continuado; o aceite é opcional.
+    material: false,
+    summary:
+      "Rol de alterações materiais passa a ser exemplificativo (cláusula 12.4) e a cláusula 8.2 declara a retenção por 5 anos do registro de cada emissão de relatório à fiscalização (DPA A8.6).",
   },
 ];
 
-export const CURRENT_TERMS_VERSION = "v10";
+export const CURRENT_TERMS_VERSION = "v11";
 
 // "v10" → 10; "v9" → 9; nulo, vazio ou fora do padrão → 0 (nunca aceitou /
 // versão desconhecida conta como a mais antiga possível).
@@ -148,8 +173,36 @@ export function materialChangeInForce(
   return todayBrasilia(now) >= termsEffectiveFrom(pending) ? pending : null;
 }
 
+// Data de publicação de uma versão: `publishedAt` quando a publicação
+// antecede a vigência (rito dos 30 dias), senão a própria `date`.
+export function termsPublishedAt(t: TermsVersion): string {
+  return t.publishedAt ?? t.date;
+}
+
+// A versão publicada ainda NÃO está em vigor (foi publicada antes da
+// vigência e a data de vigência não chegou)? Enquanto for verdade, quem
+// vigora é a versão anterior do registro.
+export function termsAguardandoVigencia(
+  t: TermsVersion,
+  now: Date = new Date(),
+): boolean {
+  return todayBrasilia(now) < t.date;
+}
+
+// Versão do Termo EM VIGOR hoje: a última do registro cuja vigência já
+// começou. Diferente de CURRENT_TERMS_VERSION durante os 30 dias de aviso
+// prévio da cláusula 12.2 (a publicada ainda não vige).
+export function termsInForce(now: Date = new Date()): TermsVersion {
+  const hoje = todayBrasilia(now);
+  let found = TERMS_HISTORY[0];
+  for (const t of TERMS_HISTORY) if (t.date <= hoje) found = t;
+  return found;
+}
+
 // Período de vigência de uma versão do histórico: de `date` até o dia
-// anterior à versão seguinte (null para a vigente). Datas AAAA-MM-DD.
+// anterior à versão seguinte (null para a última do registro). Datas
+// AAAA-MM-DD. Numa versão publicada com vigência futura, `start` é a
+// vigência — não a publicação (ver termsPublishedAt).
 export function termsValidityRange(version: string): {
   start: string;
   end: string | null;

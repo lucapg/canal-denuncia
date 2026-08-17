@@ -1,14 +1,21 @@
-> **Revisado por assessoria jurídica em 16/08/2026 (cláusulas 1–11).** Termo de
-> Adesão para contratação self-service (trial + assinatura) do FarolSeguro.
-> Versão: v10 (v9 + cláusula 12, alterações do Termo e histórico de versões).
-> A cláusula 12 é redação nova (17/08/2026), ainda **não validada pelo
-> advogado** — entra na próxima rodada de revisão. Versões anteriores em
-> `docs/termos-historico/` e em farolseguro.com.br/termos/historico; registro
-> das versões em `src/lib/termo/versoes.ts` (ver `docs/termos-versionamento.md`).
+> **Revisado por assessoria jurídica em 16/08/2026 (cláusulas 1–11) e em
+> 17/08/2026 (cláusula 12 — `docs/revisao-juridica/parecer-2-2026-08-17.md`).**
+> Termo de Adesão para contratação self-service (trial + assinatura) do
+> FarolSeguro. Versão: v11 (v10 + rol exemplificativo de alterações materiais
+> na cláusula 12.4 e retenção do registro de emissão na cláusula 8.2).
+>
+> **Rito dos 30 dias (cláusula 12.2):** a v11 foi **publicada em 17/08/2026** e
+> passa a **vigorar em 16/09/2026**; até 15/09/2026 vige a v10
+> (`docs/termos-historico/v10.md`, farolseguro.com.br/termos/historico/v10).
+> Versões anteriores em `docs/termos-historico/` e em
+> farolseguro.com.br/termos/historico; registro das versões em
+> `src/lib/termo/versoes.ts` (ver `docs/termos-versionamento.md`).
 
 # Termo de Adesão — FarolSeguro
 
-**Versão v10 — 17 de agosto de 2026**
+**Versão v11 — publicada em 17 de agosto de 2026, vigente a partir de 16 de setembro de 2026**
+
+*Publicação com 30 (trinta) dias de antecedência da vigência, na forma da cláusula 12.2. Até 15 de setembro de 2026 permanece aplicável a versão v10 (farolseguro.com.br/termos/historico/v10). A v11 não agrava obrigações da CONTRATANTE (cláusula 12.3): amplia a sua proteção e passa a valer pelo uso continuado do serviço a partir de 16 de setembro de 2026.*
 
 Ao concluir o cadastro e assinalar expressamente o aceite eletrônico, a pessoa jurídica identificada no formulário de contratação ("CONTRATANTE") adere integralmente aos presentes termos e condições, que regem o licenciamento e uso da plataforma FarolSeguro, operada por Digital Logic Desenvolvimento de Software Ltda., inscrita no CNPJ/MF sob o nº 68.375.028/0001-47 ("CONTRATADA").
 
@@ -76,7 +83,7 @@ d) a permanência do inadimplemento por prazo superior a 30 (trinta) dias facult
 
 8.1. A CONTRATANTE autoriza expressamente a CONTRATADA a disponibilizar, quando essa funcionalidade estiver disponível, diretamente à auditoria fiscal do trabalho, a órgãos reguladores ou à própria CONTRATANTE, relatórios eletrônicos de verificação atestando a existência e o funcionamento do canal.
 
-8.2. Tais relatórios conterão **única e exclusivamente metadados e indicadores estatísticos** (datas de abertura, protocolos anonimizados, status de tramitação, categoria genérica assinalada e tempo de resposta), com chave pública de validação de integridade. Em nenhuma hipótese serão divulgados o conteúdo das denúncias, depoimentos, dados pessoais de denunciantes ou anexos.
+8.2. Tais relatórios conterão **única e exclusivamente metadados e indicadores estatísticos** (datas de abertura, protocolos anonimizados, status de tramitação, categoria genérica assinalada e tempo de resposta), com chave pública de validação de integridade. Em nenhuma hipótese serão divulgados o conteúdo das denúncias, depoimentos, dados pessoais de denunciantes ou anexos. O registro de cada emissão — código de verificação, período, data, solicitante, destinatário, total de casos e o documento entregue — é conservado por 5 (cinco) anos contados da emissão, ainda que encerrado o contrato, conforme a cláusula A8.6 do Acordo de Tratamento de Dados.
 
 ## 9. Vigência, cancelamento e encerramento
 
@@ -106,10 +113,10 @@ d) a permanência do inadimplemento por prazo superior a 30 (trinta) dias facult
 
 12.3. Alterações que não agravem obrigações da CONTRATANTE — como esclarecimentos de redação, renumeração, ampliação de direitos da CONTRATANTE ou redução de prazos a favor dela — passam a valer na data de vigência indicada, entendendo-se aceitas pela continuidade do uso do serviço após essa data.
 
-12.4. Alterações materiais — assim entendidas as que modifiquem preço, obrigações essenciais de qualquer das partes, papéis e responsabilidades no tratamento de dados pessoais, limitação de responsabilidade ou foro — dependem de aceite expresso do administrador da CONTRATANTE no painel, registrado com data, hora e versão. Até o aceite, permanece aplicável a versão anteriormente aceita.
+12.4. Alterações materiais — assim entendidas as que modifiquem, incluindo mas não se limitando a, preço, obrigações essenciais de qualquer das partes, papéis e responsabilidades no tratamento de dados pessoais, limitação de responsabilidade, arquitetura ou níveis de serviço, ou foro — dependem de aceite expresso do administrador da CONTRATANTE no painel, registrado com data, hora e versão. Até o aceite, permanece aplicável a versão anteriormente aceita.
 
 12.5. Não concordando com uma alteração, a CONTRATANTE poderá rescindir o contrato sem qualquer ônus até a data de vigência da nova versão, com efeito ao final do ciclo pago vigente, aplicando-se a Cláusula 9.3 quanto à exportação e eliminação dos dados.
 
 12.6. A versão aceita por cada CONTRATANTE, com data e hora, fica registrada na trilha de auditoria da sua conta e é exibida no painel.
 
-Versão v10 — 17 de agosto de 2026.
+Versão v11 — vigente a partir de 16 de setembro de 2026 (publicada em 17 de agosto de 2026).
