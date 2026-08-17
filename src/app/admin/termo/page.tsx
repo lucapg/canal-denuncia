@@ -12,6 +12,7 @@ import {
   fmtDataBr,
 } from "@/lib/termo/versoes";
 import { estadoTermo } from "@/lib/termo/aceite";
+import { termoHistorico } from "@/content/termos";
 import { AdminShell } from "../AdminShell";
 import { aceitarTermo } from "./actions";
 import { FormComAviso } from "@/components/FormComAviso";
@@ -31,6 +32,11 @@ export const metadata = {
 //
 // As recusas do aceite aparecem no próprio formulário, pelo estado devolvido
 // pela action (antes vinham em `?erro=` e um dicionário aqui — Fase 2 §6).
+//
+// Ajuste preventivo do parecer jurídico de 17/08/2026 (§3.5): enquanto houver
+// versão nova pendente, a página oferece o link para o texto integral da
+// versão que a empresa aceitou (/termos/historico/vN), para comparação
+// durante o prazo de deliberação.
 
 export default async function TermoPage() {
   const acesso = await requirePainelAccess();
@@ -57,6 +63,17 @@ export default async function TermoPage() {
   const novidades = TERMS_HISTORY.filter(
     (t) => termsVersionNumber(t.version) > aceitaN,
   );
+
+  // Versão aceita pela empresa, para comparar lado a lado com a nova: só
+  // quando ela existe, não é a publicada e tem texto arquivado em
+  // src/content/termos/ (as demais caem no histórico geral).
+  const versaoAceita = company.termsVersion;
+  const linkVersaoAceita =
+    versaoAceita != null &&
+    versaoAceita !== CURRENT_TERMS_VERSION &&
+    termoHistorico(versaoAceita) != null
+      ? `/termos/historico/${versaoAceita}`
+      : null;
 
   const assuntoCancelamento = `Cancelamento — ${company.name} — não aceito o Termo de Adesão ${cur.version}`;
   const corpoCancelamento = [
@@ -147,9 +164,19 @@ export default async function TermoPage() {
               </ul>
               <p className="muted" style={{ marginBottom: 0 }}>
                 Texto integral:{" "}
-                <Link href="/termos">Termo de Adesão vigente</Link> ·{" "}
-                <Link href="/termos/historico">histórico de versões</Link> (com
-                o texto de cada versão anterior).
+                <Link href="/termos">
+                  Termo de Adesão {cur.version} (o novo)
+                </Link>
+                {linkVersaoAceita && (
+                  <>
+                    {" · "}
+                    <Link href={linkVersaoAceita}>
+                      Ler a versão {versaoAceita} que sua empresa aceitou
+                    </Link>
+                  </>
+                )}{" "}
+                · <Link href="/termos/historico">histórico de versões</Link>{" "}
+                (com o texto de cada versão anterior).
               </p>
             </div>
 
