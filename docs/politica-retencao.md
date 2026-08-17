@@ -200,10 +200,16 @@ página**.
 ### B. Fatos do código que a redação pública suaviza (mas não contradiz)
 
 - **Expurgo de anexos** ("roda continuamente durante a operação normal"): na
-  prática `purgeExpiredAttachments()` é chamada ao registrar novo relato
+  prática `purgeExpiredAttachments()` é disparada ao registrar novo relato
   (`src/app/c/[slug]/actions.ts`) e ao abrir o dashboard do painel
   (`src/app/admin/page.tsx`) — não há agendador; um canal parado pode atrasar
-  o descarte dias. `RETENTION_DAYS = 365`.
+  o descarte dias. `RETENTION_DAYS = 365`. Desde 17/08/2026 (refatoração,
+  Fase 2 §10b) o disparo é **assíncrono**: `agendarExpurgoDeAnexos()`
+  (`src/lib/attachments.ts`) usa o `after()` do Next 15 e o expurgo roda
+  depois de a resposta ser enviada — continua oportunista (mesmos gatilhos),
+  mas fora do caminho da requisição, e uma falha de disco/banco no expurgo
+  vai para o log sem afetar a página nem o registro do relato. A rotina
+  agendada segue no backlog (§D).
 - **Registros técnicos**: `docker logs` json-file, apagados quando o container
   é recriado no deploy; sem rotação configurada.
 - **Log de acesso do proxy (NPM)**: a Privacidade §2 afirma desativado;

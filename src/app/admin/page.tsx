@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
 import { CATEGORIES, OPEN_STATUSES, categoryLabel } from "@/lib/constants";
 import { isBlockedForAdmin } from "@/lib/screening";
-import { purgeExpiredAttachments } from "@/lib/attachments";
+import { agendarExpurgoDeAnexos } from "@/lib/attachments";
 import { BarChart, HBars } from "@/app/backoffice/charts";
 import { AdminShell } from "./AdminShell";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -52,8 +52,9 @@ export default async function AdminHome(props: {
     redirect(`/admin/denuncias?${q.toString()}`);
   }
 
-  // Expurgo oportunista dos anexos vencidos (retenção de 1 ano).
-  await purgeExpiredAttachments();
+  // Expurgo oportunista dos anexos vencidos (retenção de 1 ano) — roda
+  // DEPOIS de a resposta sair (after()), fora do caminho da requisição.
+  agendarExpurgoDeAnexos();
 
   const period: PeriodKey = PERIODS.some((p) => p.key === searchParams.periodo)
     ? (searchParams.periodo as PeriodKey)

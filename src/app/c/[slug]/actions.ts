@@ -10,7 +10,7 @@ import {
   MAX_TOTAL_BYTES,
   sniffAttachmentMime,
   saveAttachments,
-  purgeExpiredAttachments,
+  agendarExpurgoDeAnexos,
   verificaCotaDiaria,
   verificaEspacoParaAnexos,
 } from "@/lib/attachments";
@@ -182,8 +182,9 @@ export async function submitReport(
   if (files.length > 0) {
     await saveAttachments(reportId, files);
   }
-  // Expurgo oportunista da retenção de 1 ano.
-  await purgeExpiredAttachments();
+  // Expurgo oportunista da retenção de 1 ano — depois da resposta (after()),
+  // para não atrasar a confirmação do protocolo ao denunciante.
+  agendarExpurgoDeAnexos();
 
   return { ok: true, result: { protocol, password } };
 }

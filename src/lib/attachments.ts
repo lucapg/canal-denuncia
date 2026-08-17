@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import { after } from "next/server";
 import { prisma } from "./db";
 import { encryptBuffer, decryptBuffer } from "./crypto";
 import { discoInfo, DISCO_CRITICO_PCT } from "./infra";
@@ -54,7 +55,10 @@ export function avaliaCota(
       janela: atual,
     };
   }
-  const nova = { usadoBytes: atual.usadoBytes + bytes, iniciadaEm: atual.iniciadaEm };
+  const nova = {
+    usadoBytes: atual.usadoBytes + bytes,
+    iniciadaEm: atual.iniciadaEm,
+  };
   return {
     ok: true,
     usadoBytes: nova.usadoBytes,
@@ -128,7 +132,12 @@ function filePath(reportId: string, attachmentId: string): string {
 
 // Tipo real por magic bytes — nunca pela extensão/Content-Type declarados.
 export function sniffAttachmentMime(buf: Buffer): string | null {
-  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+  if (
+    buf.length >= 3 &&
+    buf[0] === 0xff &&
+    buf[1] === 0xd8 &&
+    buf[2] === 0xff
+  ) {
     return "image/jpeg";
   }
   if (
@@ -206,4 +215,20 @@ export async function purgeExpiredAttachments(): Promise<number> {
     }
   }
   return expired.length;
+}
+
+// Variante para rodar FORA do caminho da requisição (Fase 2, §10b): agenda o
+// expurgo com `after()` do Next 15 — executa depois de a resposta ser
+// enviada, sem atrasar o dashboard nem o registro do relato — e nunca lança:
+// falha de disco/banco no expurgo vai para o log e não derruba a página nem
+// a action. Continua oportunista (sem agendador; backlog em
+// docs/politica-retencao.md §D).
+export function agendarExpurgoDeAnexos(): void {
+  after(async () => {
+    try {
+      await purgeExpiredAttachments();
+    } catch (e) {
+      console.warn("Expurgo de anexos vencidos falhou:", e);
+    }
+  });
 }
