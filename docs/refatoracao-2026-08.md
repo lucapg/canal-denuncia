@@ -104,3 +104,57 @@ Preenchido por bloco conforme os commits entram (hash + o que mudou + o que foi 
   reaponta o client compartilhado para o `prisma/` do worktree — o dev server da
   raiz ficou sem tabela até ser reiniciado (regenerado na raiz em seguida; nos
   builds de verificação usar `npx next build`, não `npm run build`).
+- **C. Helpers — `54c00c2`, `5ab03c3`, `4073e3f`, `1ca7595`, `43dfbfe`, `8722e89`,
+  `00d3d54`** (17/08/2026). Um commit por passo da ordem sugerida do levantamento
+  (85 arquivos, +3.120/−2.663 com o Prettier nos arquivos tocados). (1)
+  `sendWelcomeEmail` delega a `sendBrevoEmail` (contrato `Promise<void>` mantido).
+  (2) `requireBackoffice()` exportado de `backoffice.ts` (3 cópias + 4 guards inline;
+  rotas 401 intocadas); `src/lib/ttl.ts` (`INVITE_TTL_MS`, `RESET_TTL_MS`,
+  `CHANGE_TTL_MS`); `emailField()`, `passwordWithConfirm(extras, minMsg)` e
+  `cnpjRefinement(opcional)` em `validation.ts` (2 esquemas de senha + o check
+  imperativo de `/comecar/confirmar`, mesma ordem de mensagens; 4 e-mails; 2 CNPJs);
+  `auditarComoAdmin(admin, action, detail?, reportId?)` e
+  `auditarComoBackoffice(companyId, action, detail)` em `audit.ts` (20 + 5 blocos; o
+  de "Triagem automática" fica); alias `baseUrl` removido. (3)
+  `src/lib/action-guards.ts` com `checarHumano`, `primeiroErro`, `ERRO_TURNSTILE`/
+  `ERRO_DADOS` (6 + 12 usos); **desvio**: `limitarPorOrigem(acao, perSource, ceiling)`
+  ficou em `src/lib/client-key.ts` (10 usos), não em `action-guards.ts` — o canal do
+  denunciante importa `action-guards`, e o único módulo que lê IP tem de continuar
+  sendo `client-key` (a verificação `grep -rln client-key src/app/c` de
+  `docs/anonimato.md` continuaria passando por tabela, mas mentiria); teste estático
+  novo `test/anonimato-fonte.test.ts` vigia os dois lados. Mensagens de rate limit
+  seguem em cada action (copy). (4) `SubmitButton` ({label, pendingLabel, className?,
+  style?}, "use client"; 13 cópias — o `Pending` do `TrackClient` fica: não
+  desabilita o botão), `FormError` (20 blocos; único acréscimo é `role="alert"`),
+  `StatusBadge` (6) e `PriorityBadge` (1), `ROLE_LABELS`/`roleLabel` (3). (5)
+  `Notice` ({tipo: info|warn, role?, style?} — só existem esses dois visuais no CSS,
+  não os 4 do plano; 23 blocos, ficam 3 com classes extras), `voltarCom(path,
+  params)` em `redirect-msg.ts` (11 chamadas, `?msg=` fica), `respostaArquivo(arq)`
+  em `src/lib/http.ts` (2 routes, headers idênticos), route CSV do painel importa
+  `csvField` de `relatorio-fiscalizacao/csv` (módulo isolado sem mudança). (6)
+  `src/lib/formato.ts` (`fmtData`, `fmtDataCurta`, `fmtDataExtenso`, `fmtDataHora`,
+  `fmtDataHoraMin`, `fmtNumero`, `fmtPreco`, `fmtBRL`, `fmtDuracao`; TZ Brasília +
+  pt-BR) com `test/formato.test.ts` escrito antes (6 testes, passa com TZ=UTC,
+  America/Sao_Paulo e Asia/Tokyo); 14 helpers locais + `fmtDuration` duplicado +
+  chamadas `toLocale*` inline substituídos. **Telas cuja data/hora muda** (antes,
+  fuso do servidor = UTC; agora Brasília — o dia seguinte deixa de aparecer entre
+  21h e 0h): `/admin` (recebida em), `/admin/denuncias` (datas da lista),
+  `/admin/denuncias/[id]` (recebida/atualização/mensagens/notas/anexos/expiração),
+  `/admin/relatorio` (tela: gerado em, período, tabela), `/admin/usuarios` (criado
+  em), `/admin/assinatura` (datas de vigência), `/backoffice` (todas as datas),
+  `/backoffice/empresas` (+ `trialEndsAt` do resultado de nova empresa),
+  `/backoffice/empresas/[id]` (datas e trilha) e `/c/[slug]/acompanhar` (agora
+  também estável entre servidor e navegador). Sem mudança: as que já tinham TZ
+  (termo, emissões, cards de relatório), blog e NR-1 (ancorados ao meio-dia/-03:00),
+  preços (inteiros). Não tocados, de propósito: `relatorio-fiscalizacao/datas.ts`,
+  `terms.ts`, `asaas.ts`, `backoffice-metrics.ts`, `billing.ts` ("válida até",
+  datas ancoradas ao meio-dia), `admin/relatorio/csv/route.ts` (aritmética própria,
+  ainda no fuso do servidor) e os rótulos dos gráficos do dashboard. (7)
+  `PaginaLegal` ({titulo, subtitulo, rodape, children}) + `RodapeVersao` em
+  `/termos`, `/dpa`, `/retencao`, `/privacidade`; texto intocado — conferido no dev
+  server: sequência de tags e `textContent` do `<main>` byte a byte iguais nas 4
+  rotas (`TERMS_VERSION` não sobe). Verificado: tsc, 155 testes (147 + 6 formato + 2
+  anonimato), lint 0/0, `npx next build` em worktree temporário, greps de zero cópias
+  por padrão, conferência visual (portal) de /admin, /admin/denuncias/[id],
+  /admin/relatorio, /termos, /dpa, /comecar, /c/demo. Deixados para a Fase 2: §3b
+  (layout de e-mail) e §10 (provisionamento).
