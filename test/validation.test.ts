@@ -22,7 +22,10 @@ import {
   backofficeCompanySchema,
 } from "../src/lib/validation";
 import { isValidCnpj, formatCnpj } from "../src/lib/cnpj";
-import { HEADCOUNT_RANGE_VALUES, ENTERPRISE_HEADCOUNT } from "../src/lib/plans";
+import {
+  HEADCOUNT_RANGE_VALUES,
+  ENTERPRISE_HEADCOUNT,
+} from "../src/lib/billing/plans";
 
 // Primeira mensagem de erro (é o que as actions mostram: issues[0].message).
 function firstError(r: {

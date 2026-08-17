@@ -197,8 +197,9 @@ before(async () => {
   actions = await import("../src/app/comecar/actions");
   ({ tokenKey } = await import("../src/lib/auth/token"));
   ({ CURRENT_TERMS_VERSION: TERMS_VERSION } = await import("../src/lib/terms"));
-  ({ TRIAL_TOTAL_DAYS: TRIAL_DAYS } = await import("../src/lib/billing"));
-  const plans = await import("../src/lib/plans");
+  ({ TRIAL_TOTAL_DAYS: TRIAL_DAYS } =
+    await import("../src/lib/billing/assinatura"));
+  const plans = await import("../src/lib/billing/plans");
   PLANO = plans.planFromHeadcount(99);
   instalarMock();
   console.info = (...args: unknown[]) => {

@@ -2,7 +2,7 @@
 // infraestrutura. Para publicar um artigo novo, acrescente um objeto aqui —
 // a listagem e a página do artigo são geradas a partir desta lista.
 
-import { STARTING_MONTHLY_PRICE } from "@/lib/plans";
+import { STARTING_MONTHLY_PRICE } from "@/lib/billing/plans";
 
 export type PostBlock =
   | { type: "p"; text: string }
@@ -58,7 +58,8 @@ export const POSTS: Post[] = [
   },
   {
     slug: "riscos-psicossociais-nr1-fiscalizacao-2026",
-    title: "Riscos psicossociais na NR-1: o que mudou com a fiscalização de 2026",
+    title:
+      "Riscos psicossociais na NR-1: o que mudou com a fiscalização de 2026",
     description:
       "Desde 26 de maio de 2026 o auditor-fiscal pode cobrar a gestão dos fatores psicossociais. Entenda o que isso significa na prática.",
     date: "2026-07-27",
@@ -104,7 +105,10 @@ export const POSTS: Post[] = [
         type: "p",
         text: "Segundo levantamento publicado pela Exame, 48,5% de quem sofreu assédio moral não denuncia por medo de retaliação ou demissão — e a maioria prefere não se identificar. O anonimato é a condição para o canal funcionar. O problema: quase todo canal 'garante' anonimato em contrato, mas pouquíssimos permitem verificar essa garantia.",
       },
-      { type: "h2", text: "O que perguntar a qualquer fornecedor (inclusive a nós)" },
+      {
+        type: "h2",
+        text: "O que perguntar a qualquer fornecedor (inclusive a nós)",
+      },
       {
         type: "ul",
         items: [

@@ -4,17 +4,20 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionAdmin } from "@/lib/auth/session";
 import { BRAND } from "@/lib/brand";
-import { ANNUAL_MONTHS_CHARGED, headcountRangeLabel } from "@/lib/plans";
+import {
+  ANNUAL_MONTHS_CHARGED,
+  headcountRangeLabel,
+} from "@/lib/billing/plans";
 import {
   tierForHeadcount,
   annualPriceForTier,
   trialExpirado,
   assinaturaVencida,
   cycleLabel,
-} from "@/lib/billing";
+} from "@/lib/billing/assinatura";
 import { statusHero } from "@/lib/billing/hero";
 import { paymentHref } from "@/lib/billing/contato";
-import { asaasConfigured } from "@/lib/asaas";
+import { asaasConfigured } from "@/lib/billing/asaas";
 import {
   CURRENT_TERMS_VERSION,
   currentTerms,

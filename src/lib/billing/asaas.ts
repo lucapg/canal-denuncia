@@ -45,9 +45,10 @@ async function asaasFetch(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (e) {
-    const causa = e instanceof Error && e.name === "TimeoutError"
-      ? "timeout"
-      : "falha de rede";
+    const causa =
+      e instanceof Error && e.name === "TimeoutError"
+        ? "timeout"
+        : "falha de rede";
     throw new Error(`Asaas indisponível (${causa}) em ${method} ${path}.`);
   }
 
@@ -129,15 +130,20 @@ export async function createSubscription(input: {
   description: string;
   idempotencyKey?: string;
 }): Promise<string> {
-  const res = await asaasFetch("POST", "/subscriptions", {
-    customer: input.customerId,
-    billingType: "UNDEFINED",
-    value: input.value,
-    cycle: input.cycle,
-    nextDueDate: firstDueDate(),
-    description: input.description,
-    externalReference: input.companyId,
-  }, input.idempotencyKey);
+  const res = await asaasFetch(
+    "POST",
+    "/subscriptions",
+    {
+      customer: input.customerId,
+      billingType: "UNDEFINED",
+      value: input.value,
+      cycle: input.cycle,
+      nextDueDate: firstDueDate(),
+      description: input.description,
+      externalReference: input.companyId,
+    },
+    input.idempotencyKey,
+  );
   if (res.status !== 200) {
     throw new Error(
       `Asaas recusou a assinatura: ${errorDescription(res.json)}`,
@@ -151,7 +157,9 @@ export async function createSubscription(input: {
 // Remove uma assinatura no Asaas — usada antes de criar outra (renovação ou
 // troca de ciclo) para não deixar duas cobranças recorrentes ativas. 404 é
 // sucesso: a assinatura já não existia (removida no painel, por exemplo).
-export async function deleteSubscription(subscriptionId: string): Promise<void> {
+export async function deleteSubscription(
+  subscriptionId: string,
+): Promise<void> {
   const res = await asaasFetch(
     "DELETE",
     `/subscriptions/${encodeURIComponent(subscriptionId)}`,

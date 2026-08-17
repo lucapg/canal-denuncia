@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { STARTING_MONTHLY_PRICE } from "@/lib/plans";
+import { STARTING_MONTHLY_PRICE } from "@/lib/billing/plans";
 import { Notice } from "@/components/Notice";
 
 // Diagnóstico honesto: as regras abaixo seguem docs/nr1-ancoras-legais.md.

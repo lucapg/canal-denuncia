@@ -3,7 +3,7 @@ import {
   PRICE_TIERS,
   ANNUAL_MONTHS_CHARGED,
   ENTERPRISE_HEADCOUNT,
-} from "@/lib/plans";
+} from "@/lib/billing/plans";
 import { fmtBRL, fmtPreco } from "@/lib/formato";
 
 // Preço por faixa de colaboradores em cards verticais, um por faixa, com

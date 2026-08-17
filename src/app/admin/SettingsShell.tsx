@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { prisma } from "@/lib/db";
-import { resumoAssinatura } from "@/lib/billing";
+import { resumoAssinatura } from "@/lib/billing/assinatura";
 import { AdminShell } from "./AdminShell";
 
 // Hub de Configurações: sub-navegação à esquerda (como na referência)
@@ -10,11 +10,7 @@ import { AdminShell } from "./AdminShell";
 // só a moldura visual comum; cada página mantém seu próprio guard e actions.
 
 export type SettingsNavKey =
-  | "usuarios"
-  | "personalizacao"
-  | "divulgacao"
-  | "assinatura"
-  | "senha";
+  "usuarios" | "personalizacao" | "divulgacao" | "assinatura" | "senha";
 
 const ITEMS: {
   key: SettingsNavKey;
@@ -92,7 +88,10 @@ export async function SettingsShell({
   return (
     <AdminShell admin={admin} active="configuracoes" title="Configurações">
       <div className="settings">
-        <nav className="settings-nav no-print" aria-label="Seções de configurações">
+        <nav
+          className="settings-nav no-print"
+          aria-label="Seções de configurações"
+        >
           {items.map((i) => (
             <Link
               key={i.key}
@@ -103,7 +102,9 @@ export async function SettingsShell({
               data-tour={`set-${i.key}`}
             >
               <span className="settings-nav-label">{i.label}</span>
-              <span className="settings-nav-hint">{hints[i.key] ?? i.hint}</span>
+              <span className="settings-nav-hint">
+                {hints[i.key] ?? i.hint}
+              </span>
             </Link>
           ))}
         </nav>

@@ -7,7 +7,7 @@
 import { signupSchema } from "@/lib/validation";
 import { formatCnpj } from "@/lib/cnpj";
 import { lookupCnpj } from "@/lib/brasilapi";
-import { planFromHeadcount } from "@/lib/plans";
+import { planFromHeadcount } from "@/lib/billing/plans";
 import { CURRENT_TERMS_VERSION } from "@/lib/terms";
 import { primeiroErro } from "@/lib/action-guards";
 import { sinaisDeCadastro } from "@/lib/signup-signals";

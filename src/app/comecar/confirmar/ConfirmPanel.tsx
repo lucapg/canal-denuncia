@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
-import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
+import { TRIAL_TOTAL_DAYS } from "@/lib/billing/assinatura";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { confirmSignupForm, type ConfirmState } from "../actions";
 import { SuccessPanel } from "../SuccessPanel";

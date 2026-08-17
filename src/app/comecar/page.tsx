@@ -4,7 +4,7 @@ import { BRAND } from "@/lib/brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { turnstileSiteKey } from "@/lib/auth/turnstile";
-import { HEADCOUNT_RANGE_VALUES } from "@/lib/plans";
+import { HEADCOUNT_RANGE_VALUES } from "@/lib/billing/plans";
 import { SignupForm } from "./SignupForm";
 
 export const metadata: Metadata = {

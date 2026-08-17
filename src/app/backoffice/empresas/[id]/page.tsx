@@ -7,13 +7,13 @@ import {
   headcountRangeLabel,
   monthlyPriceForHeadcount,
   planLabel,
-} from "@/lib/plans";
+} from "@/lib/billing/plans";
 import {
   assinaturaVencida,
   cycleLabel,
   GRACE_DAYS,
   SUBSCRIPTION_CYCLES,
-} from "@/lib/billing";
+} from "@/lib/billing/assinatura";
 import { sinaisDeCadastro } from "@/lib/signup-signals";
 import {
   registrarAdesao,

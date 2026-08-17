@@ -10,7 +10,7 @@ import {
   tierForHeadcount,
   annualPriceForTier,
   type BillingCycle,
-} from "@/lib/billing";
+} from "@/lib/billing/assinatura";
 import {
   asaasConfigured,
   ensureCustomer,
@@ -18,8 +18,8 @@ import {
   deleteSubscription,
   createSubscription,
   firstPaymentUrl,
-} from "@/lib/asaas";
-import { withCompanyCheckoutLock } from "@/lib/checkout-lock";
+} from "@/lib/billing/asaas";
+import { withCompanyCheckoutLock } from "@/lib/billing/checkout-lock";
 
 // Resultado do checkout, consumido pelo CheckoutButton (client): a fatura
 // abre em OUTRA aba para o painel do FarolSeguro continuar aberto — por isso

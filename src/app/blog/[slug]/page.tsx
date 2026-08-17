@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BRAND } from "@/lib/brand";
-import { STARTING_MONTHLY_PRICE } from "@/lib/plans";
+import { STARTING_MONTHLY_PRICE } from "@/lib/billing/plans";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { POSTS, getPost } from "../posts";

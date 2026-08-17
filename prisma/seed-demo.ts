@@ -22,7 +22,7 @@ import { PrismaClient } from "@prisma/client";
 import { hashSecret } from "../src/lib/auth/hash";
 import { createReport } from "../src/lib/caso/reports";
 import { encrypt } from "../src/lib/caso/crypto";
-import { fimDaVigencia } from "../src/lib/billing";
+import { fimDaVigencia } from "../src/lib/billing/assinatura";
 
 // Cria APENAS a empresa de demonstração (slug "demo") usada pelo botão "Ver
 // demonstração" da landing. Ao contrário de seed.ts, NÃO apaga nada — pode

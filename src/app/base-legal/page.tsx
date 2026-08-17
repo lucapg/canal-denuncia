@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { STARTING_MONTHLY_PRICE } from "@/lib/plans";
+import { STARTING_MONTHLY_PRICE } from "@/lib/billing/plans";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { Quiz } from "../diagnostico/Quiz";
@@ -95,15 +95,18 @@ const RISCOS = [
 const CHECKLIST = [
   {
     exigencia: "Receber e acompanhar denúncias, com apuração",
-    entrega: "Protocolo, senha e chat por caso; status, notas internas e comitê responsável no painel.",
+    entrega:
+      "Protocolo, senha e chat por caso; status, notas internas e comitê responsável no painel.",
   },
   {
     exigencia: "Garantir o anonimato de quem denuncia",
-    entrega: "Anonimato por desenho: sem IP, sem cadastro, sem metadados que identifiquem a pessoa.",
+    entrega:
+      "Anonimato por desenho: sem IP, sem cadastro, sem metadados que identifiquem a pessoa.",
   },
   {
     exigencia: "Manter o devido registro do tratamento",
-    entrega: "Trilha de auditoria completa e relatório de conformidade pronto para a fiscalização.",
+    entrega:
+      "Trilha de auditoria completa e relatório de conformidade pronto para a fiscalização.",
   },
   {
     exigencia: "Divulgar amplamente as regras e o canal",
@@ -111,7 +114,8 @@ const CHECKLIST = [
   },
   {
     exigencia: "Capacitar a equipe a cada 12 meses",
-    entrega: "Obrigação da empresa (treinamentos internos) — o canal fornece a evidência do tratamento, e o relatório apoia essa prestação de contas.",
+    entrega:
+      "Obrigação da empresa (treinamentos internos) — o canal fornece a evidência do tratamento, e o relatório apoia essa prestação de contas.",
   },
 ];
 
@@ -162,8 +166,8 @@ export default function BaseLegalPage() {
               As medidas estão vinculadas às{" "}
               <strong>empresas obrigadas a constituir CIPA</strong>, o que a
               NR-5 define pelo número de empregados no estabelecimento e pelo
-              grau de risco da atividade — dois critérios que mudam caso a
-              caso. E há um detalhe do porte que costuma confundir:
+              grau de risco da atividade — dois critérios que mudam caso a caso.
+              E há um detalhe do porte que costuma confundir:
             </p>
             <p className="muted" style={{ marginBottom: 0 }}>
               a dispensa do PGR para MEI e pequenas empresas de baixo risco

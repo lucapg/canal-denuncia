@@ -4,7 +4,7 @@ import {
   monthlyPriceForHeadcount,
   planLabel,
   headcountRangeLabel,
-} from "@/lib/plans";
+} from "@/lib/billing/plans";
 import {
   fmtGB,
   DISCO_ATENCAO_PCT,

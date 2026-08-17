@@ -39,9 +39,7 @@ export const ANNUAL_MONTHS_CHARGED = 10; // anual: paga 10, usa 12
 // número livre dos cadastros antigos). Sem headcount, assume a menor faixa —
 // conservador para MRR. Valores acima de 1999 (não deveriam existir no
 // self-service) caem na maior faixa.
-export function monthlyPriceForHeadcount(
-  n: number | null | undefined,
-): number {
+export function monthlyPriceForHeadcount(n: number | null | undefined): number {
   if (n == null) return STARTING_MONTHLY_PRICE;
   const tier = PRICE_TIERS.find((t) => n <= t.upTo);
   return tier ? tier.monthly : PRICE_TIERS[PRICE_TIERS.length - 1].monthly;
@@ -111,7 +109,8 @@ export function headcountRangeLabel(n: number | null | undefined): string {
   const range = HEADCOUNT_RANGES.find((r) => r.value === n);
   if (range) return `${range.label} colaboradores`;
   // Número livre: resolve para a faixa de preço correspondente.
-  const tier = PRICE_TIERS.find((t) => n <= t.upTo) ?? PRICE_TIERS[PRICE_TIERS.length - 1];
+  const tier =
+    PRICE_TIERS.find((t) => n <= t.upTo) ?? PRICE_TIERS[PRICE_TIERS.length - 1];
   return `${tier.label} colaboradores (declarado: ${n})`;
 }
 

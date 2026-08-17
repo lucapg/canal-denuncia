@@ -8,7 +8,7 @@ numa VPS via Docker (`ssh vps`, app em `/home/ubuntu/farolseguro-app`).
 - **Frontend**: siga sempre `docs/diretrizes-frontend.md` (estética distinta,
   sem visual genérico de IA; restrições de privacidade e acessibilidade do
   produto prevalecem).
-- **Preços e faixas**: fonte única em `src/lib/plans.ts` — nunca hardcodar
+- **Preços e faixas**: fonte única em `src/lib/billing/plans.ts` — nunca hardcodar
   valores em outro lugar.
 - **Termos**: qualquer mudança no texto de `src/app/termos/page.tsx` exige
   registrar a versão nova em `TERMS_HISTORY` e subir `CURRENT_TERMS_VERSION`

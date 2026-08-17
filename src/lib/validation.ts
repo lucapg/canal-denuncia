@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CATEGORY_VALUES, STATUS_VALUES } from "./constants";
-import { ENTERPRISE_HEADCOUNT, HEADCOUNT_RANGE_VALUES } from "./plans";
+import { ENTERPRISE_HEADCOUNT, HEADCOUNT_RANGE_VALUES } from "./billing/plans";
 import { isValidCnpj } from "./cnpj";
 
 // ---- Campos e refinamentos compartilhados -------------------------------

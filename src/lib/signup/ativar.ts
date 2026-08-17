@@ -7,8 +7,8 @@
 
 import { publicBaseUrl } from "@/lib/public-url";
 import { provisionCompany } from "@/lib/provisioning";
-import { headcountRangeLabel } from "@/lib/plans";
-import { TRIAL_TOTAL_DAYS, cycleLabel } from "@/lib/billing";
+import { headcountRangeLabel } from "@/lib/billing/plans";
+import { TRIAL_TOTAL_DAYS, cycleLabel } from "@/lib/billing/assinatura";
 import { sendWelcomeEmail, sendSignupAlertEmail } from "@/lib/email";
 import { ERRO_CNPJ_EXISTE, isUniqueConstraintError } from "./guardas";
 import { sinaisDoCadastro, type CadastroPronto } from "./dados";

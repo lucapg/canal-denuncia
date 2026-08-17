@@ -9,7 +9,7 @@ import {
   planLabel,
   porteConflitaComHeadcount,
   PRICE_TIERS,
-} from "../plans";
+} from "../billing/plans";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 

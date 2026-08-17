@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CopyField } from "@/components/CopyField";
-import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
+import { TRIAL_TOTAL_DAYS } from "@/lib/billing/assinatura";
 import type { SignupResult } from "./actions";
 import { Notice } from "@/components/Notice";
 

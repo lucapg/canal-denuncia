@@ -19,7 +19,7 @@ import {
   diasAte,
   resumoAssinatura,
   fimDaVigencia,
-} from "../src/lib/billing";
+} from "../src/lib/billing/assinatura";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = new Date("2026-08-17T15:00:00.000Z");

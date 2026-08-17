@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireBackoffice } from "@/lib/auth/backoffice";
-import { headcountRangeLabel, monthlyPriceForHeadcount } from "@/lib/plans";
-import { assinaturaVencida, cycleLabel } from "@/lib/billing";
+import {
+  headcountRangeLabel,
+  monthlyPriceForHeadcount,
+} from "@/lib/billing/plans";
+import { assinaturaVencida, cycleLabel } from "@/lib/billing/assinatura";
 import {
   currentTerms,
   isTermsOutdated,

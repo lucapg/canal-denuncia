@@ -29,8 +29,12 @@ import {
   tierForHeadcount,
   annualPriceForTier,
   type SubscriptionCycle,
-} from "@/lib/billing";
-import { getPayment, subscriptionCycle, type AsaasPayment } from "@/lib/asaas";
+} from "@/lib/billing/assinatura";
+import {
+  getPayment,
+  subscriptionCycle,
+  type AsaasPayment,
+} from "@/lib/billing/asaas";
 
 // Teto do corpo: os eventos reais do Asaas têm poucos KB. Acima disso é lixo
 // ou abuso — recusado ANTES do JSON.parse (Content-Length quando informado,

@@ -8,7 +8,7 @@ import {
   PRICE_TIERS,
   STARTING_MONTHLY_PRICE,
   ANNUAL_MONTHS_CHARGED,
-} from "@/lib/plans";
+} from "@/lib/billing/plans";
 
 // Cadastro self-service com trial de 30 dias grátis — CTA primário do funil.
 export const COMECAR = "/comecar";

@@ -4,7 +4,7 @@
 // bloqueia é o submit do /comecar (CNPJ inexistente/situação não-ATIVA) e a
 // verificação de e-mail; aqui é triagem humana: o dono olha e decide.
 
-import { porteConflitaComHeadcount } from "./plans";
+import { porteConflitaComHeadcount } from "./billing/plans";
 
 // Domínios de e-mail gratuitos mais comuns no Brasil. Não é (nem precisa ser)
 // exaustivo: o sinal é "responsável de empresa sem e-mail corporativo" — um
@@ -54,7 +54,9 @@ export function sinaisDeCadastro(c: CadastroParaSinais): string[] {
     sinais.push("e-mail de domínio gratuito (sem domínio corporativo)");
   }
   if (c.cnpj && c.cnpjSituacao == null) {
-    sinais.push("Receita indisponível no cadastro — razão social não conferida");
+    sinais.push(
+      "Receita indisponível no cadastro — razão social não conferida",
+    );
   }
   if (c.cnpjSituacao && c.cnpjSituacao !== "ATIVA") {
     sinais.push(`situação cadastral ${c.cnpjSituacao} na Receita`);

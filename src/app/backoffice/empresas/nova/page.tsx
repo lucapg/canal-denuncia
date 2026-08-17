@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireBackoffice } from "@/lib/auth/backoffice";
-import { ENTERPRISE_HEADCOUNT, HEADCOUNT_RANGES } from "@/lib/plans";
+import { ENTERPRISE_HEADCOUNT, HEADCOUNT_RANGES } from "@/lib/billing/plans";
 import { NovaEmpresaForm } from "./NovaEmpresaForm";
 
 export const metadata = {

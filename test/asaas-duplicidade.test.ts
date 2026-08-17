@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSubscription, cancelOutstandingPayments } from "../src/lib/asaas";
-import { withCompanyCheckoutLock } from "../src/lib/checkout-lock";
+import {
+  createSubscription,
+  cancelOutstandingPayments,
+} from "../src/lib/billing/asaas";
+import { withCompanyCheckoutLock } from "../src/lib/billing/checkout-lock";
 
 process.env.ASAAS_API_KEY = "test-key";
 process.env.ASAAS_API_URL = "https://asaas.test/v3";
@@ -42,7 +45,10 @@ test("ao trocar assinatura, só pagamentos pendentes ou vencidos são cancelados
   const previous = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
     const url = String(input);
-    calls.push({ method: init?.method, path: url.replace("https://asaas.test/v3", "") });
+    calls.push({
+      method: init?.method,
+      path: url.replace("https://asaas.test/v3", ""),
+    });
     if (url.includes("/payments?")) {
       return response(200, {
         data: [
@@ -68,7 +74,9 @@ test("ao trocar assinatura, só pagamentos pendentes ou vencidos são cancelados
 test("requisições concorrentes da mesma empresa compartilham um único trecho crítico", async () => {
   const events: string[] = [];
   let release!: () => void;
-  const blocked = new Promise<void>((resolve) => { release = resolve; });
+  const blocked = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   const first = withCompanyCheckoutLock("company_1", async () => {
     events.push("first-start");
     await blocked;

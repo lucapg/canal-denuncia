@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { iniciarCheckout } from "./actions";
-import type { BillingCycle } from "@/lib/billing";
+import type { BillingCycle } from "@/lib/billing/assinatura";
 
 // Botão do checkout Asaas. A fatura abre em OUTRA aba para o painel do
 // FarolSeguro ficar aberto — e a aba é criada NO CLIQUE (gesto do usuário),
@@ -73,14 +73,14 @@ export function CheckoutButton({
       )}
       {aviso === "email" && (
         <p className="muted" style={{ marginTop: 6, marginBottom: 0 }}>
-          Assinatura criada! A cobrança chega no seu e-mail de faturamento com
-          o link para pagar — a ativação é automática na confirmação.
+          Assinatura criada! A cobrança chega no seu e-mail de faturamento com o
+          link para pagar — a ativação é automática na confirmação.
         </p>
       )}
       {aviso === "indisponivel" && (
         <p className="muted" style={{ marginTop: 6, marginBottom: 0 }}>
-          O checkout automático não está disponível para a sua conta — fale
-          com a gente pelo e-mail comercial.
+          O checkout automático não está disponível para a sua conta — fale com
+          a gente pelo e-mail comercial.
         </p>
       )}
     </>

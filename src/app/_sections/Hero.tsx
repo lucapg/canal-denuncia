@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
+import { TRIAL_TOTAL_DAYS } from "@/lib/billing/assinatura";
 import type { Nr1Status } from "@/lib/nr1";
-import { STARTING_MONTHLY_PRICE } from "@/lib/plans";
+import { STARTING_MONTHLY_PRICE } from "@/lib/billing/plans";
 import { COMECAR, DEMO } from "@/content/landing";
 
 // Hero da landing: bandeira do marco da NR-1, H1 outcome-first, os dois CTAs,

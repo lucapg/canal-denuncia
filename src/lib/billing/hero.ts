@@ -13,7 +13,7 @@ import {
   diasAte,
   GRACE_DAYS,
   TRIAL_TOTAL_DAYS,
-} from "../billing";
+} from "./assinatura";
 import { fmtData } from "../formato";
 
 export type HeroCompany = {

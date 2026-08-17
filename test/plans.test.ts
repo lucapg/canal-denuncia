@@ -20,8 +20,11 @@ import {
   headcountRangeFloor,
   porteConflitaComHeadcount,
   planFromHeadcount,
-} from "../src/lib/plans";
-import { annualPriceForTier, tierForHeadcount } from "../src/lib/billing";
+} from "../src/lib/billing/plans";
+import {
+  annualPriceForTier,
+  tierForHeadcount,
+} from "../src/lib/billing/assinatura";
 
 test("PRICE_TIERS: quatro faixas crescentes (1-19, 20-99, 100-499, 500-1999) e preços 49/99/299/799", () => {
   assert.deepEqual(

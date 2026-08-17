@@ -3,7 +3,7 @@ import { newToken, tokenKey } from "./token";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "../db";
-import { painelBloqueado } from "../billing";
+import { painelBloqueado } from "../billing/assinatura";
 import { materialChangeInForce } from "../terms";
 
 const COOKIE_NAME = "cd_session";

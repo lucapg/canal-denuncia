@@ -10,7 +10,10 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { tierForHeadcount, annualPriceForTier } from "../src/lib/billing";
+import {
+  tierForHeadcount,
+  annualPriceForTier,
+} from "../src/lib/billing/assinatura";
 
 const TOKEN = "token-de-teste";
 const API_URL = "https://asaas.test/v3";
@@ -144,7 +147,9 @@ test("corpo acima de 64 KB é recusado com 413 antes de qualquer consulta", asyn
   const r = await webhook(enorme);
   assert.equal(r.status, 413);
   assert.deepEqual(chamadasAsaas, []);
-  const depois = await prisma.company.findUniqueOrThrow({ where: { id: empresa.id } });
+  const depois = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
   assert.equal(depois.status, "TRIAL");
 });
 
@@ -155,7 +160,9 @@ test("payload que aponta para pagamento inexistente no Asaas não muta nada", as
     payment: { id: "pay_inventado", externalReference: empresa.id },
   });
   assert.equal(r.status, 200);
-  const depois = await prisma.company.findUniqueOrThrow({ where: { id: empresa.id } });
+  const depois = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
   assert.equal(depois.status, "TRIAL");
   assert.equal(depois.asaasLastPaymentId, null);
   assert.equal(await prisma.asaasWebhookEvent.count(), 0);
@@ -177,7 +184,9 @@ test("pagamento de OUTRO cliente com externalReference trocado é recusado", asy
     payment: { id: "pay_alheio", externalReference: vitima.id },
   });
   assert.equal(r.status, 200);
-  const depois = await prisma.company.findUniqueOrThrow({ where: { id: vitima.id } });
+  const depois = await prisma.company.findUniqueOrThrow({
+    where: { id: vitima.id },
+  });
   assert.equal(depois.status, "TRIAL");
   assert.equal(depois.subscriptionEndsAt, null);
 });
@@ -185,7 +194,8 @@ test("pagamento de OUTRO cliente com externalReference trocado é recusado", asy
 test("valor abaixo do preço da faixa/ciclo é recusado", async () => {
   const empresa = await novaEmpresa();
   const tier = tierForHeadcount(empresa.headcount);
-  if (tier === "ENTERPRISE") throw new Error("headcount de teste virou enterprise");
+  if (tier === "ENTERPRISE")
+    throw new Error("headcount de teste virou enterprise");
   subscriptions[empresa.asaasSubscriptionId!] = { cycle: "YEARLY" };
   payments.pay_barato = {
     id: "pay_barato",
@@ -204,7 +214,9 @@ test("valor abaixo do preço da faixa/ciclo é recusado", async () => {
     },
   });
   assert.equal(r.status, 200);
-  const depois = await prisma.company.findUniqueOrThrow({ where: { id: empresa.id } });
+  const depois = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
   assert.equal(depois.status, "TRIAL");
   assert.equal(depois.asaasLastPaymentId, null);
 });
@@ -217,14 +229,17 @@ test("Asaas fora do ar na conferência: 503 para reentrega, sem mutar", async ()
     payment: { id: "pay_qualquer", externalReference: empresa.id },
   });
   assert.equal(r.status, 503);
-  const depois = await prisma.company.findUniqueOrThrow({ where: { id: empresa.id } });
+  const depois = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
   assert.equal(depois.status, "TRIAL");
 });
 
 test("pagamento válido durante o trial ativa a partir do fim do trial e não credita duas vezes (A, B, A)", async () => {
   const empresa = await novaEmpresa();
   const tier = tierForHeadcount(empresa.headcount);
-  if (tier === "ENTERPRISE") throw new Error("headcount de teste virou enterprise");
+  if (tier === "ENTERPRISE")
+    throw new Error("headcount de teste virou enterprise");
   subscriptions[empresa.asaasSubscriptionId!] = { cycle: "MONTHLY" };
   const pagamento = (id: string) => ({
     id,
@@ -246,7 +261,9 @@ test("pagamento válido durante o trial ativa a partir do fim do trial e não cr
     });
 
   assert.equal((await evento("PAYMENT_CONFIRMED", "pay_A")).status, 200);
-  const aposA = await prisma.company.findUniqueOrThrow({ where: { id: empresa.id } });
+  const aposA = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
   assert.equal(aposA.status, "ACTIVE");
   assert.equal(aposA.billingCycle, "MENSAL");
   assert.equal(aposA.asaasLastPaymentId, "pay_A");
@@ -259,12 +276,16 @@ test("pagamento válido durante o trial ativa a partir do fim do trial e não cr
 
   // Par CONFIRMED + RECEIVED do mesmo pagamento: nada muda.
   assert.equal((await evento("PAYMENT_RECEIVED", "pay_A")).status, 200);
-  const aposA2 = await prisma.company.findUniqueOrThrow({ where: { id: empresa.id } });
+  const aposA2 = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
   assert.equal(aposA2.subscriptionEndsAt!.getTime(), fimAposA);
 
   // Pagamento B (renovação antecipada) estende a partir do fim atual.
   assert.equal((await evento("PAYMENT_CONFIRMED", "pay_B")).status, 200);
-  const aposB = await prisma.company.findUniqueOrThrow({ where: { id: empresa.id } });
+  const aposB = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
   assert.equal(aposB.asaasLastPaymentId, "pay_B");
   assert.equal(aposB.subscriptionStartedAt!.getTime(), fimAposA);
   assert.ok(aposB.subscriptionEndsAt!.getTime() > fimAposA);
@@ -272,7 +293,9 @@ test("pagamento válido durante o trial ativa a partir do fim do trial e não cr
 
   // Reentrega de A depois de B: já aplicado, não credita de novo.
   assert.equal((await evento("PAYMENT_CONFIRMED", "pay_A")).status, 200);
-  const aposABA = await prisma.company.findUniqueOrThrow({ where: { id: empresa.id } });
+  const aposABA = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
   assert.equal(aposABA.subscriptionEndsAt!.getTime(), fimAposB);
   assert.equal(aposABA.asaasLastPaymentId, "pay_B");
 
@@ -292,7 +315,8 @@ test("pagamento válido durante o trial ativa a partir do fim do trial e não cr
 test("pagamento anual válido usa o preço anual da faixa e o ciclo do Asaas", async () => {
   const empresa = await novaEmpresa({ status: "PAST_DUE", trialEndsAt: null });
   const tier = tierForHeadcount(empresa.headcount);
-  if (tier === "ENTERPRISE") throw new Error("headcount de teste virou enterprise");
+  if (tier === "ENTERPRISE")
+    throw new Error("headcount de teste virou enterprise");
   subscriptions[empresa.asaasSubscriptionId!] = { cycle: "YEARLY" };
   payments.pay_anual = {
     id: "pay_anual",
@@ -310,7 +334,9 @@ test("pagamento anual válido usa o preço anual da faixa e o ciclo do Asaas", a
     },
   });
   assert.equal(r.status, 200);
-  const depois = await prisma.company.findUniqueOrThrow({ where: { id: empresa.id } });
+  const depois = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
   assert.equal(depois.status, "ACTIVE");
   assert.equal(depois.billingCycle, "ANUAL");
 });
@@ -318,7 +344,8 @@ test("pagamento anual válido usa o preço anual da faixa e o ciclo do Asaas", a
 test("SUSPENDED não reativa: registra o pagamento e mantém o status", async () => {
   const empresa = await novaEmpresa({ status: "SUSPENDED", trialEndsAt: null });
   const tier = tierForHeadcount(empresa.headcount);
-  if (tier === "ENTERPRISE") throw new Error("headcount de teste virou enterprise");
+  if (tier === "ENTERPRISE")
+    throw new Error("headcount de teste virou enterprise");
   subscriptions[empresa.asaasSubscriptionId!] = { cycle: "MONTHLY" };
   payments.pay_susp = {
     id: "pay_susp",
@@ -336,7 +363,9 @@ test("SUSPENDED não reativa: registra o pagamento e mantém o status", async ()
     },
   });
   assert.equal(r.status, 200);
-  const depois = await prisma.company.findUniqueOrThrow({ where: { id: empresa.id } });
+  const depois = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
   assert.equal(depois.status, "SUSPENDED");
   assert.equal(depois.subscriptionEndsAt, null);
   assert.equal(depois.asaasLastPaymentId, "pay_susp");
@@ -363,17 +392,23 @@ test("PAYMENT_OVERDUE só rebaixa ACTIVE/PAST_DUE e exige o pagamento OVERDUE no
     payment: { id: "pay_pago", externalReference: ativa.id },
   });
   assert.equal(
-    (await prisma.company.findUniqueOrThrow({ where: { id: ativa.id } })).status,
+    (await prisma.company.findUniqueOrThrow({ where: { id: ativa.id } }))
+      .status,
     "ACTIVE",
   );
 
-  payments.pay_atrasado = { ...payments.pay_pago as object, id: "pay_atrasado", status: "OVERDUE" };
+  payments.pay_atrasado = {
+    ...(payments.pay_pago as object),
+    id: "pay_atrasado",
+    status: "OVERDUE",
+  };
   await webhook({
     event: "PAYMENT_OVERDUE",
     payment: { id: "pay_atrasado", externalReference: ativa.id },
   });
   assert.equal(
-    (await prisma.company.findUniqueOrThrow({ where: { id: ativa.id } })).status,
+    (await prisma.company.findUniqueOrThrow({ where: { id: ativa.id } }))
+      .status,
     "PAST_DUE",
   );
 
@@ -391,7 +426,8 @@ test("PAYMENT_OVERDUE só rebaixa ACTIVE/PAST_DUE e exige o pagamento OVERDUE no
     payment: { id: "pay_trial", externalReference: trial.id },
   });
   assert.equal(
-    (await prisma.company.findUniqueOrThrow({ where: { id: trial.id } })).status,
+    (await prisma.company.findUniqueOrThrow({ where: { id: trial.id } }))
+      .status,
     "TRIAL",
   );
 });

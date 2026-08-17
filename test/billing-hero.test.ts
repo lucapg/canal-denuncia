@@ -12,7 +12,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { statusHero, type HeroCompany } from "../src/lib/billing/hero";
 import { paymentHref } from "../src/lib/billing/contato";
-import { PRICE_TIERS } from "../src/lib/plans";
+import { PRICE_TIERS } from "../src/lib/billing/plans";
 
 const DAY = 24 * 60 * 60 * 1000;
 // Segunda 17/08/2026, 12h em Brasília.

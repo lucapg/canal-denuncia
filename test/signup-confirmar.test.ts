@@ -179,7 +179,8 @@ before(async () => {
   ({ newToken, tokenKey } = await import("../src/lib/auth/token"));
   ({ verifySecret } = await import("../src/lib/auth/hash"));
   ({ CURRENT_TERMS_VERSION: TERMS_VERSION } = await import("../src/lib/terms"));
-  ({ TRIAL_TOTAL_DAYS: TRIAL_DAYS } = await import("../src/lib/billing"));
+  ({ TRIAL_TOTAL_DAYS: TRIAL_DAYS } =
+    await import("../src/lib/billing/assinatura"));
   ({
     BRAND: { contactEmail: CONTATO },
   } = await import("../src/lib/brand"));

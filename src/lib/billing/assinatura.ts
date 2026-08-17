@@ -10,7 +10,7 @@ import {
   ANNUAL_MONTHS_CHARGED,
   type PriceTier,
 } from "./plans";
-import { fmtData } from "./formato";
+import { fmtData } from "../formato";
 
 export type BillingCompany = {
   status: string;

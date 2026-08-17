@@ -4,8 +4,8 @@
 // ASAAS_API_KEY, conta sem CNPJ) e a alternativa citada nos avisos de erro.
 
 import { BRAND } from "../brand";
-import type { PriceTier } from "../plans";
-import { annualPriceForTier, type BillingCycle } from "../billing";
+import type { PriceTier } from "./plans";
+import { annualPriceForTier, type BillingCycle } from "./assinatura";
 import { fmtBRL } from "../formato";
 
 export function paymentHref(

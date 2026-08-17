@@ -23,7 +23,7 @@ import {
   isSubscriptionCycle,
   cycleLabel,
   type SubscriptionCycle,
-} from "@/lib/billing";
+} from "@/lib/billing/assinatura";
 import { fmtData } from "@/lib/formato";
 
 // Mensagens devolvidas à página (textos idênticos aos do antigo dicionário
