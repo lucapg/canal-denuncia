@@ -3,22 +3,18 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requirePainelAccess } from "@/lib/session";
-import { recordAudit } from "@/lib/audit";
+import { auditarComoAdmin } from "@/lib/audit";
 // Validação por magic bytes (nunca pelo Content-Type declarado) e limite de
 // tamanho ficam em src/lib/image.ts — "use server" só pode exportar async.
 import { LOGO_MAX_BYTES, sniffImageMime } from "@/lib/image";
 
 export type BrandingState = { error?: string; ok?: boolean };
 
-async function audit(admin: { companyId: string; id: string; name: string }, detail: string) {
-  await recordAudit({
-    companyId: admin.companyId,
-    actorType: "ADMIN",
-    actorId: admin.id,
-    actorLabel: admin.name,
-    action: "PERSONALIZACAO_ALTERADA",
-    detail,
-  });
+async function audit(
+  admin: { companyId: string; id: string; name: string },
+  detail: string,
+) {
+  await auditarComoAdmin(admin, "PERSONALIZACAO_ALTERADA", detail);
 }
 
 function revalidateBranding() {
@@ -57,7 +53,10 @@ export async function uploadLogo(
     where: { id: admin.companyId },
     data: { logoMime: mime, logoData: buf.toString("base64") },
   });
-  await audit(admin, `Logo atualizado (${mime}, ${Math.ceil(file.size / 1024)} KB)`);
+  await audit(
+    admin,
+    `Logo atualizado (${mime}, ${Math.ceil(file.size / 1024)} KB)`,
+  );
 
   revalidateBranding();
   return { ok: true };

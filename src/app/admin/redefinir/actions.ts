@@ -1,34 +1,22 @@
 "use server";
 
 import { z } from "zod";
+import { passwordWithConfirm } from "@/lib/validation";
 import { tokenKey } from "@/lib/token";
 import { prisma } from "@/lib/db";
 import { hashSecret } from "@/lib/hash";
-import { recordAudit } from "@/lib/audit";
+import { auditarComoAdmin } from "@/lib/audit";
 import { rateLimitBySource } from "@/lib/ratelimit";
 import { clientKey } from "@/lib/client-key";
 
 // Mesmo critério de senha do userSchema (mín. 8, máx. 200), com confirmação.
-const resetSchema = z
-  .object({
-    token: z.string().min(1),
-    password: z
-      .string()
-      .min(8, "A senha deve ter pelo menos 8 caracteres.")
-      .max(200, "Senha muito longa."),
-    confirm: z.string(),
-  })
-  .superRefine((val, ctx) => {
-    if (val.password !== val.confirm) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["confirm"],
-        message: "As senhas não conferem.",
-      });
-    }
-  });
+const resetSchema = passwordWithConfirm({ token: z.string().min(1) });
 
-export type ResetState = { ok: boolean; error?: string; invalidToken?: boolean };
+export type ResetState = {
+  ok: boolean;
+  error?: string;
+  invalidToken?: boolean;
+};
 
 export async function resetPassword(
   _prev: ResetState,
@@ -92,14 +80,11 @@ export async function resetPassword(
     where: { admin: { email: reset.admin.email } },
   });
 
-  await recordAudit({
-    companyId: reset.admin.companyId,
-    actorType: "ADMIN",
-    actorId: reset.adminId,
-    actorLabel: reset.admin.name,
-    action: "SENHA_REDEFINIDA",
-    detail: `Senha redefinida via link de recuperação; sessões ativas encerradas.`,
-  });
+  await auditarComoAdmin(
+    reset.admin,
+    "SENHA_REDEFINIDA",
+    `Senha redefinida via link de recuperação; sessões ativas encerradas.`,
+  );
 
   return { ok: true };
 }

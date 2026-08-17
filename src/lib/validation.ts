@@ -3,6 +3,55 @@ import { CATEGORY_VALUES, STATUS_VALUES } from "./constants";
 import { ENTERPRISE_HEADCOUNT, HEADCOUNT_RANGE_VALUES } from "./plans";
 import { isValidCnpj } from "./cnpj";
 
+// ---- Campos e refinamentos compartilhados -------------------------------
+
+// E-mail normalizado (trim + minúsculas), no máximo 200 caracteres. As
+// mensagens variam por formulário — passe as do lugar; sem `tooLong` vale a
+// mensagem padrão do zod, como antes.
+export function emailField(invalid = "E-mail inválido.", tooLong?: string) {
+  return z.string().trim().toLowerCase().email(invalid).max(200, tooLong);
+}
+
+export const PASSWORD_MISMATCH_MSG = "As senhas não conferem.";
+
+// Senha nova (mín. 8, máx. 200) + confirmação, mais os campos extras do
+// formulário (token, senha atual…). O "não conferem" cai no path `confirm`.
+export function passwordWithConfirm<T extends z.ZodRawShape>(
+  extras: T,
+  minMessage = "A senha deve ter pelo menos 8 caracteres.",
+) {
+  return z
+    .object({
+      ...extras,
+      password: z.string().min(8, minMessage).max(200, "Senha muito longa."),
+      confirm: z.string(),
+    })
+    .superRefine((val, ctx) => {
+      if (val.password !== val.confirm) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["confirm"],
+          message: PASSWORD_MISMATCH_MSG,
+        });
+      }
+    });
+}
+
+// Refinamento de CNPJ para superRefine: `opcional` deixa passar vazio (cadastro
+// assistido pelo backoffice); caso contrário exige CNPJ válido.
+function cnpjRefinement(opcional: boolean) {
+  return (val: { cnpj?: string }, ctx: z.RefinementCtx) => {
+    if (opcional && !val.cnpj) return;
+    if (!isValidCnpj(val.cnpj ?? "")) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["cnpj"],
+        message: "CNPJ inválido. Confira os números.",
+      });
+    }
+  };
+}
+
 export const reportSchema = z
   .object({
     category: z.enum(CATEGORY_VALUES as [string, ...string[]]),
@@ -18,8 +67,18 @@ export const reportSchema = z
       .enum(["COLABORADOR", "EX_COLABORADOR", "FORNECEDOR", "CLIENTE", "OUTRO"])
       .optional()
       .or(z.literal("")),
-    witnesses: z.string().trim().max(2000, "Texto muito longo.").optional().or(z.literal("")),
-    evidence: z.string().trim().max(2000, "Texto muito longo.").optional().or(z.literal("")),
+    witnesses: z
+      .string()
+      .trim()
+      .max(2000, "Texto muito longo.")
+      .optional()
+      .or(z.literal("")),
+    evidence: z
+      .string()
+      .trim()
+      .max(2000, "Texto muito longo.")
+      .optional()
+      .or(z.literal("")),
     identify: z.enum(["anonimo", "identificar"]),
     // Identificação em subcampos: nome obrigatório, e-mail e telefone opcionais
     // (só quando a pessoa opta por se identificar).
@@ -65,7 +124,7 @@ export const trackMessageSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email("E-mail inválido.").max(200),
+  email: emailField(),
   password: z.string().min(1, "Informe a senha.").max(200),
 });
 
@@ -73,7 +132,7 @@ export const loginSchema = z.object({
 // ele recebe um convite por e-mail e define a própria senha.
 export const userSchema = z.object({
   name: z.string().trim().min(2, "Informe o nome completo.").max(120),
-  email: z.string().trim().toLowerCase().email("E-mail inválido.").max(200),
+  email: emailField(),
   role: z.enum(["ADMIN", "GESTOR"]),
   // Setor do avaliador: insumo da triagem de conflito de interesse.
   sector: z
@@ -132,12 +191,7 @@ export const signupSchema = z
       .trim()
       .min(2, "Informe o nome do responsável.")
       .max(200, "Nome muito longo."),
-    adminEmail: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .email("Informe um e-mail válido.")
-      .max(200, "E-mail muito longo."),
+    adminEmail: emailField("Informe um e-mail válido.", "E-mail muito longo."),
     phone: z
       .string()
       .trim()
@@ -164,15 +218,7 @@ export const signupSchema = z
       }),
     }),
   })
-  .superRefine((val, ctx) => {
-    if (!isValidCnpj(val.cnpj)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cnpj"],
-        message: "CNPJ inválido. Confira os números.",
-      });
-    }
-  });
+  .superRefine(cnpjRefinement(false));
 
 // Cadastro MANUAL de empresa pelo backoffice (/backoffice/empresas/nova).
 // Diferenças em relação ao self-service, de propósito:
@@ -195,12 +241,7 @@ export const backofficeCompanySchema = z
       .trim()
       .min(2, "Informe o nome do responsável.")
       .max(200, "Nome muito longo."),
-    adminEmail: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .email("Informe um e-mail válido.")
-      .max(200, "E-mail muito longo."),
+    adminEmail: emailField("Informe um e-mail válido.", "E-mail muito longo."),
     adminSector: z.string().trim().max(120).optional().or(z.literal("")),
     headcount: z.coerce
       .number({ invalid_type_error: "Selecione a faixa de colaboradores." })
@@ -215,12 +256,4 @@ export const backofficeCompanySchema = z
       errorMap: () => ({ message: "Selecione a situação inicial." }),
     }),
   })
-  .superRefine((val, ctx) => {
-    if (val.cnpj && !isValidCnpj(val.cnpj)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cnpj"],
-        message: "CNPJ inválido. Confira os números.",
-      });
-    }
-  });
+  .superRefine(cnpjRefinement(true));

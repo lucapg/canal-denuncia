@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requirePainelAccess } from "@/lib/session";
-import { recordAudit } from "@/lib/audit";
+import { auditarComoAdmin } from "@/lib/audit";
 import { isBlockedForAdmin } from "@/lib/screening";
 import { readAttachment } from "@/lib/attachments";
 
@@ -47,15 +47,12 @@ export async function GET(
   // Trilha: quem baixou qual anexo (id, nunca o nome do arquivo — que é
   // conteúdo do denunciante) e de qual caso. Sem dedupe: cada download é um
   // acesso ao conteúdo decriptado.
-  await recordAudit({
-    companyId: admin.companyId,
-    reportId: att.report.id,
-    actorType: "ADMIN",
-    actorId: admin.id,
-    actorLabel: admin.name,
-    action: "ATTACHMENT_DOWNLOADED",
-    detail: `Anexo ${att.id} baixado`,
-  });
+  await auditarComoAdmin(
+    admin,
+    "ATTACHMENT_DOWNLOADED",
+    `Anexo ${att.id} baixado`,
+    att.report.id,
+  );
 
   return new NextResponse(new Uint8Array(data), {
     headers: {

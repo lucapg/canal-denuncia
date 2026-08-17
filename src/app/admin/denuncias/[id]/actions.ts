@@ -10,7 +10,7 @@ import {
   type SessionAdmin,
 } from "@/lib/session";
 import { encrypt } from "@/lib/crypto";
-import { recordAudit } from "@/lib/audit";
+import { auditarComoAdmin } from "@/lib/audit";
 import { statusLabel } from "@/lib/constants";
 import {
   statusSchema,
@@ -79,15 +79,12 @@ export async function changeStatus(
     where: { id: parsed.data.reportId },
     data: { status: parsed.data.status },
   });
-  await recordAudit({
-    companyId: ctx.admin.companyId,
-    reportId: ctx.report.id,
-    actorType: "ADMIN",
-    actorId: ctx.admin.id,
-    actorLabel: ctx.admin.name,
-    action: "STATUS_CHANGED",
-    detail: `${statusLabel(ctx.report.status)} → ${statusLabel(parsed.data.status)}`,
-  });
+  await auditarComoAdmin(
+    ctx.admin,
+    "STATUS_CHANGED",
+    `${statusLabel(ctx.report.status)} → ${statusLabel(parsed.data.status)}`,
+    ctx.report.id,
+  );
 
   revalidatePath(`/admin/denuncias/${parsed.data.reportId}`);
   return { ok: true };
@@ -110,15 +107,12 @@ export async function changePriority(
     where: { id: parsed.data.reportId },
     data: { priority: parsed.data.priority },
   });
-  await recordAudit({
-    companyId: ctx.admin.companyId,
-    reportId: ctx.report.id,
-    actorType: "ADMIN",
-    actorId: ctx.admin.id,
-    actorLabel: ctx.admin.name,
-    action: "PRIORIDADE_ALTERADA",
-    detail: `${priorityLabel(ctx.report.priority) ?? "Sem prioridade"} → ${priorityLabel(parsed.data.priority)}`,
-  });
+  await auditarComoAdmin(
+    ctx.admin,
+    "PRIORIDADE_ALTERADA",
+    `${priorityLabel(ctx.report.priority) ?? "Sem prioridade"} → ${priorityLabel(parsed.data.priority)}`,
+    ctx.report.id,
+  );
 
   revalidatePath(`/admin/denuncias/${parsed.data.reportId}`);
   revalidatePath("/admin");
@@ -212,17 +206,14 @@ export async function restrictEvaluator(
     });
     const standby =
       members.length > 0 && members.every((m) => blockedNow.includes(m.id));
-    await recordAudit({
-      companyId: ctx.admin.companyId,
-      reportId: ctx.report.id,
-      actorType: "ADMIN",
-      actorId: ctx.admin.id,
-      actorLabel: ctx.admin.name,
-      action: "RESTRICAO_MANUAL",
-      detail: standby
+    await auditarComoAdmin(
+      ctx.admin,
+      "RESTRICAO_MANUAL",
+      standby
         ? `Avaliador(a) ${target.name} restringido(a) manualmente deste caso. Todos os avaliadores atuais estão impedidos — caso em stand-by até haver avaliador sem conflito (cadastre um usuário de outro setor).`
         : `Avaliador(a) ${target.name} restringido(a) manualmente deste caso por possível conflito de interesse.`,
-    });
+      ctx.report.id,
+    );
   }
 
   revalidatePath("/admin/denuncias");
@@ -254,14 +245,7 @@ export async function addNote(
       bodyEnc: encrypt(parsed.data.body),
     },
   });
-  await recordAudit({
-    companyId: ctx.admin.companyId,
-    reportId: ctx.report.id,
-    actorType: "ADMIN",
-    actorId: ctx.admin.id,
-    actorLabel: ctx.admin.name,
-    action: "NOTE_ADDED",
-  });
+  await auditarComoAdmin(ctx.admin, "NOTE_ADDED", null, ctx.report.id);
 
   const suggest = await suggestCitedColleagues(
     ctx.admin.companyId,
@@ -295,14 +279,7 @@ export async function replyToReporter(
       bodyEnc: encrypt(parsed.data.body),
     },
   });
-  await recordAudit({
-    companyId: ctx.admin.companyId,
-    reportId: ctx.report.id,
-    actorType: "ADMIN",
-    actorId: ctx.admin.id,
-    actorLabel: ctx.admin.name,
-    action: "ADMIN_MESSAGE",
-  });
+  await auditarComoAdmin(ctx.admin, "ADMIN_MESSAGE", null, ctx.report.id);
 
   const suggest = await suggestCitedColleagues(
     ctx.admin.companyId,

@@ -14,7 +14,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { isBackofficeSession } from "@/lib/backoffice";
+import { requireBackoffice } from "@/lib/backoffice";
 import { publicBaseUrl } from "@/lib/public-url";
 import {
   emitirRelatorio,
@@ -22,10 +22,6 @@ import {
   ErroRelatorio,
   type SolicitanteTipo,
 } from "@/lib/relatorio-fiscalizacao";
-
-async function requireBackoffice(): Promise<void> {
-  if (!(await isBackofficeSession())) redirect("/backoffice/login");
-}
 
 function backTo(companyId: string, query: string): never {
   revalidatePath(`/backoffice/empresas/${companyId}`);
@@ -41,7 +37,9 @@ function campo(formData: FormData, nome: string): string {
 // confirmação do formulário não foi marcada.
 export type ErroFormularioRelatorio = "CONFIRMACAO_OBRIGATORIA" | "INESPERADO";
 
-export async function emitirRelatorioFiscalizacao(formData: FormData): Promise<void> {
+export async function emitirRelatorioFiscalizacao(
+  formData: FormData,
+): Promise<void> {
   await requireBackoffice();
 
   const companyId = campo(formData, "companyId");
@@ -57,7 +55,10 @@ export async function emitirRelatorioFiscalizacao(formData: FormData): Promise<v
   try {
     resultado = await emitirRelatorio({
       companyId,
-      periodo: { inicioDia: campo(formData, "inicio"), fimDia: campo(formData, "fim") },
+      periodo: {
+        inicioDia: campo(formData, "inicio"),
+        fimDia: campo(formData, "fim"),
+      },
       // O módulo valida o tipo (DADOS_INVALIDOS se não for um dos dois).
       solicitanteTipo: campo(formData, "solicitanteTipo") as SolicitanteTipo,
       solicitante: campo(formData, "solicitante"),
@@ -68,17 +69,25 @@ export async function emitirRelatorioFiscalizacao(formData: FormData): Promise<v
     if (e instanceof ErroRelatorio) {
       erro = e.codigo;
     } else {
-      console.error("[backoffice] emissão do relatório de verificação falhou:", e);
+      console.error(
+        "[backoffice] emissão do relatório de verificação falhou:",
+        e,
+      );
       erro = "INESPERADO";
     }
   }
   if (!resultado) {
-    backTo(companyId, `msg=rel-erro&erro=${encodeURIComponent(erro ?? "INESPERADO")}`);
+    backTo(
+      companyId,
+      `msg=rel-erro&erro=${encodeURIComponent(erro ?? "INESPERADO")}`,
+    );
   }
   backTo(companyId, `msg=rel-emitido&rid=${encodeURIComponent(resultado.id)}`);
 }
 
-export async function revogarRelatorioFiscalizacao(formData: FormData): Promise<void> {
+export async function revogarRelatorioFiscalizacao(
+  formData: FormData,
+): Promise<void> {
   await requireBackoffice();
 
   const companyId = campo(formData, "companyId");
@@ -88,12 +97,19 @@ export async function revogarRelatorioFiscalizacao(formData: FormData): Promise<
   let erro: string | null = null;
   try {
     // companyId restringe: um rid de outra empresa não é revogado daqui.
-    await revogarRelatorio({ id: rid, motivo: campo(formData, "motivo"), companyId });
+    await revogarRelatorio({
+      id: rid,
+      motivo: campo(formData, "motivo"),
+      companyId,
+    });
   } catch (e) {
     if (e instanceof ErroRelatorio) {
       erro = e.codigo;
     } else {
-      console.error("[backoffice] revogação do relatório de verificação falhou:", e);
+      console.error(
+        "[backoffice] revogação do relatório de verificação falhou:",
+        e,
+      );
       erro = "INESPERADO";
     }
   }

@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 // Autenticação do backoffice (área do dono, /backoffice): senha única em
 // BACKOFFICE_PASSWORD e sessão em cookie assinado, sem estado no banco.
@@ -105,6 +106,13 @@ export async function isBackofficeSession(): Promise<boolean> {
   if (!backofficeEnabled()) return false;
   const value = (await cookies()).get(COOKIE_NAME)?.value;
   return verifyBackofficeToken(value);
+}
+
+// Guarda de páginas e server actions do backoffice: sem sessão válida, vai
+// para o login. Route handlers que precisam responder 401 continuam usando
+// isBackofficeSession() diretamente.
+export async function requireBackoffice(): Promise<void> {
+  if (!(await isBackofficeSession())) redirect("/backoffice/login");
 }
 
 export async function destroyBackofficeSession(): Promise<void> {

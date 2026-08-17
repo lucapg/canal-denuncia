@@ -1,7 +1,6 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { isBackofficeSession } from "@/lib/backoffice";
+import { requireBackoffice } from "@/lib/backoffice";
 import { headcountRangeLabel, monthlyPriceForHeadcount } from "@/lib/plans";
 import { assinaturaVencida, cycleLabel } from "@/lib/billing";
 import {
@@ -45,7 +44,7 @@ export default async function BackofficeEmpresasPage(props: {
     puladas?: string;
   }>;
 }) {
-  if (!(await isBackofficeSession())) redirect("/backoffice/login");
+  await requireBackoffice();
   const searchParams = await props.searchParams;
 
   const companies = await prisma.company.findMany({
@@ -126,8 +125,9 @@ export default async function BackofficeEmpresasPage(props: {
         </h2>
         {resultado && (
           <div className="notice" role="status">
-            Aviso do Termo {termo.version}: <strong>{resultado.enviados}</strong>{" "}
-            e-mail(s) enviado(s), <strong>{resultado.falhas}</strong> falha(s)
+            Aviso do Termo {termo.version}:{" "}
+            <strong>{resultado.enviados}</strong> e-mail(s) enviado(s),{" "}
+            <strong>{resultado.falhas}</strong> falha(s)
             {resultado.puladas > 0
               ? `, ${resultado.puladas} empresa(s) já notificada(s) antes (puladas)`
               : ""}
@@ -144,14 +144,14 @@ export default async function BackofficeEmpresasPage(props: {
             <>
               {" "}
               — {jaNotificadas} já notificada(s) desta versão
-              {semAdmin > 0 ? `, ${semAdmin} sem administrador com e-mail` : ""},{" "}
-              <strong>{Math.max(0, aNotificar)}</strong> a notificar
+              {semAdmin > 0 ? `, ${semAdmin} sem administrador com e-mail` : ""}
+              , <strong>{Math.max(0, aNotificar)}</strong> a notificar
             </>
           )}
           . O aviso vai a cada ADMIN da empresa (um e-mail por pessoa), com o
           resumo, a vigência e o que fazer; a trilha da empresa recebe
-          TERMO_NOTIFICADO. Empresas já notificadas desta versão e as
-          canceladas ficam de fora.
+          TERMO_NOTIFICADO. Empresas já notificadas desta versão e as canceladas
+          ficam de fora.
         </p>
         <form action={notificarTermoDesatualizado}>
           <button
@@ -188,7 +188,12 @@ export default async function BackofficeEmpresasPage(props: {
                   </td>
                   <td>{c.cnpj ?? "—"}</td>
                   <td>{headcountRangeLabel(c.headcount)}</td>
-                  <td>R$ {monthlyPriceForHeadcount(c.headcount).toLocaleString("pt-BR")}</td>
+                  <td>
+                    R${" "}
+                    {monthlyPriceForHeadcount(c.headcount).toLocaleString(
+                      "pt-BR",
+                    )}
+                  </td>
                   <td>
                     {c.status}
                     {c.status === "TRIAL" && c.trialEndsAt

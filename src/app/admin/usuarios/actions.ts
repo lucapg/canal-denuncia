@@ -4,19 +4,17 @@ import crypto from "crypto";
 import { newToken, tokenKey } from "@/lib/token";
 import { revalidatePath } from "next/cache";
 import { publicBaseUrl } from "@/lib/public-url";
+import { INVITE_TTL_MS } from "@/lib/ttl";
 import { prisma } from "@/lib/db";
 import { NAO_AUTORIZADO_MSG, requirePainelAccess } from "@/lib/session";
 import { hashSecret } from "@/lib/hash";
-import { recordAudit } from "@/lib/audit";
+import { recordAudit, auditarComoAdmin } from "@/lib/audit";
 import { userSchema } from "@/lib/validation";
 import { sendUserInviteEmail, sendUserAccessGrantedEmail } from "@/lib/email";
 import { decrypt, decryptNullable } from "@/lib/crypto";
 import { memberMatchedTerms, parseBlockedIds } from "@/lib/screening";
 import { refineScreeningInBackground, type AiTriageJob } from "@/lib/ai-triage";
 import { appendScreeningEvents } from "@/lib/screening-info";
-
-// Validade do link de convite (definição da primeira senha): 48h.
-const INVITE_TTL_MS = 48 * 60 * 60 * 1000;
 
 export type UserActionState = { error?: string; ok?: boolean; warn?: string };
 
@@ -186,16 +184,13 @@ export async function createUser(
     });
   }
 
-  await recordAudit({
-    companyId: admin.companyId,
-    actorType: "ADMIN",
-    actorId: admin.id,
-    actorLabel: admin.name,
-    action: "USUARIO_CRIADO",
-    detail: existingLink
+  await auditarComoAdmin(
+    admin,
+    "USUARIO_CRIADO",
+    existingLink
       ? `${email} (papel: ${role}); pessoa já usava a plataforma — novo vínculo com esta empresa; aviso ${sent ? "enviado por e-mail" : "NÃO enviado — falha no e-mail"}.`
       : `${email} (papel: ${role}); convite ${sent ? "enviado por e-mail" : "NÃO enviado — falha no e-mail"}.`,
-  });
+  );
 
   revalidatePath("/admin/usuarios");
   if (!sent) {
@@ -241,14 +236,11 @@ export async function deleteUser(
   // trilha de auditoria são preservadas — o nome do autor já fica registrado.
   await prisma.admin.delete({ where: { id: target.id } });
 
-  await recordAudit({
-    companyId: admin.companyId,
-    actorType: "ADMIN",
-    actorId: admin.id,
-    actorLabel: admin.name,
-    action: "USUARIO_EXCLUIDO",
-    detail: `${target.email} (papel: ${target.role}) excluído por ${admin.name}.`,
-  });
+  await auditarComoAdmin(
+    admin,
+    "USUARIO_EXCLUIDO",
+    `${target.email} (papel: ${target.role}) excluído por ${admin.name}.`,
+  );
 
   revalidatePath("/admin/usuarios");
   return { ok: true };

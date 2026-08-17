@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requirePainelAccess } from "@/lib/session";
-import { recordAudit } from "@/lib/audit";
+import { auditarComoAdmin } from "@/lib/audit";
 import { categoryLabel, statusLabel } from "@/lib/constants";
 import { isBlockedForAdmin } from "@/lib/screening";
 
@@ -67,14 +67,11 @@ export async function GET() {
   );
 
   // A exportação também fica registrada na trilha de auditoria.
-  await recordAudit({
-    companyId: admin.companyId,
-    actorType: "ADMIN",
-    actorId: admin.id,
-    actorLabel: admin.name,
-    action: "RELATORIO_GERADO",
-    detail: "Relatório de conformidade exportado em CSV",
-  });
+  await auditarComoAdmin(
+    admin,
+    "RELATORIO_GERADO",
+    "Relatório de conformidade exportado em CSV",
+  );
 
   const header = [
     "Protocolo",

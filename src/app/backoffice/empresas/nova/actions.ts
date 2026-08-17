@@ -14,6 +14,7 @@
 import crypto from "crypto";
 import { newToken, tokenKey } from "@/lib/token";
 import { publicBaseUrl } from "@/lib/public-url";
+import { INVITE_TTL_MS } from "@/lib/ttl";
 import { prisma } from "@/lib/db";
 import { isBackofficeSession } from "@/lib/backoffice";
 import { backofficeCompanySchema } from "@/lib/validation";
@@ -22,12 +23,10 @@ import { lookupCnpj } from "@/lib/brasilapi";
 import { planFromHeadcount } from "@/lib/plans";
 import { provisionCompany } from "@/lib/provisioning";
 import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
-import { recordAudit } from "@/lib/audit";
+import { auditarComoBackoffice } from "@/lib/audit";
 import { sendUserInviteEmail } from "@/lib/email";
 import { BRAND } from "@/lib/brand";
 
-// Mesmo prazo do convite de usuário do painel (/admin/usuarios).
-const INVITE_TTL_MS = 48 * 60 * 60 * 1000;
 // Mesma duração do trial do self-service (fonte única em src/lib/billing.ts).
 const TRIAL_DAYS = TRIAL_TOTAL_DAYS;
 
@@ -48,8 +47,6 @@ export type NovaEmpresaState = {
   error?: string;
   result?: NovaEmpresaResult;
 };
-
-const baseUrl = publicBaseUrl;
 
 export async function cadastrarEmpresa(
   _prev: NovaEmpresaState,
@@ -108,13 +105,13 @@ export async function cadastrarEmpresa(
     // recém-aberto — mesma regra do cadastro público /comecar); os sinais
     // ficam vazios e o operador decide.
     const lookup = await lookupCnpj(data.cnpj);
-    cnpjPorte = lookup?.found ? lookup.porte ?? undefined : undefined;
+    cnpjPorte = lookup?.found ? (lookup.porte ?? undefined) : undefined;
     cnpjCapitalSocial = lookup?.found
-      ? lookup.capitalSocial ?? undefined
+      ? (lookup.capitalSocial ?? undefined)
       : undefined;
     // Situação não-ATIVA NÃO bloqueia aqui (o operador do backoffice vê e
     // decide), mas fica gravada e vira sinal de atenção nas listagens.
-    cnpjSituacao = lookup?.found ? lookup.situacao ?? undefined : undefined;
+    cnpjSituacao = lookup?.found ? (lookup.situacao ?? undefined) : undefined;
   }
 
   const trialEndsAt =
@@ -170,7 +167,7 @@ export async function cadastrarEmpresa(
     },
   });
 
-  const base = await baseUrl();
+  const base = await publicBaseUrl();
   const inviteUrl = `${base}/admin/redefinir?token=${token}`;
 
   const emailSent = await sendUserInviteEmail({
@@ -181,15 +178,12 @@ export async function cadastrarEmpresa(
     inviteUrl,
   });
 
-  await recordAudit({
-    companyId: result.company.id,
-    actorType: "SYSTEM",
-    actorLabel: "Backoffice",
-    action: "CONVITE_ADMIN_ENVIADO",
-    detail:
-      `Convite de definição de senha para ${data.adminEmail} (48h) ` +
+  await auditarComoBackoffice(
+    result.company.id,
+    "CONVITE_ADMIN_ENVIADO",
+    `Convite de definição de senha para ${data.adminEmail} (48h) ` +
       `${emailSent ? "enviado por e-mail" : "NÃO enviado — e-mail indisponível; link exibido no backoffice"}.`,
-  });
+  );
 
   return {
     result: {

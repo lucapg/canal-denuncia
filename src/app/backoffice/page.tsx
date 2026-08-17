@@ -1,7 +1,6 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { isBackofficeSession } from "@/lib/backoffice";
+import { requireBackoffice } from "@/lib/backoffice";
 import {
   monthlyPriceForHeadcount,
   planLabel,
@@ -98,7 +97,7 @@ function fmtData(d: Date): string {
 }
 
 export default async function BackofficePage() {
-  if (!(await isBackofficeSession())) redirect("/backoffice/login");
+  await requireBackoffice();
 
   const now = Date.now();
   const d30 = new Date(now - 30 * DAY_MS);
@@ -239,7 +238,10 @@ export default async function BackofficePage() {
       >
         <h1>Backoffice</h1>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <Link className="btn btn-secondary btn-compact" href="/backoffice/empresas">
+          <Link
+            className="btn btn-secondary btn-compact"
+            href="/backoffice/empresas"
+          >
             Empresas
           </Link>
           <form action={logoutBackoffice}>
@@ -472,8 +474,8 @@ export default async function BackofficePage() {
         </h2>
         <p className="muted" style={{ marginTop: 0 }}>
           Empresas ativas vencendo nos próximos {RENOVACAO_DIAS} dias (ou já
-          vencidas, com dias negativos). Com adesão registrada no backoffice,
-          a data é a validade real da assinatura; “estimado” = conta antiga sem
+          vencidas, com dias negativos). Com adesão registrada no backoffice, a
+          data é a validade real da assinatura; “estimado” = conta antiga sem
           registro, aproximada pelo aniversário do aceite do Termo/cadastro.
           Clique na empresa para registrar a renovação.
         </p>
@@ -591,7 +593,9 @@ export default async function BackofficePage() {
                 return (
                   <tr key={c.id}>
                     <td>
-                      <Link href={`/backoffice/empresas/${c.id}`}>{c.name}</Link>
+                      <Link href={`/backoffice/empresas/${c.id}`}>
+                        {c.name}
+                      </Link>
                     </td>
                     <td>{c.cnpj ?? "—"}</td>
                     <td>{planLabel(c.plan)}</td>

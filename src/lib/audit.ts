@@ -15,7 +15,10 @@ type AuditInput = {
   detail?: string | null;
 };
 
-export async function recordAudit(input: AuditInput, db: AuditDb = prisma): Promise<void> {
+export async function recordAudit(
+  input: AuditInput,
+  db: AuditDb = prisma,
+): Promise<void> {
   await db.auditLog.create({
     data: {
       companyId: input.companyId,
@@ -26,6 +29,44 @@ export async function recordAudit(input: AuditInput, db: AuditDb = prisma): Prom
       action: input.action,
       detail: input.detail ?? null,
     },
+  });
+}
+
+// Ator do painel: qualquer objeto com id/nome/empresa (SessionAdmin, o Admin
+// do Prisma, ou o `ctx.admin` das actions de caso).
+type AtorAdmin = { id: string; name: string; companyId: string };
+
+// Evento de auditoria feito por um usuário do painel, na empresa dele.
+export async function auditarComoAdmin(
+  admin: AtorAdmin,
+  action: string,
+  detail?: string | null,
+  reportId?: string | null,
+): Promise<void> {
+  await recordAudit({
+    companyId: admin.companyId,
+    reportId,
+    actorType: "ADMIN",
+    actorId: admin.id,
+    actorLabel: admin.name,
+    action,
+    detail,
+  });
+}
+
+// Evento de auditoria feito pelo dono da plataforma (backoffice), registrado
+// como ator SYSTEM rotulado "Backoffice" — não há usuário do painel envolvido.
+export async function auditarComoBackoffice(
+  companyId: string,
+  action: string,
+  detail: string,
+): Promise<void> {
+  await recordAudit({
+    companyId,
+    actorType: "SYSTEM",
+    actorLabel: "Backoffice",
+    action,
+    detail,
   });
 }
 

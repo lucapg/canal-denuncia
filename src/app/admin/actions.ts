@@ -11,7 +11,7 @@ import {
   requirePainelAccess,
   switchSessionTo,
 } from "@/lib/session";
-import { recordAudit } from "@/lib/audit";
+import { auditarComoAdmin } from "@/lib/audit";
 import { rateLimit, rateLimitBySource } from "@/lib/ratelimit";
 import { clientKey } from "@/lib/client-key";
 import { tokenKey } from "@/lib/token";
@@ -84,26 +84,17 @@ export async function login(
     // e-mail (sem senha, sem IP), para credential stuffing lento ficar
     // visível no relatório de conformidade.
     for (const a of admins) {
-      await recordAudit({
-        companyId: a.companyId,
-        actorType: "ADMIN",
-        actorId: a.id,
-        actorLabel: a.name,
-        action: "ADMIN_LOGIN_FALHA",
-        detail: "Senha incorreta (tentativa não autenticada).",
-      });
+      await auditarComoAdmin(
+        a,
+        "ADMIN_LOGIN_FALHA",
+        "Senha incorreta (tentativa não autenticada).",
+      );
     }
     return invalid;
   }
 
   await createSession(matched.id);
-  await recordAudit({
-    companyId: matched.companyId,
-    actorType: "ADMIN",
-    actorId: matched.id,
-    actorLabel: matched.name,
-    action: "ADMIN_LOGIN",
-  });
+  await auditarComoAdmin(matched, "ADMIN_LOGIN");
 
   // Com 2+ empresas atendidas, a pessoa escolhe qual painel abrir; com uma
   // só, o fluxo é idêntico ao de sempre.
@@ -130,15 +121,11 @@ export async function switchCompany(formData: FormData): Promise<void> {
   if (!target || target.email !== admin.email) redirect("/admin");
 
   await switchSessionTo(target.id);
-  await recordAudit({
-    companyId: target.companyId,
-    actorType: "ADMIN",
-    actorId: target.id,
-    actorLabel: target.name,
-    action: "ADMIN_TROCA_EMPRESA",
-    detail:
-      "Sessão trocada para esta empresa pelo seletor multi-empresas (token rotacionado).",
-  });
+  await auditarComoAdmin(
+    target,
+    "ADMIN_TROCA_EMPRESA",
+    "Sessão trocada para esta empresa pelo seletor multi-empresas (token rotacionado).",
+  );
 
   redirect("/admin");
 }
@@ -158,13 +145,7 @@ export async function completeTour(): Promise<void> {
 export async function logout(): Promise<void> {
   const admin = await getSessionAdmin();
   if (admin) {
-    await recordAudit({
-      companyId: admin.companyId,
-      actorType: "ADMIN",
-      actorId: admin.id,
-      actorLabel: admin.name,
-      action: "ADMIN_LOGOUT",
-    });
+    await auditarComoAdmin(admin, "ADMIN_LOGOUT");
   }
   await destroySession();
   redirect("/admin/login");

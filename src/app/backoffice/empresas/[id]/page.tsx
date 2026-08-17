@@ -1,7 +1,7 @@
-import { redirect, notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { isBackofficeSession } from "@/lib/backoffice";
+import { requireBackoffice } from "@/lib/backoffice";
 import {
   ANNUAL_MONTHS_CHARGED,
   headcountRangeLabel,
@@ -28,7 +28,10 @@ import {
   listarEmissoesDaEmpresa,
   type CodigoErroRelatorio,
 } from "@/lib/relatorio-fiscalizacao";
-import { NoticeEmissao, RelatorioFiscalizacaoCards } from "./RelatorioFiscalizacaoCards";
+import {
+  NoticeEmissao,
+  RelatorioFiscalizacaoCards,
+} from "./RelatorioFiscalizacaoCards";
 import type { ErroFormularioRelatorio } from "./relatorios/actions";
 
 export const metadata = {
@@ -51,12 +54,16 @@ const MSGS: Record<string, string> = {
   invalido: "Dados inválidos — confira ciclo e data e tente de novo.",
   // Relatório de verificação à fiscalização (Termo v9, cl. 8). "rel-emitido"
   // não entra aqui: vira o aviso com código/links (RelatorioFiscalizacaoCards).
-  "rel-revogado": "Relatório de verificação revogado — /verificar passa a informar a revogação.",
+  "rel-revogado":
+    "Relatório de verificação revogado — /verificar passa a informar a revogação.",
 };
 
 // Erros da emissão/revogação (?msg=rel-erro&erro=<codigo>): a action só
 // devolve o código; o texto pt-BR nasce aqui (whitelist, nada refletido).
-const ERROS_RELATORIO: Record<CodigoErroRelatorio | ErroFormularioRelatorio, string> = {
+const ERROS_RELATORIO: Record<
+  CodigoErroRelatorio | ErroFormularioRelatorio,
+  string
+> = {
   TERMO_SEM_CLAUSULA_8:
     "Emissão recusada: a empresa aceitou um Termo de Adesão anterior ao v9, sem a cláusula 8 (relatório à fiscalização).",
   PERIODO_INVALIDO:
@@ -69,8 +76,10 @@ const ERROS_RELATORIO: Record<CodigoErroRelatorio | ErroFormularioRelatorio, str
   RELATORIO_NAO_ENCONTRADO: "Relatório não encontrado para esta empresa.",
   JA_REVOGADO: "Este relatório já estava revogado.",
   MOTIVO_OBRIGATORIO: "Informe o motivo da revogação.",
-  CONFIRMACAO_OBRIGATORIA: "Marque a confirmação de amparo na cláusula 8 para emitir.",
-  INESPERADO: "Falha inesperada ao processar o relatório — veja o log do servidor. Nada foi gravado.",
+  CONFIRMACAO_OBRIGATORIA:
+    "Marque a confirmação de amparo na cláusula 8 para emitir.",
+  INESPERADO:
+    "Falha inesperada ao processar o relatório — veja o log do servidor. Nada foi gravado.",
 };
 
 // Ações de assinatura registradas pela trilha de auditoria (para o histórico).
@@ -105,15 +114,17 @@ export default async function BackofficeEmpresaPage(props: {
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  if (!(await isBackofficeSession())) redirect("/backoffice/login");
+  await requireBackoffice();
   const { id } = await props.params;
   const sp = await props.searchParams;
   const erroRelatorio =
     sp.msg === "rel-erro" && typeof sp.erro === "string"
-      ? (ERROS_RELATORIO[sp.erro as keyof typeof ERROS_RELATORIO] ?? ERROS_RELATORIO.INESPERADO)
+      ? (ERROS_RELATORIO[sp.erro as keyof typeof ERROS_RELATORIO] ??
+        ERROS_RELATORIO.INESPERADO)
       : undefined;
   const msg = typeof sp.msg === "string" ? MSGS[sp.msg] : undefined;
-  const ridEmitido = sp.msg === "rel-emitido" && typeof sp.rid === "string" ? sp.rid : null;
+  const ridEmitido =
+    sp.msg === "rel-emitido" && typeof sp.rid === "string" ? sp.rid : null;
 
   const company = await prisma.company.findUnique({
     where: { id },
@@ -152,7 +163,9 @@ export default async function BackofficeEmpresaPage(props: {
       select: { createdAt: true },
     }),
   ]);
-  const recemEmitida = ridEmitido ? (emissoes.find((e) => e.id === ridEmitido) ?? null) : null;
+  const recemEmitida = ridEmitido
+    ? (emissoes.find((e) => e.id === ridEmitido) ?? null)
+    : null;
 
   const audits = await prisma.auditLog.findMany({
     where: { companyId: company.id, action: { in: BILLING_ACTIONS } },
@@ -179,12 +192,20 @@ export default async function BackofficeEmpresaPage(props: {
         </div>
       )}
       {erroRelatorio && (
-        <div className="notice notice-warn" role="alert" style={{ marginBottom: 16 }}>
+        <div
+          className="notice notice-warn"
+          role="alert"
+          style={{ marginBottom: 16 }}
+        >
           {erroRelatorio}
         </div>
       )}
       {recemEmitida && (
-        <NoticeEmissao companyId={company.id} emissao={recemEmitida} urlBase={urlBase} />
+        <NoticeEmissao
+          companyId={company.id}
+          emissao={recemEmitida}
+          urlBase={urlBase}
+        />
       )}
 
       <div className="card">
@@ -218,9 +239,8 @@ export default async function BackofficeEmpresaPage(props: {
               <tr>
                 <th scope="row">Faixa declarada</th>
                 <td>
-                  {headcountRangeLabel(company.headcount)} —{" "}
-                  {fmtBRL(mensal)}/mês ou{" "}
-                  {fmtBRL(mensal * ANNUAL_MONTHS_CHARGED)}/ano
+                  {headcountRangeLabel(company.headcount)} — {fmtBRL(mensal)}
+                  /mês ou {fmtBRL(mensal * ANNUAL_MONTHS_CHARGED)}/ano
                 </td>
               </tr>
               <tr>
@@ -290,14 +310,19 @@ export default async function BackofficeEmpresaPage(props: {
       <div className="card">
         <h2 style={{ marginTop: 0 }}>Registrar adesão / renovação</h2>
         <p className="muted" style={{ marginTop: 0 }}>
-          Use ao confirmar o pagamento recebido pelo contato comercial: define
-          o ciclo, calcula a validade (início + 1 mês ou + 12 meses) e marca a
+          Use ao confirmar o pagamento recebido pelo contato comercial: define o
+          ciclo, calcula a validade (início + 1 mês ou + 12 meses) e marca a
           conta como <strong>ACTIVE</strong> — também reativa conta suspensa ou
           cancelada que voltou a pagar. Tudo fica na auditoria da empresa.
         </p>
         <form
           action={registrarAdesao}
-          style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 12,
+            alignItems: "flex-end",
+          }}
         >
           <input type="hidden" name="companyId" value={company.id} />
           <label>
@@ -322,7 +347,12 @@ export default async function BackofficeEmpresaPage(props: {
           <label>
             Início da vigência
             <br />
-            <input type="date" name="inicio" defaultValue={hojeISO()} required />
+            <input
+              type="date"
+              name="inicio"
+              defaultValue={hojeISO()}
+              required
+            />
           </label>
           <button type="submit" className="btn-beacon">
             Registrar e ativar
@@ -338,13 +368,22 @@ export default async function BackofficeEmpresaPage(props: {
         </p>
         <form
           action={corrigirAssinatura}
-          style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 12,
+            alignItems: "flex-end",
+          }}
         >
           <input type="hidden" name="companyId" value={company.id} />
           <label>
             Ciclo
             <br />
-            <select name="ciclo" defaultValue={company.billingCycle ?? "MENSAL"} required>
+            <select
+              name="ciclo"
+              defaultValue={company.billingCycle ?? "MENSAL"}
+              required
+            >
               {SUBSCRIPTION_CYCLES.map((c) => (
                 <option key={c} value={c}>
                   {cycleLabel(c)}
@@ -375,9 +414,9 @@ export default async function BackofficeEmpresaPage(props: {
       <div className="card">
         <h2 style={{ marginTop: 0 }}>Suspender / cancelar</h2>
         <p className="muted" style={{ marginTop: 0 }}>
-          Suspender bloqueia o painel da empresa na hora (o canal do
-          denunciante segue no ar, sempre). Cancelar registra o desfecho
-          comercial. Reativar volta a conta para ACTIVE sem mexer na vigência.
+          Suspender bloqueia o painel da empresa na hora (o canal do denunciante
+          segue no ar, sempre). Cancelar registra o desfecho comercial. Reativar
+          volta a conta para ACTIVE sem mexer na vigência.
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
           <form action={suspenderConta}>

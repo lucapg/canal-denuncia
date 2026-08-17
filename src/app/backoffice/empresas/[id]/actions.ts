@@ -9,18 +9,14 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { isBackofficeSession } from "@/lib/backoffice";
-import { recordAudit } from "@/lib/audit";
+import { requireBackoffice } from "@/lib/backoffice";
+import { auditarComoBackoffice } from "@/lib/audit";
 import {
   fimDaVigencia,
   isSubscriptionCycle,
   cycleLabel,
   type SubscriptionCycle,
 } from "@/lib/billing";
-
-async function requireBackoffice(): Promise<void> {
-  if (!(await isBackofficeSession())) redirect("/backoffice/login");
-}
 
 function backTo(companyId: string, flag: string): never {
   revalidatePath(`/backoffice/empresas/${companyId}`);
@@ -77,13 +73,11 @@ export async function registrarAdesao(formData: FormData): Promise<void> {
       status: "ACTIVE",
     },
   });
-  await recordAudit({
-    companyId: company.id,
-    actorType: "SYSTEM",
-    actorLabel: "Backoffice",
-    action: renovacao ? "ASSINATURA_RENOVADA" : "ADESAO_REGISTRADA",
-    detail: `Ciclo ${cycleLabel(ciclo)} · vigência de ${fmt(inicio)} até ${fmt(fim)} · status ACTIVE (antes: ${company.status})`,
-  });
+  await auditarComoBackoffice(
+    company.id,
+    renovacao ? "ASSINATURA_RENOVADA" : "ADESAO_REGISTRADA",
+    `Ciclo ${cycleLabel(ciclo)} · vigência de ${fmt(inicio)} até ${fmt(fim)} · status ACTIVE (antes: ${company.status})`,
+  );
   backTo(company.id, renovacao ? "renovada" : "adesao");
 }
 
@@ -103,15 +97,12 @@ export async function corrigirAssinatura(formData: FormData): Promise<void> {
     where: { id: company.id },
     data: { billingCycle: ciclo, subscriptionEndsAt: validade },
   });
-  await recordAudit({
-    companyId: company.id,
-    actorType: "SYSTEM",
-    actorLabel: "Backoffice",
-    action: "ASSINATURA_CORRIGIDA",
-    detail:
-      `Ciclo ${cycleLabel(company.billingCycle)} → ${cycleLabel(ciclo)} · validade ` +
+  await auditarComoBackoffice(
+    company.id,
+    "ASSINATURA_CORRIGIDA",
+    `Ciclo ${cycleLabel(company.billingCycle)} → ${cycleLabel(ciclo)} · validade ` +
       `${company.subscriptionEndsAt ? fmt(company.subscriptionEndsAt) : "—"} → ${fmt(validade)}`,
-  });
+  );
   backTo(company.id, "corrigida");
 }
 
@@ -135,13 +126,11 @@ async function mudarStatus(
     where: { id: company.id },
     data: { status: novoStatus },
   });
-  await recordAudit({
-    companyId: company.id,
-    actorType: "SYSTEM",
-    actorLabel: "Backoffice",
+  await auditarComoBackoffice(
+    company.id,
     action,
-    detail: `Status ${company.status} → ${novoStatus}`,
-  });
+    `Status ${company.status} → ${novoStatus}`,
+  );
   backTo(company.id, flag);
 }
 

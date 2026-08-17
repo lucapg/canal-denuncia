@@ -10,15 +10,16 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { isBackofficeSession } from "@/lib/backoffice";
+import { requireBackoffice } from "@/lib/backoffice";
 import { publicBaseUrl } from "@/lib/public-url";
 import { sendTermsUpdateEmail } from "@/lib/email";
-import { recordAudit } from "@/lib/audit";
-import { currentTerms, isTermsOutdated, termsEffectiveFrom, fmtDataBr } from "@/lib/terms";
-
-async function requireBackoffice(): Promise<void> {
-  if (!(await isBackofficeSession())) redirect("/backoffice/login");
-}
+import { auditarComoBackoffice } from "@/lib/audit";
+import {
+  currentTerms,
+  isTermsOutdated,
+  termsEffectiveFrom,
+  fmtDataBr,
+} from "@/lib/terms";
 
 export async function notificarTermoDesatualizado(): Promise<void> {
   await requireBackoffice();
@@ -88,18 +89,15 @@ export async function notificarTermoDesatualizado(): Promise<void> {
     // Só registra (e só vira "já notificada") quando ALGUM aviso saiu — senão
     // o próximo clique tenta de novo.
     if (ok.length > 0) {
-      await recordAudit({
-        companyId: e.id,
-        actorType: "SYSTEM",
-        actorLabel: "Backoffice",
-        action: "TERMO_NOTIFICADO",
-        detail:
-          `${prefixo} aviso de nova versão (vigência ${fmtDataBr(termsEffectiveFrom(cur))}, ` +
+      await auditarComoBackoffice(
+        e.id,
+        "TERMO_NOTIFICADO",
+        `${prefixo} aviso de nova versão (vigência ${fmtDataBr(termsEffectiveFrom(cur))}, ` +
           `${cur.material ? "mudança material, aceite expresso" : "não material, uso continuado"}) ` +
           `enviado em ${new Date().toISOString()} a ${ok.length} administrador(es): ${ok.join(", ")}` +
           (erro.length > 0 ? ` (falha no envio a: ${erro.join(", ")})` : "") +
           `. Versão aceita pela empresa até então: ${e.termsVersion ?? "nenhuma registrada"}.`,
-      });
+      );
     }
   }
 

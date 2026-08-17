@@ -1,39 +1,24 @@
 "use server";
 
 import { z } from "zod";
+import { passwordWithConfirm } from "@/lib/validation";
 import { prisma } from "@/lib/db";
 import { NAO_AUTORIZADO_MSG, getSessionAdmin } from "@/lib/session";
 import { hashSecret, verifySecret } from "@/lib/hash";
 import { newToken, tokenKey } from "@/lib/token";
 import { publicBaseUrl } from "@/lib/public-url";
+import { CHANGE_TTL_MS } from "@/lib/ttl";
 import { sendPasswordChangeConfirmEmail } from "@/lib/email";
 import { maskEmail } from "@/lib/mask-email";
-import { recordAudit } from "@/lib/audit";
+import { auditarComoAdmin } from "@/lib/audit";
 import { rateLimit, rateLimitBySource } from "@/lib/ratelimit";
 import { clientKey } from "@/lib/client-key";
 
-// Validade do link de confirmação da troca: 1h (como o de redefinição).
-const CHANGE_TTL_MS = 60 * 60 * 1000;
-
 // Mesmo critério de senha do restante do app (mín. 8, máx. 200).
-const changeSchema = z
-  .object({
-    current: z.string().min(1, "Informe a senha atual.").max(200),
-    password: z
-      .string()
-      .min(8, "A nova senha deve ter pelo menos 8 caracteres.")
-      .max(200, "Senha muito longa."),
-    confirm: z.string(),
-  })
-  .superRefine((val, ctx) => {
-    if (val.password !== val.confirm) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["confirm"],
-        message: "As senhas não conferem.",
-      });
-    }
-  });
+const changeSchema = passwordWithConfirm(
+  { current: z.string().min(1, "Informe a senha atual.").max(200) },
+  "A nova senha deve ter pelo menos 8 caracteres.",
+);
 
 export type ChangePasswordState = {
   ok: boolean;
@@ -143,15 +128,11 @@ export async function requestPasswordChange(
     );
   }
 
-  await recordAudit({
-    companyId: admin.companyId,
-    actorType: "ADMIN",
-    actorId: admin.id,
-    actorLabel: admin.name,
-    action: "SENHA_TROCA_SOLICITADA",
-    detail:
-      "Troca de senha solicitada pelo próprio usuário; aguardando confirmação por link enviado ao e-mail (válido por 1 hora).",
-  });
+  await auditarComoAdmin(
+    admin,
+    "SENHA_TROCA_SOLICITADA",
+    "Troca de senha solicitada pelo próprio usuário; aguardando confirmação por link enviado ao e-mail (válido por 1 hora).",
+  );
 
   return { ok: true, maskedEmail: maskEmail(admin.email) };
 }

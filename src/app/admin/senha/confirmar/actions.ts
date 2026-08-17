@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { destroySession } from "@/lib/session";
 import { publicBaseUrl } from "@/lib/public-url";
 import { sendPasswordChangedNoticeEmail } from "@/lib/email";
-import { recordAudit } from "@/lib/audit";
+import { auditarComoAdmin } from "@/lib/audit";
 import { rateLimitBySource } from "@/lib/ratelimit";
 import { clientKey } from "@/lib/client-key";
 
@@ -76,15 +76,11 @@ export async function confirmPasswordChange(
   // (a sessão já não existe no banco).
   await destroySession();
 
-  await recordAudit({
-    companyId: request.admin.companyId,
-    actorType: "ADMIN",
-    actorId: request.adminId,
-    actorLabel: request.admin.name,
-    action: "SENHA_ALTERADA",
-    detail:
-      "Senha alterada pelo próprio usuário, confirmada por link de e-mail; todas as sessões encerradas.",
-  });
+  await auditarComoAdmin(
+    request.admin,
+    "SENHA_ALTERADA",
+    "Senha alterada pelo próprio usuário, confirmada por link de e-mail; todas as sessões encerradas.",
+  );
 
   // Aviso pós-troca (best-effort): quem não reconhece a alteração tem o
   // caminho do "Esqueci minha senha".

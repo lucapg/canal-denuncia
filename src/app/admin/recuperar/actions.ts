@@ -3,14 +3,12 @@
 import { newToken, tokenKey } from "@/lib/token";
 import { z } from "zod";
 import { publicBaseUrl } from "@/lib/public-url";
+import { RESET_TTL_MS } from "@/lib/ttl";
 import { prisma } from "@/lib/db";
 import { rateLimitBySource } from "@/lib/ratelimit";
 import { clientKey } from "@/lib/client-key";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { verifyTurnstile } from "@/lib/turnstile";
-
-// Validade do link de redefinição de senha: 1h.
-const RESET_TTL_MS = 60 * 60 * 1000;
 
 const emailSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(200),

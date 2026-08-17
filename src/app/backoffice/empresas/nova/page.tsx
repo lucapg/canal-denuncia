@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
-import { isBackofficeSession } from "@/lib/backoffice";
+import { requireBackoffice } from "@/lib/backoffice";
 import { ENTERPRISE_HEADCOUNT, HEADCOUNT_RANGES } from "@/lib/plans";
 import { NovaEmpresaForm } from "./NovaEmpresaForm";
 
@@ -16,7 +15,7 @@ export const dynamic = "force-dynamic";
 // Cadastro manual de empresa pelo backoffice — substitui o terminal
 // (npm run company:create) mantendo o mesmo provisionamento compartilhado.
 export default async function NovaEmpresaPage() {
-  if (!(await isBackofficeSession())) redirect("/backoffice/login");
+  await requireBackoffice();
 
   return (
     <main className="container-wide" style={{ maxWidth: 760, paddingTop: 24 }}>

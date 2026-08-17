@@ -3,7 +3,7 @@
 import { newToken, tokenKey } from "@/lib/token";
 import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
-import { signupSchema } from "@/lib/validation";
+import { passwordWithConfirm, signupSchema } from "@/lib/validation";
 import { rateLimitBySource } from "@/lib/ratelimit";
 import { clientKey } from "@/lib/client-key";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -71,8 +71,7 @@ function isUniqueConstraintError(e: unknown): boolean {
 const CNPJ_EXISTS_ERROR =
   "Já existe uma conta para este CNPJ. Use a área do responsável para entrar ou fale conosco.";
 
-// Monta a URL pública base a partir do host da requisição (como em /divulgacao).
-const baseUrl = publicBaseUrl;
+const confirmPasswordSchema = passwordWithConfirm({});
 
 export async function submitSignup(
   _prev: SignupState,
@@ -174,11 +173,13 @@ export async function submitSignup(
   // Porte, capital e situação da Receita: guardados no cadastro como sinal de
   // auditoria (comparáveis depois com o headcount declarado). Situação nula
   // no banco = Receita não consultada na hora => sinal "revisar" no backoffice.
-  const cnpjPorte = lookup?.found ? lookup.porte ?? undefined : undefined;
+  const cnpjPorte = lookup?.found ? (lookup.porte ?? undefined) : undefined;
   const cnpjCapitalSocial = lookup?.found
-    ? lookup.capitalSocial ?? undefined
+    ? (lookup.capitalSocial ?? undefined)
     : undefined;
-  const cnpjSituacao = lookup?.found ? lookup.situacao ?? undefined : undefined;
+  const cnpjSituacao = lookup?.found
+    ? (lookup.situacao ?? undefined)
+    : undefined;
 
   // Razão social é a OFICIAL da Receita sempre que a consulta funciona — o
   // campo do formulário é somente leitura e este é o reforço no servidor.
@@ -256,10 +257,10 @@ export async function submitSignup(
         cnpjPorte: cnpjPorte ?? null,
         headcount: data.headcount,
       }),
-      backofficeUrl: `${await baseUrl()}/backoffice/empresas/${result.company.id}`,
+      backofficeUrl: `${await publicBaseUrl()}/backoffice/empresas/${result.company.id}`,
     });
 
-    const base = await baseUrl();
+    const base = await publicBaseUrl();
     const channelUrl = `${base}${result.channelUrlPath}`;
     const adminUrl = `${base}/admin/login`;
 
@@ -322,7 +323,7 @@ export async function submitSignup(
     },
   });
 
-  const base = await baseUrl();
+  const base = await publicBaseUrl();
   const confirmUrl = `${base}/comecar/confirmar?token=${token}`;
   await sendVerificationEmail({
     to: adminEmail,
@@ -345,18 +346,21 @@ export async function confirmSignupForm(
   _prev: ConfirmState,
   formData: FormData,
 ): Promise<ConfirmState> {
-  const password = String(formData.get("password") ?? "");
-  const confirm = String(formData.get("confirm") ?? "");
-  if (password.length < 8) {
-    return { ok: false, error: "A senha deve ter pelo menos 8 caracteres." };
+  // Mesmo critério das outras telas de senha (mín. 8, máx. 200 + confirmação).
+  const parsed = confirmPasswordSchema.safeParse({
+    password: formData.get("password") ?? "",
+    confirm: formData.get("confirm") ?? "",
+  });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Dados inválidos.",
+    };
   }
-  if (password.length > 200) {
-    return { ok: false, error: "Senha muito longa." };
-  }
-  if (password !== confirm) {
-    return { ok: false, error: "As senhas não conferem." };
-  }
-  return confirmSignup(String(formData.get("token") ?? ""), password);
+  return confirmSignup(
+    String(formData.get("token") ?? ""),
+    parsed.data.password,
+  );
 }
 
 // Confirmação do cadastro pendente: chamada pela página /comecar/confirmar via
@@ -488,10 +492,10 @@ export async function confirmSignup(
       cnpjPorte: pending.cnpjPorte,
       headcount: pending.headcount,
     }),
-    backofficeUrl: `${await baseUrl()}/backoffice/empresas/${result.company.id}`,
+    backofficeUrl: `${await publicBaseUrl()}/backoffice/empresas/${result.company.id}`,
   });
 
-  const base = await baseUrl();
+  const base = await publicBaseUrl();
   const channelUrl = `${base}${result.channelUrlPath}`;
   const adminUrl = `${base}/admin/login`;
 

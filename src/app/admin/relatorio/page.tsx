@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
-import { recordAudit } from "@/lib/audit";
+import { auditarComoAdmin } from "@/lib/audit";
 import {
   CATEGORIES,
   STATUSES,
@@ -59,7 +59,8 @@ const ACTION_LABELS: Record<string, string> = {
   TERMO_ACEITO: "Termo de Adesão aceito",
   TERMO_NOTIFICADO: "Aviso de nova versão do Termo de Adesão enviado",
   SENHA_REDEFINIDA: "Senha redefinida",
-  SENHA_TROCA_SOLICITADA: "Troca de senha solicitada (aguardando confirmação por e-mail)",
+  SENHA_TROCA_SOLICITADA:
+    "Troca de senha solicitada (aguardando confirmação por e-mail)",
   SENHA_ALTERADA: "Senha alterada",
   TRIAGEM_CONFLITO: "Triagem de conflito de interesses",
   RESTRICAO_MANUAL: "Restrição manual de avaliador",
@@ -69,8 +70,10 @@ const ACTION_LABELS: Record<string, string> = {
   PERSONALIZACAO_ALTERADA: "Personalização alterada",
   // Relatório de verificação emitido PELA PLATAFORMA à fiscalização (Termo v9,
   // cl. 8) — src/lib/relatorio-fiscalizacao/. Não confundir com RELATORIO_GERADO.
-  RELATORIO_FISCALIZACAO_EMITIDO: "Relatório de verificação emitido pela plataforma",
-  RELATORIO_FISCALIZACAO_REVOGADO: "Relatório de verificação revogado pela plataforma",
+  RELATORIO_FISCALIZACAO_EMITIDO:
+    "Relatório de verificação emitido pela plataforma",
+  RELATORIO_FISCALIZACAO_REVOGADO:
+    "Relatório de verificação revogado pela plataforma",
   RELATORIO_FISCALIZACAO_BAIXADO: "Relatório de verificação baixado",
   // Eventos de ACESSO (leitura) e de segurança — fora do filtro padrão da
   // trilha impressa (AuditTrail.DEFAULT_ACTIONS); entram quando o auditor
@@ -101,14 +104,11 @@ export default async function RelatorioPage() {
 
   // Registra a própria geração do relatório na trilha (evidência de que a
   // apresentação à fiscalização foi produzida e por quem).
-  await recordAudit({
-    companyId: admin.companyId,
-    actorType: "ADMIN",
-    actorId: admin.id,
-    actorLabel: admin.name,
-    action: "RELATORIO_GERADO",
-    detail: "Relatório de conformidade gerado para exportação",
-  });
+  await auditarComoAdmin(
+    admin,
+    "RELATORIO_GERADO",
+    "Relatório de conformidade gerado para exportação",
+  );
 
   // Denúncias (só metadados). Inclui a primeira resposta do admin (para o
   // tempo de primeira resposta) e a contagem total de mensagens.
@@ -179,7 +179,8 @@ export default async function RelatorioPage() {
   const audits = allAudits.filter(
     (a) =>
       (!a.reportId || !blockedReportIds.has(a.reportId)) &&
-      (admin.role === "ADMIN" || !a.action.startsWith("RELATORIO_FISCALIZACAO_")),
+      (admin.role === "ADMIN" ||
+        !a.action.startsWith("RELATORIO_FISCALIZACAO_")),
   );
 
   // Relatórios de verificação emitidos PELA PLATAFORMA (Termo v9, cl. 8):
@@ -261,7 +262,9 @@ export default async function RelatorioPage() {
 
   // Tempo médio até conclusão: Report.createdAt -> primeiro STATUS_CHANGED cujo
   // destino é "Concluída" (detail termina com o rótulo do status CONCLUIDA).
-  const reportCreatedAt = new Map(reports.map((r) => [r.protocol, r.createdAt]));
+  const reportCreatedAt = new Map(
+    reports.map((r) => [r.protocol, r.createdAt]),
+  );
   const firstConclusionAt = new Map<string, Date>();
   for (const a of audits) {
     if (
@@ -527,14 +530,14 @@ export default async function RelatorioPage() {
           </p>
           <ul>
             <li>
-              <strong>Lei nº 14.457/2022</strong> — institui o Programa Emprega +
-              Mulheres e obriga a criação de canais de denúncia e de mecanismos
-              de recebimento e acompanhamento de denúncias de assédio e
-              violência no âmbito da CIPA.
+              <strong>Lei nº 14.457/2022</strong> — institui o Programa Emprega
+              + Mulheres e obriga a criação de canais de denúncia e de
+              mecanismos de recebimento e acompanhamento de denúncias de assédio
+              e violência no âmbito da CIPA.
             </li>
             <li>
-              <strong>NR-1, item 1.4.1.1</strong> — no âmbito do gerenciamento de
-              riscos ocupacionais, inclusive os riscos psicossociais, cabe à
+              <strong>NR-1, item 1.4.1.1</strong> — no âmbito do gerenciamento
+              de riscos ocupacionais, inclusive os riscos psicossociais, cabe à
               organização adotar mecanismos para recebimento e tratamento de
               informações e denúncias, mantendo o devido registro.
             </li>
@@ -557,8 +560,8 @@ export default async function RelatorioPage() {
             prazo prescricional trabalhista (5 anos na vigência do contrato de
             trabalho e até 2 anos após o desligamento — art. 7º, XXIX, da
             CF/88). Ele é a evidência de que cada relato foi apurado com
-            diligência e prazo, e a trilha de auditoria acima demonstra quem
-            fez o quê, e quando.
+            diligência e prazo, e a trilha de auditoria acima demonstra quem fez
+            o quê, e quando.
           </p>
         </div>
 
