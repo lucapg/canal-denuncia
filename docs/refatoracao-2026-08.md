@@ -336,4 +336,33 @@ Preenchido por bloco conforme os commits entram (hash + o que mudou + o que foi 
   ("E-mail ou senha incorretos.") e certo, troca de senha com senha atual errada
   ("Senha atual incorreta."), ambos com `role="alert"`.
   Item 6 do plano (`?msg=`/`?erro=` na URL) fica pendente, como combinado.
+- **Fase 2 §8 — CSS por área** (`6a5b618`). `globals.css` (root layout) ficou só
+  com base, público, impressão e acessibilidade; `painel.css` e `backoffice.css`
+  passaram a layouts aninhados de `/admin` e `/backoffice`, `demo.css` à página
+  `/demo` e `landing.css` ao `SiteNav` — o componente que existe em toda página
+  institucional, e por isso o lugar natural para ele. Como o CSS de área agora
+  carrega DEPOIS de `print.css`/`a11y.css`, os guards de `@media print` e
+  `prefers-reduced-motion` de cada área foram para o arquivo da própria área,
+  preservando a cascata final. CSS servido por rota (build de produção):
+
+  | Rota | Antes | Depois |
+  |---|---|---|
+  | `/` e `/comecar` | 76 KB | 49 KB |
+  | `/c/[slug]` (canal do denunciante) | 76 KB | **27 KB** |
+  | `/verificar` | 76 KB | 27 KB |
+  | `/admin/*` | 76 KB | 47 KB |
+  | `/backoffice` | 76 KB | 28 KB |
+  | `/demo` | 76 KB | 55 KB |
+
+  Verificação: 60 capturas (25 rotas × 1280/390 px, animações congeladas, painel e
+  backoffice logados) — 56 idênticas ao pixel; as 4 restantes diferem só em
+  conteúdo vivo (horário do "Gerado em" e leituras de CPU/disco/memória),
+  confirmado por recorte das regiões. tsc, 229 testes, lint 0/0, build ok.
+
+## Fase 2 — o que ficou de fora (para uma próxima rodada)
+
+Itens 1, 2, 6, 7 e 9 do plano: landing em seções + `src/content/landing.ts`;
+conteúdo das páginas jurídicas em `src/content`; `?msg=`/`?erro=` na URL virando
+estado; `DemoJourney`/`AdminTour` divididos e `email.ts` em transporte +
+templates; convenção de idioma e `src/lib` agrupada por domínio.
 
