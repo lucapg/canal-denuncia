@@ -15,7 +15,12 @@ export const metadata: Metadata = {
 // funcionário mal-intencionado — cria conta em nome dela para captar relatos.
 // Linkada no rodapé do site, na página pública do canal (/c/[slug]) e na
 // Cláusula 4 do Termo de Adesão (v6). Texto conservador de propósito; pontos
-// sensíveis marcados com [REVISÃO JURÍDICA].
+// PENDENTE DE REVISÃO JURÍDICA (não coberto pelos pareceres de 16 e 17/08):
+// o processo desta página é modelo, e o tratamento dos relatos captados por
+// conta não autorizada — inclusive eventual dever de comunicação aos
+// denunciantes e à ANPD antes de descarte ou transferência — precisa ser
+// validado. A anotação vive aqui, no código: marcador de rascunho não deve
+// aparecer para quem lê a página.
 export default function ReivindicarPage() {
   const assunto = encodeURIComponent(
     "Reivindicação de conta — CNPJ 00.000.000/0000-00",
@@ -38,8 +43,8 @@ export default function ReivindicarPage() {
           <h2 style={{ marginTop: 0 }}>Quando usar este processo</h2>
           <p>
             O {BRAND.name} exige CNPJ válido e ativo na Receita Federal e
-            confirmação por e-mail em todo cadastro, e quem cadastra declara,
-            no Termo de Adesão, ser representante autorizado da empresa. Ainda
+            confirmação por e-mail em todo cadastro, e quem cadastra declara, no
+            Termo de Adesão, ser representante autorizado da empresa. Ainda
             assim, uma pessoa sem autorização — por exemplo, um funcionário
             agindo por conta própria — pode ter criado um canal em nome da sua
             empresa. Se esse é o seu caso, a empresa titular do CNPJ pode{" "}
@@ -54,9 +59,10 @@ export default function ReivindicarPage() {
             <a href={`mailto:${BRAND.contactEmail}?subject=${assunto}`}>
               {BRAND.contactEmail}
             </a>{" "}
-            com o assunto <strong>“Reivindicação de conta — CNPJ [número]”</strong>,
-            informando o nome da empresa, o CNPJ e o que você identificou
-            (ex.: link do canal divulgado indevidamente).
+            com o assunto{" "}
+            <strong>“Reivindicação de conta — CNPJ [número]”</strong>,
+            informando o nome da empresa, o CNPJ e o que você identificou (ex.:
+            link do canal divulgado indevidamente).
           </p>
 
           <h2>Provas aceitas</h2>
@@ -76,14 +82,17 @@ export default function ReivindicarPage() {
               digitalmente com o e-CNPJ da empresa;
             </li>
             <li>
-              <strong>Contrato social (ou última alteração) + documento com
-              foto do representante legal</strong> que assina o pedido.
+              <strong>
+                Contrato social (ou última alteração) + documento com foto do
+                representante legal
+              </strong>{" "}
+              que assina o pedido.
             </li>
           </ul>
           <p className="muted">
-            Podemos pedir comprovação adicional se a documentação deixar
-            dúvida — a conta em disputa guarda relatos potencialmente
-            sensíveis, e não a entregamos sem certeza da titularidade.
+            Podemos pedir comprovação adicional se a documentação deixar dúvida
+            — a conta em disputa guarda relatos potencialmente sensíveis, e não
+            a entregamos sem certeza da titularidade.
           </p>
 
           <h2>Prazos e o que acontece</h2>
@@ -106,30 +115,24 @@ export default function ReivindicarPage() {
               <strong>encerrá-la</strong>;
             </li>
             <li>
-              Relatos eventualmente recebidos pelo canal são tratados conforme
-              a LGPD e a legislação aplicável: em caso de transferência, passam
-              ao controle da empresa titular (controladora dos dados); em caso
-              de encerramento, são eliminados ou preservados conforme
-              obrigação legal de guarda, avaliado caso a caso.{" "}
-              <strong>[REVISÃO JURÍDICA]</strong> — o tratamento dos relatos
-              captados por conta não autorizada (inclusive eventual dever de
-              comunicação aos denunciantes e à ANPD) deve ser validado com
-              assessoria jurídica antes de qualquer descarte ou transferência.
+              Relatos eventualmente recebidos pelo canal são tratados conforme a
+              LGPD e a legislação aplicável: em caso de transferência, passam ao
+              controle da empresa titular (controladora dos dados); em caso de
+              encerramento, são eliminados ou preservados conforme obrigação
+              legal de guarda, avaliado caso a caso.
             </li>
           </ul>
 
           <h2>Base no Termo de Adesão</h2>
           <p>
-            A Cláusula 4 do <Link href="/termos">Termo de Adesão</Link> (desde a v6)
-            exige que quem cadastra seja representante autorizado da empresa e
-            reconhece este processo de reivindicação. Cadastro sem autorização
+            A Cláusula 4 do <Link href="/termos">Termo de Adesão</Link> (desde a
+            v6) exige que quem cadastra seja representante autorizado da empresa
+            e reconhece este processo de reivindicação. Cadastro sem autorização
             viola o termo e autoriza a suspensão da conta.
           </p>
 
           <p className="muted" style={{ marginBottom: 0 }}>
-            Página informativa — não substitui o Termo de Adesão. Processo
-            modelo; revise com assessoria jurídica antes da publicação
-            definitiva. <strong>[REVISÃO JURÍDICA]</strong>
+            Página informativa — não substitui o Termo de Adesão.
           </p>
         </div>
 

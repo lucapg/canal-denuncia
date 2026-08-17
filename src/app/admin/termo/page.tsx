@@ -9,6 +9,7 @@ import {
   currentTerms,
   termsVersionNumber,
   termsEffectiveFrom,
+  termsAguardandoVigencia,
   fmtDataBr,
 } from "@/lib/termo/versoes";
 import { estadoTermo } from "@/lib/termo/aceite";
@@ -104,11 +105,16 @@ export default async function TermoPage() {
       <div style={{ maxWidth: 760 }}>
         {!estado.desatualizado ? (
           <div className="card">
-            <h2 style={{ marginTop: 0 }}>Sua empresa está na versão vigente</h2>
+            <h2 style={{ marginTop: 0 }}>
+              Sua empresa está na versão mais recente
+            </h2>
             <p>
               A versão <strong>{CURRENT_TERMS_VERSION}</strong> do Termo de
-              Adesão (vigente desde {fmtDataBr(termsEffectiveFrom(cur))}) é a
-              aceita por {company.name}
+              Adesão (
+              {termsAguardandoVigencia(cur)
+                ? `vigente a partir de ${fmtDataBr(termsEffectiveFrom(cur))}`
+                : `vigente desde ${fmtDataBr(termsEffectiveFrom(cur))}`}
+              ) é a aceita por {company.name}
               {company.termsAcceptedAt && (
                 <>
                   , em{" "}

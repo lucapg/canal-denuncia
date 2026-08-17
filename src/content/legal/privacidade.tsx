@@ -312,8 +312,7 @@ export function TextoPrivacidade() {
           (inclusive os nomes dos arquivos), de modo que o provedor recebe
           apenas blocos opacos; dentro da cópia, os campos sensíveis (relato,
           mensagens e identificação opcional) permanecem criptografados
-          (AES-256-GCM), e a cópia não contém IP nem cadastro do denunciante.{" "}
-          <strong>[REVISÃO JURÍDICA]</strong>
+          (AES-256-GCM), e a cópia não contém IP nem cadastro do denunciante.
         </p>
       </div>
 

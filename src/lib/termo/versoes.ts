@@ -168,9 +168,24 @@ export function materialChangeInForce(
   companyVersion: string | null | undefined,
   now: Date = new Date(),
 ): TermsVersion | null {
-  const pending = pendingMaterialChange(companyVersion);
-  if (!pending) return null;
-  return todayBrasilia(now) >= termsEffectiveFrom(pending) ? pending : null;
+  // A maior versão material JÁ VIGENTE acima da aceita — não a maior material
+  // em absoluto. Com o rito dos 30 dias (cláusula 12.2) pode haver uma versão
+  // material publicada e ainda não vigente; se olhássemos só para ela, o
+  // aceite de uma material anterior, essa sim em vigor, deixaria de ser
+  // exigido durante todo o aviso prévio (check de segurança 17/08, ressalva 1).
+  const n = termsVersionNumber(companyVersion);
+  const hoje = todayBrasilia(now);
+  let found: TermsVersion | null = null;
+  for (const t of TERMS_HISTORY) {
+    if (
+      t.material &&
+      termsVersionNumber(t.version) > n &&
+      hoje >= termsEffectiveFrom(t)
+    ) {
+      found = t;
+    }
+  }
+  return found;
 }
 
 // Data de publicação de uma versão: `publishedAt` quando a publicação
