@@ -202,7 +202,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Por isso o FarolSeguro passou a emitir, a pedido da fiscalização ou da própria empresa, um relatório de verificação assinado pela operadora — não pela contratante. Ele cobre 100% dos casos, inclusive os que a triagem esconde de algum avaliador, e traz apenas metadados: datas, protocolos anonimizados, status, categoria e tempo de resposta. Conteúdo de relato, depoimento, anexo ou identidade de denunciante não entram — e isso não é promessa de conduta, é bloqueio no código, verificado por teste automatizado a cada alteração.",
+        text: "Por isso o FarolSeguro passou a emitir, a pedido da fiscalização ou da própria empresa, um relatório de verificação emitido pela operadora — não pela contratante. Ele cobre 100% dos casos, inclusive os que a triagem esconde de algum avaliador, e traz apenas metadados: datas, protocolos anonimizados, status, categoria e tempo de resposta. Conteúdo de relato, depoimento, anexo ou identidade de denunciante não entram — e isso não é promessa de conduta, é bloqueio no código, verificado por teste automatizado a cada alteração.",
       },
       {
         type: "h2",
@@ -210,7 +210,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Cada emissão recebe um código público. Quem recebe o documento confere a autenticidade em farolseguro.com.br/verificar, sem login: aparecem a empresa, o período coberto, a data da emissão, o total de casos e os resumos de integridade do arquivo. Se alguém editar o PDF pelo caminho, a conferência acusa. A emissão também fica registrada na trilha da empresa — ela sempre sabe o que foi enviado a quem.",
+        text: "Cada emissão recebe um código público. Quem recebe o documento confere a autenticidade em farolseguro.com.br/verificar, sem login: aparecem a empresa, o período coberto, a data da emissão, o total de casos e os resumos de integridade do arquivo. Se alguém editar o PDF pelo caminho, a conferência acusa. A emissão também fica registrada na trilha da empresa: ela sempre sabe o que foi emitido, quando e a pedido de quem — fiscalização ou ela própria.",
       },
       {
         type: "p",
