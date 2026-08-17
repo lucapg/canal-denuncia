@@ -30,9 +30,9 @@ anexo interno de `docs/politica-retencao.md`.
 | Página pública de confirmação + action que aplica a troca | `src/app/admin/senha/confirmar/{page.tsx,ConfirmarForm.tsx,actions.ts}` |
 | Modelo `PasswordChangeRequest` (e `PasswordResetToken`) | `prisma/schema.prisma` |
 | E-mails: confirmação da troca, aviso de senha alterada, redefinição | `src/lib/email.ts` (`sendPasswordChangeConfirmEmail`, `sendPasswordChangedNoticeEmail`, `sendPasswordResetEmail`) |
-| Token aleatório (256 bits) e hash da coluna | `src/lib/token.ts` |
+| Token aleatório (256 bits) e hash da coluna | `src/lib/auth/token.ts` |
 | E-mail mascarado na UI | `src/lib/mask-email.ts` |
-| Sessões (encerrar todas / as demais) | `src/lib/session.ts` |
+| Sessões (encerrar todas / as demais) | `src/lib/auth/session.ts` |
 | Rótulos da trilha (`SENHA_TROCA_SOLICITADA`, `SENHA_ALTERADA`, `SENHA_REDEFINIDA`) | `src/app/admin/relatorio/page.tsx` (`ACTION_LABELS`) |
 | Esqueci minha senha (pedido) / nova senha pelo link | `src/app/admin/recuperar/actions.ts` / `src/app/admin/redefinir/{page.tsx,RedefinirForm.tsx,actions.ts}` |
 

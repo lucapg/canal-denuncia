@@ -49,7 +49,7 @@ Revisão cirúrgica, não reescrita — o que mudou e por quê:
   `/diagnostico` continua sendo o destino certo para tráfego frio está
   registrada na seção 1.3.
 - **Fato novo sobre a triagem de conflito (corrige o entendimento anterior do
-  documento):** conferido em `src/lib/screening.ts` — o bloqueio automático é
+  documento):** conferido em `src/lib/caso/screening.ts` — o bloqueio automático é
   por **NOME** e por **SETOR** citados no relato, e só isso. Não existe
   noção de hierarquia no sistema; como o denunciante é anônimo, não há como
   saber quem é o gestor direto dele. **Regra permanente a partir de agora:**
@@ -668,7 +668,7 @@ primeira pessoa contando um cenário hipotético.
 **Nota (atualizada em 01/08/2026):** a fala original dizia só "quem é citado
 como envolvido", o que deixava aberto se a proteção reconhecia hierarquia
 (ex.: "o chefe do denunciante"). Não reconhece — conferido em
-`src/lib/screening.ts`, o bloqueio automático é por **nome** ou **setor**
+`src/lib/caso/screening.ts`, o bloqueio automático é por **nome** ou **setor**
 citados no texto do relato, e só isso; o sistema não sabe quem é o gestor
 direto de quem denunciou, porque o denunciante é anônimo. A fala foi
 ajustada para "citado pelo nome ou pelo setor", que é o que o produto de

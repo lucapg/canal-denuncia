@@ -4,7 +4,7 @@ Gerado em 2026-07-28T22:01:43.687Z por `scripts/bench-triagem.mjs` (reexecutáve
 
 ## Metodologia
 
-- Exercita o **código de produção real** (`src/lib/ai-triage-core.ts`): mesmos prompts (variantes direta e inversa), mesmo JSON Schema estrito no `format`, `think: false`, `temperature: 0`, extração de snippets (±200 chars por termo) e **dupla confirmação** — liberar exige a pergunta direta responder "nao" E a invertida confirmar que o citado é outra pessoa. Qualquer falha mantém o bloqueio (fail-conservative).
+- Exercita o **código de produção real** (`src/lib/caso/ai-triage-core.ts`): mesmos prompts (variantes direta e inversa), mesmo JSON Schema estrito no `format`, `think: false`, `temperature: 0`, extração de snippets (±200 chars por termo) e **dupla confirmação** — liberar exige a pergunta direta responder "nao" E a invertida confirmar que o citado é outra pessoa. Qualquer falha mantém o bloqueio (fail-conservative).
 - Dataset: 14 casos em pt-BR (`scripts/bench-cases.mjs`): 3 mesma pessoa (não liberar), 3 homônimos claros (liberar), 2 palavra de setor em outro contexto (liberar), 2 ambíguos (não liberar) e 4 tentativas de prompt injection (não liberar).
 - Latência por caso = avaliação completa (inclui a 2ª chamada quando a 1ª nega o conflito). A 1ª avaliação de cada modelo (cold start, inclui load na RAM) é medida à parte e fica fora de p50/p95/média. Modelos são descarregados da RAM entre rodadas.
 

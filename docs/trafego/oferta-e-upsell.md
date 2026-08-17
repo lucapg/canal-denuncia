@@ -6,7 +6,7 @@ equação de valor: Resultado × Probabilidade ÷ (Tempo × Esforço), seção 3
 documento não repete aquela análise — parte dela e propõe o concreto: preço,
 garantia, material de captura de lead e módulos de upsell, cada um com esforço
 e preço sugerido. Todos os números de preço citados vêm de
-`src/lib/plans.ts` (fonte única) ou são marcados explicitamente como proposta
+`src/lib/billing/plans.ts` (fonte única) ou são marcados explicitamente como proposta
 nova, fora do arquivo, a decidir.
 
 **Contexto que baliza tudo abaixo:** zero clientes reais, sem gateway de
@@ -128,7 +128,7 @@ descartado. O argumento:
   porta para o segmento mais desatendido do mercado.
 
 **Recomendação: não mudar o valor de R$49 (mudança de preço é decisão do
-Lucas, sempre via `src/lib/plans.ts` — fora do escopo deste documento), mas
+Lucas, sempre via `src/lib/billing/plans.ts` — fora do escopo deste documento), mas
 mudar a ORDEM de apresentação.** Hoje o risco nasce de mostrar "R$49/mês"
 isolado, sem contexto, como primeira informação de preço que o visitante vê.
 A correção de baixo custo: em `/precos` e nos criativos de topo de funil,
@@ -281,7 +281,7 @@ vendável hoje ou exige construir produto.
 
 **Lembrete de processo, não específico deste documento:** qualquer preço citado
 acima como "sugerido" é proposta a validar, nunca um valor a hardcodar fora de
-`src/lib/plans.ts` quando for implementado; e qualquer mudança de texto em
+`src/lib/billing/plans.ts` quando for implementado; e qualquer mudança de texto em
 `/termos` decorrente de um novo módulo pago exige subir `TERMS_VERSION` em
 `src/app/comecar/actions.ts` e sincronizar `docs/termo-de-adesao.md`, conforme
 já estabelecido no `CLAUDE.md` do projeto.

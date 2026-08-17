@@ -9,16 +9,16 @@ pela plataforma — §6/§8; commits `2524bdf`, `5467ab4`).
 
 | Funcionalidade | Onde no código | Desde (commit) |
 |---|---|---|
-| Triagem determinística por termos (nome/setor) | `src/lib/screening.ts` | 2026-07-27 (`2240b93`) |
-| Bloqueio na criação da denúncia (inclui nomes de anexos) | `src/lib/reports.ts` → `createReport` | 2026-07-27 (`2240b93`); nomes de anexos em `363fa78`, identidade em `6269831` |
-| Re-disparo a cada mensagem do denunciante | `src/lib/reports.ts` → `addReporterMessage` | 2026-07-28 (`6269831`) |
+| Triagem determinística por termos (nome/setor) | `src/lib/caso/screening.ts` | 2026-07-27 (`2240b93`) |
+| Bloqueio na criação da denúncia (inclui nomes de anexos) | `src/lib/caso/reports.ts` → `createReport` | 2026-07-27 (`2240b93`); nomes de anexos em `363fa78`, identidade em `6269831` |
+| Re-disparo a cada mensagem do denunciante | `src/lib/caso/reports.ts` → `addReporterMessage` | 2026-07-28 (`6269831`) |
 | Re-triagem ao cadastrar avaliador novo | `src/app/admin/usuarios/actions.ts` → `createUser` | 2026-07-27 (`2240b93`) |
-| Refino por IA local (só remove bloqueios) | `src/lib/ai-triage-core.ts`, `src/lib/ai-triage.ts` | 2026-07-28 (`6269831`) |
+| Refino por IA local (só remove bloqueios) | `src/lib/caso/ai-triage-core.ts`, `src/lib/caso/ai-triage.ts` | 2026-07-28 (`6269831`) |
 | Benchmark e escolha do modelo (qwen3.5:9b) | `scripts/bench-triagem.mjs`, `docs/bench-triagem.md` | 2026-07-28 (`fe6d253`) |
-| Explicabilidade criptografada (`screeningInfoEnc`) | `src/lib/screening-info.ts` | 2026-07-28 (`6269831`) |
-| Stand-by quando todos ficam bloqueados + alerta | `src/lib/reports.ts`, `src/app/admin/usuarios/page.tsx` | 2026-07-27 (`2240b93`) |
+| Explicabilidade criptografada (`screeningInfoEnc`) | `src/lib/caso/screening-info.ts` | 2026-07-28 (`6269831`) |
+| Stand-by quando todos ficam bloqueados + alerta | `src/lib/caso/reports.ts`, `src/app/admin/usuarios/page.tsx` | 2026-07-27 (`2240b93`) |
 | Restrição manual de avaliador (com auto-recusa) | `src/app/admin/denuncias/[id]/actions.ts` → `restrictEvaluator` | 2026-07-30 (`45f9819`) |
-| Sugestão ao citar colega em mensagem/nota | `src/lib/screening.ts` → `textMentionsFirstName`; `CaseForms.tsx` | 2026-07-30 (`45f9819`) |
+| Sugestão ao citar colega em mensagem/nota | `src/lib/caso/screening.ts` → `textMentionsFirstName`; `CaseForms.tsx` | 2026-07-30 (`45f9819`) |
 
 ## 1. Visão geral e princípio
 
@@ -39,7 +39,7 @@ investigado). Por isso:
   mantém o estado conservador;
 - a restrição manual só ADICIONA, sem UI de desfazer.
 
-## 2. Camada determinística (`src/lib/screening.ts`)
+## 2. Camada determinística (`src/lib/caso/screening.ts`)
 
 Correspondência local, síncrona e sem dependências externas.
 
@@ -48,7 +48,7 @@ palavra do nome com ≥ 3 letras, setor completo e cada palavra do setor com
 ≥ 2 letras (ex.: "TI"). Conectivos ("da", "de", "dos"…) são ignorados
 (`STOPWORDS`).
 
-**Normalização** (`normalize`, definida em `src/lib/ai-triage-core.ts` e
+**Normalização** (`normalize`, definida em `src/lib/caso/ai-triage-core.ts` e
 reexportada por `screening.ts` para que as duas camadas usem exatamente a
 mesma): decomposição NFD com remoção de acentos + caixa baixa. A comparação é
 por **palavra inteira** (`memberMatchedTerms`): regex com fronteiras
@@ -57,13 +57,13 @@ por **palavra inteira** (`memberMatchedTerms`): regex com fronteiras
 
 **Quando roda** (sempre só adicionando IDs; nada é removido nestes fluxos):
 
-1. **Registro da denúncia** — `createReport` em `src/lib/reports.ts`: varre
+1. **Registro da denúncia** — `createReport` em `src/lib/caso/reports.ts`: varre
    descrição, local, testemunhas, evidências, a identidade do denunciante
    quando informada (ela pode declarar vínculo com um avaliador) e os nomes
    dos arquivos anexados. O bloqueio é gravado ANTES de o caso aparecer para
    a equipe.
 2. **Cada mensagem do denunciante no acompanhamento** — `addReporterMessage`
-   em `src/lib/reports.ts`: a mensagem nova pode citar alguém que o relato
+   em `src/lib/caso/reports.ts`: a mensagem nova pode citar alguém que o relato
    original não citava. Merge aditivo com os bloqueios existentes.
 3. **Cadastro de avaliador novo** — `createUser` em
    `src/app/admin/usuarios/actions.ts`: todos os casos existentes da empresa
@@ -76,7 +76,7 @@ Funções utilitárias usadas pelo resto do sistema: `parseBlockedIds` (JSON →
 lista de IDs, tolerante a valor nulo/corrompido) e `isBlockedForAdmin`
 (pertence à lista?).
 
-## 3. Refino por IA local (`src/lib/ai-triage-core.ts` + `src/lib/ai-triage.ts`)
+## 3. Refino por IA local (`src/lib/caso/ai-triage-core.ts` + `src/lib/caso/ai-triage.ts`)
 
 Camada 2, **opcional** (desligada sem a env `OLLAMA_TRIAGE_MODEL`), que reduz
 os falsos positivos da camada 1. Modelo escolhido por benchmark:
@@ -150,7 +150,7 @@ aba Visão geral do caso):
   (§7) — o alerta conta bloqueios pelo campo, seja qual for a origem.
 
 **Sugestão ao citar colega** (`textMentionsFirstName` em
-`src/lib/screening.ts`; aviso em `CaseForms.tsx`):
+`src/lib/caso/screening.ts`; aviso em `CaseForms.tsx`):
 
 - Quando um avaliador envia mensagem ao denunciante ou nota interna cujo
   texto cita o **primeiro nome** de outro avaliador da empresa (mesma
@@ -168,10 +168,10 @@ aba Visão geral do caso):
 
 ## 5. Explicabilidade e auditoria
 
-**`Report.screeningInfoEnc`** (`src/lib/screening-info.ts`): histórico
+**`Report.screeningInfoEnc`** (`src/lib/caso/screening-info.ts`): histórico
 append-only de POR QUE cada avaliador foi bloqueado (ou liberado),
 criptografado com o mesmo AES-256-GCM dos demais campos sensíveis
-(`src/lib/crypto.ts`) — os termos casados e os motivos revelam trechos do
+(`src/lib/caso/crypto.ts`) — os termos casados e os motivos revelam trechos do
 relato. Três tipos de evento:
 
 - `bloqueio` — camada determinística: avaliador, origem (`criacao` |

@@ -176,8 +176,8 @@ DPA A8 e a Privacidade §6 são conferidos.
 
 ## Anexo interno — pendências e divergências (não publicado)
 
-Levantado em 16/08/2026 a partir de `src/lib/attachments.ts`,
-`src/lib/session.ts`, `src/lib/billing.ts`, `src/lib/backoffice.ts`,
+Levantado em 16/08/2026 a partir de `src/lib/caso/attachments.ts`,
+`src/lib/auth/session.ts`, `src/lib/billing/assinatura.ts`, `src/lib/auth/backoffice.ts`,
 `prisma/schema.prisma`, `scripts/backup-farolseguro.sh`,
 `docs/runbook-restauracao.md`, `docs/plano-resposta-incidentes.md`,
 `docs/anonimato.md` e `docs/auditoria-seguranca-2026-08-16.md`. Este anexo é
@@ -205,7 +205,7 @@ página**.
   (`src/app/admin/page.tsx`) — não há agendador; um canal parado pode atrasar
   o descarte dias. `RETENTION_DAYS = 365`. Desde 17/08/2026 (refatoração,
   Fase 2 §10b) o disparo é **assíncrono**: `agendarExpurgoDeAnexos()`
-  (`src/lib/attachments.ts`) usa o `after()` do Next 15 e o expurgo roda
+  (`src/lib/caso/attachments.ts`) usa o `after()` do Next 15 e o expurgo roda
   depois de a resposta ser enviada — continua oportunista (mesmos gatilhos),
   mas fora do caminho da requisição, e uma falha de disco/banco no expurgo
   vai para o log sem afetar a página nem o registro do relato. A rotina

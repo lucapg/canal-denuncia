@@ -42,7 +42,7 @@ combinada enquanto a gratidão está fresca.
 | Preço depois | R$ 49/mês, **qualquer faixa**, travado enquanto a assinatura ficar continuamente ativa. |
 | Contrapartida | Escrita e assinada na adesão, não implícita. |
 
-O R$ 49 é o `STARTING_MONTHLY_PRICE` de `src/lib/plans.ts` — não é um número
+O R$ 49 é o `STARTING_MONTHLY_PRICE` de `src/lib/billing/plans.ts` — não é um número
 novo, é a faixa de entrada aplicada a qualquer porte. Para uma empresa de 100 a
 499 colaboradores isso representa R$ 299 → R$ 49, o que é generoso de
 propósito: são os primeiros, e o desconto tem que doer um pouco para valer a

@@ -233,7 +233,7 @@ operadora). Nada nesta tabela vem de campo cifrado.
   responde 200 com página amigável (limitação do App Router), não 429.
 - **CNPJ completo na `/verificar`** (decisão 4): dado público da PJ; a página
   não expõe solicitante, destinatário nem casos.
-- **Rate limit em memória** (`src/lib/ratelimit.ts`): por processo; reinício
+- **Rate limit em memória** (`src/lib/auth/ratelimit.ts`): por processo; reinício
   zera contadores. Suficiente para uma rota de leitura.
 - **`Bytes` no SQLite**: PDF/CSV ficam no `prod.db` (dezenas/centenas de KB
   por emissão); o backup já cobre. Volume esperado é baixo (emissões

@@ -157,7 +157,7 @@ Validar que a cópia **abre e decifra**:
 
 Sem acesso a nenhuma conta de gestor (ou para uma prova rápida sem painel),
 decifre um campo direto da cópia com a chave — mesmo formato de
-`src/lib/crypto.ts` (base64 de iv[12] ‖ tag[16] ‖ ciphertext, AES-256-GCM):
+`src/lib/caso/crypto.ts` (base64 de iv[12] ‖ tag[16] ‖ ciphertext, AES-256-GCM):
 
 ```bash
 ENC="$(sqlite3 dados/prod.db 'SELECT descriptionEnc FROM Report ORDER BY createdAt DESC LIMIT 1;')"

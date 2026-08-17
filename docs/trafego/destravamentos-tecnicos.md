@@ -268,7 +268,7 @@ seguir essa mesma convenção em vez de criar um modelo `Attribution` separado
   `utmContent String?`, `gclid String?`, `fbclid String?`,
   `landingPath String?`.
 - Os mesmos campos em `Company`.
-- `src/lib/provisioning.ts`: adicionar os mesmos campos opcionais a
+- `src/lib/signup/provisioning.ts`: adicionar os mesmos campos opcionais a
   `ProvisionInput` (perto de `cnpjPorte`/`cnpjCapitalSocial`/`cnpjSituacao`,
   linhas 27–30) e passá-los para `prisma.company.create` dentro de
   `provisionCompany`.
@@ -491,7 +491,7 @@ descrição e imagem corretos, sem fallback genérico.
 **Prioridade:** P2
 **Esforço:** alto.
 
-**Por que importa:** `src/lib/billing.ts`, função `checkoutUrl` (linhas
+**Por que importa:** `src/lib/billing/assinatura.ts`, função `checkoutUrl` (linhas
 198–203), sempre retorna `null`. O comentário acima da função (linhas
 180–197) já documenta o ponto de integração pretendido e as regras de faixa/
 ciclo. Hoje `src/app/admin/assinatura/page.tsx` (onde `checkoutUrl` é
@@ -507,12 +507,12 @@ o CNPJ existir (mesma dependência do item P0a).
 1. Implementar `checkoutUrl(tier, cycle)` para chamar a API/SDK do provedor
    escolhido e criar uma sessão de checkout (ou Payment Link) para o valor de
    `tier.monthly` (mensal) ou `annualPriceForTier(tier)` (anual, já existe em
-   `src/lib/billing.ts` linhas 174–176), devolvendo a URL.
+   `src/lib/billing/assinatura.ts` linhas 174–176), devolvendo a URL.
 2. Endpoint de webhook novo (ex. `src/app/api/webhooks/<provedor>/route.ts`)
    validando a assinatura do provedor e, na confirmação de pagamento,
    transicionando `Company.status` de `TRIAL` para `ACTIVE`, gravando
    `billingCycle`, `subscriptionStartedAt` e `subscriptionEndsAt` — reusar
-   `fimDaVigencia()` (já existe, `src/lib/billing.ts` linhas 150–159) para
+   `fimDaVigencia()` (já existe, `src/lib/billing/assinatura.ts` linhas 150–159) para
    calcular o fim da vigência a partir do início e do ciclo.
 
 > **DECIDIDO EM 01/08/2026: Asaas.** O Lucas escolheu o Asaas como gateway.

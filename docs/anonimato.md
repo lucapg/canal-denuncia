@@ -15,10 +15,10 @@ lugar para o IP ser gravado nem código que o leia.
 | --- | --- |
 | O banco não tem coluna de IP, user-agent ou localização em nenhuma tabela | `prisma/schema.prisma` |
 | O envio de denúncia lê apenas os campos do formulário — nunca os headers da requisição | `src/app/c/[slug]/actions.ts` (`submitReport`) |
-| O rate limit do canal do denunciante usa só o slug (`report:<slug>`, `track:<slug>`), nunca IP. Nos fluxos da **contratante** (login do painel, recuperação de senha, cadastro, backoffice, consulta de CNPJ) há um limite por origem com hash efêmero do IP (sal aleatório por dia, só em memória, nunca em banco/log) — esse módulo não é importado por nada em `src/app/c/` | `src/lib/ratelimit.ts`, `src/lib/client-key.ts` |
-| A trilha de auditoria registra o denunciante apenas como o rótulo literal "Denunciante", sem identificadores | `src/lib/reports.ts` |
+| O rate limit do canal do denunciante usa só o slug (`report:<slug>`, `track:<slug>`), nunca IP. Nos fluxos da **contratante** (login do painel, recuperação de senha, cadastro, backoffice, consulta de CNPJ) há um limite por origem com hash efêmero do IP (sal aleatório por dia, só em memória, nunca em banco/log) — esse módulo não é importado por nada em `src/app/c/` | `src/lib/auth/ratelimit.ts`, `src/lib/auth/client-key.ts` |
+| A trilha de auditoria registra o denunciante apenas como o rótulo literal "Denunciante", sem identificadores | `src/lib/caso/reports.ts` |
 | Sem analytics nem recursos de terceiros: CSP com `connect-src 'self'`, `Referrer-Policy: no-referrer`, geolocalização bloqueada | `next.config.js` |
-| Conteúdo sensível (descrição, local, identidade opcional) criptografado em repouso (AES-256-GCM) | `src/lib/crypto.ts` |
+| Conteúdo sensível (descrição, local, identidade opcional) criptografado em repouso (AES-256-GCM) | `src/lib/caso/crypto.ts` |
 
 Como consequência, **os backups do banco também não contêm IP** — não há nada
 para apagar na camada de dados.
@@ -30,10 +30,10 @@ para apagar na camada de dados.
 grep -in "ip\|agent\|location" prisma/schema.prisma   # só locationEnc (texto livre do relato)
 
 # Nenhuma leitura de IP/headers do cliente no canal do denunciante:
-grep -rn "x-forwarded-for\|cf-connecting-ip\|client-key\|req.ip\|userAgent" src/app/c src/lib/reports.ts src/lib/screening.ts   # vazio
+grep -rn "x-forwarded-for\|cf-connecting-ip\|client-key\|req.ip\|userAgent" src/app/c src/lib/caso/reports.ts src/lib/caso/screening.ts   # vazio
 
 # O único ponto que lê IP (rate limit dos fluxos da contratante) é
-# src/lib/client-key.ts: hash efêmero em memória, e ninguém em src/app/c importa:
+# src/lib/auth/client-key.ts: hash efêmero em memória, e ninguém em src/app/c importa:
 grep -rln "client-key" src/app/c   # vazio
 ```
 
