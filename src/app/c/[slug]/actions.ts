@@ -36,7 +36,7 @@ export async function submitReport(
   formData: FormData,
 ): Promise<SubmitState> {
   // Rate limit por canal (chave logica, sem qualquer dado do denunciante).
-  const rl = rateLimit(`report:${slug}`, 10, 60_000);
+  const rl = rateLimit("report", slug);
   if (!rl.ok) {
     return { ok: false, error: "Muitos envios. Tente novamente em instantes." };
   }

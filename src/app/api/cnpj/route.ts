@@ -10,11 +10,7 @@ import { limitarPorOrigem } from "@/lib/client-key";
 export async function GET(request: Request) {
   // Por origem 10/min (o formulário só consulta quando o CNPJ fica válido);
   // teto global 120/min como cortesia à BrasilAPI.
-  const rl = await limitarPorOrigem(
-    "cnpj-lookup",
-    { limit: 10, windowMs: 60_000 },
-    { limit: 120, windowMs: 60_000 },
-  );
+  const rl = await limitarPorOrigem("cnpj-lookup");
   if (!rl.ok) {
     return NextResponse.json(
       { ok: false, error: "rate_limited" },

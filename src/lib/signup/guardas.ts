@@ -28,11 +28,7 @@ export const ERRO_RATE_LIMIT_CONFIRMACAO =
 export async function bloqueioDoCadastro(
   formData: FormData,
 ): Promise<string | null> {
-  const rl = await limitarPorOrigem(
-    "signup",
-    { limit: 3, windowMs: 60_000 },
-    { limit: 30, windowMs: 60_000 },
-  );
+  const rl = await limitarPorOrigem("signup");
   if (!rl.ok) return ERRO_RATE_LIMIT_CADASTRO;
   if (!(await checarHumano(formData))) return ERRO_TURNSTILE;
   return null;
@@ -41,11 +37,7 @@ export async function bloqueioDoCadastro(
 // Rate limit defensivo do endpoint de confirmação (10/min por origem; teto
 // 200/min). Devolve a mensagem de bloqueio, ou null para seguir.
 export async function bloqueioDaConfirmacao(): Promise<string | null> {
-  const rl = await limitarPorOrigem(
-    "signup-confirm",
-    { limit: 10, windowMs: 60_000 },
-    { limit: 200, windowMs: 60_000 },
-  );
+  const rl = await limitarPorOrigem("signup-confirm");
   return rl.ok ? null : ERRO_RATE_LIMIT_CONFIRMACAO;
 }
 

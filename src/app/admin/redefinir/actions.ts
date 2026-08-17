@@ -21,11 +21,7 @@ export async function resetPassword(
   _prev: ResetState,
   formData: FormData,
 ): Promise<ResetState> {
-  const rl = await limitarPorOrigem(
-    "pwreset-confirm",
-    { limit: 10, windowMs: 60_000 },
-    { limit: 300, windowMs: 60_000 },
-  );
+  const rl = await limitarPorOrigem("pwreset-confirm");
   if (!rl.ok) {
     return erro("Muitas tentativas. Aguarde um minuto e tente novamente.");
   }

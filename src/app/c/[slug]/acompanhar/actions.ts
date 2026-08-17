@@ -30,7 +30,7 @@ export async function loadReport(
   _prev: TrackState,
   formData: FormData,
 ): Promise<TrackState> {
-  const rl = rateLimit(`track:${slug}`, 15, 60_000);
+  const rl = rateLimit("track", slug);
   if (!rl.ok)
     return { ok: false, error: "Muitas tentativas. Aguarde um momento." };
 
@@ -78,7 +78,7 @@ export async function sendReporterMessage(
   _prev: TrackState,
   formData: FormData,
 ): Promise<TrackState> {
-  const rl = rateLimit(`trackmsg:${slug}`, 30, 60_000);
+  const rl = rateLimit("trackmsg", slug);
   if (!rl.ok)
     return { ok: false, error: "Muitas mensagens. Aguarde um momento." };
 

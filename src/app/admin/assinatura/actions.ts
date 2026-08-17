@@ -58,7 +58,7 @@ export async function iniciarCheckout(
   // Freio por empresa ANTES de falar com o Asaas: cada checkout deleta e
   // recria a assinatura lá — cliques em rajada (ou script) não devem virar
   // dezenas de chamadas à API do gateway.
-  if (!rateLimit(`checkout:${admin.companyId}`, 3, 60_000).ok) {
+  if (!rateLimit("checkout", admin.companyId).ok) {
     return { ok: false, motivo: "erro" };
   }
 

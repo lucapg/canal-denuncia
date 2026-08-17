@@ -42,12 +42,8 @@ export async function login(
   // por conta, um limite mais folgado em janela maior — protege contra
   // credential stuffing distribuído sem que 5 erros de um estranho tranquem
   // o dono da conta por um minuto (o e-mail entra hasheado na chave).
-  const rl = await limitarPorOrigem(
-    "login",
-    { limit: 10, windowMs: 60_000 },
-    { limit: 600, windowMs: 60_000 },
-  );
-  const rlAccount = rateLimit(`login:acct:${tokenKey(email)}`, 20, 10 * 60_000);
+  const rl = await limitarPorOrigem("login");
+  const rlAccount = rateLimit("login:acct", tokenKey(email));
   if (!rl.ok || !rlAccount.ok) {
     return erro("Muitas tentativas de login. Aguarde um minuto.");
   }

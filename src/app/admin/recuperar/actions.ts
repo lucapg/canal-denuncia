@@ -23,12 +23,8 @@ export async function requestPasswordReset(
   _prev: RecoverState,
   formData: FormData,
 ): Promise<RecoverState> {
-  // Por origem 3/min; teto global 60/min (cada pedido pode enviar e-mail).
-  const rl = await limitarPorOrigem(
-    "pwreset-request",
-    { limit: 3, windowMs: 60_000 },
-    { limit: 60, windowMs: 60_000 },
-  );
+  // Por origem + teto global (cada pedido pode enviar e-mail): LIMITES.
+  const rl = await limitarPorOrigem("pwreset-request");
   if (!rl.ok) {
     return erro("Muitas tentativas. Aguarde um minuto e tente novamente.");
   }

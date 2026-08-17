@@ -20,11 +20,7 @@ export async function loginBackoffice(
   // público); sem superfície pública, o Turnstile foi removido — nenhum bot
   // anônimo alcança aqui. Restam a rede privada, a senha (HKDF) e este rate
   // limit por origem como freio a força bruta de dentro da tailnet.
-  const rl = await limitarPorOrigem(
-    "backoffice-login",
-    { limit: 5, windowMs: 60_000 },
-    { limit: 30, windowMs: 60_000 },
-  );
+  const rl = await limitarPorOrigem("backoffice-login");
   if (!rl.ok) {
     return erro("Muitas tentativas. Aguarde um minuto.");
   }

@@ -29,9 +29,6 @@ import { VerificadorArquivo } from "./VerificadorArquivo";
 
 export const dynamic = "force-dynamic";
 
-const LIMITE_POR_ORIGEM = { limit: 30, windowMs: 60_000 };
-const TETO_GLOBAL = { limit: 600, windowMs: 60_000 };
-
 export const metadata: Metadata = {
   title: `Verificação de relatório — ${BRAND.name}`,
   robots: { index: false, follow: false },
@@ -69,11 +66,7 @@ export default async function VerificarCodigoPage(props: {
   // um valor arbitrário no formulário de nova tentativa.
   const digitado = bruto.slice(0, 40);
 
-  const rl = await limitarPorOrigem(
-    "verificar",
-    LIMITE_POR_ORIGEM,
-    TETO_GLOBAL,
-  );
+  const rl = await limitarPorOrigem("verificar");
   if (!rl.ok) {
     return (
       <VerificarShell>

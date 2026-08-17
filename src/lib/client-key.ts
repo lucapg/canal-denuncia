@@ -15,8 +15,10 @@
 import crypto from "crypto";
 import { headers } from "next/headers";
 import {
+  LIMITES,
   rateLimitBySource,
   type Limit,
+  type NomeLimiteDuplo,
   type RateLimitResult,
 } from "./ratelimit";
 
@@ -52,10 +54,26 @@ export async function clientKey(): Promise<string> {
 // requisição. Vive aqui, e não em action-guards.ts, para que o único módulo
 // que lê o IP continue sendo este — e a verificação
 // `grep -rln "client-key" src/app/c` siga valendo.
+//
+// Forma preferida: só o NOME da tabela LIMITES (src/lib/ratelimit.ts) — os
+// números moram lá. A forma antiga (nome, porOrigem, teto) continua aceita.
+export async function limitarPorOrigem(
+  nome: NomeLimiteDuplo,
+): Promise<RateLimitResult>;
 export async function limitarPorOrigem(
   acao: string,
   perSource: Limit,
   ceiling: Limit,
+): Promise<RateLimitResult>;
+export async function limitarPorOrigem(
+  acao: string,
+  perSource?: Limit,
+  ceiling?: Limit,
 ): Promise<RateLimitResult> {
+  if (!perSource || !ceiling) {
+    const limite = LIMITES[acao as NomeLimiteDuplo];
+    perSource = limite.porOrigem;
+    ceiling = limite.teto;
+  }
   return rateLimitBySource(acao, await clientKey(), perSource, ceiling);
 }

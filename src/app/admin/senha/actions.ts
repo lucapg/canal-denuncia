@@ -35,11 +35,7 @@ export async function requestPasswordChange(
   _prev: ChangePasswordState,
   formData: FormData,
 ): Promise<ChangePasswordState> {
-  const rl = await limitarPorOrigem(
-    "pwchange",
-    { limit: 5, windowMs: 60_000 },
-    { limit: 300, windowMs: 60_000 },
-  );
+  const rl = await limitarPorOrigem("pwchange");
   if (!rl.ok) {
     return erro("Muitas tentativas. Aguarde um minuto e tente novamente.");
   }
@@ -61,12 +57,8 @@ export async function requestPasswordChange(
 
   // Bucket por CONTA além do por origem: uma sessão roubada não pode usar
   // esta action como oráculo da senha atual espalhando tentativas por IPs
-  // (check de segurança 16/08, ressalva 1). 5 tentativas/10 min por e-mail.
-  const rlConta = rateLimit(
-    `pwchange:acct:${tokenKey(admin.email)}`,
-    5,
-    10 * 60_000,
-  );
+  // (check de segurança 16/08, ressalva 1). Por e-mail; números em LIMITES.
+  const rlConta = rateLimit("pwchange:acct", tokenKey(admin.email));
   if (!rlConta.ok) {
     return erro("Muitas tentativas. Aguarde alguns minutos e tente novamente.");
   }

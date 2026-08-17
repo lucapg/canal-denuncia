@@ -25,11 +25,7 @@ export async function confirmPasswordChange(
   _prev: ConfirmChangeState,
   formData: FormData,
 ): Promise<ConfirmChangeState> {
-  const rl = await limitarPorOrigem(
-    "pwchange-confirm",
-    { limit: 10, windowMs: 60_000 },
-    { limit: 300, windowMs: 60_000 },
-  );
+  const rl = await limitarPorOrigem("pwchange-confirm");
   if (!rl.ok) {
     return erro("Muitas tentativas. Aguarde um minuto e tente novamente.");
   }
