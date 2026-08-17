@@ -37,7 +37,11 @@ export function StatusForm({
       <input type="hidden" name="reportId" value={reportId} />
       <div>
         <label htmlFor="status">Alterar status</label>
-        <select id="status" name="status" defaultValue={current}>
+        {/* key={current}: o React 19 reseta o formulário depois da action e o
+            defaultValue fica congelado na primeira montagem — o select voltava
+            a mostrar o status antigo mesmo com a mudança salva. Trocar a key
+            remonta o select com o valor recém-gravado (bug relatado 16/08). */}
+        <select id="status" name="status" key={current} defaultValue={current}>
           {STATUSES.map((s) => (
             <option key={s.value} value={s.value}>
               {s.label}
@@ -69,7 +73,7 @@ export function PriorityForm({
       <input type="hidden" name="reportId" value={reportId} />
       <div>
         <label htmlFor="priority">Prioridade de tratamento</label>
-        <select id="priority" name="priority" defaultValue={current ?? ""}>
+        <select id="priority" name="priority" key={current ?? ""} defaultValue={current ?? ""}>
           {!current && <option value="">Sem prioridade</option>}
           {PRIORITIES.map((p) => (
             <option key={p.value} value={p.value}>
