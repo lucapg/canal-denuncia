@@ -9,7 +9,7 @@ import { FormError } from "@/components/FormError";
 export function ConfirmarForm({ token }: { token: string }) {
   const [state, action] = useActionState<ConfirmChangeState, FormData>(
     confirmPasswordChange,
-    { ok: false },
+    {},
   );
 
   if (state.ok) {

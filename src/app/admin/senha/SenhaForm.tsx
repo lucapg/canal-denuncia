@@ -10,7 +10,7 @@ import { FormError } from "@/components/FormError";
 export function SenhaForm() {
   const [state, action] = useActionState<ChangePasswordState, FormData>(
     requestPasswordChange,
-    { ok: false },
+    {},
   );
   const formRef = useRef<HTMLFormElement>(null);
   const [newPassword, setNewPassword] = useState("");
@@ -28,8 +28,8 @@ export function SenhaForm() {
       {state.ok && (
         <p className="muted" role="status">
           Enviamos um link de confirmação para{" "}
-          <strong>{state.maskedEmail}</strong>. A senha só muda depois que você
-          confirmar (válido por 1 hora).
+          <strong>{state.result?.maskedEmail}</strong>. A senha só muda depois
+          que você confirmar (válido por 1 hora).
         </p>
       )}
       <label htmlFor="current">Senha atual</label>

@@ -8,15 +8,14 @@ import { hashSecret } from "@/lib/hash";
 import { auditarComoAdmin } from "@/lib/audit";
 import { limitarPorOrigem } from "@/lib/client-key";
 import { primeiroErro } from "@/lib/action-guards";
+import { erro, sucesso, type ActionState } from "@/lib/action-state";
 
 // Mesmo critério de senha do userSchema (mín. 8, máx. 200), com confirmação.
 const resetSchema = passwordWithConfirm({ token: z.string().min(1) });
 
-export type ResetState = {
-  ok: boolean;
-  error?: string;
-  invalidToken?: boolean;
-};
+// `result.invalidToken`: o link (expirado/usado) foi descoberto no submit —
+// a UI troca o formulário pelo caminho de saída "solicitar novo link".
+export type ResetState = ActionState<{ invalidToken: true }>;
 
 export async function resetPassword(
   _prev: ResetState,
@@ -28,10 +27,7 @@ export async function resetPassword(
     { limit: 300, windowMs: 60_000 },
   );
   if (!rl.ok) {
-    return {
-      ok: false,
-      error: "Muitas tentativas. Aguarde um minuto e tente novamente.",
-    };
+    return erro("Muitas tentativas. Aguarde um minuto e tente novamente.");
   }
 
   const parsed = resetSchema.safeParse({
@@ -40,10 +36,7 @@ export async function resetPassword(
     confirm: formData.get("confirm"),
   });
   if (!parsed.success) {
-    return {
-      ok: false,
-      error: primeiroErro(parsed),
-    };
+    return erro(primeiroErro(parsed));
   }
 
   const { token, password } = parsed.data;
@@ -54,10 +47,10 @@ export async function resetPassword(
   });
   if (!reset || reset.usedAt || reset.expiresAt <= new Date()) {
     return {
-      ok: false,
-      invalidToken: true,
-      error:
+      ...erro(
         "Este link de redefinição não é mais válido. Solicite um novo pela página de recuperação.",
+      ),
+      result: { invalidToken: true },
     };
   }
 
@@ -85,5 +78,5 @@ export async function resetPassword(
     `Senha redefinida via link de recuperação; sessões ativas encerradas.`,
   );
 
-  return { ok: true };
+  return sucesso();
 }

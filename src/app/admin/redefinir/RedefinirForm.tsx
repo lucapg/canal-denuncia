@@ -9,9 +9,10 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/FormError";
 
 export function RedefinirForm({ token }: { token: string }) {
-  const [state, action] = useActionState<ResetState, FormData>(resetPassword, {
-    ok: false,
-  });
+  const [state, action] = useActionState<ResetState, FormData>(
+    resetPassword,
+    {},
+  );
   const [password, setPassword] = useState("");
 
   if (state.ok) {
@@ -32,7 +33,7 @@ export function RedefinirForm({ token }: { token: string }) {
   }
 
   // Token invalidado (expirado/usado) descoberto no submit: caminho de saída.
-  if (state.invalidToken) {
+  if (state.result?.invalidToken) {
     return (
       <div className="card">
         <h2>Link inválido ou expirado</h2>

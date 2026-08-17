@@ -8,10 +8,11 @@ import { publicBaseUrl } from "@/lib/public-url";
 import { sendPasswordChangedNoticeEmail } from "@/lib/email";
 import { auditarComoAdmin } from "@/lib/audit";
 import { limitarPorOrigem } from "@/lib/client-key";
+import { erro, sucesso, type ActionState } from "@/lib/action-state";
 
 const confirmSchema = z.object({ token: z.string().min(1).max(200) });
 
-export type ConfirmChangeState = { ok: boolean; error?: string };
+export type ConfirmChangeState = ActionState;
 
 const INVALID_MSG =
   "Link inválido ou expirado. Peça a troca de novo pelo painel.";
@@ -30,21 +31,18 @@ export async function confirmPasswordChange(
     { limit: 300, windowMs: 60_000 },
   );
   if (!rl.ok) {
-    return {
-      ok: false,
-      error: "Muitas tentativas. Aguarde um minuto e tente novamente.",
-    };
+    return erro("Muitas tentativas. Aguarde um minuto e tente novamente.");
   }
 
   const parsed = confirmSchema.safeParse({ token: formData.get("token") });
-  if (!parsed.success) return { ok: false, error: INVALID_MSG };
+  if (!parsed.success) return erro(INVALID_MSG);
 
   const request = await prisma.passwordChangeRequest.findUnique({
     where: { token: tokenKey(parsed.data.token) },
     include: { admin: true },
   });
   if (!request || request.usedAt || request.expiresAt <= new Date()) {
-    return { ok: false, error: INVALID_MSG };
+    return erro(INVALID_MSG);
   }
 
   const email = request.admin.email;
@@ -69,7 +67,7 @@ export async function confirmPasswordChange(
     await tx.session.deleteMany({ where: { admin: { email } } });
     return true;
   });
-  if (!aplicado) return { ok: false, error: INVALID_MSG };
+  if (!aplicado) return erro(INVALID_MSG);
   // Se quem confirmou está no mesmo navegador que pediu, limpa o cookie
   // (a sessão já não existe no banco).
   await destroySession();
@@ -88,5 +86,5 @@ export async function confirmPasswordChange(
     loginUrl: `${await publicBaseUrl()}/admin/login`,
   });
 
-  return { ok: true };
+  return sucesso();
 }

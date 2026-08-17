@@ -14,6 +14,7 @@ import { auditarComoAdmin } from "@/lib/audit";
 import { rateLimit } from "@/lib/ratelimit";
 import { limitarPorOrigem } from "@/lib/client-key";
 import { primeiroErro } from "@/lib/action-guards";
+import { erro, sucesso, type ActionState } from "@/lib/action-state";
 
 // Mesmo critério de senha do restante do app (mín. 8, máx. 200).
 const changeSchema = passwordWithConfirm(
@@ -21,12 +22,9 @@ const changeSchema = passwordWithConfirm(
   "A nova senha deve ter pelo menos 8 caracteres.",
 );
 
-export type ChangePasswordState = {
-  ok: boolean;
-  error?: string;
-  // E-mail mascarado para a UI dizer onde o link caiu (nunca o endereço cheio).
-  maskedEmail?: string;
-};
+// `result.maskedEmail`: e-mail mascarado para a UI dizer onde o link caiu
+// (nunca o endereço cheio).
+export type ChangePasswordState = ActionState<{ maskedEmail: string }>;
 
 // Pede a troca de senha do PRÓPRIO usuário logado. A senha NÃO muda aqui:
 // com a senha atual correta, grava um PasswordChangeRequest (hash da senha
@@ -43,14 +41,11 @@ export async function requestPasswordChange(
     { limit: 300, windowMs: 60_000 },
   );
   if (!rl.ok) {
-    return {
-      ok: false,
-      error: "Muitas tentativas. Aguarde um minuto e tente novamente.",
-    };
+    return erro("Muitas tentativas. Aguarde um minuto e tente novamente.");
   }
 
   const admin = await getSessionAdmin();
-  if (!admin) return { ok: false, error: NAO_AUTORIZADO_MSG };
+  if (!admin) return erro(NAO_AUTORIZADO_MSG);
 
   const parsed = changeSchema.safeParse({
     current: formData.get("current"),
@@ -58,14 +53,11 @@ export async function requestPasswordChange(
     confirm: formData.get("confirm"),
   });
   if (!parsed.success) {
-    return {
-      ok: false,
-      error: primeiroErro(parsed),
-    };
+    return erro(primeiroErro(parsed));
   }
 
   const record = await prisma.admin.findUnique({ where: { id: admin.id } });
-  if (!record) return { ok: false, error: NAO_AUTORIZADO_MSG };
+  if (!record) return erro(NAO_AUTORIZADO_MSG);
 
   // Bucket por CONTA além do por origem: uma sessão roubada não pode usar
   // esta action como oráculo da senha atual espalhando tentativas por IPs
@@ -76,14 +68,11 @@ export async function requestPasswordChange(
     10 * 60_000,
   );
   if (!rlConta.ok) {
-    return {
-      ok: false,
-      error: "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
-    };
+    return erro("Muitas tentativas. Aguarde alguns minutos e tente novamente.");
   }
 
   const valid = await verifySecret(record.passwordHash, parsed.data.current);
-  if (!valid) return { ok: false, error: "Senha atual incorreta." };
+  if (!valid) return erro("Senha atual incorreta.");
 
   const now = new Date();
   const token = newToken();
@@ -134,5 +123,5 @@ export async function requestPasswordChange(
     "Troca de senha solicitada pelo próprio usuário; aguardando confirmação por link enviado ao e-mail (válido por 1 hora).",
   );
 
-  return { ok: true, maskedEmail: maskEmail(admin.email) };
+  return sucesso({ maskedEmail: maskEmail(admin.email) });
 }

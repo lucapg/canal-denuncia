@@ -8,12 +8,13 @@ import { prisma } from "@/lib/db";
 import { limitarPorOrigem } from "@/lib/client-key";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { checarHumano, ERRO_TURNSTILE } from "@/lib/action-guards";
+import { erro, sucesso, type ActionState } from "@/lib/action-state";
 
 const emailSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
 });
 
-export type RecoverState = { ok: boolean; error?: string };
+export type RecoverState = ActionState;
 
 // Resposta SEMPRE genérica: nunca revela se o e-mail existe. Se existir admin,
 // cria um token de redefinição (apagando os anteriores não usados) e envia o
@@ -29,20 +30,17 @@ export async function requestPasswordReset(
     { limit: 60, windowMs: 60_000 },
   );
   if (!rl.ok) {
-    return {
-      ok: false,
-      error: "Muitas tentativas. Aguarde um minuto e tente novamente.",
-    };
+    return erro("Muitas tentativas. Aguarde um minuto e tente novamente.");
   }
 
   // Anti-bot (quando configurado): mesma checagem do cadastro e do login.
   if (!(await checarHumano(formData))) {
-    return { ok: false, error: ERRO_TURNSTILE };
+    return erro(ERRO_TURNSTILE);
   }
 
   const parsed = emailSchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) {
-    return { ok: false, error: "Informe um e-mail válido." };
+    return erro("Informe um e-mail válido.");
   }
   const { email } = parsed.data;
 
@@ -76,5 +74,5 @@ export async function requestPasswordReset(
   }
 
   // Sempre genérico — independente de o e-mail existir ou não.
-  return { ok: true };
+  return sucesso();
 }

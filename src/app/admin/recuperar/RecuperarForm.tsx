@@ -17,7 +17,7 @@ export function RecuperarForm({
 }) {
   const [state, action] = useActionState<RecoverState, FormData>(
     requestPasswordReset,
-    { ok: false },
+    {},
   );
 
   // Resposta genérica: não revela se o e-mail existe.
