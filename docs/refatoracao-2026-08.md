@@ -324,3 +324,16 @@ Preenchido por bloco conforme os commits entram (hash + o que mudou + o que foi 
   duplicado nos dois arquivos de propósito — um `test/helpers/*.ts` seria
   executado pelo runner como "teste" (conta como passou), então preferiu-se a
   cópia a um arquivo fantasma na contagem.
+- **Fase 2 §5 — `ActionState` único e tabela de limites** (`1871918`, `d2d6729`,
+  `abd2b1b`, `dcc97f8`, `59a9512`). Os 14 formatos de estado das server actions
+  viraram um só (`src/lib/action-state.ts`: `ok?`, `error?`, `result?`), migrados
+  formulário a formulário — a união discriminada do checkout (`assinatura`) ficou
+  como está, por ser o padrão mais correto. Os limites de rate limit, antes números
+  mágicos no ponto de uso, viraram a tabela `LIMITES` em `src/lib/ratelimit.ts`
+  (mesmos valores), chamada por nome; `test/ratelimit.test.ts` compara a tabela
+  inteira, então mudar um limite exige mudar o teste de propósito. Verificado: tsc,
+  229 testes, lint 0/0, build em worktree; e no dev server — login errado
+  ("E-mail ou senha incorretos.") e certo, troca de senha com senha atual errada
+  ("Senha atual incorreta."), ambos com `role="alert"`.
+  Item 6 do plano (`?msg=`/`?erro=` na URL) fica pendente, como combinado.
+
