@@ -20,9 +20,9 @@ import { requireBackoffice } from "@/lib/auth/backoffice";
 import { auditarComoBackoffice } from "@/lib/audit";
 import {
   fimDaVigencia,
-  isSubscriptionCycle,
-  cycleLabel,
-  type SubscriptionCycle,
+  ehCicloDeCobranca,
+  rotuloDoCiclo,
+  type CicloDeCobranca,
 } from "@/lib/billing/assinatura";
 import { fmtData } from "@/lib/formato";
 
@@ -74,9 +74,9 @@ export async function registrarAdesao(
   const inicio = parseDateInput(formData.get("inicio"));
   const company = companyId ? await findCompany(companyId) : null;
   if (!company) redirect("/backoffice/empresas");
-  if (!isSubscriptionCycle(ciclo) || !inicio) return erro(MSG.invalido);
+  if (!ehCicloDeCobranca(ciclo) || !inicio) return erro(MSG.invalido);
 
-  const fim = fimDaVigencia(inicio, ciclo as SubscriptionCycle);
+  const fim = fimDaVigencia(inicio, ciclo as CicloDeCobranca);
   const renovacao = company.subscriptionEndsAt != null;
 
   await prisma.company.update({
@@ -91,7 +91,7 @@ export async function registrarAdesao(
   await auditarComoBackoffice(
     company.id,
     renovacao ? "ASSINATURA_RENOVADA" : "ADESAO_REGISTRADA",
-    `Ciclo ${cycleLabel(ciclo)} · vigência de ${fmtData(inicio)} até ${fmtData(fim)} · status ACTIVE (antes: ${company.status})`,
+    `Ciclo ${rotuloDoCiclo(ciclo)} · vigência de ${fmtData(inicio)} até ${fmtData(fim)} · status ACTIVE (antes: ${company.status})`,
   );
   revalidatePath(`/backoffice/empresas/${company.id}`);
   return sucesso(renovacao ? MSG.renovada : MSG.adesao);
@@ -110,7 +110,7 @@ export async function corrigirAssinatura(
   const validade = parseDateInput(formData.get("validade"));
   const company = companyId ? await findCompany(companyId) : null;
   if (!company) redirect("/backoffice/empresas");
-  if (!isSubscriptionCycle(ciclo) || !validade) return erro(MSG.invalido);
+  if (!ehCicloDeCobranca(ciclo) || !validade) return erro(MSG.invalido);
 
   await prisma.company.update({
     where: { id: company.id },
@@ -119,7 +119,7 @@ export async function corrigirAssinatura(
   await auditarComoBackoffice(
     company.id,
     "ASSINATURA_CORRIGIDA",
-    `Ciclo ${cycleLabel(company.billingCycle)} → ${cycleLabel(ciclo)} · validade ` +
+    `Ciclo ${rotuloDoCiclo(company.billingCycle)} → ${rotuloDoCiclo(ciclo)} · validade ` +
       `${company.subscriptionEndsAt ? fmtData(company.subscriptionEndsAt) : "—"} → ${fmtData(validade)}`,
   );
   revalidatePath(`/backoffice/empresas/${company.id}`);

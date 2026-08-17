@@ -1102,7 +1102,7 @@ correta — resolver antes ou nos primeiros dias de veiculação:
    amarrada ao clique certo.
 4. **Janela de conversão do Google Ads estendida ao máximo, antes de o
    webhook do Asaas entrar no ar — novo em 01/08/2026.** O trial dura 30
-   dias corridos (`TRIAL_TOTAL_DAYS` em `src/lib/billing/assinatura.ts`): o pagamento
+   dias corridos (`TRIAL_DIAS_TOTAIS` em `src/lib/billing/assinatura.ts`): o pagamento
    confirmado só acontece **~30 dias depois do clique** que originou o
    cadastro — e o processo interno de aprovação do próprio cliente
    (financeiro, cadastro de fornecedor, conforme a FAQ de pagamento da

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { iniciarCheckout } from "./actions";
-import type { BillingCycle } from "@/lib/billing/assinatura";
+import type { CicloDaOferta } from "@/lib/billing/assinatura";
 
 // Botão do checkout Asaas. A fatura abre em OUTRA aba para o painel do
 // FarolSeguro ficar aberto — e a aba é criada NO CLIQUE (gesto do usuário),
@@ -15,7 +15,7 @@ export function CheckoutButton({
   className,
   children,
 }: {
-  cycle: BillingCycle;
+  cycle: CicloDaOferta;
   className: string;
   children: React.ReactNode;
 }) {

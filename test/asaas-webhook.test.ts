@@ -11,8 +11,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  tierForHeadcount,
-  annualPriceForTier,
+  faixaPorColaboradores,
+  precoAnualDaFaixa,
 } from "../src/lib/billing/assinatura";
 
 const TOKEN = "token-de-teste";
@@ -170,7 +170,7 @@ test("payload que aponta para pagamento inexistente no Asaas não muta nada", as
 
 test("pagamento de OUTRO cliente com externalReference trocado é recusado", async () => {
   const vitima = await novaEmpresa();
-  const tier = tierForHeadcount(vitima.headcount);
+  const tier = faixaPorColaboradores(vitima.headcount);
   assert.notEqual(tier, "ENTERPRISE");
   payments.pay_alheio = {
     id: "pay_alheio",
@@ -193,7 +193,7 @@ test("pagamento de OUTRO cliente com externalReference trocado é recusado", asy
 
 test("valor abaixo do preço da faixa/ciclo é recusado", async () => {
   const empresa = await novaEmpresa();
-  const tier = tierForHeadcount(empresa.headcount);
+  const tier = faixaPorColaboradores(empresa.headcount);
   if (tier === "ENTERPRISE")
     throw new Error("headcount de teste virou enterprise");
   subscriptions[empresa.asaasSubscriptionId!] = { cycle: "YEARLY" };
@@ -237,7 +237,7 @@ test("Asaas fora do ar na conferência: 503 para reentrega, sem mutar", async ()
 
 test("pagamento válido durante o trial ativa a partir do fim do trial e não credita duas vezes (A, B, A)", async () => {
   const empresa = await novaEmpresa();
-  const tier = tierForHeadcount(empresa.headcount);
+  const tier = faixaPorColaboradores(empresa.headcount);
   if (tier === "ENTERPRISE")
     throw new Error("headcount de teste virou enterprise");
   subscriptions[empresa.asaasSubscriptionId!] = { cycle: "MONTHLY" };
@@ -314,7 +314,7 @@ test("pagamento válido durante o trial ativa a partir do fim do trial e não cr
 
 test("pagamento anual válido usa o preço anual da faixa e o ciclo do Asaas", async () => {
   const empresa = await novaEmpresa({ status: "PAST_DUE", trialEndsAt: null });
-  const tier = tierForHeadcount(empresa.headcount);
+  const tier = faixaPorColaboradores(empresa.headcount);
   if (tier === "ENTERPRISE")
     throw new Error("headcount de teste virou enterprise");
   subscriptions[empresa.asaasSubscriptionId!] = { cycle: "YEARLY" };
@@ -323,7 +323,7 @@ test("pagamento anual válido usa o preço anual da faixa e o ciclo do Asaas", a
     status: "RECEIVED",
     customer: empresa.asaasCustomerId,
     subscription: empresa.asaasSubscriptionId,
-    value: annualPriceForTier(tier),
+    value: precoAnualDaFaixa(tier),
   };
   const r = await webhook({
     event: "PAYMENT_RECEIVED",
@@ -343,7 +343,7 @@ test("pagamento anual válido usa o preço anual da faixa e o ciclo do Asaas", a
 
 test("SUSPENDED não reativa: registra o pagamento e mantém o status", async () => {
   const empresa = await novaEmpresa({ status: "SUSPENDED", trialEndsAt: null });
-  const tier = tierForHeadcount(empresa.headcount);
+  const tier = faixaPorColaboradores(empresa.headcount);
   if (tier === "ENTERPRISE")
     throw new Error("headcount de teste virou enterprise");
   subscriptions[empresa.asaasSubscriptionId!] = { cycle: "MONTHLY" };

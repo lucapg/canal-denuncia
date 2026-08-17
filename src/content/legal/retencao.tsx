@@ -9,7 +9,7 @@ import { RodapeVersao } from "@/components/PaginaLegal";
 // parecer jurídico de 16/08/2026). Registro de POLÍTICA: compromissos e
 // mecanismos em linguagem de operação, sem detalhe de implementação. Os
 // prazos vêm de src/lib/caso/anexos.ts (RETENCAO_DIAS), src/lib/auth/session.ts,
-// src/lib/billing/assinatura.ts (GRACE_DAYS) e scripts/backup-farolseguro.sh
+// src/lib/billing/assinatura.ts (CARENCIA_DIAS) e scripts/backup-farolseguro.sh
 // (RETENTION_DAYS=14); os prazos dos procedimentos manuais e a eliminação de
 // trials aos 90 dias estão listados como ASSUMIDOS no anexo interno do doc —
 // confirmar com o dono antes de mudar. Se um mecanismo mudar no código, esta

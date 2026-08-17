@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
-import { TRIAL_TOTAL_DAYS } from "@/lib/billing/assinatura";
+import { TRIAL_DIAS_TOTAIS } from "@/lib/billing/assinatura";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { confirmSignupForm, type ConfirmState } from "../actions";
 import { SuccessPanel } from "../SuccessPanel";
@@ -36,7 +36,7 @@ export function ConfirmPanel({
       <p className="muted" style={{ marginTop: 0 }}>
         Tudo certo, {companyName}! Escolha a senha do seu acesso ao painel —
         você vai entrar sempre com o e-mail cadastrado e esta senha. Seus{" "}
-        {TRIAL_TOTAL_DAYS} primeiros dias são grátis.
+        {TRIAL_DIAS_TOTAIS} primeiros dias são grátis.
       </p>
 
       <FormError error={state.error} />

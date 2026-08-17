@@ -25,10 +25,10 @@ import { Prisma, type Company } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   fimDaVigencia,
-  isSubscriptionCycle,
-  tierForHeadcount,
-  annualPriceForTier,
-  type SubscriptionCycle,
+  ehCicloDeCobranca,
+  faixaPorColaboradores,
+  precoAnualDaFaixa,
+  type CicloDeCobranca,
 } from "@/lib/billing/assinatura";
 import {
   getPayment,
@@ -109,18 +109,18 @@ function motivoRecusa(
 async function resolverCiclo(
   company: CompanyRow,
   subscriptionId: string | null,
-): Promise<SubscriptionCycle> {
+): Promise<CicloDeCobranca> {
   const asaasCycle = subscriptionId
     ? await subscriptionCycle(subscriptionId)
     : null;
   if (asaasCycle === "YEARLY") return "ANUAL";
   if (asaasCycle === "MONTHLY") return "MENSAL";
-  if (company.billingCycle && isSubscriptionCycle(company.billingCycle)) {
+  if (company.billingCycle && ehCicloDeCobranca(company.billingCycle)) {
     return company.billingCycle;
   }
   if (
     company.intendedBillingCycle &&
-    isSubscriptionCycle(company.intendedBillingCycle)
+    ehCicloDeCobranca(company.intendedBillingCycle)
   ) {
     return company.intendedBillingCycle;
   }
@@ -246,7 +246,7 @@ export async function POST(request: Request) {
 
   if (acao === ACAO_ATRASO) {
     // Atraso NUNCA rebaixa trial nem sobrescreve SUSPENDED/CANCELED manuais.
-    // Também não mexe nas datas: a carência (GRACE_DAYS) já governa o
+    // Também não mexe nas datas: a carência (CARENCIA_DIAS) já governa o
     // bloqueio a partir de subscriptionEndsAt.
     try {
       await prisma.$transaction([
@@ -271,10 +271,10 @@ export async function POST(request: Request) {
   // PAYMENT_CONFIRMED / PAYMENT_RECEIVED — pagamento efetivado.
 
   // Valor: pelo menos o preço da faixa declarada (fonte única em plans.ts,
-  // via tierForHeadcount) no ciclo que o Asaas diz. Enterprise não tem preço
+  // via faixaPorColaboradores) no ciclo que o Asaas diz. Enterprise não tem preço
   // self-service — a adesão é registrada no backoffice, não por aqui.
   const ciclo = await resolverCiclo(company, pago.subscription);
-  const tier = tierForHeadcount(company.headcount);
+  const tier = faixaPorColaboradores(company.headcount);
   if (tier === "ENTERPRISE") {
     console.warn(
       `[asaas-webhook] ${event} payment=${paymentId} company=${company.id} recusado: faixa enterprise sem preço self-service`,
@@ -282,7 +282,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true });
   }
   const valorEsperado =
-    ciclo === "ANUAL" ? annualPriceForTier(tier) : tier.monthly;
+    ciclo === "ANUAL" ? precoAnualDaFaixa(tier) : tier.monthly;
   if (pago.value == null || pago.value < valorEsperado) {
     console.warn(
       `[asaas-webhook] ${event} payment=${paymentId} company=${company.id} recusado: valor ${pago.value ?? "-"} < esperado ${valorEsperado} (${ciclo})`,

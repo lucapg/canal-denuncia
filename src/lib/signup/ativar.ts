@@ -8,14 +8,14 @@
 import { publicBaseUrl } from "@/lib/public-url";
 import { provisionCompany } from "@/lib/signup/provisioning";
 import { headcountRangeLabel } from "@/lib/billing/plans";
-import { TRIAL_TOTAL_DAYS, cycleLabel } from "@/lib/billing/assinatura";
+import { TRIAL_DIAS_TOTAIS, rotuloDoCiclo } from "@/lib/billing/assinatura";
 import { sendWelcomeEmail, sendSignupAlertEmail } from "@/lib/email";
 import { ERRO_CNPJ_EXISTE, isUniqueConstraintError } from "./guardas";
 import { sinaisDoCadastro, type CadastroPronto } from "./dados";
 
 // Duração do trial gratuito, a partir do provisionamento (fonte única em
 // src/lib/billing.ts — a página de assinatura usa o mesmo total na barra).
-const TRIAL_DAYS = TRIAL_TOTAL_DAYS;
+const TRIAL_DAYS = TRIAL_DIAS_TOTAIS;
 
 export type SignupResult = {
   channelUrl: string;
@@ -92,7 +92,7 @@ export async function ativarCanal(
     adminName: cadastro.adminName,
     adminEmail: cadastro.adminEmail,
     headcountLabel: headcountRangeLabel(cadastro.headcount),
-    cicloPretendido: cycleLabel(cadastro.intendedBillingCycle),
+    cicloPretendido: rotuloDoCiclo(cadastro.intendedBillingCycle),
     origin: opcoes.origemDoAlerta,
     sinais: sinaisDoCadastro(cadastro),
     backofficeUrl: `${base}/backoffice/empresas/${result.company.id}`,

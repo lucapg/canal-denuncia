@@ -9,10 +9,10 @@
 import {
   trialExpirado,
   assinaturaVencida,
-  cycleLabel,
+  rotuloDoCiclo,
   diasAte,
-  GRACE_DAYS,
-  TRIAL_TOTAL_DAYS,
+  CARENCIA_DIAS,
+  TRIAL_DIAS_TOTAIS,
 } from "./assinatura";
 import { fmtData } from "../formato";
 
@@ -56,19 +56,19 @@ export function statusHero(
   const vencida = assinaturaVencida(company, now);
   const temAdesao =
     company.billingCycle != null && company.subscriptionEndsAt != null;
-  const ciclo = cycleLabel(company.billingCycle);
+  const ciclo = rotuloDoCiclo(company.billingCycle);
 
   let hero: Hero;
   if (emTrial && company.trialEndsAt) {
     const restantes = Math.max(1, diasAte(company.trialEndsAt, now));
-    const pct = ((TRIAL_TOTAL_DAYS - restantes) / TRIAL_TOTAL_DAYS) * 100;
+    const pct = ((TRIAL_DIAS_TOTAIS - restantes) / TRIAL_DIAS_TOTAIS) * 100;
     hero = {
       label: "Teste grátis",
       num: String(restantes),
       unit: `dia${s(restantes)} restante${s(restantes)}`,
       when: `até ${fmtData(company.trialEndsAt)}`,
       pct,
-      barLabel: `Período de teste de ${TRIAL_TOTAL_DAYS} dias decorrido`,
+      barLabel: `Período de teste de ${TRIAL_DIAS_TOTAIS} dias decorrido`,
       nivel: restantes <= 3 ? "critico" : restantes <= 7 ? "atencao" : "ok",
       note: "Contrate agora e não interrompa o acesso ao painel.",
     };
@@ -94,18 +94,18 @@ export function statusHero(
     };
   } else if (temAdesao && vencida && company.subscriptionEndsAt) {
     const ha = Math.max(0, -diasAte(company.subscriptionEndsAt, now));
-    const bloqueiaEm = GRACE_DAYS - ha;
+    const bloqueiaEm = CARENCIA_DIAS - ha;
     hero = {
       label: `Assinatura ${ciclo} vencida`,
       num: ha === 0 ? "venceu hoje" : `venceu há ${ha} dia${s(ha)}`,
       when: `em ${fmtData(company.subscriptionEndsAt)}`,
-      pct: Math.min(100, (ha / GRACE_DAYS) * 100),
-      barLabel: `Carência de ${GRACE_DAYS} dias decorrida`,
+      pct: Math.min(100, (ha / CARENCIA_DIAS) * 100),
+      barLabel: `Carência de ${CARENCIA_DIAS} dias decorrida`,
       nivel: "critico",
       note:
         bloqueiaEm > 0
-          ? `O painel será bloqueado em ${bloqueiaEm} dia${s(bloqueiaEm)} (carência de ${GRACE_DAYS} dias após o vencimento). Renove abaixo para não interromper o acesso.`
-          : `A carência de ${GRACE_DAYS} dias terminou e o painel está bloqueado — renove abaixo para voltar.`,
+          ? `O painel será bloqueado em ${bloqueiaEm} dia${s(bloqueiaEm)} (carência de ${CARENCIA_DIAS} dias após o vencimento). Renove abaixo para não interromper o acesso.`
+          : `A carência de ${CARENCIA_DIAS} dias terminou e o painel está bloqueado — renove abaixo para voltar.`,
     };
   } else if (temAdesao && company.subscriptionEndsAt) {
     const restantes = Math.max(1, diasAte(company.subscriptionEndsAt, now));

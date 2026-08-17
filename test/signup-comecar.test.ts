@@ -198,7 +198,7 @@ before(async () => {
   ({ tokenKey } = await import("../src/lib/auth/token"));
   ({ CURRENT_TERMS_VERSION: TERMS_VERSION } =
     await import("../src/lib/termo/versoes"));
-  ({ TRIAL_TOTAL_DAYS: TRIAL_DAYS } =
+  ({ TRIAL_DIAS_TOTAIS: TRIAL_DAYS } =
     await import("../src/lib/billing/assinatura"));
   const plans = await import("../src/lib/billing/plans");
   PLANO = plans.planFromHeadcount(99);
@@ -341,7 +341,7 @@ test("fluxo A: provisiona na hora com razão social da Receita, termo vigente, t
     include: { channels: true, admins: true },
   });
   // Dados gravados: razão social OFICIAL (não a digitada), plano por faixa,
-  // TRIAL de TRIAL_TOTAL_DAYS, aceite do termo vigente, sinais da Receita,
+  // TRIAL de TRIAL_DIAS_TOTAIS, aceite do termo vigente, sinais da Receita,
   // ciclo pretendido default MENSAL, telefone/e-mail de cobrança.
   assert.equal(company.name, "EMPRESA OFICIAL DA RECEITA LTDA");
   assert.equal(company.plan, PLANO);
@@ -349,7 +349,7 @@ test("fluxo A: provisiona na hora com razão social da Receita, termo vigente, t
   const esperado = antes + TRIAL_DAYS * 24 * 60 * 60 * 1000;
   assert.ok(
     Math.abs(company.trialEndsAt!.getTime() - esperado) < 10_000,
-    "trialEndsAt = agora + TRIAL_TOTAL_DAYS",
+    "trialEndsAt = agora + TRIAL_DIAS_TOTAIS",
   );
   assert.equal(company.termsVersion, TERMS_VERSION);
   assert.ok(

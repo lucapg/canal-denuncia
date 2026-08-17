@@ -1,5 +1,5 @@
 // Estado comercial da conta (src/lib/billing.ts): trial vencido, assinatura
-// vencida, bloqueio do painel com carência (GRACE_DAYS), dias até uma data,
+// vencida, bloqueio do painel com carência (CARENCIA_DIAS), dias até uma data,
 // resumo curto da assinatura e fim da vigência (clamp no fim do mês). Datas
 // fixas — nada depende do relógio.
 //
@@ -8,11 +8,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  GRACE_DAYS,
-  TRIAL_TOTAL_DAYS,
-  SUBSCRIPTION_CYCLES,
-  isSubscriptionCycle,
-  cycleLabel,
+  CARENCIA_DIAS,
+  TRIAL_DIAS_TOTAIS,
+  CICLOS_DE_COBRANCA,
+  ehCicloDeCobranca,
+  rotuloDoCiclo,
   trialExpirado,
   assinaturaVencida,
   painelBloqueado,
@@ -37,17 +37,17 @@ function company(
 }
 
 test("constantes: carência de 7 dias, trial de 30 dias, ciclos MENSAL/ANUAL", () => {
-  assert.equal(GRACE_DAYS, 7);
-  assert.equal(TRIAL_TOTAL_DAYS, 30);
-  assert.deepEqual([...SUBSCRIPTION_CYCLES], ["MENSAL", "ANUAL"]);
-  assert.equal(isSubscriptionCycle("MENSAL"), true);
-  assert.equal(isSubscriptionCycle("ANUAL"), true);
-  assert.equal(isSubscriptionCycle("mensal"), false);
-  assert.equal(isSubscriptionCycle(""), false);
-  assert.equal(cycleLabel("MENSAL"), "mensal");
-  assert.equal(cycleLabel("ANUAL"), "anual");
-  assert.equal(cycleLabel(null), "—");
-  assert.equal(cycleLabel("X"), "—");
+  assert.equal(CARENCIA_DIAS, 7);
+  assert.equal(TRIAL_DIAS_TOTAIS, 30);
+  assert.deepEqual([...CICLOS_DE_COBRANCA], ["MENSAL", "ANUAL"]);
+  assert.equal(ehCicloDeCobranca("MENSAL"), true);
+  assert.equal(ehCicloDeCobranca("ANUAL"), true);
+  assert.equal(ehCicloDeCobranca("mensal"), false);
+  assert.equal(ehCicloDeCobranca(""), false);
+  assert.equal(rotuloDoCiclo("MENSAL"), "mensal");
+  assert.equal(rotuloDoCiclo("ANUAL"), "anual");
+  assert.equal(rotuloDoCiclo(null), "—");
+  assert.equal(rotuloDoCiclo("X"), "—");
 });
 
 test("trialExpirado: só status TRIAL com trialEndsAt no passado (ou agora)", () => {
@@ -129,7 +129,7 @@ test("painelBloqueado: trial vencido, SUSPENDED, ou vencimento além da carênci
   assert.equal(
     painelBloqueado(
       company("ACTIVE", {
-        subscriptionEndsAt: new Date(NOW.getTime() - GRACE_DAYS * DAY - 1),
+        subscriptionEndsAt: new Date(NOW.getTime() - CARENCIA_DIAS * DAY - 1),
       }),
       NOW,
     ),
@@ -275,7 +275,7 @@ test("resumoAssinatura: vigência registrada — válida até (data pt-BR), venc
   );
   // COMPORTAMENTO ATUAL (possível bug): ciclo fora de MENSAL/ANUAL gravado no
   // banco vira rótulo "—" e o resumo sai "— — válida até …". Só acontece com
-  // dado inválido (o backoffice valida com isSubscriptionCycle).
+  // dado inválido (o backoffice valida com ehCicloDeCobranca).
   assert.equal(
     resumoAssinatura(
       {

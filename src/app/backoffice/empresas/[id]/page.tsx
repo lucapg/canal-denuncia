@@ -10,9 +10,9 @@ import {
 } from "@/lib/billing/plans";
 import {
   assinaturaVencida,
-  cycleLabel,
-  GRACE_DAYS,
-  SUBSCRIPTION_CYCLES,
+  rotuloDoCiclo,
+  CARENCIA_DIAS,
+  CICLOS_DE_COBRANCA,
 } from "@/lib/billing/assinatura";
 import { sinaisDeCadastro } from "@/lib/signup/sinais";
 import {
@@ -180,13 +180,13 @@ export default async function BackofficeEmpresaPage(props: {
               <tr>
                 <th scope="row">Ciclo de cobrança</th>
                 <td style={{ textTransform: "capitalize" }}>
-                  {cycleLabel(company.billingCycle)}
+                  {rotuloDoCiclo(company.billingCycle)}
                 </td>
               </tr>
               <tr>
                 <th scope="row">Ciclo pretendido no cadastro</th>
                 <td style={{ textTransform: "capitalize" }}>
-                  {cycleLabel(company.intendedBillingCycle)}
+                  {rotuloDoCiclo(company.intendedBillingCycle)}
                 </td>
               </tr>
               <tr>
@@ -199,7 +199,7 @@ export default async function BackofficeEmpresaPage(props: {
                         : "até "}
                       <strong>{fmtData(company.subscriptionEndsAt)}</strong>
                       {vencida
-                        ? ` — VENCIDA (painel bloqueia ${GRACE_DAYS} dias após o vencimento)`
+                        ? ` — VENCIDA (painel bloqueia ${CARENCIA_DIAS} dias após o vencimento)`
                         : ""}
                     </>
                   ) : (
@@ -251,9 +251,9 @@ export default async function BackofficeEmpresaPage(props: {
               }
               required
             >
-              {SUBSCRIPTION_CYCLES.map((c) => (
+              {CICLOS_DE_COBRANCA.map((c) => (
                 <option key={c} value={c}>
-                  {cycleLabel(c)}
+                  {rotuloDoCiclo(c)}
                 </option>
               ))}
             </select>
@@ -298,9 +298,9 @@ export default async function BackofficeEmpresaPage(props: {
               defaultValue={company.billingCycle ?? "MENSAL"}
               required
             >
-              {SUBSCRIPTION_CYCLES.map((c) => (
+              {CICLOS_DE_COBRANCA.map((c) => (
                 <option key={c} value={c}>
-                  {cycleLabel(c)}
+                  {rotuloDoCiclo(c)}
                 </option>
               ))}
             </select>

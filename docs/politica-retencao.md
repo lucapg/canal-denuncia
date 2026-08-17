@@ -228,7 +228,7 @@ página**.
 1. **Termo 9.3** ("dados estruturados do canal para exportação pela
    CONTRATANTE por 30 dias"): não existe exportação estruturada — só CSV de
    metadados e download de anexos — e o painel bloqueia 7 dias após o fim da
-   vigência (`GRACE_DAYS`). Os 30 dias só se cumprem pela entrega manual do
+   vigência (`CARENCIA_DIAS`). Os 30 dias só se cumprem pela entrega manual do
    DPA A8.4 (cópia cifrada + termo de recebimento), cujo formato e forma de
    decifração pela contratante não estão definidos.
 2. **DPA A8.3 / Privacidade §6** ("eliminará definitivamente"): sem

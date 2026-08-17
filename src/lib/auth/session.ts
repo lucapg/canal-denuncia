@@ -60,7 +60,7 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
 
 // Guard das páginas do PAINEL da empresa: exige login e conta em dia. Com o
 // trial vencido, conta suspensa ou assinatura vencida além da carência
-// (GRACE_DAYS em src/lib/billing.ts), redireciona para /admin/assinatura até
+// (CARENCIA_DIAS em src/lib/billing.ts), redireciona para /admin/assinatura até
 // regularizar. Só o painel passa por aqui — o canal público do denunciante
 // (/c/[slug]) nunca é bloqueado por cobrança. Ficam fora do guard, de
 // propósito: /admin/login, /admin/senha, /admin/assinatura e /admin/termo.

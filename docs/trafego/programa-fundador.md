@@ -38,7 +38,7 @@ combinada enquanto a gratidão está fresca.
 | Quantas empresas | 5 a 8. Não mais — cada uma exige atenção real do fundador. |
 | Perfil | 20 a 100 colaboradores (onde o preço faz mais sentido). |
 | Vaga prioritária | **Um** escritório de contabilidade ou consultoria de SST. Vale mais que os outros cinco juntos: é a porta do canal de parceiros previsto na Fase 3 da `estrategia-aquisicao.md`. |
-| Período grátis | 90 dias (o trial padrão é de 30 — ver `TRIAL_TOTAL_DAYS`). |
+| Período grátis | 90 dias (o trial padrão é de 30 — ver `TRIAL_DIAS_TOTAIS`). |
 | Preço depois | R$ 49/mês, **qualquer faixa**, travado enquanto a assinatura ficar continuamente ativa. |
 | Contrapartida | Escrita e assinada na adesão, não implícita. |
 

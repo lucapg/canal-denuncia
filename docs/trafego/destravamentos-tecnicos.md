@@ -506,7 +506,7 @@ teste sem exigir CNPJ ativo, só a troca das chaves reais fica bloqueada até
 o CNPJ existir (mesma dependência do item P0a).
 1. Implementar `checkoutUrl(tier, cycle)` para chamar a API/SDK do provedor
    escolhido e criar uma sessão de checkout (ou Payment Link) para o valor de
-   `tier.monthly` (mensal) ou `annualPriceForTier(tier)` (anual, já existe em
+   `tier.monthly` (mensal) ou `precoAnualDaFaixa(tier)` (anual, já existe em
    `src/lib/billing/assinatura.ts` linhas 174–176), devolvendo a URL.
 2. Endpoint de webhook novo (ex. `src/app/api/webhooks/<provedor>/route.ts`)
    validando a assinatura do provedor e, na confirmação de pagamento,

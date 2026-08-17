@@ -7,9 +7,9 @@ import { getSessionAdmin } from "@/lib/auth/session";
 import { rateLimit } from "@/lib/auth/ratelimit";
 import { BRAND } from "@/lib/brand";
 import {
-  tierForHeadcount,
-  annualPriceForTier,
-  type BillingCycle,
+  faixaPorColaboradores,
+  precoAnualDaFaixa,
+  type CicloDaOferta,
 } from "@/lib/billing/assinatura";
 import {
   asaasConfigured,
@@ -35,14 +35,14 @@ export type CheckoutResult =
   | { ok: false; motivo: "indisponivel" | "erro" };
 
 // Inicia o checkout self-service no Asaas para o ciclo escolhido. A FAIXA vem
-// SEMPRE do headcount gravado no cadastro (tierForHeadcount) — o cliente
+// SEMPRE do headcount gravado no cadastro (faixaPorColaboradores) — o cliente
 // escolhe só o ciclo; reenquadramento de faixa é com o comercial (Cláusula 4).
 //
 // A ativação da assinatura NÃO acontece aqui: quem grava status/vigência é o
 // webhook (/api/asaas/webhook), na confirmação do pagamento. Aqui só criamos
 // cliente + assinatura no Asaas e devolvemos a URL da fatura.
 export async function iniciarCheckout(
-  cycle: BillingCycle,
+  cycle: CicloDaOferta,
 ): Promise<CheckoutResult> {
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
@@ -86,12 +86,12 @@ export async function iniciarCheckout(
 
     // Enterprise não tem checkout self-service (proposta dedicada) — a página
     // nem mostra os botões, mas o reforço no servidor fica.
-    const tier = tierForHeadcount(company.headcount);
+    const tier = faixaPorColaboradores(company.headcount);
     if (tier === "ENTERPRISE") {
       return { ok: false, motivo: "indisponivel" };
     }
 
-    const value = cycle === "mensal" ? tier.monthly : annualPriceForTier(tier);
+    const value = cycle === "mensal" ? tier.monthly : precoAnualDaFaixa(tier);
     const description = `${BRAND.name} — assinatura ${cycle}, faixa ${tier.label} colaboradores`;
 
     let invoiceUrl: string | null = null;

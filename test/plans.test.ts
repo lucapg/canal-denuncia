@@ -22,8 +22,8 @@ import {
   planFromHeadcount,
 } from "../src/lib/billing/plans";
 import {
-  annualPriceForTier,
-  tierForHeadcount,
+  precoAnualDaFaixa,
+  faixaPorColaboradores,
 } from "../src/lib/billing/assinatura";
 
 test("PRICE_TIERS: quatro faixas crescentes (1-19, 20-99, 100-499, 500-1999) e preços 49/99/299/799", () => {
@@ -72,33 +72,33 @@ test("monthlyPriceForHeadcount: limites das faixas; nulo assume a menor; acima d
   assert.equal(monthlyPriceForHeadcount(200), 299);
   assert.equal(monthlyPriceForHeadcount(250), 299);
   // COMPORTAMENTO ATUAL: 2000+ (inclusive o sentinela enterprise 2500) cobra
-  // a maior faixa no MRR — enquanto tierForHeadcount devolve "ENTERPRISE"
+  // a maior faixa no MRR — enquanto faixaPorColaboradores devolve "ENTERPRISE"
   // (sem checkout). São propósitos diferentes (métrica × checkout), mas vale
   // saber que divergem.
   assert.equal(monthlyPriceForHeadcount(2000), 799);
   assert.equal(monthlyPriceForHeadcount(2500), 799);
-  assert.equal(tierForHeadcount(2000), "ENTERPRISE");
-  assert.equal(tierForHeadcount(2500), "ENTERPRISE");
+  assert.equal(faixaPorColaboradores(2000), "ENTERPRISE");
+  assert.equal(faixaPorColaboradores(2500), "ENTERPRISE");
 });
 
 test("preço anual = 10 mensalidades (usa 12), em qualquer faixa", () => {
   assert.equal(ANNUAL_MONTHS_CHARGED, 10);
   assert.deepEqual(
-    PRICE_TIERS.map((t) => annualPriceForTier(t)),
+    PRICE_TIERS.map((t) => precoAnualDaFaixa(t)),
     [490, 990, 2990, 7990],
   );
 });
 
-test("tierForHeadcount: nulo → menor faixa; limites; 2000+ → ENTERPRISE", () => {
-  assert.equal(tierForHeadcount(null), PRICE_TIERS[0]);
-  assert.equal(tierForHeadcount(undefined), PRICE_TIERS[0]);
-  assert.equal(tierForHeadcount(19), PRICE_TIERS[0]);
-  assert.equal(tierForHeadcount(20), PRICE_TIERS[1]);
-  assert.equal(tierForHeadcount(499), PRICE_TIERS[2]);
-  assert.equal(tierForHeadcount(1999), PRICE_TIERS[3]);
-  assert.equal(tierForHeadcount(2000), "ENTERPRISE");
-  assert.equal(tierForHeadcount(2500), "ENTERPRISE");
-  assert.equal(tierForHeadcount(99999), "ENTERPRISE");
+test("faixaPorColaboradores: nulo → menor faixa; limites; 2000+ → ENTERPRISE", () => {
+  assert.equal(faixaPorColaboradores(null), PRICE_TIERS[0]);
+  assert.equal(faixaPorColaboradores(undefined), PRICE_TIERS[0]);
+  assert.equal(faixaPorColaboradores(19), PRICE_TIERS[0]);
+  assert.equal(faixaPorColaboradores(20), PRICE_TIERS[1]);
+  assert.equal(faixaPorColaboradores(499), PRICE_TIERS[2]);
+  assert.equal(faixaPorColaboradores(1999), PRICE_TIERS[3]);
+  assert.equal(faixaPorColaboradores(2000), "ENTERPRISE");
+  assert.equal(faixaPorColaboradores(2500), "ENTERPRISE");
+  assert.equal(faixaPorColaboradores(99999), "ENTERPRISE");
 });
 
 test("headcountRangeLabel: sempre acompanha a faixa cobrada (nunca '—')", () => {

@@ -27,7 +27,7 @@ import { formatCnpj } from "@/lib/signup/cnpj";
 import { lookupCnpj } from "@/lib/signup/brasilapi";
 import { planFromHeadcount } from "@/lib/billing/plans";
 import { provisionCompany } from "@/lib/signup/provisioning";
-import { TRIAL_TOTAL_DAYS } from "@/lib/billing/assinatura";
+import { TRIAL_DIAS_TOTAIS } from "@/lib/billing/assinatura";
 import { auditarComoBackoffice } from "@/lib/audit";
 import { sendUserInviteEmail } from "@/lib/email";
 import { BRAND } from "@/lib/brand";
@@ -36,7 +36,7 @@ import type { ActionState } from "@/lib/action-state";
 import { fmtData } from "@/lib/formato";
 
 // Mesma duração do trial do self-service (fonte única em src/lib/billing.ts).
-const TRIAL_DAYS = TRIAL_TOTAL_DAYS;
+const TRIAL_DAYS = TRIAL_DIAS_TOTAIS;
 
 export type NovaEmpresaResult = {
   companyId: string;

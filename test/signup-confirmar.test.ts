@@ -180,7 +180,7 @@ before(async () => {
   ({ verifySecret } = await import("../src/lib/auth/hash"));
   ({ CURRENT_TERMS_VERSION: TERMS_VERSION } =
     await import("../src/lib/termo/versoes"));
-  ({ TRIAL_TOTAL_DAYS: TRIAL_DAYS } =
+  ({ TRIAL_DIAS_TOTAIS: TRIAL_DAYS } =
     await import("../src/lib/billing/assinatura"));
   ({
     BRAND: { contactEmail: CONTATO },

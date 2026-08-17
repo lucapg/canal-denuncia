@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CopyField } from "@/components/CopyField";
-import { TRIAL_TOTAL_DAYS } from "@/lib/billing/assinatura";
+import { TRIAL_DIAS_TOTAIS } from "@/lib/billing/assinatura";
 import type { SignupResult } from "./actions";
 import { Notice } from "@/components/Notice";
 
@@ -19,7 +19,7 @@ export function SuccessPanel({ r }: { r: SignupResult }) {
       <h2>Seu canal está no ar ✓</h2>
       <p className="muted" style={{ marginTop: 0 }}>
         Pronto, {r.companyName}! Seu canal de denúncias foi provisionado e os
-        seus {TRIAL_TOTAL_DAYS} primeiros dias são grátis. Guarde os acessos
+        seus {TRIAL_DIAS_TOTAIS} primeiros dias são grátis. Guarde os acessos
         abaixo.
       </p>
 

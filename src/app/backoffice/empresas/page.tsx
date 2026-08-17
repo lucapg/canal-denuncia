@@ -5,7 +5,7 @@ import {
   headcountRangeLabel,
   monthlyPriceForHeadcount,
 } from "@/lib/billing/plans";
-import { assinaturaVencida, cycleLabel } from "@/lib/billing/assinatura";
+import { assinaturaVencida, rotuloDoCiclo } from "@/lib/billing/assinatura";
 import {
   currentTerms,
   isTermsOutdated,
@@ -153,7 +153,7 @@ export default async function BackofficeEmpresasPage() {
                       : ""}
                   </td>
                   <td style={{ textTransform: "capitalize" }}>
-                    {cycleLabel(c.billingCycle)}
+                    {rotuloDoCiclo(c.billingCycle)}
                   </td>
                   <td>
                     {c.subscriptionEndsAt ? (

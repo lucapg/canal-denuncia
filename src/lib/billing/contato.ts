@@ -5,19 +5,19 @@
 
 import { BRAND } from "../brand";
 import type { PriceTier } from "./plans";
-import { annualPriceForTier, type BillingCycle } from "./assinatura";
+import { precoAnualDaFaixa, type CicloDaOferta } from "./assinatura";
 import { fmtBRL } from "../formato";
 
 export function paymentHref(
   tier: PriceTier,
-  cycle: BillingCycle,
+  cycle: CicloDaOferta,
   companyName: string,
   cnpj: string | null,
 ): string {
   const price =
     cycle === "mensal"
       ? `${fmtBRL(tier.monthly)}/mês`
-      : `${fmtBRL(annualPriceForTier(tier))}/ano`;
+      : `${fmtBRL(precoAnualDaFaixa(tier))}/ano`;
   const subject = `Assinatura ${BRAND.name} — plano ${cycle} — faixa ${tier.label} colaboradores`;
   const body = [
     `Empresa: ${companyName}`,

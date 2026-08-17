@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TRIAL_TOTAL_DAYS } from "@/lib/billing/assinatura";
+import { TRIAL_DIAS_TOTAIS } from "@/lib/billing/assinatura";
 import type { Nr1Status } from "@/lib/nr1";
 import { STARTING_MONTHLY_PRICE } from "@/lib/billing/plans";
 import { COMECAR, DEMO } from "@/content/landing";
@@ -76,7 +76,7 @@ export function Hero({ nr1 }: { nr1: Nr1Status }) {
             </p>
 
             {/* Três números-âncora substituindo os bullets de frase — número
-                ancora, frase se esquece. "30" vem de TRIAL_TOTAL_DAYS
+                ancora, frase se esquece. "30" vem de TRIAL_DIAS_TOTAIS
                 (src/lib/billing.ts), fonte única do prazo de trial. */}
             <ul className="lp-stats">
               <li>
@@ -90,7 +90,7 @@ export function Hero({ nr1 }: { nr1: Nr1Status }) {
                 <span className="lp-stats-label">do relato ao protocolo</span>
               </li>
               <li>
-                <span className="lp-stats-value">{TRIAL_TOTAL_DAYS} dias</span>
+                <span className="lp-stats-value">{TRIAL_DIAS_TOTAIS} dias</span>
                 {/* Sem "sem cartão": num rótulo curto, a frase é ambígua e
                     pode ser lida como "o pagamento é por cartão" — e a maior
                     parte das empresas paga por boleto ou faturamento com NF.

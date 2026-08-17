@@ -9,11 +9,11 @@ import {
   headcountRangeLabel,
 } from "@/lib/billing/plans";
 import {
-  tierForHeadcount,
-  annualPriceForTier,
+  faixaPorColaboradores,
+  precoAnualDaFaixa,
   trialExpirado,
   assinaturaVencida,
-  cycleLabel,
+  rotuloDoCiclo,
 } from "@/lib/billing/assinatura";
 import { statusHero } from "@/lib/billing/hero";
 import { paymentHref } from "@/lib/billing/contato";
@@ -84,9 +84,9 @@ export default async function AssinaturaPage() {
   const temAdesao =
     company.billingCycle != null && company.subscriptionEndsAt != null;
 
-  const tier = tierForHeadcount(company.headcount);
+  const tier = faixaPorColaboradores(company.headcount);
   const faixaLabel = headcountRangeLabel(company.headcount);
-  const ciclo = cycleLabel(company.billingCycle);
+  const ciclo = rotuloDoCiclo(company.billingCycle);
 
   // Checkout self-service Asaas: exige a integração configurada e o CNPJ da
   // conta (o gateway cobra por CNPJ). Fora disso — e no enterprise — os
@@ -334,11 +334,11 @@ export default async function AssinaturaPage() {
                       )}
                     </td>
                     <td>
-                      {fmtBRL(annualPriceForTier(tier))}
+                      {fmtBRL(precoAnualDaFaixa(tier))}
                       <small>/ano</small>{" "}
                       <span className="muted">
                         (paga {ANNUAL_MONTHS_CHARGED}, usa 12 — equivale a{" "}
-                        {fmtBRL(annualPriceForTier(tier) / 12)}/mês)
+                        {fmtBRL(precoAnualDaFaixa(tier) / 12)}/mês)
                       </span>
                     </td>
                     <td>

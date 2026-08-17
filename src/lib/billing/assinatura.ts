@@ -12,7 +12,7 @@ import {
 } from "./plans";
 import { fmtData } from "../formato";
 
-export type BillingCompany = {
+export type EmpresaParaCobranca = {
   status: string;
   trialEndsAt: Date | null;
   // Fim da vigência paga registrada pelo backoffice (nulo = sem adesão
@@ -22,18 +22,18 @@ export type BillingCompany = {
 };
 
 // Ciclo de cobrança gravado em Company.billingCycle (SQLite não tem enum no
-// Prisma — String validada aqui). Distinto de BillingCycle ("mensal"/"anual"),
+// Prisma — String validada aqui). Distinto de CicloDaOferta ("mensal"/"anual"),
 // que é o rótulo das ofertas no checkout/mailto.
-export const SUBSCRIPTION_CYCLES = ["MENSAL", "ANUAL"] as const;
-export type SubscriptionCycle = (typeof SUBSCRIPTION_CYCLES)[number];
+export const CICLOS_DE_COBRANCA = ["MENSAL", "ANUAL"] as const;
+export type CicloDeCobranca = (typeof CICLOS_DE_COBRANCA)[number];
 
-export function isSubscriptionCycle(v: string): v is SubscriptionCycle {
-  return (SUBSCRIPTION_CYCLES as readonly string[]).includes(v);
+export function ehCicloDeCobranca(v: string): v is CicloDeCobranca {
+  return (CICLOS_DE_COBRANCA as readonly string[]).includes(v);
 }
 
-export function cycleLabel(cycle: string | null | undefined): string {
-  if (cycle === "MENSAL") return "mensal";
-  if (cycle === "ANUAL") return "anual";
+export function rotuloDoCiclo(ciclo: string | null | undefined): string {
+  if (ciclo === "MENSAL") return "mensal";
+  if (ciclo === "ANUAL") return "anual";
   return "—";
 }
 
@@ -42,65 +42,65 @@ export function cycleLabel(cycle: string | null | undefined): string {
 // renovação ser confirmado manualmente (sem gateway, a ativação depende do
 // backoffice) sem punir o cliente pontual. Depois disso, o painel bloqueia
 // como no trial vencido — e o canal do denunciante segue NUNCA bloqueado.
-export const GRACE_DAYS = 7;
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const CARENCIA_DIAS = 7;
+const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Duração do trial gratuito (dias corridos). Fonte única: o cadastro
 // (/comecar) grava trialEndsAt com ela e a página de assinatura desenha a
 // barra de progresso do teste sobre o mesmo total.
-export const TRIAL_TOTAL_DAYS = 30;
+export const TRIAL_DIAS_TOTAIS = 30;
 
 // Trial vencido: nasceu TRIAL e o prazo (trialEndsAt) já passou.
 export function trialExpirado(
-  company: BillingCompany,
-  now: Date = new Date(),
+  empresa: EmpresaParaCobranca,
+  agora: Date = new Date(),
 ): boolean {
   return (
-    company.status === "TRIAL" &&
-    company.trialEndsAt != null &&
-    company.trialEndsAt.getTime() <= now.getTime()
+    empresa.status === "TRIAL" &&
+    empresa.trialEndsAt != null &&
+    empresa.trialEndsAt.getTime() <= agora.getTime()
   );
 }
 
 // Assinatura vencida: há vigência registrada e ela já terminou (independe da
 // carência — usada para AVISAR na página de assinatura desde o dia seguinte).
 export function assinaturaVencida(
-  company: BillingCompany,
-  now: Date = new Date(),
+  empresa: EmpresaParaCobranca,
+  agora: Date = new Date(),
 ): boolean {
   return (
-    company.status !== "TRIAL" &&
-    company.subscriptionEndsAt != null &&
-    company.subscriptionEndsAt.getTime() <= now.getTime()
+    empresa.status !== "TRIAL" &&
+    empresa.subscriptionEndsAt != null &&
+    empresa.subscriptionEndsAt.getTime() <= agora.getTime()
   );
 }
 
 // Painel bloqueado até regularizar: trial vencido, conta suspensa ou
-// assinatura vencida há mais de GRACE_DAYS. PAST_DUE sem vigência registrada
+// assinatura vencida há mais de CARENCIA_DIAS. PAST_DUE sem vigência registrada
 // mantém acesso (carência manual) e CANCELED sem vigência cai na suspensão só
 // quando o backoffice marcar SUSPENDED; com vigência registrada, o vencimento
 // + carência bloqueia em qualquer status pago.
 export function painelBloqueado(
-  company: BillingCompany,
-  now: Date = new Date(),
+  empresa: EmpresaParaCobranca,
+  agora: Date = new Date(),
 ): boolean {
-  if (trialExpirado(company, now) || company.status === "SUSPENDED") {
+  if (trialExpirado(empresa, agora) || empresa.status === "SUSPENDED") {
     return true;
   }
   return (
-    assinaturaVencida(company, now) &&
-    now.getTime() - (company.subscriptionEndsAt as Date).getTime() >
-      GRACE_DAYS * DAY_MS
+    assinaturaVencida(empresa, agora) &&
+    agora.getTime() - (empresa.subscriptionEndsAt as Date).getTime() >
+      CARENCIA_DIAS * DIA_MS
   );
 }
 
 // Dias até uma data (arredonda para cima: "vence hoje à noite" = 1). Zero ou
 // negativo = já passou. Mesma régua do diasRestantes do backoffice.
-export function diasAte(fim: Date, now: Date = new Date()): number {
-  return Math.ceil((fim.getTime() - now.getTime()) / DAY_MS);
+export function diasAte(fim: Date, agora: Date = new Date()): number {
+  return Math.ceil((fim.getTime() - agora.getTime()) / DIA_MS);
 }
 
-export type AssinaturaResumoInput = {
+export type AssinaturaParaResumo = {
   status: string;
   trialEndsAt: Date | null;
   billingCycle: string | null;
@@ -116,21 +116,21 @@ function plural(n: number): string {
 // Ex.: "Trial — 12 dias restantes" · "Anual — válida até 09/07/2027" ·
 // "Vencida há 3 dias" · "Ativa — renovação não registrada".
 export function resumoAssinatura(
-  c: AssinaturaResumoInput,
-  now: Date = new Date(),
+  c: AssinaturaParaResumo,
+  agora: Date = new Date(),
 ): string {
   if (c.status === "TRIAL") {
     if (!c.trialEndsAt) return "Trial";
-    const dias = diasAte(c.trialEndsAt, now);
+    const dias = diasAte(c.trialEndsAt, agora);
     return dias > 0
       ? `Trial — ${dias} dia${plural(dias)} restante${plural(dias)}`
       : "Trial vencido";
   }
   if (c.status === "SUSPENDED") return "Conta suspensa";
   if (c.billingCycle && c.subscriptionEndsAt) {
-    const ciclo = cycleLabel(c.billingCycle);
+    const ciclo = rotuloDoCiclo(c.billingCycle);
     const cicloCap = ciclo.charAt(0).toUpperCase() + ciclo.slice(1);
-    const dias = diasAte(c.subscriptionEndsAt, now);
+    const dias = diasAte(c.subscriptionEndsAt, agora);
     if (dias <= 0) {
       const ha = -dias;
       return ha === 0
@@ -148,12 +148,12 @@ export function resumoAssinatura(
 // (ANUAL), no calendário, com clamp no fim do mês (31/01 + 1 mês = 28/02 ou
 // 29/02 — nunca transborda para março). Usada pelo backoffice ao registrar
 // adesão/renovação.
-export function fimDaVigencia(inicio: Date, cycle: SubscriptionCycle): Date {
-  const months = cycle === "MENSAL" ? 1 : 12;
+export function fimDaVigencia(inicio: Date, ciclo: CicloDeCobranca): Date {
+  const meses = ciclo === "MENSAL" ? 1 : 12;
   const d = new Date(inicio);
   const dia = d.getDate();
   d.setDate(1);
-  d.setMonth(d.getMonth() + months);
+  d.setMonth(d.getMonth() + meses);
   const ultimoDia = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
   d.setDate(Math.min(dia, ultimoDia));
   return d;
@@ -163,7 +163,7 @@ export function fimDaVigencia(inicio: Date, cycle: SubscriptionCycle): Date {
 // cadastro ou número livre dos cadastros antigos). "ENTERPRISE" (2000+) não
 // tem checkout self-service: vai para proposta dedicada. Sem headcount
 // (cadastros muito antigos), assume a menor faixa — coerente com o MRR.
-export function tierForHeadcount(
+export function faixaPorColaboradores(
   n: number | null | undefined,
 ): PriceTier | "ENTERPRISE" {
   if (n == null) return PRICE_TIERS[0];
@@ -172,12 +172,12 @@ export function tierForHeadcount(
 }
 
 // Preço anual da faixa (paga ANNUAL_MONTHS_CHARGED mensalidades, usa 12).
-export function annualPriceForTier(tier: PriceTier): number {
-  return tier.monthly * ANNUAL_MONTHS_CHARGED;
+export function precoAnualDaFaixa(faixa: PriceTier): number {
+  return faixa.monthly * ANNUAL_MONTHS_CHARGED;
 }
 
 // Rótulo das ofertas mensal/anual no checkout e no mailto comercial. O
-// checkout self-service (Asaas) vive em src/lib/asaas.ts + na action da
+// checkout self-service (Asaas) vive em src/lib/billing/asaas.ts + na action da
 // página /admin/assinatura — regra de lá: a FAIXA vem sempre do headcount
-// (tierForHeadcount); o cliente escolhe só o ciclo.
-export type BillingCycle = "mensal" | "anual";
+// (faixaPorColaboradores); o cliente escolhe só o ciclo.
+export type CicloDaOferta = "mensal" | "anual";
