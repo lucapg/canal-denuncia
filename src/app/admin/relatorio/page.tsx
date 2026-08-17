@@ -52,7 +52,7 @@ export default async function RelatorioPage() {
 
   // Unidades (canais) da empresa: com mais de uma, o resumo executivo ganha a
   // quebra "Por unidade".
-  const channels = await listarUnidades(admin.companyId);
+  const channels = await listarUnidades(admin);
   const multiUnit = channels.length > 1;
 
   // Denúncias (só metadados) visíveis a quem gera — a triagem de conflito de

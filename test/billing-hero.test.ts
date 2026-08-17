@@ -33,6 +33,7 @@ test("1. trial em andamento: dias restantes, barra do período de 30 dias, níve
   const h = statusHero(
     company({ status: "TRIAL", trialEndsAt: dias(10) }),
     NOW,
+    { podeOperar: true },
   );
   assert.deepEqual(h, {
     label: "Teste grátis",
@@ -45,17 +46,22 @@ test("1. trial em andamento: dias restantes, barra do período de 30 dias, níve
     note: "Contrate agora e não interrompa o acesso ao painel.",
   });
   assert.equal(
-    statusHero(company({ status: "TRIAL", trialEndsAt: dias(7) }), NOW).nivel,
+    statusHero(company({ status: "TRIAL", trialEndsAt: dias(7) }), NOW, {
+      podeOperar: true,
+    }).nivel,
     "atencao",
   );
   assert.equal(
-    statusHero(company({ status: "TRIAL", trialEndsAt: dias(3) }), NOW).nivel,
+    statusHero(company({ status: "TRIAL", trialEndsAt: dias(3) }), NOW, {
+      podeOperar: true,
+    }).nivel,
     "critico",
   );
   // "vence hoje à noite" = 1 dia (nunca 0 no trial em andamento); singular
   const ultimo = statusHero(
     company({ status: "TRIAL", trialEndsAt: dias(0.5) }),
     NOW,
+    { podeOperar: true },
   );
   assert.equal(ultimo.num, "1");
   assert.equal(ultimo.unit, "dia restante");
@@ -64,7 +70,9 @@ test("1. trial em andamento: dias restantes, barra do período de 30 dias, níve
 
 test("2. trial encerrado: 0 dias, 'terminou em … (há N dias)', barra cheia, crítico", () => {
   assert.deepEqual(
-    statusHero(company({ status: "TRIAL", trialEndsAt: dias(-2) }), NOW),
+    statusHero(company({ status: "TRIAL", trialEndsAt: dias(-2) }), NOW, {
+      podeOperar: true,
+    }),
     {
       label: "Teste grátis encerrado",
       num: "0",
@@ -77,11 +85,15 @@ test("2. trial encerrado: 0 dias, 'terminou em … (há N dias)', barra cheia, c
   );
   // venceu há menos de um dia: sem o "(há …)"; um dia: singular
   assert.equal(
-    statusHero(company({ status: "TRIAL", trialEndsAt: dias(-0.5) }), NOW).when,
+    statusHero(company({ status: "TRIAL", trialEndsAt: dias(-0.5) }), NOW, {
+      podeOperar: true,
+    }).when,
     "terminou em 17/08/2026",
   );
   assert.equal(
-    statusHero(company({ status: "TRIAL", trialEndsAt: dias(-1) }), NOW).when,
+    statusHero(company({ status: "TRIAL", trialEndsAt: dias(-1) }), NOW, {
+      podeOperar: true,
+    }).when,
     "terminou em 16/08/2026 (há 1 dia)",
   );
 });
@@ -91,6 +103,7 @@ test("3. suspensa: 'Suspensa', com o vencimento quando registrado", () => {
     statusHero(
       company({ status: "SUSPENDED", subscriptionEndsAt: dias(-30) }),
       NOW,
+      { podeOperar: true },
     ),
     {
       label: "Assinatura",
@@ -99,18 +112,23 @@ test("3. suspensa: 'Suspensa', com o vencimento quando registrado", () => {
       nivel: "critico",
     },
   );
-  assert.deepEqual(statusHero(company({ status: "SUSPENDED" }), NOW), {
-    label: "Assinatura",
-    num: "Suspensa",
-    when: undefined,
-    nivel: "critico",
-  });
+  assert.deepEqual(
+    statusHero(company({ status: "SUSPENDED" }), NOW, { podeOperar: true }),
+    {
+      label: "Assinatura",
+      num: "Suspensa",
+      when: undefined,
+      nivel: "critico",
+    },
+  );
 });
 
 test("4. vencida em carência: 'venceu há N dias', barra da carência de 7 dias, aviso do bloqueio", () => {
   const base = { status: "ACTIVE", billingCycle: "ANUAL" as const };
   assert.deepEqual(
-    statusHero(company({ ...base, subscriptionEndsAt: dias(-3) }), NOW),
+    statusHero(company({ ...base, subscriptionEndsAt: dias(-3) }), NOW, {
+      podeOperar: true,
+    }),
     {
       label: "Assinatura anual vencida",
       num: "venceu há 3 dias",
@@ -125,6 +143,7 @@ test("4. vencida em carência: 'venceu há N dias', barra da carência de 7 dias
   const hoje = statusHero(
     company({ ...base, subscriptionEndsAt: new Date(NOW.getTime() - 3600e3) }),
     NOW,
+    { podeOperar: true },
   );
   assert.equal(hoje.num, "venceu hoje");
   assert.equal(hoje.pct, 0);
@@ -133,6 +152,7 @@ test("4. vencida em carência: 'venceu há N dias', barra da carência de 7 dias
   const um = statusHero(
     company({ ...base, subscriptionEndsAt: dias(-6) }),
     NOW,
+    { podeOperar: true },
   );
   assert.equal(um.num, "venceu há 6 dias");
   assert.match(um.note ?? "", /^O painel será bloqueado em 1 dia \(/);
@@ -144,6 +164,7 @@ test("4. vencida em carência: 'venceu há N dias', barra da carência de 7 dias
       subscriptionEndsAt: dias(-10),
     }),
     NOW,
+    { podeOperar: true },
   );
   assert.equal(fim.label, "Assinatura mensal vencida");
   assert.equal(fim.num, "venceu há 10 dias");
@@ -153,7 +174,9 @@ test("4. vencida em carência: 'venceu há N dias', barra da carência de 7 dias
     "A carência de 7 dias terminou e o painel está bloqueado — renove abaixo para voltar.",
   );
   assert.equal(
-    statusHero(company({ ...base, subscriptionEndsAt: dias(-7) }), NOW).note,
+    statusHero(company({ ...base, subscriptionEndsAt: dias(-7) }), NOW, {
+      podeOperar: true,
+    }).note,
     "A carência de 7 dias terminou e o painel está bloqueado — renove abaixo para voltar.",
   );
 });
@@ -168,6 +191,7 @@ test("5. ativa com vigência: dias restantes, barra do ciclo decorrido, nível p
         subscriptionEndsAt: dias(10),
       }),
       NOW,
+      { podeOperar: true },
     ),
     {
       label: "Assinatura mensal",
@@ -188,6 +212,7 @@ test("5. ativa com vigência: dias restantes, barra do ciclo decorrido, nível p
       subscriptionEndsAt: dias(5),
     }),
     NOW,
+    { podeOperar: true },
   );
   assert.equal(anual.label, "Assinatura anual");
   assert.equal(anual.num, "5");
@@ -202,6 +227,7 @@ test("5. ativa com vigência: dias restantes, barra do ciclo decorrido, nível p
         subscriptionEndsAt: dias(1),
       }),
       NOW,
+      { podeOperar: true },
     ).unit,
     "dia restante",
   );
@@ -213,6 +239,7 @@ test("5. ativa com vigência: dias restantes, barra do ciclo decorrido, nível p
       subscriptionEndsAt: dias(10),
     }),
     NOW,
+    { podeOperar: true },
   );
   const inicioAprox = new Date(dias(10));
   inicioAprox.setMonth(inicioAprox.getMonth() - 1);
@@ -231,6 +258,7 @@ test("5. ativa com vigência: dias restantes, barra do ciclo decorrido, nível p
         subscriptionEndsAt: dias(10),
       }),
       NOW,
+      { podeOperar: true },
     ).note,
     "Há um pagamento pendente — regularize para evitar a suspensão do painel.",
   );
@@ -244,40 +272,58 @@ test("6. ativa sem adesão registrada: 'Ativa', neutro, nota do comercial", () =
     nivel: "neutro",
     note: "A validade e os dias restantes aparecem aqui assim que a adesão for registrada pelo nosso comercial. Já contratou e não vê a data? Fale com a gente que registramos na hora.",
   };
-  assert.deepEqual(statusHero(company({ status: "ACTIVE" }), NOW), esperado);
+  assert.deepEqual(
+    statusHero(company({ status: "ACTIVE" }), NOW, { podeOperar: true }),
+    esperado,
+  );
   // adesão só é adesão com ciclo E validade — falta um, cai aqui
   assert.deepEqual(
     statusHero(
       company({ status: "ACTIVE", subscriptionEndsAt: dias(10) }),
       NOW,
+      { podeOperar: true },
     ),
     esperado,
   );
   assert.deepEqual(
-    statusHero(company({ status: "ACTIVE", billingCycle: "MENSAL" }), NOW),
+    statusHero(company({ status: "ACTIVE", billingCycle: "MENSAL" }), NOW, {
+      podeOperar: true,
+    }),
     esperado,
   );
 });
 
 test("7. pagamento pendente sem adesão: atenção", () => {
-  assert.deepEqual(statusHero(company({ status: "PAST_DUE" }), NOW), {
-    label: "Assinatura",
-    num: "Pagamento pendente",
-    nivel: "atencao",
-    note: "Regularize para evitar a suspensão do painel.",
-  });
+  assert.deepEqual(
+    statusHero(company({ status: "PAST_DUE" }), NOW, { podeOperar: true }),
+    {
+      label: "Assinatura",
+      num: "Pagamento pendente",
+      nivel: "atencao",
+      note: "Regularize para evitar a suspensão do painel.",
+    },
+  );
 });
 
 test("fallback: cancelada (ou status desconhecido) — neutro, 'fale com a gente'", () => {
-  assert.deepEqual(statusHero(company({ status: "CANCELED" }), NOW), {
-    label: "Assinatura",
-    num: "Cancelada",
-    nivel: "neutro",
-    note: "Fale com a gente para reativar o seu canal.",
-  });
-  assert.equal(statusHero(company({ status: "OUTRO" }), NOW).num, "OUTRO");
+  assert.deepEqual(
+    statusHero(company({ status: "CANCELED" }), NOW, { podeOperar: true }),
+    {
+      label: "Assinatura",
+      num: "Cancelada",
+      nivel: "neutro",
+      note: "Fale com a gente para reativar o seu canal.",
+    },
+  );
+  assert.equal(
+    statusHero(company({ status: "OUTRO" }), NOW, { podeOperar: true }).num,
+    "OUTRO",
+  );
   // trial sem trialEndsAt não é "em trial" nem "encerrado": cai no fallback
-  assert.equal(statusHero(company({ status: "TRIAL" }), NOW).num, "TRIAL");
+  assert.equal(
+    statusHero(company({ status: "TRIAL" }), NOW, { podeOperar: true }).num,
+    "TRIAL",
+  );
 });
 
 test("GESTOR (podeOperar=false): a nota vira o encaminhamento ao administrador; sem nota, nada muda", () => {

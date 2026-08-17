@@ -10,6 +10,7 @@ import {
   ANNUAL_MONTHS_CHARGED,
   type PriceTier,
 } from "./plans";
+import { fmtData } from "./formato";
 
 export type BillingCompany = {
   status: string;
@@ -136,7 +137,7 @@ export function resumoAssinatura(
         ? `${cicloCap} — venceu hoje`
         : `${cicloCap} — vencida há ${ha} dia${plural(ha)}`;
     }
-    return `${cicloCap} — válida até ${c.subscriptionEndsAt.toLocaleDateString("pt-BR")}`;
+    return `${cicloCap} — válida até ${fmtData(c.subscriptionEndsAt)}`;
   }
   if (c.status === "PAST_DUE") return "Pagamento pendente";
   if (c.status === "ACTIVE") return "Ativa — renovação não registrada";

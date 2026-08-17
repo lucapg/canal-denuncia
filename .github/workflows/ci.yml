@@ -1,0 +1,48 @@
+# CI mínimo (ressalva 1 do check de segurança da Fase 1 da refatoração, 17/08/2026):
+# o build do Next não roda lint (eslint.ignoreDuringBuilds), então tipos, lint,
+# testes e varredura de segredos passam a rodar aqui em todo push/PR.
+# Não faz deploy — publicar continua sendo manual (scripts/deploy-farolseguro.sh).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Só para o prisma generate / testes com SQLite descartável — nada de produção.
+      DATABASE_URL: "file:./ci.db"
+      APP_ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - name: Tipos
+        run: npx tsc --noEmit -p .
+      - name: Lint
+        run: npm run lint
+      - name: Testes
+        run: npm test
+
+  segredos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # histórico completo: o scanner olha os commits, não só a árvore
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

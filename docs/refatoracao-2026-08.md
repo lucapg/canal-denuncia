@@ -193,3 +193,12 @@ Preenchido por bloco conforme os commits entram (hash + o que mudou + o que foi 
   idêntica. Não feitos (Fase 2): seções da landing (§1), DTO descriptografado
   (§4), templates de e-mail (§7). Verificado: tsc, 198 testes (155 + 43), lint
   0/0, `npx next build` em worktree temporário (sem `prisma generate`).
+- **Check de segurança da Fase 1 — LIBERADO** (17/08/2026). Ressalvas atendidas antes do
+  push: (1) CI mínimo em `.github/workflows/ci.yml` — tsc, lint, testes e Gitleaks em todo
+  push/PR (o build do Next não roda lint); (2) `statusHero` com `podeOperar` obrigatório;
+  (3) `listarUnidades(admin)` com a mesma assinatura das irmãs; (5) `billing.ts` usa
+  `fmtData` (último `toLocaleDateString` sem fuso). Registradas sem mudança: (4) o teste
+  `anonimato-fonte` é raso (checa strings literais; ampliar na Fase 2); (6) pré-existentes —
+  siteverify do Turnstile em fail-open por rede, rate limit em memória por processo,
+  filename sem escape em `http.ts` (nome gerado no servidor).
+

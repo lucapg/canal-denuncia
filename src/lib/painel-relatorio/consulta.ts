@@ -48,9 +48,9 @@ export async function listarDenunciasVisiveis(admin: SessionAdmin) {
 
 // Unidades (canais) da empresa, da mais antiga para a mais nova — a primeira
 // é a principal (recebe as denúncias sem channelId na contagem por unidade).
-export function listarUnidades(companyId: string) {
+export function listarUnidades(admin: Pick<SessionAdmin, "companyId">) {
   return prisma.channel.findMany({
-    where: { companyId },
+    where: { companyId: admin.companyId },
     orderBy: { createdAt: "asc" },
     select: { id: true, name: true },
   });

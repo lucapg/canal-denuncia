@@ -47,9 +47,10 @@ const NOTA_GESTOR =
 export function statusHero(
   company: HeroCompany,
   now: Date,
-  opts: { podeOperar?: boolean } = {},
+  // podeOperar é OBRIGATÓRIO (sem default permissivo): quem chama decide pelo papel.
+  opts: { podeOperar: boolean },
 ): Hero {
-  const podeOperar = opts.podeOperar ?? true;
+  const podeOperar = opts.podeOperar;
   const expirado = trialExpirado(company, now);
   const emTrial = company.status === "TRIAL" && !expirado;
   const vencida = assinaturaVencida(company, now);
