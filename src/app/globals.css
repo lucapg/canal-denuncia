@@ -13,15 +13,24 @@
 :root {
   /* núcleo — navy de porto ao anoitecer */
   --ink: #0a1b2c;
+  --ink-rgb: 10, 27, 44; /* para rgba(var(--ink-rgb), α) */
   --ink-800: #0f2841;
   --ink-700: #173a58;
   --ink-600: #1f4a70;
+  /* texto sobre o navy (heros, sidebar, bandas): claro e claro-apagado */
+  --on-ink: #c3d2de;
+  --on-ink-muted: #a9bccb;
 
   --beacon: #f6a821;
+  --beacon-rgb: 246, 168, 33; /* para rgba(var(--beacon-rgb), α) */
   --beacon-600: #dd8104;
   /* âmbar para TEXTO pequeno em fundo claro (AA ≥ 4.5:1 sobre --paper) */
   --beacon-text: #94600a;
   --beacon-tint: #fdeecb;
+  /* aviso âmbar (badge "em análise", prioridade média, SLA, notice-warn) */
+  --warn: #9a6206;
+  --warn-tint: #fef6e6;
+  --warn-line: #f4dca6;
 
   --tide: #17697f;
   --tide-tint: #e2eff2;
@@ -44,8 +53,8 @@
   --radius-sm: 8px;
   --radius-lg: 20px;
 
-  --shadow-sm: 0 1px 2px rgba(10, 27, 44, 0.07);
-  --shadow-md: 0 12px 30px -12px rgba(10, 27, 44, 0.25);
+  --shadow-sm: 0 1px 2px rgba(var(--ink-rgb), 0.07);
+  --shadow-md: 0 12px 30px -12px rgba(var(--ink-rgb), 0.25);
   --shadow-beacon: 0 14px 40px -16px rgba(221, 129, 4, 0.55);
 
   /* --font-display / --font-body chegam pelo next/font (self-hosted).
@@ -163,7 +172,7 @@ textarea {
   border-radius: var(--radius-sm);
   font-size: 1rem;
   font-family: inherit;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
@@ -176,7 +185,7 @@ select:focus,
 textarea:focus {
   outline: none;
   border-color: var(--beacon-600);
-  box-shadow: 0 0 0 3px rgba(246, 168, 33, 0.28);
+  box-shadow: 0 0 0 3px rgba(var(--beacon-rgb), 0.28);
 }
 textarea {
   min-height: 150px;
@@ -304,7 +313,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(246, 168, 33, 0.6);
+  outline: 3px solid rgba(var(--beacon-rgb), 0.6);
   outline-offset: 2px;
 }
 
@@ -351,8 +360,8 @@ button:disabled {
   margin: 16px 0;
 }
 .notice-warn {
-  background: #fef6e6;
-  border-color: #f4dca6;
+  background: var(--warn-tint);
+  border-color: var(--warn-line);
   border-left-color: var(--beacon-600);
 }
 
@@ -381,7 +390,7 @@ button:disabled {
   z-index: 60;
 }
 .rep-dialog {
-  background: #fff;
+  background: var(--surface);
   border-radius: var(--radius-sm, 10px);
   max-width: 460px;
   width: 100%;
@@ -433,7 +442,7 @@ button:disabled {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
   margin: 6px 0 2px;
 }
 .cred-block .cred-value {
@@ -458,7 +467,7 @@ button:disabled {
   border: none;
   border-left: 1px solid var(--line-strong);
   border-radius: 0;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   font-size: 0.85rem;
   font-weight: 600;
@@ -505,9 +514,9 @@ button:disabled {
   border-color: #c4dfe5;
 }
 .badge-analise {
-  background: #fef6e6;
-  color: #9a6206;
-  border-color: #f4dca6;
+  background: var(--warn-tint);
+  color: var(--warn);
+  border-color: var(--warn-line);
 }
 .badge-investigacao {
   background: #ede8fb;
@@ -516,7 +525,7 @@ button:disabled {
 }
 .badge-concluida {
   background: #e6f4ec;
-  color: #1f7a4d;
+  color: var(--ok);
   border-color: #bfe3cd;
 }
 .badge-arquivada {
@@ -532,9 +541,9 @@ button:disabled {
   border-color: #f2c4c4;
 }
 .badge-prio-media {
-  background: #fef6e6;
-  color: #9a6206;
-  border-color: #f4dca6;
+  background: var(--warn-tint);
+  color: var(--warn);
+  border-color: var(--warn-line);
 }
 .badge-prio-baixa {
   background: #eef1f4;
@@ -549,8 +558,8 @@ button:disabled {
   border-color: #a12a2a;
 }
 .badge-sla-warn {
-  background: #fef6e6;
-  color: #9a6206;
+  background: var(--warn-tint);
+  color: var(--warn);
   border-color: #e8b95c;
 }
 
@@ -615,7 +624,7 @@ button:disabled {
   display: flex;
   gap: 22px;
   align-items: flex-start;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-left: 4px solid var(--beacon);
   border-radius: var(--radius);
@@ -640,7 +649,7 @@ button:disabled {
 }
 .bl-timeline li {
   position: relative;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 20px 20px 16px;
@@ -676,7 +685,7 @@ button:disabled {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
   gap: 0;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -699,7 +708,7 @@ button:disabled {
   color: var(--ink-600);
 }
 .bl-check-res span {
-  color: #1f7a4d;
+  color: var(--ok);
 }
 @media (max-width: 960px) {
   .bl-timeline {
@@ -738,7 +747,7 @@ button:disabled {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  background: #fff;
+  background: var(--surface);
 }
 .quiz-opt:has(input:checked) {
   border-color: var(--beacon);
@@ -807,15 +816,15 @@ button:disabled {
   border-top-color: #d98b06;
 }
 .quiz-verdict-recomendada .quiz-verdict-badge {
-  background: #fef6e6;
-  color: #9a6206;
+  background: var(--warn-tint);
+  color: var(--warn);
 }
 .quiz-verdict-coberta {
-  border-top-color: #1f7a4d;
+  border-top-color: var(--ok);
 }
 .quiz-verdict-coberta .quiz-verdict-badge {
   background: #e6f4ec;
-  color: #1f7a4d;
+  color: var(--ok);
 }
 .quiz-verdict-dispensada {
   border-top-color: #56636f;
@@ -850,7 +859,7 @@ button:disabled {
   margin-bottom: 14px;
 }
 .dash-kpi {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: 14px 16px;
@@ -866,7 +875,7 @@ button:disabled {
 }
 .dash-kpi-label {
   font-size: 0.85rem;
-  color: #6b7683;
+  color: var(--ink-500);
 }
 .dash-card h3 {
   font-size: 0.95rem;
@@ -888,7 +897,7 @@ button:disabled {
 }
 .blog-card {
   display: block;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 24px 26px;
@@ -914,7 +923,7 @@ button:disabled {
   font-size: 0.8rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #6b7683;
+  color: var(--ink-500);
 }
 .blog-card-tags {
   display: flex;
@@ -960,7 +969,7 @@ button:disabled {
 }
 .mock-frame {
   position: relative;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow:
@@ -991,7 +1000,7 @@ button:disabled {
   margin-left: 10px;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: #c3d2de;
+  color: var(--on-ink);
   background: rgba(255, 255, 255, 0.08);
   border-radius: 6px;
   padding: 3px 10px;
@@ -1019,7 +1028,7 @@ button:disabled {
 }
 .mock-kpi span {
   font-size: 0.72rem;
-  color: #6b7683;
+  color: var(--ink-500);
 }
 .mock-cols {
   display: grid;
@@ -1180,7 +1189,7 @@ button:disabled {
 }
 .pw-label {
   font-size: 0.8rem;
-  color: #6b7683;
+  color: var(--ink-500);
 }
 
 /* Chip de anexo na demonstração guiada */
@@ -1192,7 +1201,7 @@ button:disabled {
   border-radius: var(--radius-sm);
   padding: 8px 12px;
   font-size: 0.88rem;
-  background: #fff;
+  background: var(--surface);
 }
 
 /* Bloco opcional recolhido do formulário de denúncia */
@@ -1262,8 +1271,8 @@ tbody tr:hover {
   align-self: flex-start;
 }
 .msg-admin {
-  background: #fef6e6;
-  border: 1px solid #f4dca6;
+  background: var(--warn-tint);
+  border: 1px solid var(--warn-line);
   border-bottom-right-radius: 4px;
   align-self: flex-end;
 }
@@ -1403,12 +1412,12 @@ tbody tr:hover {
   overflow: hidden;
   background:
     /* horizonte: linha âmbar fina no pé do hero */
-    linear-gradient(90deg, transparent 4%, rgba(246, 168, 33, 0.65) 50%, transparent 96%)
+    linear-gradient(90deg, transparent 4%, rgba(var(--beacon-rgb), 0.65) 50%, transparent 96%)
       bottom / 100% 1px no-repeat,
     /* reflexo suave da luz sobre a água, logo acima do horizonte */
-    radial-gradient(46% 34px at 50% 100%, rgba(246, 168, 33, 0.22), transparent 75%),
+    radial-gradient(46% 34px at 50% 100%, rgba(var(--beacon-rgb), 0.22), transparent 75%),
     /* claridade da lanterna no topo direito */
-    radial-gradient(120% 90% at 88% -10%, rgba(246, 168, 33, 0.16) 0%, transparent 45%),
+    radial-gradient(120% 90% at 88% -10%, rgba(var(--beacon-rgb), 0.16) 0%, transparent 45%),
     /* céu: navy profundo escurecendo para o mar */
     linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
   color: #eaf1f6;
@@ -1422,8 +1431,8 @@ tbody tr:hover {
   background: conic-gradient(
     from 210deg at 86% 8%,
     transparent 0deg,
-    rgba(246, 168, 33, 0.22) 10deg,
-    rgba(246, 168, 33, 0.05) 20deg,
+    rgba(var(--beacon-rgb), 0.22) 10deg,
+    rgba(var(--beacon-rgb), 0.05) 20deg,
     transparent 30deg,
     transparent 360deg
   );
@@ -1440,7 +1449,7 @@ tbody tr:hover {
   right: 8%;
   width: 220px;
   height: 220px;
-  background: radial-gradient(circle, rgba(246, 168, 33, 0.5) 0%, transparent 62%);
+  background: radial-gradient(circle, rgba(var(--beacon-rgb), 0.5) 0%, transparent 62%);
   filter: blur(6px);
   z-index: -1;
   pointer-events: none;
@@ -1479,7 +1488,7 @@ tbody tr:hover {
 }
 .lp-lede {
   font-size: clamp(1.02rem, 0.98rem + 0.3vw, 1.18rem);
-  color: #c3d2de;
+  color: var(--on-ink);
   max-width: 34ch;
   margin: 0 0 26px;
 }
@@ -1507,7 +1516,7 @@ tbody tr:hover {
 }
 .lp-stats li + li {
   padding-left: 22px;
-  border-left: 1px solid rgba(246, 168, 33, 0.25);
+  border-left: 1px solid rgba(var(--beacon-rgb), 0.25);
 }
 .lp-stats-value {
   font-family: var(--font-display);
@@ -1519,7 +1528,7 @@ tbody tr:hover {
 }
 .lp-stats-label {
   font-size: 0.78rem;
-  color: #a9bccb;
+  color: var(--on-ink-muted);
   line-height: 1.32;
   max-width: 15ch;
 }
@@ -1552,8 +1561,8 @@ tbody tr:hover {
   margin-top: 20px;
   padding: 10px 18px 10px 14px;
   min-height: 48px;
-  background: rgba(246, 168, 33, 0.08);
-  border: 1px solid rgba(246, 168, 33, 0.45);
+  background: rgba(var(--beacon-rgb), 0.08);
+  border: 1px solid rgba(var(--beacon-rgb), 0.45);
   border-radius: 10px;
   text-decoration: none;
   transition: background 0.15s, border-color 0.15s;
@@ -1564,11 +1573,11 @@ tbody tr:hover {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  border: 2px solid rgba(246, 168, 33, 0.65);
+  border: 2px solid rgba(var(--beacon-rgb), 0.65);
   flex: 0 0 auto;
 }
 .lp-price-tag:hover {
-  background: rgba(246, 168, 33, 0.14);
+  background: rgba(var(--beacon-rgb), 0.14);
   border-color: var(--beacon);
 }
 .lp-price-tag:focus-visible {
@@ -1584,7 +1593,7 @@ tbody tr:hover {
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #c3d2de;
+  color: var(--on-ink);
 }
 .lp-price-tag-value strong {
   font-family: var(--font-display);
@@ -1597,15 +1606,15 @@ tbody tr:hover {
 .lp-price-tag-value strong .per {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #c3d2de;
+  color: var(--on-ink);
 }
 .lp-price-tag-note {
   font-size: 0.88rem;
   line-height: 1.35;
-  color: #c3d2de;
+  color: var(--on-ink);
   max-width: 22ch;
   padding-left: 14px;
-  border-left: 1px dashed rgba(246, 168, 33, 0.5);
+  border-left: 1px dashed rgba(var(--beacon-rgb), 0.5);
 }
 .lp-price-tag-note .go {
   display: inline-block;
@@ -1633,7 +1642,7 @@ tbody tr:hover {
     max-width: none;
     padding: 10px 0 0;
     border-left: 0;
-    border-top: 1px dashed rgba(246, 168, 33, 0.5);
+    border-top: 1px dashed rgba(var(--beacon-rgb), 0.5);
   }
 }
 
@@ -1642,8 +1651,8 @@ tbody tr:hover {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: rgba(246, 168, 33, 0.12);
-  border: 1px solid rgba(246, 168, 33, 0.4);
+  background: rgba(var(--beacon-rgb), 0.12);
+  border: 1px solid rgba(var(--beacon-rgb), 0.4);
   color: #f6d79a;
   padding: 7px 14px 7px 12px;
   border-radius: 999px;
@@ -1655,7 +1664,7 @@ tbody tr:hover {
   height: 8px;
   border-radius: 50%;
   background: var(--beacon);
-  box-shadow: 0 0 0 0 rgba(246, 168, 33, 0.7);
+  box-shadow: 0 0 0 0 rgba(var(--beacon-rgb), 0.7);
   animation: pulse 2.4s ease-out infinite;
   flex: 0 0 auto;
 }
@@ -1665,13 +1674,13 @@ tbody tr:hover {
 }
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(246, 168, 33, 0.6);
+    box-shadow: 0 0 0 0 rgba(var(--beacon-rgb), 0.6);
   }
   70% {
-    box-shadow: 0 0 0 9px rgba(246, 168, 33, 0);
+    box-shadow: 0 0 0 9px rgba(var(--beacon-rgb), 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(246, 168, 33, 0);
+    box-shadow: 0 0 0 0 rgba(var(--beacon-rgb), 0);
   }
 }
 
@@ -1683,13 +1692,13 @@ tbody tr:hover {
    ========================================================================= */
 .case-mock {
   position: relative;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   overflow: hidden;
   /* fio de luz na aresta superior + sombra do cartão sobre a água escura */
   box-shadow:
-    inset 0 1px 0 rgba(246, 168, 33, 0.45),
+    inset 0 1px 0 rgba(var(--beacon-rgb), 0.45),
     0 30px 60px -24px rgba(0, 0, 0, 0.55),
     0 8px 20px -10px rgba(10, 30, 48, 0.3);
 }
@@ -1707,7 +1716,7 @@ tbody tr:hover {
   gap: 6px;
   font-size: 0.72rem;
   font-weight: 500;
-  color: #c3d2de;
+  color: var(--on-ink);
   background: rgba(255, 255, 255, 0.08);
   border-radius: 6px;
   padding: 3px 10px;
@@ -1819,7 +1828,7 @@ tbody tr:hover {
      "prévia ilustrativa" não pode se separar do cartão. */
   margin: 14px 0 0;
   padding-top: 10px;
-  border-top: 1px solid rgba(10, 27, 44, 0.12);
+  border-top: 1px solid rgba(var(--ink-rgb), 0.12);
   font-size: 0.78rem;
   color: #5d7183; /* meio-tom entre --ink-500 e --ink-600, próprio da ficha */
 }
@@ -1918,7 +1927,7 @@ tbody tr:hover {
   color: #fff;
 }
 .lp-band-paper {
-  background: #fff;
+  background: var(--surface);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -1941,7 +1950,7 @@ tbody tr:hover {
   height: 2px;
   flex: 0 0 auto;
   border-radius: 1px;
-  background: linear-gradient(90deg, var(--beacon), rgba(246, 168, 33, 0));
+  background: linear-gradient(90deg, var(--beacon), rgba(var(--beacon-rgb), 0));
 }
 .lp-band .eyebrow,
 .lp-hero .eyebrow {
@@ -2074,7 +2083,7 @@ tbody tr:hover {
 /* Link do teste de obrigatoriedade no hero */
 .lp-hero-testlink {
   margin: 14px 0 0;
-  color: #c3d2de;
+  color: var(--on-ink);
   font-size: 0.95rem;
 }
 .lp-hero-testlink a {
@@ -2118,7 +2127,7 @@ tbody tr:hover {
   }
 }
 .feat {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 22px;
@@ -2195,7 +2204,7 @@ tbody tr:hover {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 22px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: var(--shadow-sm);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
@@ -2401,7 +2410,7 @@ tbody tr:hover {
 }
 .tier-enterprise .tier-ico {
   margin: 0;
-  background: rgba(246, 168, 33, 0.16);
+  background: rgba(var(--beacon-rgb), 0.16);
   color: var(--beacon);
 }
 .tier-enterprise-copy {
@@ -2415,7 +2424,7 @@ tbody tr:hover {
 .tier-enterprise p {
   margin: 0;
   font-size: 0.95rem;
-  color: #c3d2de;
+  color: var(--on-ink);
 }
 .tier-enterprise .btn {
   flex: 0 0 auto;
@@ -2426,7 +2435,7 @@ tbody tr:hover {
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
 .lp-compare table {
@@ -2523,7 +2532,7 @@ tbody tr:hover {
   font-weight: 800;
 }
 .lp-cta p {
-  color: #c3d2de;
+  color: var(--on-ink);
   font-size: 1.08rem;
   margin: 8px 0 26px;
 }
@@ -2536,9 +2545,9 @@ tbody tr:hover {
 
 /* rodapé — reabre a linha do horizonte do hero: a luz volta no fim da página */
 .site-footer {
-  border-top: 1px solid rgba(246, 168, 33, 0.45);
+  border-top: 1px solid rgba(var(--beacon-rgb), 0.45);
   background:
-    radial-gradient(46% 30px at 50% 0%, rgba(246, 168, 33, 0.14), transparent 75%),
+    radial-gradient(46% 30px at 50% 0%, rgba(var(--beacon-rgb), 0.14), transparent 75%),
     var(--ink-800);
   color: #9fb2c1;
   padding: 44px 20px 40px;
@@ -2579,7 +2588,7 @@ tbody tr:hover {
    ========================================================================= */
 .channel-hero {
   background:
-    radial-gradient(120% 100% at 92% -20%, rgba(246, 168, 33, 0.14) 0%, transparent 46%),
+    radial-gradient(120% 100% at 92% -20%, rgba(var(--beacon-rgb), 0.14) 0%, transparent 46%),
     linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
   color: #eaf1f6;
   border-bottom: 3px solid var(--beacon);
@@ -2594,11 +2603,11 @@ tbody tr:hover {
   margin: 14px 0 8px;
 }
 .channel-hero p {
-  color: #c3d2de;
+  color: var(--on-ink);
   margin: 0;
 }
 .channel-hero .backlink {
-  color: #a9bccb;
+  color: var(--on-ink-muted);
   font-size: 0.92rem;
   text-decoration: none;
 }
@@ -2615,7 +2624,7 @@ tbody tr:hover {
 
 /* selo "o que não coletamos" */
 .privacy-seal {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-left: 4px solid var(--tide);
   border-radius: var(--radius);
@@ -2805,7 +2814,7 @@ tbody tr:hover {
   gap: 4px;
   padding: 4px;
   margin: 0 0 12px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 999px;
   box-shadow: var(--shadow-sm);
@@ -2984,7 +2993,7 @@ tbody tr:hover {
   min-height: 265mm;
   max-width: 100%;
   margin: 0 auto 32px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-md);
@@ -3034,7 +3043,7 @@ tbody tr:hover {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   padding: 4mm;
-  background: #fff;
+  background: var(--surface);
 }
 .poster-scan {
   margin: 5mm 0 2mm;
@@ -3140,7 +3149,7 @@ tbody tr:hover {
   .card {
     border: 1px solid #ccc;
     box-shadow: none;
-    background: #fff;
+    background: var(--surface);
     padding: 16px 0;
     margin: 0 0 14px;
     border-left: none;
@@ -3150,7 +3159,7 @@ tbody tr:hover {
     page-break-inside: avoid;
   }
   .report-kpi {
-    background: #fff;
+    background: var(--surface);
     border: 1px solid #ccc;
     break-inside: avoid;
   }
@@ -3205,7 +3214,7 @@ tbody tr:hover {
    ========================================================================= */
 .demo-hero {
   background:
-    radial-gradient(120% 100% at 92% -20%, rgba(246, 168, 33, 0.14) 0%, transparent 46%),
+    radial-gradient(120% 100% at 92% -20%, rgba(var(--beacon-rgb), 0.14) 0%, transparent 46%),
     linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
   color: #eaf1f6;
   border-bottom: 3px solid var(--beacon);
@@ -3228,7 +3237,7 @@ tbody tr:hover {
   color: var(--beacon);
 }
 .demo-hero p {
-  color: #c3d2de;
+  color: var(--on-ink);
   max-width: 58ch;
   margin: 0;
   font-size: 1.05rem;
@@ -3301,8 +3310,8 @@ tbody tr:hover {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  background: #fef6e6;
-  border: 1px solid #f4dca6;
+  background: var(--warn-tint);
+  border: 1px solid var(--warn-line);
   border-left: 4px solid var(--beacon-600);
   border-radius: var(--radius-sm);
   padding: 13px 16px;
@@ -3318,9 +3327,9 @@ tbody tr:hover {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #9a6206;
-  background: #fff;
-  border: 1px solid #f4dca6;
+  color: var(--warn);
+  background: var(--surface);
+  border: 1px solid var(--warn-line);
   border-radius: 999px;
   padding: 3px 9px;
   margin-top: 1px;
@@ -3370,9 +3379,9 @@ tbody tr:hover {
   border: 1px solid #c4dfe5;
 }
 .demo-tag-company {
-  color: #9a6206;
-  background: #fef6e6;
-  border: 1px solid #f4dca6;
+  color: var(--warn);
+  background: var(--warn-tint);
+  border: 1px solid var(--warn-line);
 }
 
 .demo-card {
@@ -3413,7 +3422,7 @@ tbody tr:hover {
   padding: 11px 13px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   font-size: 1rem;
 }
@@ -3474,7 +3483,7 @@ tbody tr:hover {
   margin: 2px 0;
 }
 .demo-row-new td {
-  background: rgba(246, 168, 33, 0.09);
+  background: rgba(var(--beacon-rgb), 0.09);
 }
 .demo-case-head {
   display: flex;
@@ -3514,7 +3523,7 @@ tbody tr:hover {
   color: #fff;
 }
 .demo-cta p {
-  color: #c3d2de;
+  color: var(--on-ink);
   margin: 8px 0 22px;
 }
 .demo-cta-actions {
@@ -3628,10 +3637,10 @@ tbody tr:hover {
   margin-top: 14px;
   background: linear-gradient(
     90deg,
-    rgba(246, 168, 33, 0.75),
-    rgba(246, 168, 33, 0)
+    rgba(var(--beacon-rgb), 0.75),
+    rgba(var(--beacon-rgb), 0)
   );
-  box-shadow: 0 1px 8px rgba(246, 168, 33, 0.35);
+  box-shadow: 0 1px 8px rgba(var(--beacon-rgb), 0.35);
 }
 .ash-nav {
   display: grid;
@@ -3645,7 +3654,7 @@ tbody tr:hover {
   min-height: 44px;
   padding: 10px 12px;
   border-radius: 10px;
-  color: #c3d2de;
+  color: var(--on-ink);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.95rem;
@@ -3699,7 +3708,7 @@ tbody tr:hover {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: #a9bccb;
+  color: var(--on-ink-muted);
 }
 .ash-company-name {
   color: #fff;
@@ -3718,7 +3727,7 @@ tbody tr:hover {
   left: 0;
   right: 0;
   top: calc(100% + 6px);
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   border-radius: 10px;
   box-shadow: var(--shadow-md);
@@ -3763,7 +3772,7 @@ tbody tr:hover {
 .ash-user-role {
   display: block;
   font-size: 0.78rem;
-  color: #a9bccb;
+  color: var(--on-ink-muted);
   margin-bottom: 10px;
 }
 .ash-sidebar .btn-secondary {
@@ -3884,7 +3893,7 @@ tbody tr:hover {
   display: inline-flex;
   gap: 4px;
   padding: 4px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 999px;
   box-shadow: var(--shadow-sm);
@@ -3911,7 +3920,7 @@ tbody tr:hover {
 }
 .dash-kpi-hint {
   font-size: 0.78rem;
-  color: #6b7683;
+  color: var(--ink-500);
   margin-top: 2px;
 }
 .dash-grid {
@@ -3973,7 +3982,7 @@ tbody tr:hover {
 .rep-tag-ident {
   background: var(--beacon-tint);
   color: #8a5a06;
-  border-color: #f4dca6;
+  border-color: var(--warn-line);
 }
 .rep-badges {
   display: inline-flex;
@@ -4071,7 +4080,7 @@ tbody tr:hover {
   color: var(--ink);
 }
 .case-tab.is-active {
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
   box-shadow: inset 0 3px 0 var(--beacon);
@@ -4158,7 +4167,7 @@ tbody tr:hover {
   background: rgba(10, 30, 48, 0.05);
 }
 .settings-nav-item.is-active {
-  background: #fff;
+  background: var(--surface);
   border-color: var(--line);
   box-shadow: inset 3px 0 0 var(--beacon), var(--shadow-sm);
 }
@@ -4188,7 +4197,7 @@ tbody tr:hover {
    TrialBar do backoffice. A cor da barra é reforço do nível (ok/atenção/
    crítico) — a informação está sempre no texto, nunca só na cor (AA). */
 .sub-status {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: 18px 20px;
@@ -4261,7 +4270,7 @@ tbody tr:hover {
   padding: 2px 8px;
   border: 1px solid var(--beacon);
   border-radius: 999px;
-  background: rgba(246, 168, 33, 0.12);
+  background: rgba(var(--beacon-rgb), 0.12);
   color: var(--ink);
   font-size: 0.72rem;
   font-weight: 600;
@@ -4283,12 +4292,12 @@ tbody tr:hover {
   color: #eaf1f6;
   background:
     /* horizonte: linha âmbar fina no pé do painel */
-    linear-gradient(90deg, transparent 4%, rgba(246, 168, 33, 0.65) 50%, transparent 96%)
+    linear-gradient(90deg, transparent 4%, rgba(var(--beacon-rgb), 0.65) 50%, transparent 96%)
       bottom / 100% 1px no-repeat,
     /* reflexo suave da luz sobre a água */
-    radial-gradient(46% 34px at 50% 100%, rgba(246, 168, 33, 0.22), transparent 75%),
+    radial-gradient(46% 34px at 50% 100%, rgba(var(--beacon-rgb), 0.22), transparent 75%),
     /* claridade da lanterna no topo direito */
-    radial-gradient(120% 90% at 88% -10%, rgba(246, 168, 33, 0.16) 0%, transparent 45%),
+    radial-gradient(120% 90% at 88% -10%, rgba(var(--beacon-rgb), 0.16) 0%, transparent 45%),
     linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
 }
 /* facho do farol — a mesma varredura sutil do hero da landing */
@@ -4299,8 +4308,8 @@ tbody tr:hover {
   background: conic-gradient(
     from 210deg at 86% 8%,
     transparent 0deg,
-    rgba(246, 168, 33, 0.2) 10deg,
-    rgba(246, 168, 33, 0.05) 20deg,
+    rgba(var(--beacon-rgb), 0.2) 10deg,
+    rgba(var(--beacon-rgb), 0.05) 20deg,
     transparent 30deg,
     transparent 360deg
   );
@@ -4332,7 +4341,7 @@ tbody tr:hover {
   font-style: italic;
 }
 .auth-brand-lede {
-  color: #c3d2de;
+  color: var(--on-ink);
   font-size: 1.02rem;
   max-width: 44ch;
   margin: 0;
@@ -4346,7 +4355,7 @@ tbody tr:hover {
 }
 .auth-trust li {
   font-size: 0.92rem;
-  color: #a9bccb;
+  color: var(--on-ink-muted);
   display: flex;
   align-items: center;
   gap: 9px;
@@ -4378,7 +4387,7 @@ tbody tr:hover {
   margin-bottom: 18px;
 }
 .auth-form {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 26px;
@@ -4474,7 +4483,7 @@ tbody tr:hover {
     flex: 0 0 auto;
     white-space: nowrap;
     border: 1px solid var(--line);
-    background: #fff;
+    background: var(--surface);
   }
   .settings-nav-item.is-active {
     box-shadow: inset 0 -3px 0 var(--beacon), var(--shadow-sm);
@@ -4578,21 +4587,21 @@ tbody tr:hover {
   border: 2px solid var(--beacon);
   border-radius: 12px;
   box-shadow:
-    0 0 0 200vmax rgba(10, 27, 44, 0.55),
-    0 0 0 4px rgba(246, 168, 33, 0.25);
+    0 0 0 200vmax rgba(var(--ink-rgb), 0.55),
+    0 0 0 4px rgba(var(--beacon-rgb), 0.25);
   animation: tour-pulse 2.4s ease-in-out infinite;
 }
 @keyframes tour-pulse {
   0%,
   100% {
     box-shadow:
-      0 0 0 200vmax rgba(10, 27, 44, 0.55),
-      0 0 0 3px rgba(246, 168, 33, 0.2);
+      0 0 0 200vmax rgba(var(--ink-rgb), 0.55),
+      0 0 0 3px rgba(var(--beacon-rgb), 0.2);
   }
   50% {
     box-shadow:
-      0 0 0 200vmax rgba(10, 27, 44, 0.55),
-      0 0 0 8px rgba(246, 168, 33, 0.42);
+      0 0 0 200vmax rgba(var(--ink-rgb), 0.55),
+      0 0 0 8px rgba(var(--beacon-rgb), 0.42);
   }
 }
 /* passos sem alvo visível (boas-vindas, fim, drawer fechado no mobile) */
@@ -4600,7 +4609,7 @@ tbody tr:hover {
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: rgba(10, 27, 44, 0.55);
+  background: rgba(var(--ink-rgb), 0.55);
   pointer-events: none;
 }
 .tour-balloon {
@@ -4625,11 +4634,11 @@ tbody tr:hover {
   background: linear-gradient(
     90deg,
     var(--beacon),
-    rgba(246, 168, 33, 0.15)
+    rgba(var(--beacon-rgb), 0.15)
   );
 }
 .tour-balloon:focus-visible {
-  box-shadow: var(--shadow-md), 0 0 0 3px rgba(246, 168, 33, 0.45);
+  box-shadow: var(--shadow-md), 0 0 0 3px rgba(var(--beacon-rgb), 0.45);
 }
 .tour-balloon.is-centered {
   left: 50%;
@@ -4693,7 +4702,7 @@ tbody tr:hover {
   cursor: pointer;
   font: inherit;
   font-size: 0.85rem;
-  color: #a9bccb;
+  color: var(--on-ink-muted);
   text-align: left;
 }
 .ash-tour-replay:hover {
@@ -4855,12 +4864,12 @@ tbody tr:hover {
   overflow: hidden;
   background:
     /* horizonte: linha âmbar fina, a assinatura da casa */
-    linear-gradient(90deg, transparent 4%, rgba(246, 168, 33, 0.55) 50%, transparent 96%)
+    linear-gradient(90deg, transparent 4%, rgba(var(--beacon-rgb), 0.55) 50%, transparent 96%)
       bottom / 100% 1px no-repeat,
     /* reflexo da luz sobre a água */
-    radial-gradient(48% 40px at 50% 100%, rgba(246, 168, 33, 0.2), transparent 75%),
+    radial-gradient(48% 40px at 50% 100%, rgba(var(--beacon-rgb), 0.2), transparent 75%),
     /* claridade da lanterna, no alto à direita */
-    radial-gradient(90% 70% at 88% -10%, rgba(246, 168, 33, 0.14) 0%, transparent 46%),
+    radial-gradient(90% 70% at 88% -10%, rgba(var(--beacon-rgb), 0.14) 0%, transparent 46%),
     linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
 }
 /* facho do farol varrendo — o mesmo gesto do hero da landing */
@@ -4873,8 +4882,8 @@ tbody tr:hover {
   background: conic-gradient(
     from 210deg at 86% 6%,
     transparent 0deg,
-    rgba(246, 168, 33, 0.16) 10deg,
-    rgba(246, 168, 33, 0.04) 20deg,
+    rgba(var(--beacon-rgb), 0.16) 10deg,
+    rgba(var(--beacon-rgb), 0.04) 20deg,
     transparent 30deg,
     transparent 360deg
   );
@@ -5245,7 +5254,7 @@ tbody tr:hover {
 }
 .vf-rodape a {
   color: #fff;
-  text-decoration-color: rgba(246, 168, 33, 0.7);
+  text-decoration-color: rgba(var(--beacon-rgb), 0.7);
 }
 .vf-rodape a:hover {
   color: var(--beacon);
