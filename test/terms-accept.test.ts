@@ -1,7 +1,9 @@
 // Aceite do Termo de Adesão no painel (src/lib/termo/aceite.ts) num SQLite
 // descartável, no padrão do canário: registrarAceiteTermo atualiza
 // Company.termsVersion/termsAcceptedAt e grava TERMO_ACEITO com ator e
-// versão substituída; estadoTermoDaEmpresa reflete antes/depois.
+// versão substituída; estadoTermoDaEmpresa reflete antes/depois. A empresa
+// nasce sem aceite porque o registro tem uma versão só (v1) — não existe
+// "versão anterior" para semear.
 //
 // Rodar: node --import tsx --test test/terms-accept.test.ts
 
@@ -44,8 +46,10 @@ before(async () => {
       name: "Empresa Termo Ltda",
       slug: "empresa-termo",
       status: "ACTIVE",
-      termsVersion: "v8",
-      termsAcceptedAt: new Date("2026-08-16T10:00:00.000Z"),
+      // Sem aceite registrado: com o Termo consolidado na primeira versão
+      // (v1), é o estado que caracteriza uma empresa desatualizada.
+      termsVersion: null,
+      termsAcceptedAt: null,
     },
   });
   companyId = company.id;
@@ -66,14 +70,14 @@ after(async () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test("estadoTermoDaEmpresa: v8 está desatualizada e tem mudança material (v9) em vigor", async () => {
+test("estadoTermoDaEmpresa: empresa sem aceite está desatualizada; a v1 não é material, então não bloqueia", async () => {
   const e = await mod.estadoTermoDaEmpresa(
     companyId,
     new Date("2026-08-20T12:00:00Z"),
   );
-  assert.equal(e.termsVersion, "v8");
+  assert.equal(e.termsVersion, null);
   assert.equal(e.desatualizado, true);
-  assert.equal(e.materialEmVigor?.version, "v9");
+  assert.equal(e.materialEmVigor, null);
   // Empresa inexistente: tolerância dos guards — nada pendente.
   const x = await mod.estadoTermoDaEmpresa("nao-existe");
   assert.equal(x.desatualizado, false);
@@ -91,7 +95,7 @@ test("registrarAceiteTermo: atualiza campos e grava TERMO_ACEITO com ator e vers
     },
     agora,
   );
-  assert.equal(r.versaoAnterior, "v8");
+  assert.equal(r.versaoAnterior, null);
   assert.equal(r.versaoNova, terms.CURRENT_TERMS_VERSION);
 
   const c = await prisma.company.findUniqueOrThrow({
@@ -110,7 +114,7 @@ test("registrarAceiteTermo: atualiza campos e grava TERMO_ACEITO com ator e vers
   assert.equal(log.actorLabel, "Ana Administradora");
   assert.equal(
     log.detail,
-    `Termo de Adesão ${terms.CURRENT_TERMS_VERSION} aceito no painel em ${agora.toISOString()} por Ana Administradora (adm@empresa-termo.test), substituindo v8.`,
+    `Termo de Adesão ${terms.CURRENT_TERMS_VERSION} aceito no painel em ${agora.toISOString()} por Ana Administradora (adm@empresa-termo.test), substituindo nenhuma versão registrada.`,
   );
 
   const e = await mod.estadoTermoDaEmpresa(companyId);

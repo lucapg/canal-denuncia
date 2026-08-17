@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { RodapeVersao } from "@/components/PaginaLegal";
 
-// Termo de Adesão (versão v11) — transcrição de docs/termo-de-adesao.md em JSX
+// Termo de Adesão (versão v1) — transcrição de docs/termo-de-adesao.md em JSX
 // estático. Ao atualizar o texto, suba a versão aqui e registre-a em
 // TERMS_HISTORY / CURRENT_TERMS_VERSION (src/lib/termo/versoes.ts), pois a versão fica
 // gravada no aceite de cada empresa — passo a passo em
@@ -10,11 +10,10 @@ import { RodapeVersao } from "@/components/PaginaLegal";
 // 16/08/2026 e cláusula 12 no parecer de 17/08/2026 — não "melhorar" a
 // redação jurídica sem nova revisão.
 //
-// RITO DOS 30 DIAS (cláusula 12.2): a v11 foi PUBLICADA em 17/08/2026 e só
-// entra em VIGOR em 16/09/2026; até 15/09 vige a v10, em
-// /termos/historico/v10. As datas moram em TERMS_HISTORY (date =
-// vigência, publishedAt = publicação); aqui é só a transcrição.
-// Versões anteriores: /termos/historico.
+// PRIMEIRA VERSÃO: em 18/08/2026 o produto ainda não tinha contratante real,
+// então os textos que circularam durante o desenvolvimento não vincularam
+// ninguém e o Termo publicado nasce como v1. O site publica só a versão
+// vigente — não há histórico público de versões (cláusula 12.1).
 export const TERMOS_META = {
   title: `Termo de Adesão — ${BRAND.name}`,
   description:
@@ -25,16 +24,14 @@ export const TERMOS_TITULO = <>Termo de Adesão — {BRAND.name}</>;
 
 export const TERMOS_SUBTITULO = (
   <>
-    Versão v11 — publicada em 17 de agosto de 2026, vigente a partir de 16 de
-    setembro de 2026 · {BRAND.name} · {BRAND.domain}
+    Versão v1 — 18 de agosto de 2026 · {BRAND.name} · {BRAND.domain}
   </>
 );
 
 export const TERMOS_RODAPE = (
   <>
-    Voltar para <Link href="/">a página inicial</Link>,{" "}
-    <Link href="/comecar">começar grátis</Link> ou ver o{" "}
-    <Link href="/termos/historico">histórico de versões</Link>.
+    Voltar para <Link href="/">a página inicial</Link> ou{" "}
+    <Link href="/comecar">começar grátis</Link>.
   </>
 );
 
@@ -44,21 +41,7 @@ export function TextoTermos() {
     <>
       <div className="card">
         <p>
-          <strong>
-            Versão v11 — publicada em 17 de agosto de 2026, vigente a partir de
-            16 de setembro de 2026
-          </strong>
-        </p>
-        <p className="muted">
-          Publicação com 30 (trinta) dias de antecedência da vigência, na forma
-          da cláusula 12.2. Até 15 de setembro de 2026 permanece aplicável a
-          versão v10, cujo texto integral está em{" "}
-          <Link href="/termos/historico/v10">
-            {BRAND.domain}/termos/historico/v10
-          </Link>
-          . A v11 não agrava obrigações da CONTRATANTE (cláusula 12.3): amplia a
-          sua proteção e passa a valer pelo uso continuado do serviço a partir
-          de 16 de setembro de 2026.
+          <strong>Versão v1 — 18 de agosto de 2026</strong>
         </p>
         <p>
           Ao concluir o cadastro e assinalar expressamente o aceite eletrônico,
@@ -331,9 +314,10 @@ export function TextoTermos() {
           12.1. A CONTRATADA poderá alterar este Termo para refletir mudanças
           legais, regulatórias, técnicas ou do serviço. Toda nova versão recebe
           número e data de vigência e é publicada em{" "}
-          <Link href="/termos">{BRAND.domain}/termos</Link>, com o histórico das
-          versões anteriores e o resumo do que mudou em{" "}
-          <Link href="/termos/historico">{BRAND.domain}/termos/historico</Link>.
+          <Link href="/termos">{BRAND.domain}/termos</Link>. A versão
+          anteriormente aceita pela CONTRATANTE fica registrada na sua conta e é
+          disponibilizada mediante solicitação ao contato indicado na Cláusula
+          11.1.
         </p>
         <p>
           12.2. A CONTRATADA comunicará cada nova versão aos e-mails cadastrados
@@ -368,12 +352,9 @@ export function TextoTermos() {
         </p>
 
         <RodapeVersao>
-          Versão v11 — publicada em 17 de agosto de 2026, vigente a partir de 16
-          de setembro de 2026 (cláusula 12.2); até 15 de setembro de 2026 vale a{" "}
-          <Link href="/termos/historico/v10">versão v10</Link>. Cláusulas 1–11
-          revisadas por assessoria jurídica em 16/08/2026 e cláusula 12 no
-          parecer de 17/08/2026.{" "}
-          <Link href="/termos/historico">Histórico de versões</Link>.
+          Versão v1 — 18 de agosto de 2026. Cláusulas 1–11 revisadas por
+          assessoria jurídica em 16/08/2026 e cláusula 12 no parecer de
+          17/08/2026.
         </RodapeVersao>
       </div>
     </>

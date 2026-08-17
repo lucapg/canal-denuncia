@@ -14,10 +14,7 @@ import { sinaisDeCadastro } from "@/lib/signup/sinais";
 
 // Versão vigente do Termo de Adesão: fonte única em src/lib/termo/versoes.ts
 // (TERMS_HISTORY + CURRENT_TERMS_VERSION) — fica gravada no aceite de cada
-// empresa. O histórico de mudanças (v6 reivindicação, v7 razão social/foro,
-// v8 carência sem juros, v9 revisão do advogado, v10 cláusula de alterações)
-// vive lá, com resumo por versão. Como publicar uma versão nova:
-// docs/termos-versionamento.md.
+// empresa. Como publicar uma versão nova: docs/termos-versionamento.md.
 export const TERMS_VERSION = CURRENT_TERMS_VERSION;
 
 // Cadastro validado e normalizado, ainda sem a Receita.
