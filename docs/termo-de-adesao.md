@@ -1,12 +1,14 @@
-> **Revisado por assessoria jurídica em 16/08/2026.** Termo de Adesão para
-> contratação self-service (trial + assinatura) do FarolSeguro. Versão: v9
-> (v8 revisada por advogado em 16/08/2026: cláusulas renumeradas, vigência por
-> modalidade, incidentes 48 h úteis / 3 dias úteis ANPD, relatório estatístico
-> à fiscalização, ressalvas Lei 14.457/NR-1).
+> **Revisado por assessoria jurídica em 16/08/2026 (cláusulas 1–11).** Termo de
+> Adesão para contratação self-service (trial + assinatura) do FarolSeguro.
+> Versão: v10 (v9 + cláusula 12, alterações do Termo e histórico de versões).
+> A cláusula 12 é redação nova (17/08/2026), ainda **não validada pelo
+> advogado** — entra na próxima rodada de revisão. Versões anteriores em
+> `docs/termos-historico/` e em farolseguro.com.br/termos/historico; registro
+> das versões em `src/lib/terms.ts` (ver `docs/termos-versionamento.md`).
 
 # Termo de Adesão — FarolSeguro
 
-**Versão v9 — 16 de agosto de 2026**
+**Versão v10 — 17 de agosto de 2026**
 
 Ao concluir o cadastro e assinalar expressamente o aceite eletrônico, a pessoa jurídica identificada no formulário de contratação ("CONTRATANTE") adere integralmente aos presentes termos e condições, que regem o licenciamento e uso da plataforma FarolSeguro, operada por Digital Logic Desenvolvimento de Software Ltda., inscrita no CNPJ/MF sob o nº 68.375.028/0001-47 ("CONTRATADA").
 
@@ -96,4 +98,18 @@ d) a permanência do inadimplemento por prazo superior a 30 (trinta) dias facult
 
 11.2. Fica eleito o Foro Central da Comarca de Curitiba, Estado do Paraná, com exclusão de qualquer outro, por mais privilegiado que seja, para dirimir quaisquer litígios oriundos deste instrumento.
 
-Versão v9 — 16 de agosto de 2026.
+## 12. Alterações deste Termo
+
+12.1. A CONTRATADA poderá alterar este Termo para refletir mudanças legais, regulatórias, técnicas ou do serviço. Toda nova versão recebe número e data de vigência e é publicada em farolseguro.com.br/termos, com o histórico das versões anteriores e o resumo do que mudou em farolseguro.com.br/termos/historico.
+
+12.2. A CONTRATADA comunicará cada nova versão aos e-mails cadastrados dos administradores da CONTRATANTE com antecedência mínima de 30 (trinta) dias da sua vigência.
+
+12.3. Alterações que não agravem obrigações da CONTRATANTE — como esclarecimentos de redação, renumeração, ampliação de direitos da CONTRATANTE ou redução de prazos a favor dela — passam a valer na data de vigência indicada, entendendo-se aceitas pela continuidade do uso do serviço após essa data.
+
+12.4. Alterações materiais — assim entendidas as que modifiquem preço, obrigações essenciais de qualquer das partes, papéis e responsabilidades no tratamento de dados pessoais, limitação de responsabilidade ou foro — dependem de aceite expresso do administrador da CONTRATANTE no painel, registrado com data, hora e versão. Até o aceite, permanece aplicável a versão anteriormente aceita.
+
+12.5. Não concordando com uma alteração, a CONTRATANTE poderá rescindir o contrato sem qualquer ônus até a data de vigência da nova versão, com efeito ao final do ciclo pago vigente, aplicando-se a Cláusula 9.3 quanto à exportação e eliminação dos dados.
+
+12.6. A versão aceita por cada CONTRATANTE, com data e hora, fica registrada na trilha de auditoria da sua conta e é exibida no painel.
+
+Versão v10 — 17 de agosto de 2026.

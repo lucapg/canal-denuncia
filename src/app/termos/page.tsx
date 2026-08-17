@@ -10,11 +10,14 @@ export const metadata: Metadata = {
     "Termo de Adesão do FarolSeguro: trial gratuito de 30 dias, planos, contratação, LGPD e cancelamento.",
 };
 
-// Termo de Adesão (versão v9) — transcrição de docs/termo-de-adesao.md em JSX
-// estático. Ao atualizar o texto, suba a versão aqui e em TERMS_VERSION
-// (src/app/comecar/actions.ts), pois a versão fica gravada no aceite de cada
-// empresa. Texto revisado por advogado em 16/08/2026 — não "melhorar" a
-// redação jurídica sem nova revisão.
+// Termo de Adesão (versão v10) — transcrição de docs/termo-de-adesao.md em JSX
+// estático. Ao atualizar o texto, suba a versão aqui e registre-a em
+// TERMS_HISTORY / CURRENT_TERMS_VERSION (src/lib/terms.ts), pois a versão fica
+// gravada no aceite de cada empresa — passo a passo em
+// docs/termos-versionamento.md. Cláusulas 1–11 revisadas por advogado em
+// 16/08/2026 — não "melhorar" a redação jurídica sem nova revisão. Cláusula
+// 12 (alterações do Termo) é redação de 17/08/2026, a validar na próxima
+// rodada jurídica. Versões anteriores: /termos/historico.
 export default function TermosPage() {
   return (
     <div className="lp">
@@ -23,12 +26,12 @@ export default function TermosPage() {
       <main className="container-wide" style={{ maxWidth: 860 }}>
         <h1 style={{ marginTop: 32 }}>Termo de Adesão — {BRAND.name}</h1>
         <p className="muted">
-          Versão v9 · {BRAND.name} · {BRAND.domain}
+          Versão v10 · {BRAND.name} · {BRAND.domain}
         </p>
 
         <div className="card">
           <p>
-            <strong>Versão v9 — 16 de agosto de 2026</strong>
+            <strong>Versão v10 — 17 de agosto de 2026</strong>
           </p>
           <p>
             Ao concluir o cadastro e assinalar expressamente o aceite
@@ -298,15 +301,60 @@ export default function TermosPage() {
             seja, para dirimir quaisquer litígios oriundos deste instrumento.
           </p>
 
+          <h2>12. Alterações deste Termo</h2>
+          <p>
+            12.1. A CONTRATADA poderá alterar este Termo para refletir mudanças
+            legais, regulatórias, técnicas ou do serviço. Toda nova versão
+            recebe número e data de vigência e é publicada em{" "}
+            <Link href="/termos">{BRAND.domain}/termos</Link>, com o histórico
+            das versões anteriores e o resumo do que mudou em{" "}
+            <Link href="/termos/historico">{BRAND.domain}/termos/historico</Link>.
+          </p>
+          <p>
+            12.2. A CONTRATADA comunicará cada nova versão aos e-mails
+            cadastrados dos administradores da CONTRATANTE com antecedência
+            mínima de 30 (trinta) dias da sua vigência.
+          </p>
+          <p>
+            12.3. Alterações que não agravem obrigações da CONTRATANTE — como
+            esclarecimentos de redação, renumeração, ampliação de direitos da
+            CONTRATANTE ou redução de prazos a favor dela — passam a valer na
+            data de vigência indicada, entendendo-se aceitas pela continuidade
+            do uso do serviço após essa data.
+          </p>
+          <p>
+            12.4. Alterações materiais — assim entendidas as que modifiquem
+            preço, obrigações essenciais de qualquer das partes, papéis e
+            responsabilidades no tratamento de dados pessoais, limitação de
+            responsabilidade ou foro — dependem de aceite expresso do
+            administrador da CONTRATANTE no painel, registrado com data, hora e
+            versão. Até o aceite, permanece aplicável a versão anteriormente
+            aceita.
+          </p>
+          <p>
+            12.5. Não concordando com uma alteração, a CONTRATANTE poderá
+            rescindir o contrato sem qualquer ônus até a data de vigência da
+            nova versão, com efeito ao final do ciclo pago vigente,
+            aplicando-se a Cláusula 9.3 quanto à exportação e eliminação dos
+            dados.
+          </p>
+          <p>
+            12.6. A versão aceita por cada CONTRATANTE, com data e hora, fica
+            registrada na trilha de auditoria da sua conta e é exibida no
+            painel.
+          </p>
+
           <p className="muted" style={{ marginBottom: 0 }}>
-            Versão v9 — 16 de agosto de 2026. Revisado por assessoria jurídica
-            em 16/08/2026.
+            Versão v10 — 17 de agosto de 2026. Cláusulas 1–11 revisadas por
+            assessoria jurídica em 16/08/2026.{" "}
+            <Link href="/termos/historico">Histórico de versões</Link>.
           </p>
         </div>
 
         <p className="muted" style={{ margin: "24px 0 48px" }}>
-          Voltar para <Link href="/">a página inicial</Link> ou{" "}
-          <Link href="/comecar">começar grátis</Link>.
+          Voltar para <Link href="/">a página inicial</Link>,{" "}
+          <Link href="/comecar">começar grátis</Link> ou ver o{" "}
+          <Link href="/termos/historico">histórico de versões</Link>.
         </p>
       </main>
       <SiteFooter />
