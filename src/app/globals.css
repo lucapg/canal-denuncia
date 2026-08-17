@@ -831,6 +831,14 @@ button:disabled {
 .quiz-verdict li {
   margin-bottom: 8px;
 }
+/* movimento reduzido: o anel fica parado (o texto "processando" já informa) e
+   o veredito aparece sem deslizar */
+@media (prefers-reduced-motion: reduce) {
+  .quiz-spinner,
+  .quiz-verdict {
+    animation: none;
+  }
+}
 
 /* =========================================================================
    Dashboard do painel (/admin) — KPIs
@@ -1117,9 +1125,6 @@ button:disabled {
   .blog-card {
     transition: none !important;
     transform: none !important;
-  }
-  .lp-hero::before {
-    animation: none !important;
   }
 }
 
@@ -2777,9 +2782,6 @@ tbody tr:hover {
   }
   .lp-legal-flag .pulse {
     animation: none;
-  }
-  .feat {
-    transition: none;
   }
   .billing-opt {
     transition: none;
