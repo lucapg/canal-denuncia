@@ -15,22 +15,10 @@ type WelcomeInput = {
 
 // Escapa o mínimo para inserir texto do usuário no corpo HTML do e-mail.
 function esc(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 export async function sendWelcomeEmail(input: WelcomeInput): Promise<void> {
-  const apiKey = process.env.BREVO_API_KEY;
-  if (!apiKey) {
-    // Sem provedor configurado: seguimos sem enviar (a senha aparece na tela).
-    console.info(
-      "[email] BREVO_API_KEY ausente — e-mail de boas-vindas não enviado (cadastro segue normal).",
-    );
-    return;
-  }
-
   const html = `
     <p>Olá, ${esc(input.companyName)}!</p>
     <p>Seu canal de denúncias ${BRAND.name} está no ar. Use os acessos abaixo:</p>
@@ -46,36 +34,14 @@ export async function sendWelcomeEmail(input: WelcomeInput): Promise<void> {
     <p>— Equipe ${BRAND.name}</p>
   `;
 
-  // Timeout defensivo: o cadastro não pode ficar preso esperando o provedor.
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: {
-        "api-key": apiKey,
-        "content-type": "application/json",
-        accept: "application/json",
-      },
-      body: JSON.stringify({
-        sender: { name: BRAND.name, email: BRAND.contactEmail },
-        to: [{ email: input.to }],
-        subject: "Seu canal FarolSeguro está no ar",
-        htmlContent: html,
-      }),
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      // Não expõe corpo (pode conter dados); registra só o status.
-      console.warn(`[email] Envio de boas-vindas falhou: HTTP ${res.status}.`);
-    }
-  } catch (err) {
-    const reason = err instanceof Error ? err.message : "erro desconhecido";
-    console.warn(`[email] Envio de boas-vindas falhou: ${reason}.`);
-  } finally {
-    clearTimeout(timer);
-  }
+  // Best-effort via o transporte comum (timeout de 8s, sem lançar, sem logar
+  // segredos). O resultado é ignorado de propósito: o cadastro segue igual.
+  await sendBrevoEmail({
+    to: input.to,
+    subject: "Seu canal FarolSeguro está no ar",
+    html,
+    label: "e-mail de boas-vindas",
+  });
 }
 
 // Helper interno: dispara um e-mail transacional pela Brevo, sempre best-effort.
@@ -113,7 +79,9 @@ async function sendBrevoEmail(input: {
       signal: controller.signal,
     });
     if (!res.ok) {
-      console.warn(`[email] Envio de ${input.label} falhou: HTTP ${res.status}.`);
+      console.warn(
+        `[email] Envio de ${input.label} falhou: HTTP ${res.status}.`,
+      );
       return false;
     }
     return true;
