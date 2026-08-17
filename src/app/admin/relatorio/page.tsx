@@ -57,7 +57,7 @@ export default async function RelatorioPage() {
   const { reports, blockedReportIds } = await listarDenunciasVisiveis(admin);
   const audits = await listarTrilhaVisivel(admin, blockedReportIds);
 
-  // Relatórios de verificação emitidos PELA PLATAFORMA (Termo v9, cl. 8):
+  // Relatórios de verificação emitidos PELA PLATAFORMA (Termo, cl. 8):
   // listagem só para o papel ADMIN (decisão 2 do plano — cobre 100% dos
   // casos, inclusive os bloqueados pela triagem); GESTOR nem consulta.
   const emissoesPlataforma =

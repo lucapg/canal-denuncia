@@ -1,8 +1,8 @@
 "use server";
 
-// Emissão e revogação do relatório de verificação à fiscalização (Termo v9,
+// Emissão e revogação do relatório de verificação à fiscalização (Termo,
 // cláusula 8) a partir do backoffice — docs/relatorio-fiscalizacao-plano.md
-// §4/§7 (passo 10). Toda a regra (termo v9+, período por dia, snapshot só
+// §4/§7 (passo 10). Toda a regra (termo aceito, período por dia, snapshot só
 // de metadados, PDF/CSV, hashes, auditoria) mora em
 // src/lib/relatorio-fiscalizacao/; aqui só se lê o formulário, chama o
 // módulo e devolve à página o resultado em ESTADO (`ActionState`).
@@ -42,7 +42,7 @@ type ErroDoFormulario = "CONFIRMACAO_OBRIGATORIA" | "INESPERADO";
 // módulo ganhar um código novo sem texto aqui.
 const ERROS: Record<CodigoErroRelatorio | ErroDoFormulario, string> = {
   TERMO_SEM_CLAUSULA_8:
-    "Emissão recusada: a empresa aceitou um Termo de Adesão anterior ao v9, sem a cláusula 8 (relatório à fiscalização).",
+    "Emissão recusada: a empresa não tem versão do Termo de Adesão registrada, e a emissão depende da cláusula 8 (relatório à fiscalização) aceita por ela.",
   PERIODO_INVALIDO:
     "Período inválido: informe início e fim (AAAA-MM-DD), com início até o fim e fim não futuro (horário de Brasília).",
   DADOS_INVALIDOS:

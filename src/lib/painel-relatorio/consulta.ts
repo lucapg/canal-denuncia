@@ -59,7 +59,7 @@ export function listarUnidades(admin: Pick<SessionAdmin, "companyId">) {
 // Trilha de auditoria consolidada da empresa (ordem cronológica asc — o
 // tempo até conclusão depende dessa ordem), sem os eventos de denúncias
 // bloqueadas pela triagem. Os eventos RELATORIO_FISCALIZACAO_* (relatório
-// emitido PELA PLATAFORMA, Termo v9 cl. 8) trazem no detail o código público
+// emitido PELA PLATAFORMA, Termo cl. 8) trazem no detail o código público
 // e o total de casos do período — 100% dos casos, inclusive os bloqueados
 // pela triagem. Um GESTOR bloqueado poderia usar o código em /verificar e
 // comparar totais; por isso, como a listagem (decisão 2 do plano), esses

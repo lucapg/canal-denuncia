@@ -91,7 +91,7 @@ export default async function BackofficeEmpresaPage(props: {
   });
   if (!company) notFound();
 
-  // Relatório de verificação (Termo v9, cl. 8): emissões anteriores e o dia
+  // Relatório de verificação (Termo, cl. 8): emissões anteriores e o dia
   // do canal mais antigo (default do período — dias em horário de Brasília,
   // como o módulo exige).
   const [emissoes, canalMaisAntigo] = await Promise.all([

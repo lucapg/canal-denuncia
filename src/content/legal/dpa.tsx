@@ -5,7 +5,7 @@ import { RodapeVersao } from "@/components/PaginaLegal";
 
 // Acordo de Tratamento de Dados Pessoais (DPA) — transcrição do Anexo I de
 // docs/contrato-modelo-saas.md em JSX estático. Integra o Termo de Adesão
-// (cláusula 7.1, a partir da v9) e o Contrato de Prestação de Serviços. Ao
+// (cláusula 7.1) e o Contrato de Prestação de Serviços. Ao
 // alterar o Anexo I no doc, atualize esta página junto (e vice-versa).
 //
 // A4.1-d, A8.4, A8.6 e A9.1 foram APROVADAS no parecer jurídico de 17/08/2026
@@ -23,7 +23,7 @@ export const DPA_TITULO = (
 
 export const DPA_SUBTITULO = (
   <>
-    Versão de 17 de agosto de 2026 · anexo integrante do{" "}
+    Versão de 18 de agosto de 2026 · anexo integrante do{" "}
     <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link> e do
     Contrato de Prestação de Serviços
   </>
@@ -285,7 +285,7 @@ export function TextoDpa() {
         </p>
 
         <RodapeVersao>
-          Versão de 17 de agosto de 2026. Anexo integrante do{" "}
+          Versão de 18 de agosto de 2026. Anexo integrante do{" "}
           <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link> e
           do Contrato de Prestação de Serviços; leia também a{" "}
           <Link href="/privacidade">Política de Privacidade</Link>.

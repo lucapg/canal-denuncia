@@ -1,6 +1,6 @@
 # Política de Retenção e Descarte de Dados — FarolSeguro
 
-**Versão de 17 de agosto de 2026.** Documento canônico; a página pública
+**Versão de 18 de agosto de 2026.** Documento canônico; a página pública
 `/retencao` (`src/app/retencao/page.tsx`) é a transcrição das seções 1 a 8
 deste texto — ao alterar um, altere o outro. O **Anexo interno** ao final
 (pendências, prazos assumidos e divergências) **não é publicado**.
@@ -9,7 +9,7 @@ deste texto — ao alterar um, altere o outro. O **Anexo interno** ao final
 > (`docs/revisao-juridica/parecer-2026-08-16.md`, seção 4): a Política de
 > Retenção e Descarte passa a ser documento próprio. Até então o conteúdo
 > estava espalhado na seção 6 da Política de Privacidade, na cláusula 3.3 do
-> Termo de Adesão v9 e no A8 do DPA.
+> Termo de Adesão e no A8 do DPA.
 >
 > **Prazos fixados pelo parecer de 17/08/2026**
 > (`docs/revisao-juridica/parecer-2-2026-08-17.md`, §3.3 e seção 4): as
@@ -25,8 +25,8 @@ deste texto — ao alterar um, altere o outro. O **Anexo interno** ao final
 
 ## Texto público (seções 1 a 8 — idêntico à página /retencao)
 
-Versão de 17 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do Termo de
-Adesão v11, o A8 do DPA e a seção 6 da Política de Privacidade.
+Versão de 18 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do Termo de
+Adesão, o A8 do DPA e a seção 6 da Política de Privacidade.
 
 ### 1. Alcance e princípios
 
@@ -162,7 +162,7 @@ as obrigações legais de guarda da controladora e as ressalvas da seção 4.
 
 ### 7. Relação com os demais documentos
 
-- **Termo de Adesão v11** (`/termos`, `docs/termo-de-adesao.md`) — cláusula 3.3
+- **Termo de Adesão** (`/termos`, `docs/termo-de-adesao.md`) — cláusula 3.3
   (retenção de anexos por 12 meses e dever da contratante de baixar as provas)
   e cláusula 9.3 (30 dias de exportação e eliminação): esta política detalha
   como esses prazos são cumpridos.

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 // página pública para a empresa VERDADEIRA agir quando alguém — ex.: um
 // funcionário mal-intencionado — cria conta em nome dela para captar relatos.
 // Linkada no rodapé do site, na página pública do canal (/c/[slug]) e na
-// Cláusula 4 do Termo de Adesão (v6). Texto conservador de propósito; pontos
+// Cláusula 4 do Termo de Adesão. Texto conservador de propósito; pontos
 // PENDENTE DE REVISÃO JURÍDICA (não coberto pelos pareceres de 16 e 17/08):
 // o processo desta página é modelo, e o tratamento dos relatos captados por
 // conta não autorizada — inclusive eventual dever de comunicação aos
@@ -125,9 +125,9 @@ export default function ReivindicarPage() {
 
           <h2>Base no Termo de Adesão</h2>
           <p>
-            A Cláusula 4 do <Link href="/termos">Termo de Adesão</Link> (desde a
-            v6) exige que quem cadastra seja representante autorizado da empresa
-            e reconhece este processo de reivindicação. Cadastro sem autorização
+            A Cláusula 4 do <Link href="/termos">Termo de Adesão</Link> exige
+            que quem cadastra seja representante autorizado da empresa e
+            reconhece este processo de reivindicação. Cadastro sem autorização
             viola o termo e autoriza a suspensão da conta.
           </p>
 

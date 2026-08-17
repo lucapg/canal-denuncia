@@ -6,7 +6,7 @@ import { FormularioCodigo } from "./FormularioCodigo";
 import { VerificarShell } from "./VerificarShell";
 
 // /verificar — entrada pública da verificação de relatórios emitidos pela
-// plataforma (Termo v9, cl. 8): o auditor digita o código impresso no PDF/CSV
+// plataforma (Termo, cl. 8): o auditor digita o código impresso no PDF/CSV
 // e é levado a /verificar/<código>. Sem login, sem tracking, noindex. Esta
 // página não consulta o banco (só normaliza); a consulta e o rate limit
 // ficam em /verificar/[codigo]. Um código malformado mostra aqui a mesma

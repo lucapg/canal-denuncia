@@ -30,7 +30,7 @@ export const ACTION_LABELS: Record<string, string> = {
   PRIORIDADE_ALTERADA: "Prioridade alterada",
   UNIDADE_CRIADA: "Unidade criada",
   PERSONALIZACAO_ALTERADA: "Personalização alterada",
-  // Relatório de verificação emitido PELA PLATAFORMA à fiscalização (Termo v9,
+  // Relatório de verificação emitido PELA PLATAFORMA à fiscalização (Termo,
   // cl. 8) — src/lib/relatorio-fiscalizacao/. Não confundir com RELATORIO_GERADO.
   RELATORIO_FISCALIZACAO_EMITIDO:
     "Relatório de verificação emitido pela plataforma",

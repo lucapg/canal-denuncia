@@ -179,7 +179,7 @@ export type Snapshot = {
   periodo: { inicio: DiaISO; fim: DiaISO };
   empresa: {
     situacaoConta: SituacaoConta;
-    termosVersao: string | null; // "v9"
+    termosVersao: string | null; // "v1"
     termosAceitosEm: InstanteISO | null;
     criadaEm: InstanteISO;
     avaliadores: number;

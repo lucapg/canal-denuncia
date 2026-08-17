@@ -1,4 +1,4 @@
-// Emissão, revogação e consulta de relatórios de verificação (Termo v9,
+// Emissão, revogação e consulta de relatórios de verificação (Termo,
 // cláusula 8). Orquestra: valida -> snapshot (whitelist + guarda) ->
 // documento -> PDF/CSV -> hashes -> grava RelatorioFiscalizacao + evento de
 // auditoria na MESMA $transaction. Ver index.ts para a API pública.

@@ -29,7 +29,7 @@ export const RETENCAO_TITULO = (
 
 export const RETENCAO_SUBTITULO = (
   <>
-    Versão de 17 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do{" "}
+    Versão de 18 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do{" "}
     <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link>, o A8 do{" "}
     <Link href="/dpa">DPA</Link> e a seção 6 da{" "}
     <Link href="/privacidade">Política de Privacidade</Link>
@@ -884,7 +884,7 @@ export function TextoRetencao() {
           conferidos.
         </p>
         <RodapeVersao>
-          Versão de 17 de agosto de 2026. Leia também o{" "}
+          Versão de 18 de agosto de 2026. Leia também o{" "}
           <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link>, o{" "}
           <Link href="/dpa">DPA</Link> e a{" "}
           <Link href="/privacidade">Política de Privacidade</Link>.

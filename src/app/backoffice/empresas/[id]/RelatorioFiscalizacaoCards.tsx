@@ -11,7 +11,7 @@ import { FormComAviso } from "@/components/FormComAviso";
 import { Notice } from "@/components/Notice";
 import { fmtData, fmtDataHora } from "@/lib/formato";
 
-// Cards do relatório de verificação à fiscalização (Termo v9, cláusula 8) na
+// Cards do relatório de verificação à fiscalização (Termo, cláusula 8) na
 // página da empresa do backoffice — docs/relatorio-fiscalizacao-plano.md §4.
 // Server component: só monta os campos e a listagem; a regra está no módulo
 // src/lib/relatorio-fiscalizacao/ (chamado pelas actions). Os <form> em si
@@ -19,7 +19,7 @@ import { fmtData, fmtDataHora } from "@/lib/formato";
 // para o resultado da action aparecer em ESTADO, junto do formulário, e não
 // como `?msg=` na URL (Fase 2 §6).
 //
-// Decisão 1 do plano: sem termo v9+ não há emissão nem caminho de
+// Decisão 1 do plano: sem termo aceito não há emissão nem caminho de
 // "autorização escrita" — o formulário aparece desabilitado com a faixa
 // âmbar explicando.
 
@@ -54,7 +54,7 @@ export function RelatorioFiscalizacaoCards({
     <>
       <div className="card">
         <h2 style={{ marginTop: 0 }}>
-          Relatório à fiscalização (Termo v9, cl. 8)
+          Relatório à fiscalização (Termo, cl. 8)
         </h2>
         <p className="muted" style={{ marginTop: 0 }}>
           Emite, em nome da Digital Logic, o relatório de verificação do canal

@@ -15,7 +15,7 @@ import { VerificarShell } from "../VerificarShell";
 import { VerificadorArquivo } from "./VerificadorArquivo";
 
 // /verificar/[codigo] — verificação PÚBLICA de um relatório emitido pela
-// plataforma (Termo v9, cl. 8; docs/relatorio-fiscalizacao-plano.md §4).
+// plataforma (Termo, cl. 8; docs/relatorio-fiscalizacao-plano.md §4).
 // Server component, sem login, sem tracking, noindex. Só vê o DTO de
 // buscarPorCodigoPublico (nada de prisma aqui — teste estático T2):
 // empresa, período, emissão, total, tipo do solicitante e os três SHA-256.

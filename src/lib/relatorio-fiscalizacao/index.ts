@@ -1,6 +1,6 @@
 // ============================================================================
 // Relatório de verificação do canal de denúncias — emitido PELA PLATAFORMA à
-// fiscalização, a órgãos reguladores ou à própria empresa (Termo v9, cl. 8;
+// fiscalização, a órgãos reguladores ou à própria empresa (Termo, cl. 8;
 // docs/relatorio-fiscalizacao-plano.md). API pública do módulo.
 //
 // Garantias deste diretório (auditar com `grep`):
@@ -23,7 +23,7 @@
 //     listarEmissoesDaEmpresa, obterArquivo, ErroRelatorio,
 //   } from "@/lib/relatorio-fiscalizacao";
 //
-//   // Emitir (backoffice; requireBackoffice antes). Exige termo v9+.
+//   // Emitir (backoffice; requireBackoffice antes). Exige termo aceito.
 //   try {
 //     const r = await emitirRelatorio({
 //       companyId, periodo: { inicioDia: "2026-01-01", fimDia: "2026-08-16" },
@@ -34,7 +34,7 @@
 //     // r: { id, codigo, emitidoEm, totalCasos, conteudoHash, pdfHash, csvHash, urlVerificacao }
 //   } catch (e) {
 //     if (e instanceof ErroRelatorio) switch (e.codigo) {
-//       case "TERMO_SEM_CLAUSULA_8":  // empresa com termo < v9 (ou nulo): recusar com aviso
+//       case "TERMO_SEM_CLAUSULA_8":  // empresa sem termo registrado: recusar com aviso
 //       case "PERIODO_INVALIDO":      // dia malformado, início > fim, fim futuro
 //       case "DADOS_INVALIDOS":       // solicitante/destinatário/tipo vazios ou > 300 chars
 //       case "EMPRESA_NAO_ENCONTRADA":

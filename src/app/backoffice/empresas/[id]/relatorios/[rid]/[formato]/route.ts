@@ -4,7 +4,7 @@ import { obterArquivo } from "@/lib/relatorio-fiscalizacao";
 import { respostaArquivo } from "@/lib/http";
 
 // Download, pelo backoffice, do PDF/CSV de um relatório de verificação
-// (Termo v9, cl. 8): os bytes exatos gravados na emissão — o mesmo arquivo
+// (Termo, cl. 8): os bytes exatos gravados na emissão — o mesmo arquivo
 // cujo SHA-256 aparece em /verificar/<código>. Sessão do backoffice
 // obrigatória; o middleware já responde 404 a /backoffice/** no domínio
 // público. O [id] da empresa na URL restringe a consulta (um rid de outra

@@ -2,7 +2,7 @@
 // tratam por `codigo`; `message` já vem em pt-BR e pode ir para a tela.
 export type CodigoErroRelatorio =
   | "EMPRESA_NAO_ENCONTRADA"
-  | "TERMO_SEM_CLAUSULA_8" // Company.termsVersion anterior a v9 (ou nulo)
+  | "TERMO_SEM_CLAUSULA_8" // Company.termsVersion nulo ou fora do padrão
   | "PERIODO_INVALIDO" // dia malformado, início > fim ou fim no futuro
   | "DADOS_INVALIDOS" // solicitante/destinatário/tipo vazios ou longos demais
   | "CONTEUDO_NAO_PERMITIDO" // guarda de runtime encontrou string fora do vocabulário

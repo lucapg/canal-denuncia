@@ -5,7 +5,7 @@ import { obterArquivo } from "@/lib/relatorio-fiscalizacao";
 import { respostaArquivo } from "@/lib/http";
 
 // Download, pelo painel da empresa, do PDF/CSV de um relatório de
-// verificação emitido pela plataforma (Termo v9, cl. 8). Os bytes são os
+// verificação emitido pela plataforma (Termo, cl. 8). Os bytes são os
 // exatos gravados na emissão — o mesmo arquivo cujo SHA-256 aparece em
 // /verificar/<código>.
 //

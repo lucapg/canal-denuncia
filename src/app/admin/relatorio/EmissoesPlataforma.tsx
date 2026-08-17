@@ -6,7 +6,7 @@ import {
 } from "@/lib/relatorio-fiscalizacao";
 import { fmtData, fmtDataHora } from "@/lib/formato";
 
-// Card "Relatórios emitidos pela plataforma" do /admin/relatorio (Termo v9,
+// Card "Relatórios emitidos pela plataforma" do /admin/relatorio (Termo,
 // cláusula 8; docs/relatorio-fiscalizacao-plano.md §4). Só na tela
 // (no-print): o relatório impresso do painel é outro documento.
 //

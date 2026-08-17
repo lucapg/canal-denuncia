@@ -15,7 +15,7 @@ export const PRIVACIDADE_TITULO = <>Política de Privacidade</>;
 
 export const PRIVACIDADE_SUBTITULO = (
   <>
-    Última atualização: 16 de agosto de 2026 · {BRAND.name} · {BRAND.domain}
+    Versão de 18 de agosto de 2026 · {BRAND.name} · {BRAND.domain}
   </>
 );
 
@@ -334,7 +334,7 @@ export function TextoPrivacidade() {
       <div className="card">
         <h2>10. Alterações desta política</h2>
         <p>
-          Se esta política mudar, a data de atualização no topo muda junto e
+          Se esta política mudar, a data da versão no topo muda junto e
           alterações relevantes serão destacadas nesta página. Não usaremos
           dados para finalidades diferentes das descritas aqui sem base legal
           para isso.

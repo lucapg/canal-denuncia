@@ -20,12 +20,15 @@ export const TITULO_RELATORIO = "Relatório de verificação do canal de denúnc
 
 // Gravado em RelatorioFiscalizacao.baseLegal e impresso no documento.
 export const BASE_LEGAL =
-  "Termo de Adesão v9, cláusula 8 (autorização prévia e expressa da contratante " +
+  "Termo de Adesão, cláusula 8 (autorização prévia e expressa da contratante " +
   "para a disponibilização de relatórios eletrônicos de verificação, contendo " +
   "única e exclusivamente metadados e indicadores estatísticos); Lei nº 13.709/2018 " +
   "(LGPD), art. 7º, incisos II e VI, e art. 11, inciso II, alínea \"a\" " +
   "(cumprimento de obrigação legal ou regulatória e exercício regular de direitos).";
 
+// Código gravado em RelatorioFiscalizacao.autorizacao — formato do registro
+// (documentado no schema), não uma referência à versão vigente do Termo: as
+// emissões antigas continuam legíveis depois da renumeração para v1.
 export const AUTORIZACAO_TERMO_V9 = "TERMO_V9";
 
 const NAO_CONTEM: string[] = [

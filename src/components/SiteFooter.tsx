@@ -48,7 +48,7 @@ export function SiteFooter({ note }: { note?: string }) {
           src/app/layout.tsx e docs/trafego/copy-sem-parecer-juridico.md. O
           rodapé aparece em todas as páginas, então era o claim de conformidade
           mais exibido do site. A ressalva de papéis (plataforma × apuração/
-          PGR) veio do parecer jurídico de 16/08/2026 — Termo v9, cláusula 1.2. */}
+          PGR) veio do parecer jurídico de 16/08/2026 — Termo, cláusula 1.2. */}
       <div className="site-footer-legal">
         {BRAND.name} · {BRAND.domain}. Fornecemos a plataforma tecnológica do
         canal de denúncias previsto na Lei 14.457/2022 e na NR-1; a apuração
