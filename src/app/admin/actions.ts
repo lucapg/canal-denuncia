@@ -20,8 +20,9 @@ import {
   ERRO_TURNSTILE,
   primeiroErro,
 } from "@/lib/action-guards";
+import { erro, type ActionState } from "@/lib/action-state";
 
-export type LoginState = { error?: string };
+export type LoginState = ActionState;
 
 export async function login(
   _prev: LoginState,
@@ -32,7 +33,7 @@ export async function login(
     password: formData.get("password"),
   });
   if (!parsed.success) {
-    return { error: primeiroErro(parsed) };
+    return erro(primeiroErro(parsed));
   }
 
   const { email, password } = parsed.data;
@@ -48,12 +49,12 @@ export async function login(
   );
   const rlAccount = rateLimit(`login:acct:${tokenKey(email)}`, 20, 10 * 60_000);
   if (!rl.ok || !rlAccount.ok) {
-    return { error: "Muitas tentativas de login. Aguarde um minuto." };
+    return erro("Muitas tentativas de login. Aguarde um minuto.");
   }
 
   // Anti-bot (quando configurado): mesma checagem do cadastro e da denúncia.
   if (!(await checarHumano(formData))) {
-    return { error: ERRO_TURNSTILE };
+    return erro(ERRO_TURNSTILE);
   }
 
   // Avaliador multi-empresas: o mesmo e-mail pode ter um vínculo (Admin) por
@@ -64,7 +65,7 @@ export async function login(
     orderBy: { createdAt: "asc" },
   });
   // Mensagem generica para nao revelar se o e-mail existe.
-  const invalid = { error: "E-mail ou senha incorretos." };
+  const invalid = erro("E-mail ou senha incorretos.");
   if (admins.length === 0) {
     // E-mail inexistente: gasta o mesmo tempo de uma verificação real para a
     // resposta não denunciar, pelo relógio, que a conta não existe. Nada vai
