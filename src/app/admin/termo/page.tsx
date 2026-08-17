@@ -162,13 +162,18 @@ export default async function TermoPage() {
                 <Link href="/termos">
                   Termo de Adesão {cur.version} (o novo)
                 </Link>
-                . A versão{versaoAceita ? ` ${versaoAceita}` : ""} que a sua
-                empresa aceitou fica registrada na conta e é fornecida mediante
-                solicitação a{" "}
-                <a href={`mailto:${BRAND.contactEmail}`}>
-                  {BRAND.contactEmail}
-                </a>{" "}
-                (cláusula 12.1).
+                .
+                {versaoAceita && (
+                  <>
+                    {" "}
+                    A versão {versaoAceita}, que a sua empresa aceitou, fica
+                    registrada na conta e é fornecida mediante solicitação a{" "}
+                    <a href={`mailto:${BRAND.contactEmail}`}>
+                      {BRAND.contactEmail}
+                    </a>{" "}
+                    (cláusula 12.1).
+                  </>
+                )}
               </p>
             </div>
 
