@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRAND } from "@/lib/brand";
+import { CURRENT_TERMS_VERSION } from "@/lib/terms";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 
@@ -612,7 +613,7 @@ export default function RetencaoPage() {
         </h1>
         <p className="muted">
           Versão de 16 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do{" "}
-          <Link href="/termos">Termo de Adesão v9</Link>, o A8 do{" "}
+          <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link>, o A8 do{" "}
           <Link href="/dpa">DPA</Link> e a seção 6 da{" "}
           <Link href="/privacidade">Política de Privacidade</Link>
         </p>
@@ -829,7 +830,7 @@ export default function RetencaoPage() {
           <h2>7. Relação com os demais documentos</h2>
           <ul>
             <li>
-              <Link href="/termos">Termo de Adesão v9</Link> — cláusula 3.3
+              <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link> — cláusula 3.3
               (retenção de anexos por 12 meses e dever da contratante de baixar
               as provas) e cláusula 9.3 (30 dias de exportação e eliminação):
               esta política detalha como esses prazos são cumpridos.
@@ -865,7 +866,7 @@ export default function RetencaoPage() {
           </p>
           <p className="muted" style={{ marginBottom: 0 }}>
             Versão de 16 de agosto de 2026. Leia também o{" "}
-            <Link href="/termos">Termo de Adesão v9</Link>, o{" "}
+            <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link>, o{" "}
             <Link href="/dpa">DPA</Link> e a{" "}
             <Link href="/privacidade">Política de Privacidade</Link>.
           </p>

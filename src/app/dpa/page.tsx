@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { CURRENT_TERMS_VERSION } from "@/lib/terms";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 
@@ -25,7 +26,7 @@ export default function DpaPage() {
         </h1>
         <p className="muted">
           Versão de 16 de agosto de 2026 · anexo integrante do{" "}
-          <Link href="/termos">Termo de Adesão v9</Link> e do Contrato de
+          <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link> e do Contrato de
           Prestação de Serviços
         </p>
 
@@ -266,7 +267,7 @@ export default function DpaPage() {
 
           <p className="muted" style={{ marginBottom: 0 }}>
             Versão de 16 de agosto de 2026. Anexo integrante do{" "}
-            <Link href="/termos">Termo de Adesão v9</Link> e do Contrato de
+            <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link> e do Contrato de
             Prestação de Serviços; leia também a{" "}
             <Link href="/privacidade">Política de Privacidade</Link>.
           </p>

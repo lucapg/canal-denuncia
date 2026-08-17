@@ -174,8 +174,8 @@ export function RelatorioFiscalizacaoCards({
               <input type="checkbox" name="confirmo" required />
               <span>
                 Confirmo que a solicitação está amparada na cláusula 8 do Termo
-                de Adesão v9 aceito por esta empresa e que o documento será
-                entregue apenas ao destinatário informado.
+                de Adesão {termsVersion ?? "v9"} aceito por esta empresa e que
+                o documento será entregue apenas ao destinatário informado.
               </span>
             </label>
             <div style={{ marginTop: 16 }}>

@@ -13,19 +13,20 @@ import { formatCnpj } from "@/lib/cnpj";
 import { lookupCnpj } from "@/lib/brasilapi";
 import { TRIAL_TOTAL_DAYS, cycleLabel } from "@/lib/billing";
 import { sinaisDeCadastro } from "@/lib/signup-signals";
+import { CURRENT_TERMS_VERSION } from "@/lib/terms";
 import {
   sendWelcomeEmail,
   sendVerificationEmail,
   sendSignupAlertEmail,
 } from "@/lib/email";
 
-// Versão vigente do Termo de Adesão (docs/termo-de-adesao.md). Suba junto com o
-// texto sempre que o termo mudar — fica gravado no aceite de cada empresa.
-// v6: representação autorizada + processo de reivindicação (/reivindicar).
-// v7: razão social/CNPJ da Digital Logic e foro Curitiba/PR.
-// v8: sem multa/juros por atraso — carência de 7 dias + suspensão do painel.
-// v9: revisão do advogado (16/08) — vigência por modalidade, incidentes 48 h úteis, relatório à fiscalização, ressalvas 14.457/NR-1.
-const TERMS_VERSION = "v9";
+// Versão vigente do Termo de Adesão: fonte única em src/lib/terms.ts
+// (TERMS_HISTORY + CURRENT_TERMS_VERSION) — fica gravada no aceite de cada
+// empresa. O histórico de mudanças (v6 reivindicação, v7 razão social/foro,
+// v8 carência sem juros, v9 revisão do advogado, v10 cláusula de alterações)
+// vive lá, com resumo por versão. Como publicar uma versão nova:
+// docs/termos-versionamento.md.
+const TERMS_VERSION = CURRENT_TERMS_VERSION;
 
 // Duração do trial gratuito, a partir do provisionamento (fonte única em
 // src/lib/billing.ts — a página de assinatura usa o mesmo total na barra).
