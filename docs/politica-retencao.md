@@ -184,17 +184,17 @@ Levantado em 16/08/2026 a partir de `src/lib/attachments.ts`,
 o backlog que sustenta as promessas do texto público; **não vai para a
 página**.
 
-### A. Prazos ASSUMIDOS no texto público (o Lucas precisa confirmar)
+### A. Prazos do texto público — CONFIRMADOS pelo Lucas em 16/08/2026 (passam a ser compromisso; a coluna "estado real" é o backlog para honrá-los)
 
 | Promessa publicada | Fonte | Situação |
 |---|---|---|
-| Eliminação de relatos, trilha e cadastro da empresa "em até 30 dias após o término do prazo de exportação" | assumido (padrão do coordenador) | Não há rotina nem procedimento escrito; hoje seria DELETE manual no banco + `data/anexos` |
-| Eliminação a pedido (caso específico, identificação opcional, trial a pedido) "em até 30 dias" | assumido | Manual; sem procedimento escrito |
-| Trial não convertido: "decorridos 90 dias sem contratação, a conta e os dados são eliminados" | assumido | Nada é apagado hoje; `painelBloqueado` só bloqueia o painel e o canal `/c/[slug]` segue recebendo relatos que ninguém lê |
-| Sessões, cadastros pendentes e tokens vencidos "removidos periodicamente pela CONTRATADA" | assumido | Não existe rotina; as linhas ficam no banco (inertes) |
-| Evidências de incidente descartadas "em até 30 dias após o encerramento do registro do incidente" | assumido | O plano de incidentes (§4) manda preservar, não diz quando apagar |
+| Eliminação de relatos, trilha e cadastro da empresa "em até 30 dias após o término do prazo de exportação" | confirmado 16/08 | Não há rotina nem procedimento escrito; hoje seria DELETE manual no banco + `data/anexos` |
+| Eliminação a pedido (caso específico, identificação opcional, trial a pedido) "em até 30 dias" | confirmado 16/08 | Manual; sem procedimento escrito |
+| Trial não convertido: "decorridos 90 dias sem contratação, a conta e os dados são eliminados" | confirmado 16/08 | Nada é apagado hoje; `painelBloqueado` só bloqueia o painel e o canal `/c/[slug]` segue recebendo relatos que ninguém lê |
+| Sessões, cadastros pendentes e tokens vencidos "removidos periodicamente pela CONTRATADA" | confirmado 16/08 | Não existe rotina; as linhas ficam no banco (inertes) |
+| Evidências de incidente descartadas "em até 30 dias após o encerramento do registro do incidente" | confirmado 16/08 | O plano de incidentes (§4) manda preservar, não diz quando apagar |
 | Registro do aceite/dados de faturamento conservados "pelo tempo necessário" a obrigações fiscais/litígio | redação genérica | Prazo concreto a definir com o advogado (prescrição contratual/fiscal) |
-| Registros técnicos "limitados por rotação"; log do backup com "rotação periódica" | assumido | Docker sem `max-size/max-file` (auditoria B12); `backup.log` é append infinito |
+| Registros técnicos "limitados por rotação"; log do backup com "rotação periódica" | confirmado 16/08 | Docker sem `max-size/max-file` (auditoria B12); `backup.log` é append infinito |
 | Registro de emissão de relatório de verificação (`RelatorioFiscalizacao`) eliminado "ao fim do prazo" de 5 anos | decisão 5 do plano (`docs/relatorio-fiscalizacao-plano.md` §6), 16/08/2026 | Não há rotina; primeiro vencimento só em 2031. A tabela não tem `onDelete: Cascade` — uma futura exclusão de empresa precisa preservá-la (ou o registro perde a relação) |
 
 ### B. Fatos do código que a redação pública suaviza (mas não contradiz)
