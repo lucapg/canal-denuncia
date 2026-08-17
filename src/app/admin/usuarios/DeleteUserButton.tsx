@@ -1,22 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
 import { deleteUser, type UserActionState } from "./actions";
-
-function ConfirmButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button
-      type="submit"
-      className="btn-danger"
-      style={{ padding: "6px 12px", fontSize: "0.85rem" }}
-      disabled={pending}
-    >
-      {pending ? "Excluindo..." : "Confirmar exclusão"}
-    </button>
-  );
-}
+import { SubmitButton } from "@/components/SubmitButton";
 
 // Confirmação em duas etapas (sem window.confirm): o primeiro clique arma a
 // exclusão; só o segundo, em "Confirmar exclusão", envia a action.
@@ -58,7 +44,12 @@ export function DeleteUserButton({
       }}
     >
       <input type="hidden" name="userId" value={userId} />
-      <ConfirmButton />
+      <SubmitButton
+        label="Confirmar exclusão"
+        pendingLabel="Excluindo..."
+        className="btn-danger"
+        style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+      />
       <button
         type="button"
         className="btn-secondary"

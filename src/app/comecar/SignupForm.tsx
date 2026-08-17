@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { flushSync, useFormStatus } from "react-dom";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
 import { isValidCnpj } from "@/lib/cnpj";
@@ -10,15 +10,8 @@ import { BRAND } from "@/lib/brand";
 import { Turnstile } from "@/components/Turnstile";
 import { submitSignup, type SignupState } from "./actions";
 import { SuccessPanel } from "./SuccessPanel";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn-beacon" disabled={pending}>
-      {pending ? "Criando seu canal..." : "Criar meu canal grátis"}
-    </button>
-  );
-}
+import { SubmitButton } from "@/components/SubmitButton";
+import { FormError } from "@/components/FormError";
 
 // Máscara leve de CNPJ enquanto o usuário digita (só apresentação; o servidor
 // revalida e formata pelo formatCnpj/isValidCnpj).
@@ -46,9 +39,12 @@ export function SignupForm({
   // Company.intendedBillingCycle no provisionamento.
   intendedCycle?: "mensal" | "anual";
 }) {
-  const [state, formAction] = useActionState<SignupState, FormData>(submitSignup, {
-    ok: false,
-  });
+  const [state, formAction] = useActionState<SignupState, FormData>(
+    submitSignup,
+    {
+      ok: false,
+    },
+  );
   const [cnpj, setCnpj] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [lookupStatus, setLookupStatus] = useState<LookupStatus>("idle");
@@ -92,30 +88,32 @@ export function SignupForm({
       signal: controller.signal,
     })
       .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((data: {
-        available?: boolean;
-        found?: boolean;
-        razaoSocial?: string;
-        situacao?: string | null;
-      }) => {
-        if (!data.available) {
-          setLookupStatus("unavailable");
-          return;
-        }
-        if (!data.found || !data.razaoSocial) {
-          setLookupStatus("notFound");
-          return;
-        }
-        setLookupStatus("found");
-        setSituacao(data.situacao ?? null);
-        setCompanyName((current) => {
-          const untouched =
-            current.trim() === "" || current === autoFilledRef.current;
-          if (!untouched) return current;
-          autoFilledRef.current = data.razaoSocial!;
-          return data.razaoSocial!;
-        });
-      })
+      .then(
+        (data: {
+          available?: boolean;
+          found?: boolean;
+          razaoSocial?: string;
+          situacao?: string | null;
+        }) => {
+          if (!data.available) {
+            setLookupStatus("unavailable");
+            return;
+          }
+          if (!data.found || !data.razaoSocial) {
+            setLookupStatus("notFound");
+            return;
+          }
+          setLookupStatus("found");
+          setSituacao(data.situacao ?? null);
+          setCompanyName((current) => {
+            const untouched =
+              current.trim() === "" || current === autoFilledRef.current;
+            if (!untouched) return current;
+            autoFilledRef.current = data.razaoSocial!;
+            return data.razaoSocial!;
+          });
+        },
+      )
       .catch(() => {
         if (!controller.signal.aborted) setLookupStatus("unavailable");
       });
@@ -129,9 +127,9 @@ export function SignupForm({
       <div className="card">
         <h2>Verifique seu e-mail ✉️</h2>
         <p className="muted" style={{ marginTop: 0 }}>
-          Enviamos um link de confirmação para{" "}
-          <strong>{state.email}</strong>. Clique nele para ativar o seu canal de
-          denúncias. O link vale por 24 horas.
+          Enviamos um link de confirmação para <strong>{state.email}</strong>.
+          Clique nele para ativar o seu canal de denúncias. O link vale por 24
+          horas.
         </p>
         <div className="notice">
           Não recebeu? Confira a caixa de spam. Se precisar, você pode{" "}
@@ -164,7 +162,7 @@ export function SignupForm({
         de verdade no ar — sem pedir cartão nem qualquer dado de pagamento.
       </p>
 
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
 
       <label htmlFor="cnpj">CNPJ *</label>
       <input
@@ -187,8 +185,8 @@ export function SignupForm({
         <p className="muted" style={{ marginTop: 4 }}>
           CNPJ ainda não consta na base pública da Receita — normal para
           empresas recém-abertas (a base atualiza com atraso). Confira os
-          números e, se estiverem certos, siga com o cadastro digitando a
-          razão social abaixo.
+          números e, se estiverem certos, siga com o cadastro digitando a razão
+          social abaixo.
         </p>
       )}
       {lookupStatus === "found" && situacao && situacao !== "ATIVA" && (
@@ -276,7 +274,9 @@ export function SignupForm({
             id="headcount"
             name="headcount"
             required
-            defaultValue={defaultHeadcount != null ? String(defaultHeadcount) : ""}
+            defaultValue={
+              defaultHeadcount != null ? String(defaultHeadcount) : ""
+            }
             onChange={(e) =>
               setIsEnterprise(
                 e.target.value === String(ENTERPRISE_HEADCOUNT.value),
@@ -330,8 +330,7 @@ export function SignupForm({
       ) : (
         <>
           <label className="confirm-check" style={{ marginTop: 16 }}>
-            <input type="checkbox" name="acceptTerms" required />{" "}
-            Li e aceito o{" "}
+            <input type="checkbox" name="acceptTerms" required /> Li e aceito o{" "}
             <Link
               href="/termos"
               target="_blank"
@@ -367,7 +366,11 @@ export function SignupForm({
           />
 
           <p style={{ marginTop: 20 }}>
-            <SubmitButton />
+            <SubmitButton
+              label="Criar meu canal grátis"
+              pendingLabel="Criando seu canal..."
+              className="btn-beacon"
+            />
           </p>
 
           {repDialogOpen && (

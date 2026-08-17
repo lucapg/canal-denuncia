@@ -1,20 +1,12 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { resetPassword, type ResetState } from "./actions";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" disabled={pending}>
-      {pending ? "Salvando..." : "Definir nova senha"}
-    </button>
-  );
-}
+import { SubmitButton } from "@/components/SubmitButton";
+import { FormError } from "@/components/FormError";
 
 export function RedefinirForm({ token }: { token: string }) {
   const [state, action] = useActionState<ResetState, FormData>(resetPassword, {
@@ -60,7 +52,7 @@ export function RedefinirForm({ token }: { token: string }) {
     <form className="card" action={action}>
       <h2>Definir nova senha</h2>
       <p className="muted">Escolha uma senha com pelo menos 8 caracteres.</p>
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
       <input type="hidden" name="token" value={token} />
       <label htmlFor="password">Nova senha</label>
       <input
@@ -88,7 +80,7 @@ export function RedefinirForm({ token }: { token: string }) {
         {...validityMsg("Repita a nova senha.")}
       />
       <p style={{ marginTop: 20 }}>
-        <SubmitButton />
+        <SubmitButton label="Definir nova senha" pendingLabel="Salvando..." />
       </p>
     </form>
   );

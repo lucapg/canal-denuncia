@@ -3,8 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { statusBadgeClass } from "@/lib/brand";
-import { statusLabel } from "@/lib/constants";
+import { StatusBadge } from "@/components/StatusBadge";
 
 // Contato: mesmo mailto usado na landing (src/app/page.tsx).
 const CONTACT = `mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(
@@ -86,14 +85,6 @@ function statusForStep(step: number): string | null {
   return null;
 }
 
-function StatusBadge({ status }: { status: string }) {
-  return (
-    <span className={`badge ${statusBadgeClass(status)}`}>
-      {statusLabel(status)}
-    </span>
-  );
-}
-
 /* ---------- LADO ESQUERDO: quem denuncia ---------- */
 
 function LeftForm({ onSend }: { onSend: () => void }) {
@@ -134,7 +125,13 @@ function LeftForm({ onSend }: { onSend: () => void }) {
       </div>
 
       <div className="confirm-check demo-anon">
-        <input type="checkbox" checked readOnly aria-hidden="true" tabIndex={-1} />
+        <input
+          type="checkbox"
+          checked
+          readOnly
+          aria-hidden="true"
+          tabIndex={-1}
+        />
         <span>
           <strong>Denúncia anônima</strong>
           <br />
@@ -331,8 +328,8 @@ function RightCase({ step }: { step: number }) {
           <span className="demo-block-label">Prioridade de tratamento</span>
           <span className="badge badge-prio-alta">Alta</span>
           <p className="muted demo-hint">
-            Definida pelo comitê e registrada na trilha. Sem resposta em 3
-            dias, o painel sinaliza o caso automaticamente.
+            Definida pelo comitê e registrada na trilha. Sem resposta em 3 dias,
+            o painel sinaliza o caso automaticamente.
           </p>
         </div>
       )}

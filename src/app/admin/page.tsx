@@ -2,17 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
-import {
-  CATEGORIES,
-  OPEN_STATUSES,
-  categoryLabel,
-  statusLabel,
-} from "@/lib/constants";
-import { statusBadgeClass } from "@/lib/brand";
+import { CATEGORIES, OPEN_STATUSES, categoryLabel } from "@/lib/constants";
 import { isBlockedForAdmin } from "@/lib/screening";
 import { purgeExpiredAttachments } from "@/lib/attachments";
 import { BarChart, HBars } from "@/app/backoffice/charts";
 import { AdminShell } from "./AdminShell";
+import { StatusBadge } from "@/components/StatusBadge";
 
 // Dashboard — home da área do cliente. REGRA CRÍTICA: todos os números saem
 // do MESMO conjunto filtrado pela triagem de conflito que a lista usa — um
@@ -289,9 +284,7 @@ export default async function AdminHome(props: {
                     </td>
                     <td>{categoryLabel(r.category)}</td>
                     <td>
-                      <span className={`badge ${statusBadgeClass(r.status)}`}>
-                        {statusLabel(r.status)}
-                      </span>
+                      <StatusBadge status={r.status} />
                     </td>
                     <td>{r.createdAt.toLocaleDateString("pt-BR")}</td>
                     <td>

@@ -1,13 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/constants";
 import { validityMsg } from "@/lib/form-validation";
 import { CopyField } from "@/components/CopyField";
 import { Turnstile } from "@/components/Turnstile";
 import { submitReport, type SubmitState } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
+import { FormError } from "@/components/FormError";
 
 const RELATIONS = [
   { value: "COLABORADOR", label: "Colaborador(a)" },
@@ -16,15 +17,6 @@ const RELATIONS = [
   { value: "CLIENTE", label: "Cliente" },
   { value: "OUTRO", label: "Outro" },
 ];
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn-beacon" disabled={pending}>
-      {pending ? "Enviando..." : "Enviar denúncia"}
-    </button>
-  );
-}
 
 export function ReportForm({
   slug,
@@ -37,7 +29,9 @@ export function ReportForm({
   const [state, formAction] = useActionState<SubmitState, FormData>(action, {
     ok: false,
   });
-  const [identify, setIdentify] = useState<"anonimo" | "identificar">("anonimo");
+  const [identify, setIdentify] = useState<"anonimo" | "identificar">(
+    "anonimo",
+  );
   const [credsSaved, setCredsSaved] = useState(false);
 
   // Data máxima = hoje (fuso local do denunciante): o acontecimento não pode
@@ -62,8 +56,8 @@ export function ReportForm({
       <div className="card">
         <h2>Denúncia registrada ✓</h2>
         <p className="muted" style={{ marginTop: 0 }}>
-          Obrigado pelo relato. Agora guarde os dados abaixo — é com eles que você
-          acompanha o caso.
+          Obrigado pelo relato. Agora guarde os dados abaixo — é com eles que
+          você acompanha o caso.
         </p>
 
         <div className="notice notice-warn">
@@ -111,10 +105,11 @@ export function ReportForm({
       <h2>Registrar denúncia</h2>
       <p className="muted">
         Não coletamos seu IP nem qualquer dado que possa identificá-lo. O
-        preenchimento é totalmente anônimo, salvo se você optar por se identificar.
+        preenchimento é totalmente anônimo, salvo se você optar por se
+        identificar.
       </p>
 
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
 
       <label htmlFor="category">Categoria *</label>
       <select
@@ -166,7 +161,9 @@ export function ReportForm({
         </div>
       </div>
 
-      <label htmlFor="relation">Qual a sua relação com a empresa? (opcional)</label>
+      <label htmlFor="relation">
+        Qual a sua relação com a empresa? (opcional)
+      </label>
       <select id="relation" name="relation" defaultValue="">
         <option value="">Prefiro não informar</option>
         {RELATIONS.map((r) => (
@@ -200,7 +197,9 @@ export function ReportForm({
           Importante: não remova nem manuseie provas — apenas indique onde
           estão. Isso preserva a apuração.
         </p>
-        <label htmlFor="attachments">Arquivos (prints, fotos, documentos)</label>
+        <label htmlFor="attachments">
+          Arquivos (prints, fotos, documentos)
+        </label>
         <input
           id="attachments"
           name="attachments"
@@ -209,11 +208,11 @@ export function ReportForm({
           accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
         />
         <p className="muted" style={{ fontSize: "0.85rem" }}>
-          Até 5 arquivos de 5 MB cada, 15 MB no total (JPG, PNG ou PDF), guardados
-          criptografados e <strong>excluídos automaticamente após 1 ano</strong>.
-          Atenção: fotos podem conter metadados (como localização) — se quiser
-          anonimato total, prefira prints ou remova os metadados antes de
-          enviar.
+          Até 5 arquivos de 5 MB cada, 15 MB no total (JPG, PNG ou PDF),
+          guardados criptografados e{" "}
+          <strong>excluídos automaticamente após 1 ano</strong>. Atenção: fotos
+          podem conter metadados (como localização) — se quiser anonimato total,
+          prefira prints ou remova os metadados antes de enviar.
         </p>
       </details>
 
@@ -222,7 +221,9 @@ export function ReportForm({
         id="identify"
         name="identify"
         value={identify}
-        onChange={(e) => setIdentify(e.target.value as "anonimo" | "identificar")}
+        onChange={(e) =>
+          setIdentify(e.target.value as "anonimo" | "identificar")
+        }
       >
         <option value="anonimo">Permanecer anônimo</option>
         <option value="identificar">Quero me identificar</option>
@@ -267,7 +268,11 @@ export function ReportForm({
       <Turnstile siteKey={turnstileSiteKey} />
 
       <p style={{ marginTop: 20 }}>
-        <SubmitButton />
+        <SubmitButton
+          label="Enviar denúncia"
+          pendingLabel="Enviando..."
+          className="btn-beacon"
+        />
       </p>
     </form>
   );

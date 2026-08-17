@@ -5,15 +5,11 @@ import { getSessionAdmin, getCompanyLinks } from "@/lib/session";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/BrandLogo";
 import { switchCompany, logout } from "../actions";
+import { roleLabel } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: `Escolher empresa — ${BRAND.name}`,
   robots: { index: false, follow: false },
-};
-
-const ROLE_LABELS: Record<string, string> = {
-  ADMIN: "Administrador",
-  GESTOR: "Gestor",
 };
 
 // Tela de seleção do avaliador multi-empresas: aparece após o login quando o
@@ -67,7 +63,9 @@ export default async function SelecionarEmpresaPage() {
                 <input type="hidden" name="targetAdminId" value={l.adminId} />
                 <button
                   type="submit"
-                  className={l.adminId === admin.id ? "btn" : "btn btn-secondary"}
+                  className={
+                    l.adminId === admin.id ? "btn" : "btn btn-secondary"
+                  }
                   style={{
                     width: "100%",
                     display: "flex",
@@ -79,7 +77,7 @@ export default async function SelecionarEmpresaPage() {
                 >
                   <span>{l.companyName}</span>
                   <span style={{ fontSize: "0.85rem", opacity: 0.75 }}>
-                    {ROLE_LABELS[l.role] ?? l.role}
+                    {roleLabel(l.role)}
                   </span>
                 </button>
               </form>

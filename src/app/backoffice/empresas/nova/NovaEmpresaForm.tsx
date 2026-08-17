@@ -2,24 +2,16 @@
 
 import { useState } from "react";
 import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import {
   cadastrarEmpresa,
   type NovaEmpresaState,
   type NovaEmpresaResult,
 } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
+import { FormError } from "@/components/FormError";
 
 type RangeOption = { value: number; label: string };
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn-beacon" disabled={pending}>
-      {pending ? "Criando empresa..." : "Criar empresa e enviar convite"}
-    </button>
-  );
-}
 
 // Linha "pronta para copiar" do resultado (formato do docs/onboarding.md):
 // input somente leitura + botão que usa a área de transferência.
@@ -129,7 +121,7 @@ export function NovaEmpresaForm({
 
   return (
     <form className="card" action={formAction}>
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
 
       <h2 style={{ marginTop: 0 }}>Empresa</h2>
       <label htmlFor="companyName">Razão social</label>
@@ -193,7 +185,11 @@ export function NovaEmpresaForm({
       />
 
       <p style={{ marginTop: 16, marginBottom: 0 }}>
-        <SubmitButton />
+        <SubmitButton
+          label="Criar empresa e enviar convite"
+          pendingLabel="Criando empresa..."
+          className="btn-beacon"
+        />
       </p>
     </form>
   );

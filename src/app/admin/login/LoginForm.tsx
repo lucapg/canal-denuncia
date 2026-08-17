@@ -1,20 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { login, type LoginState } from "../actions";
 import { validityMsg } from "@/lib/form-validation";
 import { Turnstile } from "@/components/Turnstile";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn-block" disabled={pending}>
-      {pending ? "Entrando..." : "Entrar"}
-    </button>
-  );
-}
+import { SubmitButton } from "@/components/SubmitButton";
+import { FormError } from "@/components/FormError";
 
 // `turnstileSiteKey` vem do servidor (page.tsx), lido em runtime. O widget é
 // reiniciado a cada resposta da action (resetKey): o token é de uso único e a
@@ -27,7 +19,7 @@ export function LoginForm({
   const [state, action] = useActionState<LoginState, FormData>(login, {});
   return (
     <form className="auth-form" action={action}>
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
       <label htmlFor="email">E-mail</label>
       <input
         id="email"
@@ -48,9 +40,16 @@ export function LoginForm({
       />
       <Turnstile siteKey={turnstileSiteKey} resetKey={state} />
       <p style={{ marginTop: 22, marginBottom: 0 }}>
-        <SubmitButton />
+        <SubmitButton
+          label="Entrar"
+          pendingLabel="Entrando..."
+          className="btn-block"
+        />
       </p>
-      <p className="muted" style={{ fontSize: "0.9rem", marginTop: 14, marginBottom: 0 }}>
+      <p
+        className="muted"
+        style={{ fontSize: "0.9rem", marginTop: 14, marginBottom: 0 }}
+      >
         <Link href="/admin/recuperar">Esqueci minha senha</Link>
       </p>
     </form>

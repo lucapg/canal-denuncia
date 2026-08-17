@@ -7,6 +7,7 @@ import { logout, switchCompany } from "./actions";
 import { AdminMobileNav } from "./AdminMobileNav";
 import { AdminTour, TourReplayButton } from "./AdminTour";
 import { TermsBanner } from "./TermsBanner";
+import { roleLabel } from "@/lib/constants";
 
 // Shell da área do cliente: sidebar fixa à esquerda no desktop (Dashboard,
 // Denúncias, Configurações), canvas claro à direita. No mobile a sidebar vira
@@ -17,29 +18,52 @@ import { TermsBanner } from "./TermsBanner";
 
 export type AdminNavKey = "dashboard" | "denuncias" | "configuracoes" | "none";
 
-const ROLE_LABELS: Record<string, string> = {
-  ADMIN: "Administrador",
-  GESTOR: "Gestor",
-};
-
 // Ícones em traço (currentColor) — nada de emoji nem libs.
 function IconDashboard() {
   return (
-    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M3 11.5h4.4V17H3zM7.8 3h4.4v14H7.8zM12.6 7.5H17V17h-4.4z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 11.5h4.4V17H3zM7.8 3h4.4v14H7.8zM12.6 7.5H17V17h-4.4z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 function IconReports() {
   return (
-    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M4 4.5h12M4 10h12M4 15.5h8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M4 4.5h12M4 10h12M4 15.5h8"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 function IconSettings() {
   return (
-    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
       <circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.5" />
       <path
         d="M10 2.6v2.1M10 15.3v2.1M2.6 10h2.1M15.3 10h2.1M4.8 4.8l1.5 1.5M13.7 13.7l1.5 1.5M15.2 4.8l-1.5 1.5M6.3 13.7l-1.5 1.5"
@@ -51,10 +75,25 @@ function IconSettings() {
   );
 }
 
-const NAV_ITEMS: { key: AdminNavKey; href: string; label: string; icon: () => ReactNode }[] = [
+const NAV_ITEMS: {
+  key: AdminNavKey;
+  href: string;
+  label: string;
+  icon: () => ReactNode;
+}[] = [
   { key: "dashboard", href: "/admin", label: "Dashboard", icon: IconDashboard },
-  { key: "denuncias", href: "/admin/denuncias", label: "Denúncias", icon: IconReports },
-  { key: "configuracoes", href: "/admin/configuracoes", label: "Configurações", icon: IconSettings },
+  {
+    key: "denuncias",
+    href: "/admin/denuncias",
+    label: "Denúncias",
+    icon: IconReports,
+  },
+  {
+    key: "configuracoes",
+    href: "/admin/configuracoes",
+    label: "Configurações",
+    icon: IconSettings,
+  },
 ];
 
 // Seletor do avaliador multi-empresas: só aparece quando o e-mail da sessão
@@ -72,8 +111,12 @@ async function CompanySwitcher() {
     <details className="ash-company">
       <summary title="Trocar de empresa">
         <span className="ash-company-label">Empresa</span>
-        <span className="ash-company-name">{current?.companyName ?? "Empresa"}</span>
-        <span aria-hidden="true" className="ash-company-caret">▾</span>
+        <span className="ash-company-name">
+          {current?.companyName ?? "Empresa"}
+        </span>
+        <span aria-hidden="true" className="ash-company-caret">
+          ▾
+        </span>
       </summary>
       <div className="ash-company-menu">
         {links.map((l) => (
@@ -160,7 +203,7 @@ export async function AdminShell({
 
         <div className="ash-user">
           <span className="ash-user-name">{admin.name}</span>
-          <span className="ash-user-role">{ROLE_LABELS[admin.role] ?? admin.role}</span>
+          <span className="ash-user-role">{roleLabel(admin.role)}</span>
           {/* replay do tour guiado: discreto, mas sempre à mão (≥44px) */}
           <TourReplayButton className="ash-tour-replay" />
           <form action={logout}>
@@ -190,7 +233,9 @@ export async function AdminShell({
                 {title && <h1>{title}</h1>}
                 {lede && <div className="ash-lede">{lede}</div>}
               </div>
-              {actions && <div className="ash-head-actions no-print">{actions}</div>}
+              {actions && (
+                <div className="ash-head-actions no-print">{actions}</div>
+              )}
             </header>
           )}
           {children}

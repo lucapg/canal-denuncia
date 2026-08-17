@@ -1,21 +1,16 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { useFormStatus } from "react-dom";
 import { validityMsg } from "@/lib/form-validation";
 import { createUser, type UserActionState } from "./actions";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" disabled={pending}>
-      {pending ? "Cadastrando..." : "Cadastrar usuário"}
-    </button>
-  );
-}
+import { SubmitButton } from "@/components/SubmitButton";
+import { FormError } from "@/components/FormError";
 
 export function UserForm() {
-  const [state, action] = useActionState<UserActionState, FormData>(createUser, {});
+  const [state, action] = useActionState<UserActionState, FormData>(
+    createUser,
+    {},
+  );
   const formRef = useRef<HTMLFormElement>(null);
 
   // Limpa o formulário após um cadastro bem-sucedido.
@@ -25,12 +20,12 @@ export function UserForm() {
 
   return (
     <form ref={formRef} action={action}>
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
       {state.ok && !state.warn && (
         <p className="muted">
-          Usuário cadastrado. Ele recebeu um e-mail com as instruções de
-          acesso (link para definir a senha ou, se já usa a plataforma por
-          outra empresa, aviso do novo acesso).
+          Usuário cadastrado. Ele recebeu um e-mail com as instruções de acesso
+          (link para definir a senha ou, se já usa a plataforma por outra
+          empresa, aviso do novo acesso).
         </p>
       )}
       {state.ok && state.warn && <p className="error">{state.warn}</p>}
@@ -63,8 +58,7 @@ export function UserForm() {
       />
       <p className="muted" style={{ fontSize: "0.88rem" }}>
         O setor alimenta a triagem de conflito de interesse: denúncias que
-        citarem o nome ou o setor deste avaliador não ficarão visíveis para
-        ele.
+        citarem o nome ou o setor deste avaliador não ficarão visíveis para ele.
       </p>
       <label htmlFor="role">Papel</label>
       <select id="role" name="role" defaultValue="GESTOR" required>
@@ -75,12 +69,12 @@ export function UserForm() {
       </select>
       <p className="muted" style={{ fontSize: "0.88rem" }}>
         A pessoa recebe um e-mail com um link (válido por 48h) para definir a
-        própria senha. Ninguém além dela conhece a senha. Se ela já atende
-        outra empresa nesta plataforma, a conta é a mesma: ela entra com a
-        senha que já usa e escolhe a empresa no painel.
+        própria senha. Ninguém além dela conhece a senha. Se ela já atende outra
+        empresa nesta plataforma, a conta é a mesma: ela entra com a senha que
+        já usa e escolhe a empresa no painel.
       </p>
       <p style={{ marginTop: 20 }}>
-        <SubmitButton />
+        <SubmitButton label="Cadastrar usuário" pendingLabel="Cadastrando..." />
       </p>
     </form>
   );

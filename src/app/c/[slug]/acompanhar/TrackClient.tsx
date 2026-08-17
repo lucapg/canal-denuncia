@@ -2,11 +2,12 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { statusLabel, categoryLabel } from "@/lib/constants";
-import { statusBadgeClass } from "@/lib/brand";
+import { categoryLabel } from "@/lib/constants";
 import { validityMsg } from "@/lib/form-validation";
 import { Turnstile } from "@/components/Turnstile";
 import { loadReport, sendReporterMessage, type TrackState } from "./actions";
+import { FormError } from "@/components/FormError";
+import { StatusBadge } from "@/components/StatusBadge";
 
 function fmt(d: Date | string) {
   return new Date(d).toLocaleString("pt-BR");
@@ -32,9 +33,12 @@ export function TrackClient({
   const login = loadReport.bind(null, slug);
   const send = sendReporterMessage.bind(null, slug);
 
-  const [loginState, loginAction] = useActionState<TrackState, FormData>(login, {
-    ok: false,
-  });
+  const [loginState, loginAction] = useActionState<TrackState, FormData>(
+    login,
+    {
+      ok: false,
+    },
+  );
   const [msgState, msgAction] = useActionState<TrackState, FormData>(send, {
     ok: false,
   });
@@ -49,7 +53,7 @@ export function TrackClient({
         <p className="muted">
           Informe o protocolo e a senha de acesso recebidos no momento do envio.
         </p>
-        {loginState.error && <p className="error">{loginState.error}</p>}
+        <FormError error={loginState.error} />
         <label htmlFor="protocol">Protocolo</label>
         <input
           id="protocol"
@@ -83,9 +87,7 @@ export function TrackClient({
       <div className="card">
         <h2>Denúncia {v.protocol}</h2>
         <p>
-          <span className={`badge ${statusBadgeClass(v.status)}`}>
-            {statusLabel(v.status)}
-          </span>{" "}
+          <StatusBadge status={v.status} />{" "}
           <span className="muted">{categoryLabel(v.category)}</span>
         </p>
         <p className="muted">Registrada em {fmt(v.createdAt)}</p>
@@ -118,7 +120,8 @@ export function TrackClient({
             >
               <div>{m.body}</div>
               <time>
-                {m.sender === "ADMIN" ? "Responsável" : "Você"} · {fmt(m.createdAt)}
+                {m.sender === "ADMIN" ? "Responsável" : "Você"} ·{" "}
+                {fmt(m.createdAt)}
               </time>
             </div>
           ))}
@@ -127,7 +130,7 @@ export function TrackClient({
         <form action={msgAction}>
           <input type="hidden" name="protocol" value={protocol} />
           <input type="hidden" name="password" value={password} />
-          {msgState.error && <p className="error">{msgState.error}</p>}
+          <FormError error={msgState.error} />
           <label htmlFor="body">Nova mensagem</label>
           <textarea
             id="body"

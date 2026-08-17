@@ -1,17 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
 import { loginBackoffice, type BackofficeLoginState } from "../actions";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn-beacon" disabled={pending}>
-      {pending ? "Entrando..." : "Entrar"}
-    </button>
-  );
-}
+import { SubmitButton } from "@/components/SubmitButton";
+import { FormError } from "@/components/FormError";
 
 export function LoginForm() {
   const [state, formAction] = useActionState<BackofficeLoginState, FormData>(
@@ -20,7 +12,7 @@ export function LoginForm() {
   );
   return (
     <form className="card" action={formAction}>
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
       <label htmlFor="password">Senha</label>
       <input
         id="password"
@@ -31,7 +23,11 @@ export function LoginForm() {
         autoComplete="current-password"
       />
       <p style={{ marginTop: 16 }}>
-        <SubmitButton />
+        <SubmitButton
+          label="Entrar"
+          pendingLabel="Entrando..."
+          className="btn-beacon"
+        />
       </p>
     </form>
   );

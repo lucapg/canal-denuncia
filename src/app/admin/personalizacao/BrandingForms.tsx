@@ -1,24 +1,19 @@
 "use client";
 
 import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
 import { uploadLogo, type BrandingState } from "./actions";
-
-function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: string }) {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" disabled={pending}>
-      {pending ? pendingLabel : label}
-    </button>
-  );
-}
+import { FormError } from "@/components/FormError";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export function LogoForm() {
-  const [state, action] = useActionState<BrandingState, FormData>(uploadLogo, {});
+  const [state, action] = useActionState<BrandingState, FormData>(
+    uploadLogo,
+    {},
+  );
 
   return (
     <form action={action}>
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
       {state.ok && <p className="muted">Logo atualizado com sucesso.</p>}
       <label htmlFor="logo">Arquivo do logo</label>
       <input

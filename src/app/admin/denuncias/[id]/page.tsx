@@ -4,9 +4,8 @@ import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
 import { recordAuditDedup } from "@/lib/audit";
 import { decrypt, decryptNullable } from "@/lib/crypto";
-import { categoryLabel, statusLabel } from "@/lib/constants";
-import { statusBadgeClass } from "@/lib/brand";
-import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
+import { categoryLabel } from "@/lib/constants";
+import { priorityLabel, slaFlag } from "@/lib/priority";
 import { isBlockedForAdmin, parseBlockedIds } from "@/lib/screening";
 import { AdminShell } from "../../AdminShell";
 import {
@@ -16,6 +15,8 @@ import {
   ReplyForm,
   RestrictForm,
 } from "./CaseForms";
+import { PriorityBadge } from "@/components/PriorityBadge";
+import { StatusBadge } from "@/components/StatusBadge";
 
 // Detalhe do caso reorganizado em abas (Visão geral · Mensagens & linha do
 // tempo · Anexos), como na referência. As abas são links com ?aba= — tudo
@@ -173,16 +174,17 @@ export default async function CaseDetail(props: {
             <code>{report.protocol}</code>
           </p>
           <p className="case-head-badges">
-            <span className={`badge ${statusBadgeClass(report.status)}`}>
-              {statusLabel(report.status)}
-            </span>
+            <StatusBadge status={report.status} />
             {report.priority && (
-              <span className={`badge ${priorityBadgeClass(report.priority)}`}>
-                Prioridade {priorityLabel(report.priority)?.toLowerCase()}
-              </span>
+              <PriorityBadge
+                priority={report.priority}
+                texto={`Prioridade ${priorityLabel(report.priority)?.toLowerCase()}`}
+              />
             )}
             {flag && (
-              <span className={`badge badge-sla-${flag.level}`}>{flag.label}</span>
+              <span className={`badge badge-sla-${flag.level}`}>
+                {flag.label}
+              </span>
             )}
           </p>
         </div>
@@ -309,7 +311,10 @@ export default async function CaseDetail(props: {
             <h2>Tratamento</h2>
             <StatusForm reportId={report.id} current={report.status} />
             <PriorityForm reportId={report.id} current={report.priority} />
-            <p className="muted" style={{ fontSize: "0.88rem", marginBottom: 0 }}>
+            <p
+              className="muted"
+              style={{ fontSize: "0.88rem", marginBottom: 0 }}
+            >
               A lei não fixa prazo em dias para responder — vale a diligência. O
               painel sinaliza casos sem 1ª resposta em 3 dias e abertos há mais
               de 30 (boas práticas de compliance).
@@ -339,7 +344,9 @@ export default async function CaseDetail(props: {
               selfId={admin.id}
               defaultTargetId={suggestedTarget?.id}
               defaultReason={
-                suggestedTarget ? "Citado em mensagem da investigação" : undefined
+                suggestedTarget
+                  ? "Citado em mensagem da investigação"
+                  : undefined
               }
             />
           </div>
@@ -384,7 +391,9 @@ export default async function CaseDetail(props: {
             <div className="stack">
               {report.notes.map((n) => (
                 <div key={n.id} className="notice">
-                  <div style={{ whiteSpace: "pre-wrap" }}>{decrypt(n.bodyEnc)}</div>
+                  <div style={{ whiteSpace: "pre-wrap" }}>
+                    {decrypt(n.bodyEnc)}
+                  </div>
                   <time className="muted">
                     {(authorName.get(n.authorId) ?? "Responsável") + " · "}
                     {fmt(n.createdAt)}
@@ -450,7 +459,10 @@ export default async function CaseDetail(props: {
                   </li>
                 ))}
               </ul>
-              <p className="muted" style={{ fontSize: "0.85rem", marginBottom: 0 }}>
+              <p
+                className="muted"
+                style={{ fontSize: "0.85rem", marginBottom: 0 }}
+              >
                 Anexos são excluídos automaticamente 1 ano após o envio
                 (retenção informada ao denunciante e prevista no termo).
               </p>

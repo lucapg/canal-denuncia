@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { STATUSES } from "@/lib/constants";
 import { PRIORITIES } from "@/lib/priority";
@@ -14,15 +13,8 @@ import {
   restrictEvaluator,
   type ActionState,
 } from "./actions";
-
-function Submit({ children }: { children: string }) {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" disabled={pending}>
-      {pending ? "Salvando..." : children}
-    </button>
-  );
-}
+import { FormError } from "@/components/FormError";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export function StatusForm({
   reportId,
@@ -31,7 +23,10 @@ export function StatusForm({
   reportId: string;
   current: string;
 }) {
-  const [state, action] = useActionState<ActionState, FormData>(changeStatus, {});
+  const [state, action] = useActionState<ActionState, FormData>(
+    changeStatus,
+    {},
+  );
   return (
     <form action={action} className="inline-actions">
       <input type="hidden" name="reportId" value={reportId} />
@@ -50,9 +45,9 @@ export function StatusForm({
         </select>
       </div>
       <div style={{ flex: "0 0 auto" }}>
-        <Submit>Atualizar</Submit>
+        <SubmitButton label="Atualizar" pendingLabel="Salvando..." />
       </div>
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
     </form>
   );
 }
@@ -73,7 +68,12 @@ export function PriorityForm({
       <input type="hidden" name="reportId" value={reportId} />
       <div>
         <label htmlFor="priority">Prioridade de tratamento</label>
-        <select id="priority" name="priority" key={current ?? ""} defaultValue={current ?? ""}>
+        <select
+          id="priority"
+          name="priority"
+          key={current ?? ""}
+          defaultValue={current ?? ""}
+        >
           {!current && <option value="">Sem prioridade</option>}
           {PRIORITIES.map((p) => (
             <option key={p.value} value={p.value}>
@@ -83,9 +83,9 @@ export function PriorityForm({
         </select>
       </div>
       <div style={{ flex: "0 0 auto" }}>
-        <Submit>Salvar</Submit>
+        <SubmitButton label="Salvar" pendingLabel="Salvando..." />
       </div>
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
     </form>
   );
 }
@@ -104,7 +104,9 @@ const dismissKey = (reportId: string) => `fs-sugg-restricao:${reportId}`;
 function readDismissed(reportId: string): string[] {
   try {
     const v = JSON.parse(sessionStorage.getItem(dismissKey(reportId)) ?? "[]");
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+    return Array.isArray(v)
+      ? v.filter((x): x is string => typeof x === "string")
+      : [];
   } catch {
     return [];
   }
@@ -167,11 +169,13 @@ export function NoteForm({ reportId }: { reportId: string }) {
   return (
     <form action={action}>
       <input type="hidden" name="reportId" value={reportId} />
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
       {state.suggest && state.suggest.length > 0 && (
         <CitedSuggestions reportId={reportId} suggest={state.suggest} />
       )}
-      <label htmlFor="note-body">Nova nota interna (invisível ao denunciante)</label>
+      <label htmlFor="note-body">
+        Nova nota interna (invisível ao denunciante)
+      </label>
       <textarea
         id="note-body"
         name="body"
@@ -179,18 +183,21 @@ export function NoteForm({ reportId }: { reportId: string }) {
         {...validityMsg("Escreva a nota.")}
       />
       <p style={{ marginTop: 12 }}>
-        <Submit>Salvar nota</Submit>
+        <SubmitButton label="Salvar nota" pendingLabel="Salvando..." />
       </p>
     </form>
   );
 }
 
 export function ReplyForm({ reportId }: { reportId: string }) {
-  const [state, action] = useActionState<ActionState, FormData>(replyToReporter, {});
+  const [state, action] = useActionState<ActionState, FormData>(
+    replyToReporter,
+    {},
+  );
   return (
     <form action={action}>
       <input type="hidden" name="reportId" value={reportId} />
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
       {state.suggest && state.suggest.length > 0 && (
         <CitedSuggestions reportId={reportId} suggest={state.suggest} />
       )}
@@ -202,7 +209,7 @@ export function ReplyForm({ reportId }: { reportId: string }) {
         {...validityMsg("Escreva a resposta.")}
       />
       <p style={{ marginTop: 12 }}>
-        <Submit>Enviar resposta</Submit>
+        <SubmitButton label="Enviar resposta" pendingLabel="Salvando..." />
       </p>
     </form>
   );
@@ -235,7 +242,7 @@ export function RestrictForm({
   return (
     <form action={action}>
       <input type="hidden" name="reportId" value={reportId} />
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
       {state.ok && (
         <div className="notice" role="status">
           Restrição aplicada: o avaliador deixou de ver este caso na lista, no
@@ -278,7 +285,10 @@ export function RestrictForm({
         {...validityMsg("Informe o motivo da restrição (mínimo 5 caracteres).")}
       />
       <p style={{ marginTop: 12, marginBottom: 0 }}>
-        <Submit>Restringir deste caso</Submit>
+        <SubmitButton
+          label="Restringir deste caso"
+          pendingLabel="Salvando..."
+        />
       </p>
     </form>
   );

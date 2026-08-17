@@ -1,22 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
 import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { confirmSignupForm, type ConfirmState } from "../actions";
 import { SuccessPanel } from "../SuccessPanel";
-
-function ActivateButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn-beacon" disabled={pending}>
-      {pending ? "Ativando seu canal..." : "Definir senha e ativar meu canal"}
-    </button>
-  );
-}
+import { FormError } from "@/components/FormError";
+import { SubmitButton } from "@/components/SubmitButton";
 
 // Confirmação da ativação: a pessoa DEFINE a própria senha aqui (nada de senha
 // gerada viajando por e-mail) e o provisionamento só acontece no POST via
@@ -47,7 +39,7 @@ export function ConfirmPanel({
         {TRIAL_TOTAL_DAYS} primeiros dias são grátis.
       </p>
 
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
 
       <input type="hidden" name="token" value={token} />
 
@@ -79,7 +71,11 @@ export function ConfirmPanel({
       />
 
       <p style={{ marginTop: 16 }}>
-        <ActivateButton />
+        <SubmitButton
+          label="Definir senha e ativar meu canal"
+          pendingLabel="Ativando seu canal..."
+          className="btn-beacon"
+        />
       </p>
       <p className="muted" style={{ fontSize: "0.85rem", marginTop: 12 }}>
         Ao ativar, você confirma o aceite do{" "}

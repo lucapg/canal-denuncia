@@ -8,7 +8,6 @@ import {
   categoryLabel,
   statusLabel,
 } from "@/lib/constants";
-import { statusBadgeClass } from "@/lib/brand";
 import { isBlockedForAdmin } from "@/lib/screening";
 import { AdminShell } from "../AdminShell";
 import { PrintButton } from "./PrintButton";
@@ -16,6 +15,7 @@ import { PaginatedTable } from "./PaginatedTable";
 import { AuditTrail, type AuditRow } from "./AuditTrail";
 import { EmissoesPlataforma, paraPainel } from "./EmissoesPlataforma";
 import { listarEmissoesDaEmpresa } from "@/lib/relatorio-fiscalizacao";
+import { StatusBadge } from "@/components/StatusBadge";
 
 // O relatório NUNCA exibe conteúdo de denúncias (relatos, notas, mensagens são
 // criptografados). Apenas metadados: protocolo, categoria, status, datas e
@@ -411,9 +411,7 @@ export default async function RelatorioPage() {
                   {byStatus.map((s) => (
                     <tr key={s.value}>
                       <td>
-                        <span className={`badge ${statusBadgeClass(s.value)}`}>
-                          {s.label}
-                        </span>
+                        <StatusBadge status={s.value} />
                       </td>
                       <td style={{ textAlign: "right", fontWeight: 600 }}>
                         {s.count}
@@ -490,9 +488,7 @@ export default async function RelatorioPage() {
                   </td>
                   <td>{categoryLabel(r.category)}</td>
                   <td>
-                    <span className={`badge ${statusBadgeClass(r.status)}`}>
-                      {statusLabel(r.status)}
-                    </span>
+                    <StatusBadge status={r.status} />
                   </td>
                   <td>{r.isAnonymous ? "Anônima" : "Identificada"}</td>
                   <td>{fmtDateTime(r.createdAt)}</td>

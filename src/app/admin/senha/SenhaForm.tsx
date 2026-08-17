@@ -1,19 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
 import { validityMsg } from "@/lib/form-validation";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { requestPasswordChange, type ChangePasswordState } from "./actions";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" disabled={pending}>
-      {pending ? "Enviando..." : "Enviar link de confirmação"}
-    </button>
-  );
-}
+import { SubmitButton } from "@/components/SubmitButton";
+import { FormError } from "@/components/FormError";
 
 export function SenhaForm() {
   const [state, action] = useActionState<ChangePasswordState, FormData>(
@@ -32,7 +24,7 @@ export function SenhaForm() {
 
   return (
     <form ref={formRef} action={action}>
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
       {state.ok && (
         <p className="muted" role="status">
           Enviamos um link de confirmação para{" "}
@@ -73,7 +65,10 @@ export function SenhaForm() {
         {...validityMsg("Repita a nova senha.")}
       />
       <p style={{ marginTop: 20 }}>
-        <SubmitButton />
+        <SubmitButton
+          label="Enviar link de confirmação"
+          pendingLabel="Enviando..."
+        />
       </p>
     </form>
   );

@@ -37,3 +37,13 @@ export function categoryLabel(value: string): string {
 export function statusLabel(value: string): string {
   return STATUSES.find((s) => s.value === value)?.label ?? value;
 }
+
+// Papéis dos usuários do painel (Admin.role) e seus rótulos.
+export const ROLE_LABELS: Record<string, string> = {
+  ADMIN: "Administrador",
+  GESTOR: "Gestor",
+};
+
+export function roleLabel(value: string): string {
+  return ROLE_LABELS[value] ?? value;
+}

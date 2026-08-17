@@ -1,20 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
 import { Turnstile } from "@/components/Turnstile";
 import { requestPasswordReset, type RecoverState } from "./actions";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" disabled={pending}>
-      {pending ? "Enviando..." : "Enviar link de redefinição"}
-    </button>
-  );
-}
+import { SubmitButton } from "@/components/SubmitButton";
+import { FormError } from "@/components/FormError";
 
 // `turnstileSiteKey` vem do servidor (page.tsx), lido em runtime; o widget é
 // reiniciado a cada resposta da action (token de uso único).
@@ -53,7 +45,7 @@ export function RecuperarForm({
         Informe o e-mail da sua conta. Enviaremos um link para você criar uma
         nova senha.
       </p>
-      {state.error && <p className="error">{state.error}</p>}
+      <FormError error={state.error} />
       <label htmlFor="email">E-mail</label>
       <input
         id="email"
@@ -65,7 +57,10 @@ export function RecuperarForm({
       />
       <Turnstile siteKey={turnstileSiteKey} resetKey={state} />
       <p style={{ marginTop: 20 }}>
-        <SubmitButton />
+        <SubmitButton
+          label="Enviar link de redefinição"
+          pendingLabel="Enviando..."
+        />
       </p>
       <p className="muted" style={{ fontSize: "0.9rem", marginTop: 14 }}>
         Lembrou a senha? <Link href="/admin/login">Voltar ao login</Link>.
