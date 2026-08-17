@@ -17,6 +17,11 @@ import { publicBaseUrl } from "@/lib/public-url";
 import { INVITE_TTL_MS } from "@/lib/ttl";
 import { prisma } from "@/lib/db";
 import { isBackofficeSession } from "@/lib/backoffice";
+import {
+  emailJaExiste,
+  cnpjJaExiste,
+  isUniqueConstraintError,
+} from "@/lib/signup/guardas";
 import { backofficeCompanySchema } from "@/lib/validation";
 import { formatCnpj } from "@/lib/cnpj";
 import { lookupCnpj } from "@/lib/brasilapi";
@@ -72,14 +77,10 @@ export async function cadastrarEmpresa(
   }
   const data = parsed.data;
 
-  // Mesma regra do CLI e do self-service: e-mail que já tem conta em QUALQUER
-  // empresa não cria empresa nova por aqui (vínculo multi-empresas é feito
-  // pelo painel da própria empresa, em Usuários).
-  const existing = await prisma.admin.findFirst({
-    where: { email: data.adminEmail },
-    select: { id: true },
-  });
-  if (existing) {
+  // Mesma regra (e mesma guarda) do self-service: e-mail que já tem conta em
+  // QUALQUER empresa não cria empresa nova por aqui (vínculo multi-empresas é
+  // feito pelo painel da própria empresa, em Usuários).
+  if (await emailJaExiste(data.adminEmail)) {
     return {
       error:
         `Já existe um administrador com o e-mail "${data.adminEmail}". ` +
@@ -96,11 +97,7 @@ export async function cadastrarEmpresa(
   let cnpjSituacao: string | undefined;
   if (data.cnpj) {
     cnpjFormatted = formatCnpj(data.cnpj);
-    const clash = await prisma.company.findFirst({
-      where: { cnpj: cnpjFormatted },
-      select: { id: true },
-    });
-    if (clash) {
+    if (await cnpjJaExiste(cnpjFormatted)) {
       return { error: "Já existe uma empresa cadastrada com este CNPJ." };
     }
     // 404 da BrasilAPI NÃO bloqueia (a base espelho atrasa para CNPJ
@@ -148,11 +145,7 @@ export async function cadastrarEmpresa(
     });
   } catch (e) {
     // Índice único de Company.cnpj: corrida com outro cadastro do mesmo CNPJ.
-    if (
-      typeof e === "object" &&
-      e !== null &&
-      (e as { code?: string }).code === "P2002"
-    ) {
+    if (isUniqueConstraintError(e)) {
       return { error: "Já existe uma empresa cadastrada com este CNPJ." };
     }
     throw e;
