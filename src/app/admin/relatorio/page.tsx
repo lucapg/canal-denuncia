@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
-import { auditarComoAdmin } from "@/lib/audit";
 import { categoryLabel } from "@/lib/constants";
 import { AdminShell } from "../AdminShell";
 import { PrintButton } from "./PrintButton";
+import { registrarImpressaoRelatorio } from "./actions";
 import { PaginatedTable } from "./PaginatedTable";
 import { AuditTrail } from "./AuditTrail";
 import { EmissoesPlataforma, paraPainel } from "./EmissoesPlataforma";
@@ -42,13 +42,10 @@ export default async function RelatorioPage() {
 
   const generatedAt = new Date();
 
-  // Registra a própria geração do relatório na trilha (evidência de que a
-  // apresentação à fiscalização foi produzida e por quem).
-  await auditarComoAdmin(
-    admin,
-    "RELATORIO_GERADO",
-    "Relatório de conformidade gerado para exportação",
-  );
+  // Abrir a página NÃO grava evento (é um GET). O que fica na trilha, como
+  // RELATORIO_GERADO, é o ato de EXPORTAR: o CSV registra na rota de download
+  // e "Imprimir / salvar PDF" dispara registrarImpressaoRelatorio() antes de
+  // abrir o diálogo do navegador (Fase 2, §10a).
 
   // Unidades (canais) da empresa: com mais de uma, o resumo executivo ganha a
   // quebra "Por unidade".
@@ -111,7 +108,7 @@ export default async function RelatorioPage() {
             <a className="btn btn-secondary" href="/admin/relatorio/csv">
               Exportar CSV
             </a>
-            <PrintButton />
+            <PrintButton antesDeImprimir={registrarImpressaoRelatorio} />
           </div>
         </div>
 

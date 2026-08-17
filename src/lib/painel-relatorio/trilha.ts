@@ -14,7 +14,9 @@ export const ACTION_LABELS: Record<string, string> = {
   ADMIN_LOGIN: "Login de usuário",
   ADMIN_LOGOUT: "Logout de usuário",
   USUARIO_CRIADO: "Usuário cadastrado",
-  RELATORIO_GERADO: "Relatório de conformidade gerado",
+  // Mesmo código para o histórico (até 08/2026 abrir a página gravava
+  // "gerado"); hoje só exportar CSV e imprimir/salvar PDF registram.
+  RELATORIO_GERADO: "Relatório de conformidade exportado/impresso",
   EMPRESA_CRIADA: "Empresa criada",
   TERMO_ACEITO: "Termo de Adesão aceito",
   TERMO_NOTIFICADO: "Aviso de nova versão do Termo de Adesão enviado",
