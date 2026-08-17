@@ -204,7 +204,7 @@ model Report {
 
 // Anexo enviado pelo denunciante no relato. O arquivo fica CRIPTOGRAFADO em
 // disco (data/anexos/<reportId>/<id>.bin) e é excluído automaticamente após
-// o prazo de retenção (1 ano) — ver src/lib/attachments.ts.
+// o prazo de retenção (1 ano) — ver src/lib/caso/anexos.ts.
 model Attachment {
   id        String   @id @default(cuid())
   reportId  String

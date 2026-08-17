@@ -36,7 +36,7 @@ const IMPORTS_PROIBIDOS = [
   "@/lib/caso/screening-info",
   "@/lib/caso/ai-triage",
   "@/lib/caso/ai-triage-core",
-  "@/lib/caso/attachments",
+  "@/lib/caso/anexos",
   "@/lib/caso/detalhe",
   "@/lib/caso/acesso",
 ];

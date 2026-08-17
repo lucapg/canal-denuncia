@@ -5,15 +5,15 @@ import { reportSchema } from "@/lib/validation";
 import { createReport } from "@/lib/caso/reports";
 import { rateLimit } from "@/lib/auth/ratelimit";
 import {
-  MAX_FILES,
-  MAX_FILE_BYTES,
-  MAX_TOTAL_BYTES,
-  sniffAttachmentMime,
-  saveAttachments,
+  MAX_ANEXOS,
+  MAX_BYTES_POR_ANEXO,
+  MAX_BYTES_POR_RELATO,
+  detectaMimeDoAnexo,
+  gravaAnexos,
   agendarExpurgoDeAnexos,
   verificaCotaDiaria,
   verificaEspacoParaAnexos,
-} from "@/lib/caso/attachments";
+} from "@/lib/caso/anexos";
 import {
   checarHumano,
   ERRO_TURNSTILE,
@@ -79,17 +79,17 @@ export async function submitReport(
   const rawFiles = formData
     .getAll("attachments")
     .filter((f): f is File => f instanceof File && f.size > 0);
-  if (rawFiles.length > MAX_FILES) {
+  if (rawFiles.length > MAX_ANEXOS) {
     return {
       ok: false,
-      error: `Envie no máximo ${MAX_FILES} arquivos.`,
+      error: `Envie no máximo ${MAX_ANEXOS} arquivos.`,
     };
   }
   // Tamanhos declarados pelo multipart: teto por arquivo e teto agregado do
   // relato, decididos ANTES de ler qualquer byte para a memória.
   let totalBytes = 0;
   for (const f of rawFiles) {
-    if (f.size > MAX_FILE_BYTES) {
+    if (f.size > MAX_BYTES_POR_ANEXO) {
       return {
         ok: false,
         error: `Cada arquivo pode ter no máximo 5 MB (${f.name} excede o limite).`,
@@ -97,7 +97,7 @@ export async function submitReport(
     }
     totalBytes += f.size;
   }
-  if (totalBytes > MAX_TOTAL_BYTES) {
+  if (totalBytes > MAX_BYTES_POR_RELATO) {
     return {
       ok: false,
       error:
@@ -119,7 +119,7 @@ export async function submitReport(
   const files: { name: string; mime: string; data: Buffer }[] = [];
   for (const f of rawFiles) {
     const buf = Buffer.from(await f.arrayBuffer());
-    const mime = sniffAttachmentMime(buf);
+    const mime = detectaMimeDoAnexo(buf);
     if (!mime) {
       return {
         ok: false,
@@ -177,7 +177,7 @@ export async function submitReport(
   });
 
   if (files.length > 0) {
-    await saveAttachments(reportId, files);
+    await gravaAnexos(reportId, files);
   }
   // Expurgo oportunista da retenção de 1 ano — depois da resposta (after()),
   // para não atrasar a confirmação do protocolo ao denunciante.

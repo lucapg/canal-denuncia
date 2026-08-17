@@ -24,10 +24,10 @@ e o nosso diferencial inteiro depende de o anonimato ser verdade verificável.
 | Afirmação | Onde está no código |
 |---|---|
 | Não coletamos IP, navegador/dispositivo, localização nem identidade | `src/app/c/[slug]/page.tsx` (selo) e `ReportForm.tsx` |
-| Criptografia AES-256-GCM em repouso | `src/lib/caso/crypto.ts`, usada em `attachments.ts` |
+| Criptografia AES-256-GCM em repouso | `src/lib/caso/crypto.ts`, usada em `caso/anexos.ts` |
 | Senha de acompanhamento = 3 palavras pt-BR + 2 dígitos | `src/lib/protocol.ts` (ex.: `brisa-farol-porto-42`) |
 | Segredos guardados com Argon2 | `src/lib/auth/hash.ts` |
-| Anexos: até 5 arquivos, 5 MB cada, retenção de 365 dias, cifrados | `src/lib/caso/attachments.ts` |
+| Anexos: até 5 arquivos, 5 MB cada, retenção de 365 dias, cifrados | `src/lib/caso/anexos.ts` |
 | Trilha de auditoria com autor, ação, detalhe e data | `prisma/schema.prisma`, model `AuditLog` |
 | Triagem de conflito por nome ou setor citado no relato | `src/lib/caso/ai-triage-core.ts` |
 | IA roda local (Ollama na rede interna da VPS) | infra; nenhum dado sai para terceiro |

@@ -71,9 +71,9 @@ uma não depende da outra para funcionar.
    slugs e o código anonimizado.
 2. **Isolamento de imports** (teste estático T2,
    `test/relatorio-fiscalizacao-fonte.test.ts`). Nenhum arquivo de
-   `src/lib/relatorio-fiscalizacao/` importa `@/lib/crypto`, `@/lib/reports`,
-   `@/lib/screening`, `@/lib/screening-info`, `@/lib/ai-triage` ou
-   `@/lib/attachments`; nenhum contém os tokens `decrypt`, nomes de colunas
+   `src/lib/relatorio-fiscalizacao/` importa `@/lib/caso/crypto`, `@/lib/caso/reports`,
+   `@/lib/caso/screening`, `@/lib/caso/screening-info`, `@/lib/caso/ai-triage` ou
+   `@/lib/caso/anexos`; nenhum contém os tokens `decrypt`, nomes de colunas
    cifradas, `filename`, `incidentDate`, `accessPasswordHash`, `passwordHash`,
    `reporterRelation`, `internalNote`; `detail` só aparece em
    `transicoes.ts` (e na whitelist que o entrega a ele). O teste também

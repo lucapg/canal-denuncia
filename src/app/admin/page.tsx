@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/auth/session";
 import { CATEGORIES, OPEN_STATUSES, categoryLabel } from "@/lib/constants";
 import { isBlockedForAdmin } from "@/lib/caso/screening";
-import { agendarExpurgoDeAnexos } from "@/lib/caso/attachments";
+import { agendarExpurgoDeAnexos } from "@/lib/caso/anexos";
 import { BarChart, HBars } from "@/app/backoffice/charts";
 import { AdminShell } from "./AdminShell";
 import { StatusBadge } from "@/components/StatusBadge";

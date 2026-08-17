@@ -8,21 +8,21 @@ import { discoInfo, DISCO_CRITICO_PCT } from "../infra";
 // Anexos do relato: poucos arquivos, pequenos, por tempo limitado — o canal
 // não é um repositório de provas, é o meio de indicá-las. Limites e retenção
 // existem para não sobrecarregar o servidor:
-export const MAX_FILES = 5;
-export const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB por arquivo
-export const MAX_TOTAL_BYTES = 15 * 1024 * 1024; // 15 MB somando os anexos do relato
-export const RETENTION_DAYS = 365; // 1 ano — informado ao denunciante e no termo
+export const MAX_ANEXOS = 5;
+export const MAX_BYTES_POR_ANEXO = 5 * 1024 * 1024; // 5 MB por arquivo
+export const MAX_BYTES_POR_RELATO = 15 * 1024 * 1024; // 15 MB somando os anexos do relato
+export const RETENCAO_DIAS = 365; // 1 ano — informado ao denunciante e no termo
 
 // Teto agregado (auditoria 16/08, M7): o volume ./data guarda os anexos E o
 // prod.db, então um canal público sem cota poderia encher o disco do banco.
 // Três camadas, todas sem qualquer dado do denunciante (docs/anonimato.md):
-//  1. teto por relato (MAX_TOTAL_BYTES);
+//  1. teto por relato (MAX_BYTES_POR_RELATO);
 //  2. cota diária de bytes por empresa, em memória (reinicia com o processo —
 //     suficiente para conter abuso, como o rate limit);
 //  3. espaço livre no diretório de dados antes de gravar.
-export const DAILY_QUOTA_BYTES = 200 * 1024 * 1024; // 200 MB/dia por empresa
-export const DAILY_QUOTA_WINDOW_MS = 24 * 60 * 60 * 1000;
-export const MIN_DISK_FREE_BYTES = 500 * 1024 * 1024; // 500 MB livres, no mínimo
+export const COTA_DIARIA_BYTES = 200 * 1024 * 1024; // 200 MB/dia por empresa
+export const COTA_DIARIA_JANELA_MS = 24 * 60 * 60 * 1000;
+export const MIN_DISCO_LIVRE_BYTES = 500 * 1024 * 1024; // 500 MB livres, no mínimo
 
 export type JanelaCota = { usadoBytes: number; iniciadaEm: number };
 export type ResultadoCota = {
@@ -39,8 +39,8 @@ export function avaliaCota(
   janela: JanelaCota | undefined,
   bytes: number,
   agora: number,
-  limite = DAILY_QUOTA_BYTES,
-  janelaMs = DAILY_QUOTA_WINDOW_MS,
+  limite = COTA_DIARIA_BYTES,
+  janelaMs = COTA_DIARIA_JANELA_MS,
 ): ResultadoCota {
   const atual =
     !janela || agora - janela.iniciadaEm >= janelaMs
@@ -76,7 +76,7 @@ const VARREDURA_A_PARTIR_DE = 1000;
 function varreCotasVencidas(agora: number): void {
   if (cotas.size < VARREDURA_A_PARTIR_DE) return;
   for (const [k, j] of cotas) {
-    if (agora - j.iniciadaEm >= DAILY_QUOTA_WINDOW_MS) cotas.delete(k);
+    if (agora - j.iniciadaEm >= COTA_DIARIA_JANELA_MS) cotas.delete(k);
   }
 }
 
@@ -104,7 +104,7 @@ export function _resetCotasParaTeste(): void {
 export function discoAceitaAnexos(
   livreBytes: number,
   livrePct: number,
-  minLivreBytes = MIN_DISK_FREE_BYTES,
+  minLivreBytes = MIN_DISCO_LIVRE_BYTES,
   criticoPct = DISCO_CRITICO_PCT,
 ): boolean {
   return livreBytes >= minLivreBytes && livrePct >= criticoPct;
@@ -120,18 +120,18 @@ export async function verificaEspacoParaAnexos(): Promise<boolean> {
 }
 
 // Diretório no volume de dados (persistente no deploy): /app/data em produção.
-const BASE_DIR = process.env.ATTACHMENTS_DIR || "./data/anexos";
+const DIR_BASE = process.env.ATTACHMENTS_DIR || "./data/anexos";
 
-function fileDir(reportId: string): string {
-  return path.join(BASE_DIR, reportId);
+function dirDoRelato(reportId: string): string {
+  return path.join(DIR_BASE, reportId);
 }
 
-function filePath(reportId: string, attachmentId: string): string {
-  return path.join(fileDir(reportId), `${attachmentId}.bin`);
+function caminhoDoAnexo(reportId: string, anexoId: string): string {
+  return path.join(dirDoRelato(reportId), `${anexoId}.bin`);
 }
 
 // Tipo real por magic bytes — nunca pela extensão/Content-Type declarados.
-export function sniffAttachmentMime(buf: Buffer): string | null {
+export function detectaMimeDoAnexo(buf: Buffer): string | null {
   if (
     buf.length >= 3 &&
     buf[0] === 0xff &&
@@ -155,41 +155,44 @@ export function sniffAttachmentMime(buf: Buffer): string | null {
   return null;
 }
 
-function sanitizeFilename(name: string): string {
-  const base = path.basename(name).replace(/[^\p{L}\p{N}._ -]/gu, "_");
+function sanitizaNomeDoArquivo(nome: string): string {
+  const base = path.basename(nome).replace(/[^\p{L}\p{N}._ -]/gu, "_");
   return base.slice(0, 120) || "anexo";
 }
 
 // Grava os anexos validados (criptografados) e registra no banco.
-export async function saveAttachments(
+export async function gravaAnexos(
   reportId: string,
-  files: { name: string; mime: string; data: Buffer }[],
+  arquivos: { name: string; mime: string; data: Buffer }[],
 ): Promise<void> {
-  if (files.length === 0) return;
-  await fs.mkdir(fileDir(reportId), { recursive: true });
-  const expiresAt = new Date(Date.now() + RETENTION_DAYS * 24 * 60 * 60 * 1000);
-  for (const f of files) {
-    const row = await prisma.attachment.create({
+  if (arquivos.length === 0) return;
+  await fs.mkdir(dirDoRelato(reportId), { recursive: true });
+  const expiresAt = new Date(Date.now() + RETENCAO_DIAS * 24 * 60 * 60 * 1000);
+  for (const a of arquivos) {
+    const linha = await prisma.attachment.create({
       data: {
         reportId,
-        filename: sanitizeFilename(f.name),
-        mime: f.mime,
-        size: f.data.length,
+        filename: sanitizaNomeDoArquivo(a.name),
+        mime: a.mime,
+        size: a.data.length,
         expiresAt,
       },
     });
-    await fs.writeFile(filePath(reportId, row.id), encryptBuffer(f.data));
+    await fs.writeFile(
+      caminhoDoAnexo(reportId, linha.id),
+      encryptBuffer(a.data),
+    );
   }
 }
 
 // Lê e decripta um anexo (para download autorizado no painel).
-export async function readAttachment(
+export async function leAnexo(
   reportId: string,
-  attachmentId: string,
+  anexoId: string,
 ): Promise<Buffer | null> {
   try {
-    const raw = await fs.readFile(filePath(reportId, attachmentId));
-    return decryptBuffer(raw);
+    const bruto = await fs.readFile(caminhoDoAnexo(reportId, anexoId));
+    return decryptBuffer(bruto);
   } catch {
     return null;
   }
@@ -198,23 +201,23 @@ export async function readAttachment(
 // Expurgo da retenção (1 ano): remove arquivos e registros vencidos. Chamado
 // de forma oportunista (novo relato / abertura do painel) — barato quando não
 // há nada a fazer.
-export async function purgeExpiredAttachments(): Promise<number> {
-  const expired = await prisma.attachment.findMany({
+export async function expurgaAnexosVencidos(): Promise<number> {
+  const vencidos = await prisma.attachment.findMany({
     where: { expiresAt: { lte: new Date() } },
     select: { id: true, reportId: true },
   });
-  for (const a of expired) {
-    await fs.rm(filePath(a.reportId, a.id), { force: true });
+  for (const a of vencidos) {
+    await fs.rm(caminhoDoAnexo(a.reportId, a.id), { force: true });
     await prisma.attachment.delete({ where: { id: a.id } });
     // Remove o diretório do relato se ficou vazio.
     try {
-      const rest = await fs.readdir(fileDir(a.reportId));
-      if (rest.length === 0) await fs.rmdir(fileDir(a.reportId));
+      const restante = await fs.readdir(dirDoRelato(a.reportId));
+      if (restante.length === 0) await fs.rmdir(dirDoRelato(a.reportId));
     } catch {
       // diretório já ausente — nada a fazer
     }
   }
-  return expired.length;
+  return vencidos.length;
 }
 
 // Variante para rodar FORA do caminho da requisição (Fase 2, §10b): agenda o
@@ -226,7 +229,7 @@ export async function purgeExpiredAttachments(): Promise<number> {
 export function agendarExpurgoDeAnexos(): void {
   after(async () => {
     try {
-      await purgeExpiredAttachments();
+      await expurgaAnexosVencidos();
     } catch (e) {
       console.warn("Expurgo de anexos vencidos falhou:", e);
     }

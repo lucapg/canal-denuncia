@@ -8,8 +8,8 @@ import { RodapeVersao } from "@/components/PaginaLegal";
 // docs/politica-retencao.md em JSX estático (documento próprio exigido pelo
 // parecer jurídico de 16/08/2026). Registro de POLÍTICA: compromissos e
 // mecanismos em linguagem de operação, sem detalhe de implementação. Os
-// prazos vêm de src/lib/attachments.ts (RETENTION_DAYS), src/lib/session.ts,
-// src/lib/billing.ts (GRACE_DAYS) e scripts/backup-farolseguro.sh
+// prazos vêm de src/lib/caso/anexos.ts (RETENCAO_DIAS), src/lib/auth/session.ts,
+// src/lib/billing/assinatura.ts (GRACE_DAYS) e scripts/backup-farolseguro.sh
 // (RETENTION_DAYS=14); os prazos dos procedimentos manuais e a eliminação de
 // trials aos 90 dias estão listados como ASSUMIDOS no anexo interno do doc —
 // confirmar com o dono antes de mudar. Se um mecanismo mudar no código, esta

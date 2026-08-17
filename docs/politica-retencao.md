@@ -176,7 +176,7 @@ DPA A8 e a Privacidade §6 são conferidos.
 
 ## Anexo interno — pendências e divergências (não publicado)
 
-Levantado em 16/08/2026 a partir de `src/lib/caso/attachments.ts`,
+Levantado em 16/08/2026 a partir de `src/lib/caso/anexos.ts`,
 `src/lib/auth/session.ts`, `src/lib/billing/assinatura.ts`, `src/lib/auth/backoffice.ts`,
 `prisma/schema.prisma`, `scripts/backup-farolseguro.sh`,
 `docs/runbook-restauracao.md`, `docs/plano-resposta-incidentes.md`,
@@ -200,12 +200,12 @@ página**.
 ### B. Fatos do código que a redação pública suaviza (mas não contradiz)
 
 - **Expurgo de anexos** ("roda continuamente durante a operação normal"): na
-  prática `purgeExpiredAttachments()` é disparada ao registrar novo relato
+  prática `expurgaAnexosVencidos()` é disparada ao registrar novo relato
   (`src/app/c/[slug]/actions.ts`) e ao abrir o dashboard do painel
   (`src/app/admin/page.tsx`) — não há agendador; um canal parado pode atrasar
-  o descarte dias. `RETENTION_DAYS = 365`. Desde 17/08/2026 (refatoração,
+  o descarte dias. `RETENCAO_DIAS = 365`. Desde 17/08/2026 (refatoração,
   Fase 2 §10b) o disparo é **assíncrono**: `agendarExpurgoDeAnexos()`
-  (`src/lib/caso/attachments.ts`) usa o `after()` do Next 15 e o expurgo roda
+  (`src/lib/caso/anexos.ts`) usa o `after()` do Next 15 e o expurgo roda
   depois de a resposta ser enviada — continua oportunista (mesmos gatilhos),
   mas fora do caminho da requisição, e uma falha de disco/banco no expurgo
   vai para o log sem afetar a página nem o registro do relato. A rotina

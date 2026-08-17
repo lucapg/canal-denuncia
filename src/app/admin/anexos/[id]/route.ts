@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { requirePainelAccess } from "@/lib/auth/session";
 import { auditarComoAdmin } from "@/lib/audit";
 import { isBlockedForAdmin } from "@/lib/caso/screening";
-import { readAttachment } from "@/lib/caso/attachments";
+import { leAnexo } from "@/lib/caso/anexos";
 
 // Download de anexo do relato — só para avaliador autenticado da MESMA
 // empresa e não impedido pela triagem de conflito. O arquivo sai decriptado
@@ -41,7 +41,7 @@ export async function GET(
     });
   }
 
-  const data = await readAttachment(att.report.id, att.id);
+  const data = await leAnexo(att.report.id, att.id);
   if (!data) return new NextResponse("Não encontrado", { status: 404 });
 
   // Trilha: quem baixou qual anexo (id, nunca o nome do arquivo — que é
