@@ -34,6 +34,8 @@
 
   --text: #16232f;
   --muted: #4e6070;
+  /* cinza-azulado de apoio (legendas, âncoras, rótulos secundários) */
+  --ink-500: #6b7683;
   --danger: #b3261e;
   --danger-tint: #fbeceb;
   --ok: #1f7a4d;
@@ -222,6 +224,15 @@ button:active,
 button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+/* .btn (link ou botão com a classe): transição com easing e leve elevação no
+   hover. Vem depois de :active de propósito — hover + active mantém o -1px. */
+.btn {
+  transition: transform 0.15s ease, background 0.15s ease,
+    border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
 }
 
 .btn-beacon {
@@ -593,7 +604,7 @@ button:disabled {
 /* Âncora (base legal/fonte) dos cards de benefícios da landing */
 .feat-anchor {
   font-size: 0.8rem;
-  color: var(--ink-500, #6b7683);
+  color: var(--ink-500);
   margin-top: 10px;
   border-top: 1px dashed var(--line);
   padding-top: 8px;
@@ -1125,25 +1136,8 @@ button:disabled {
   }
 }
 
-/* Profundidade e microinterações da landing */
-.feat,
-.law,
-.tier-card {
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-.feat:hover,
-.law:hover,
-.tier-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-}
-.btn {
-  transition: transform 0.15s ease, background 0.15s ease,
-    border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.btn:hover {
-  transform: translateY(-1px);
-}
+/* Microinterações da landing (o hover de .feat/.law/.tier-card fica junto de
+   cada definição; o de .btn, no bloco de botões) */
 .lp-nav-menu a {
   position: relative;
 }
@@ -2014,7 +2008,7 @@ tbody tr:hover {
   padding-top: 10px;
   border-top: 1px solid rgba(10, 27, 44, 0.12);
   font-size: 0.78rem;
-  color: var(--ink-500, #5d7183);
+  color: #5d7183; /* meio-tom entre --ink-500 e --ink-600, próprio da ficha */
 }
 
 /* =========================================================================
@@ -2139,8 +2133,7 @@ tbody tr:hover {
   background: linear-gradient(90deg, var(--beacon), rgba(246, 168, 33, 0));
 }
 .lp-band .eyebrow,
-.lp-hero .eyebrow,
-.demo-hero .eyebrow {
+.lp-hero .eyebrow {
   color: var(--beacon);
 }
 .lp-section-head {
@@ -2393,6 +2386,11 @@ tbody tr:hover {
   padding: 22px;
   background: #fff;
   box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.law:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
 }
 .law-tag {
   font-family: var(--font-mono);
@@ -2455,6 +2453,11 @@ tbody tr:hover {
   border-radius: var(--radius-lg);
   padding: 26px 20px 24px;
   box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.tier-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
 }
 /* Círculo pastel do ícone: variações suaves de âmbar e navy, alternadas */
 .tier-ico {
@@ -3543,9 +3546,6 @@ tbody tr:hover {
      forçam o card além da viewport no mobile (overflow da página). */
   min-width: 0;
 }
-.demo-card {
-  min-width: 0;
-}
 .demo-side.is-dim {
   opacity: 0.42;
   filter: saturate(0.55);
@@ -3582,6 +3582,7 @@ tbody tr:hover {
 }
 
 .demo-card {
+  min-width: 0;
   margin-bottom: 0;
   transition: box-shadow 0.35s ease;
 }
