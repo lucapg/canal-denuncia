@@ -244,6 +244,11 @@ página**.
       que o Lucas confirmar), com aviso prévio por e-mail.
 - [ ] Limpeza periódica de `Session`, `PendingSignup` e `PasswordResetToken`
       vencidos/consumidos.
+- [ ] Pedidos de troca de senha vencidos (`PasswordChangeRequest`, ver
+      `docs/senhas-painel.md`): hoje um pedido novo apaga os vencidos do mesmo
+      vínculo e invalida os pendentes; os que sobram ficam inertes (token
+      hasheado, hash argon2 da senha nunca aplicada) até a mesma limpeza
+      periódica.
 - [ ] Exclusão de empresa (dados + anexos + trilha) pelo backoffice, com
       confirmação forte e registro — hoje é SQL manual.
 - [ ] Na exclusão de empresa, preservar `RelatorioFiscalizacao` (5 anos da
