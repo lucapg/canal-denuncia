@@ -262,3 +262,65 @@ Preenchido por bloco conforme os commits entram (hash + o que mudou + o que foi 
   `headers().get("user-agent")` em `reports.ts`) — os dois derrubam o teste.
 - Verificação do bloco: tsc, 204 testes (198 + 5 caso-detalhe + 1 anonimato),
   lint 0/0, `npx next build` em worktree temporário (sem `prisma generate`).
+- **Fase 2 §3. `comecar/actions.ts` fatiado — `11ecd74`, `d1267e9`, `03de78f`,
+  `5e57adf`, `5b096bd`, `81ec8f5`, `d59e05e`** (17/08/2026). Testes ANTES:
+  `test/signup-comecar.test.ts` (13) e `test/signup-confirmar.test.ts` (10)
+  chamam as server actions de verdade com `FormData`, num SQLite descartável e
+  sem rede — BrasilAPI e Brevo são um mock de `fetch`, Turnstile desligado por
+  env (ligado só no teste dele), `APP_PUBLIC_URL` fixa a base dos links, e o
+  `headers()` do Next (só o rate limit por origem o usa) roda dentro de
+  `workAsyncStorage`/`workUnitAsyncStorage` de `next/dist/server/app-render/
+  *.external` com um store `{type:"request", headers}` (o Next só instancia
+  o `AsyncLocalStorage` real se ele existir no global — o teste o expõe).
+  Cobrem: rate limit 3/min por origem (4ª barrada antes da validação),
+  Turnstile, faixa/CNPJ/termo/representante, e-mail e CNPJ existentes com as
+  mensagens exatas e a ORDEM (e-mail antes do CNPJ, ambos antes da Receita —
+  zero consultas à BrasilAPI), situação BAIXADA; fluxo A (razão social da
+  Receita, `termsVersion` vigente + `termsAcceptedAt`, TRIAL +30 d, porte/
+  capital/situação, ciclo pretendido ANUAL/MENSAL, telefone/e-mail de
+  cobrança, canal "Principal", admin em minúsculas, EMPRESA_CRIADA +
+  TERMO_ACEITO, `SignupResult` completo com senha de 14, os dois `console.info`
+  do e-mail sem provedor, Receita fora do ar e 404 seguem, produção sem BREVO
+  bloqueia); fluxo B (PendingSignup com SHA-256 do token, 24h, campos
+  normalizados, e-mail de verificação com o token cru, renovação apaga o
+  pendente anterior, Brevo fora do ar não quebra); confirmação (vazio/
+  invalid/consumed/expired, 10/min por origem, e-mail/CNPJ que viraram conta
+  consomem o pendente, ativação com senha — hash confere, sem senha no
+  retorno, termo da ÉPOCA do pendente, alerta ao dono com sinal de domínio
+  gratuito e "⚠" no assunto, boas-vindas, `emailSent=true` —, ativação legada
+  sem senha, token reutilizado, `confirmSignupForm` valida a senha antes do
+  token, e ida-e-volta submit → link do e-mail → confirm com os mesmos dados).
+  Depois, um commit por módulo: `src/lib/signup/guardas.ts`
+  (`bloqueioDoCadastro`, `bloqueioDaConfirmacao`, `emailJaExiste`,
+  `cnpjJaExiste`, `isUniqueConstraintError`, constantes de copy do
+  self-service; importa `client-key`, fora do alcance de `src/app/c/**` — o
+  teste de anonimato continua passando), `dados.ts` (`lerCadastro` →
+  `CadastroLido`, `enriquecerComReceita` → `CadastroPronto`,
+  `sinaisDoCadastro`; `TERMS_VERSION` mora aqui agora — o rito de `/termos`
+  continua em `src/lib/terms.ts`), `pendente.ts` (`criarPendente`,
+  `resolverPendente`, `consumirPendente`, `cadastroDoPendente`) e `ativar.ts`
+  (`ativarCanal(cadastro, {origem, origemDoAlerta, password?,
+  aoProvisionar?})` — o gancho `aoProvisionar` preserva a ordem exata da
+  confirmação: consumir o pendente logo após provisionar, ANTES dos e-mails;
+  P2002 → mesma mensagem de CNPJ existente; `SignupResult` definido aqui e
+  re-exportado como tipo pela action). `comecar/actions.ts`: 530 → 177 linhas
+  (127 sem comentários/vazias; **desvio** do "~60–100" do plano — as duas
+  actions + wrapper, os tipos `SignupState`/`ConfirmState` e os comentários
+  de decisão ficaram), só orquestração; os 23 testes passam sem mudar uma
+  linha. Backoffice `empresas/nova/actions.ts` usa `emailJaExiste`/
+  `cnpjJaExiste`/`isUniqueConstraintError` (mensagens do operador intocadas).
+  Verificado: tsc, 227 testes (204 + 23), lint 0/0, `npx next build` em
+  worktree temporário (sem `prisma generate`), e cadastro real no dev server
+  (`/comecar` por POST progressivo com os `$ACTION_*` do formulário; sem
+  BREVO → fluxo A): empresa TRIAL até +30 d, termo v10 com `termsAcceptedAt`,
+  porte/capital/situação da Receita, `intendedBillingCycle` ANUAL, canal
+  "Principal", EMPRESA_CRIADA + TERMO_ACEITO, os dois `[email] BREVO_API_KEY
+  ausente` no log do dev — empresa de teste apagada do `dev.db` em seguida.
+  Não feito (de propósito): teste do backoffice `cadastrarEmpresa` (exige a
+  sessão do backoffice por cookie; a mudança é só a troca das duas consultas
+  pelas guardas) e o P2002 de corrida (sem como injetar concorrência no
+  teste; caminho coberto por leitura). Nota para quem escrever testes de
+  server action com `headers()`: o helper `comoRequisicao(ip, fn)` está
+  duplicado nos dois arquivos de propósito — um `test/helpers/*.ts` seria
+  executado pelo runner como "teste" (conta como passou), então preferiu-se a
+  cópia a um arquivo fantasma na contagem.
