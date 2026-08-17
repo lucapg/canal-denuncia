@@ -44,3 +44,28 @@ várias telas formatam datas sem `timeZone` (dia errado antes das 21h BRT).
 ## Registro de execução
 
 Preenchido por bloco conforme os commits entram (hash + o que mudou + o que foi verificado).
+
+- **A. Ferramental — `d29c281`** (17/08/2026). ESLint 9 flat (`eslint.config.mjs`:
+  `next/core-web-vitals` + `next/typescript` via FlatCompat, `eslint-config-next@15`
+  pareado com o Next 15; unused-vars com prefixo `_`), Prettier (`.prettierrc` 80 col /
+  2 espaços / aspas duplas / trailing comma, `.prettierignore`), scripts `lint`,
+  `format`, `format:check`; `eslint.ignoreDuringBuilds` no `next.config.js` (lint em
+  passo separado); `noUnusedLocals` + `noUnusedParameters` no tsconfig (tsc já saiu
+  limpo). Primeiro `npm run lint`: só 3 achados (prefer-const num teste, `<a>`
+  proposital do NovaEmpresaForm — disable comentado — e `_n` em plans.ts). Prettier
+  aplicado só nos arquivos tocados. Verificado: tsc, 80 testes, `eslint .` = 0/0.
+- **B. Limpeza — `0b16a2f`** (17/08/2026). Apagados `textMentionsMember`,
+  `screenMembers`, `PRIORITY_VALUES`; `inicioDoDia`/`fimDoDia`, `FILTRO_TRANSICAO` e
+  `PDF_CREATOR` **não eram mortos** (uso interno) — só perderam o `export`.
+  `OPEN_STATUSES` único em `constants.ts`; `console.warn` nos dois catches do refino
+  de IA; `PasswordStrength` sem `"use client"`; `!` trocados por guard em
+  `diagnostico/Quiz.tsx` e `c/[slug]/actions.ts`; `NAO_AUTORIZADO_MSG` em
+  `session.ts` nos 6 pontos; `SessionAdmin = Pick<Admin,…> & { role: AdminRole }`
+  sem cascata. Verificado: tsc, 80 testes, lint 0/0.
+- **D. Testes puros — `83406a5`** (17/08/2026). 67 testes novos (147 no total):
+  `ai-triage-core` (21, com fetch falso e casos de injeção), `plans` (9), `billing`
+  (9), `priority` (7), `validation` (12), `screening` (9). Comportamentos atuais
+  anotados sem corrigir: resumo de assinatura com ciclo inválido ("— — válida até"),
+  `monthlyPriceForHeadcount(2000+)` = maior faixa × `tierForHeadcount` = ENTERPRISE,
+  delimitadores do prompt não escapados no relato. Verificado: tsc, 147 testes,
+  `next build` ok, lint 0/0. (`formato.ts` fica para o bloco C.)
