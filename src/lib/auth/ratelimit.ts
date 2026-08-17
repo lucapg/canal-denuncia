@@ -84,6 +84,8 @@ export const LIMITES = {
   },
   // Por EMPRESA: cada checkout apaga e recria a assinatura no Asaas.
   checkout: { limit: 3, windowMs: MIN },
+  // Por ADMIN: registro de impressão do relatório, para a trilha não virar ruído.
+  "relatorio-impressao": { limit: 10, windowMs: MIN },
   // Cadastro self-service (/comecar) e consulta de CNPJ
   signup: {
     porOrigem: { limit: 3, windowMs: MIN },
@@ -139,6 +141,15 @@ export function rateLimit(
     return contar(keyOuNome, limitOuSufixo, windowMs);
   }
   const limite = LIMITES[keyOuNome as NomeLimiteSimples];
+  // Fail-closed: se o nome não existir na tabela (ou for de um limite DUPLO,
+  // que se usa por limitarPorOrigem), `limite.limit` seria undefined e a
+  // contagem liberaria tudo em silêncio. Os tipos já barram isso em
+  // compilação; aqui é o cinto de segurança em runtime.
+  if (!limite || typeof limite.limit !== "number") {
+    throw new Error(
+      `rateLimit: limite "${keyOuNome}" não existe em LIMITES ou é um limite duplo (use limitarPorOrigem).`,
+    );
+  }
   const key = limitOuSufixo ? `${keyOuNome}:${limitOuSufixo}` : keyOuNome;
   return contar(key, limite.limit, limite.windowMs);
 }

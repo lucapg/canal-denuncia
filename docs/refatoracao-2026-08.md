@@ -537,3 +537,26 @@ todas registradas acima:
 - os itens de CSS que exigiriam mexer em `.tsx` (§F: `.on-dark`, cards-base,
   colapso de breakpoints, Prettier no CSS).
 
+## Check de segurança da Fase 2 (17/08/2026) — LIBERADO
+
+Ressalvas atendidas antes do push: a action de impressão do relatório ganhou
+limite por conta e deduplicação de 2 min; `rateLimit` passou a falhar fechado
+(erro) se receber nome desconhecido ou de limite duplo, em vez de liberar em
+silêncio; o teste de anonimato varre agora o fecho transitivo inteiro, sem teto
+de profundidade; `carregarCasoParaPainel` recebe um tipo derivado de
+`SessionAdmin` (não mais um objeto estrutural qualquer); `aoProvisionar` virou
+obrigatório em `ativarCanal`, para nenhum chamador futuro provisionar sem
+consumir o `PendingSignup`; e o CLAUDE.md registra o invariante de que
+`src/lib/auth/` não pode ganhar um barril `index.ts` (é o que impede o canal do
+denunciante de alcançar o leitor de IP por import transitivo).
+
+Registradas sem mudança: (a) o expurgo de anexos vencidos agora falha em
+`console.warn` dentro do `after()` em vez de propagar — desvio consciente do
+item 10, a monitorar em produção; (b) quem imprime com Ctrl+P nativo (sem o
+botão) não deixa mais rastro na trilha, redução de granularidade decidida no
+item 10 — a exportação em CSV continua auditada; (c) cookie `cd_termo_aceito`
+(60 s, sem dado sensível) entra no inventário de cookies; (d) pré-existentes:
+`siteverify` do Turnstile libera em falha de rede, rate limit em memória por
+processo. O CI (tsc, lint, testes, Gitleaks) existe desde a Fase 1 em
+`.github/workflows/ci.yml`.
+

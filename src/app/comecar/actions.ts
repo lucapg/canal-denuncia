@@ -87,6 +87,9 @@ export async function submitSignup(
     const ativacao = await ativarCanal(cadastro, {
       origem: "self-service/comecar",
       origemDoAlerta: "self-service SEM verificação de e-mail (dev)",
+      // Não há PendingSignup neste fluxo (provisiona direto, sem double
+      // opt-in) — nada a consumir depois de provisionar.
+      aoProvisionar: async () => {},
     });
     if (!ativacao.ok) return { ok: false, error: ativacao.error };
     return { ok: true, pending: false, result: ativacao.result };

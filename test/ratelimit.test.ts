@@ -70,6 +70,7 @@ test("tabela LIMITES: os números são os esperados", () => {
       teto: { limit: 300, windowMs: 60_000 },
     },
     checkout: { limit: 3, windowMs: 60_000 },
+    "relatorio-impressao": { limit: 10, windowMs: 60_000 },
     signup: {
       porOrigem: { limit: 3, windowMs: 60_000 },
       teto: { limit: 30, windowMs: 60_000 },
@@ -102,4 +103,11 @@ test("rateLimit por nome usa o limite da tabela e isola por sufixo", () => {
   }
   assert.equal(rateLimit("checkout", "empresa-x").ok, false);
   assert.equal(rateLimit("checkout", "empresa-y").ok, true);
+});
+
+test("rateLimit recusa nome desconhecido ou de limite duplo (fail-closed)", () => {
+  // @ts-expect-error nome inexistente: o tipo barra em compilação; aqui é o runtime
+  assert.throws(() => rateLimit("nao-existe", "x"), /não existe em LIMITES/);
+  // @ts-expect-error "login" é limite duplo (porOrigem+teto): use limitarPorOrigem
+  assert.throws(() => rateLimit("login", "x"), /limite duplo/);
 });

@@ -36,6 +36,10 @@ numa VPS via Docker (`ssh vps`, app em `/home/ubuntu/farolseguro-app`).
   `infra`, `image`, `copy`, `nr1`, `protocol`, `public-url`, `mask-email`,
   `form-validation`). Módulo novo nasce dentro do domínio dele; nada de
   re-export criando dois caminhos para a mesma coisa.
+  **Invariante de anonimato**: `src/lib/auth/` NÃO pode ganhar um `index.ts`
+  (barril). É a ausência dele que impede o canal do denunciante (`src/app/c/**`)
+  de arrastar `client-key.ts` — leitor de IP — por um import transitivo;
+  `test/anonimato-fonte.test.ts` vigia o fecho de imports.
 - **Schema**: o container aplica `prisma db push --accept-data-loss` no start —
   conferir o diff do schema antes de cada deploy.
 - **Privacidade**: relatos e campos sensíveis são criptografados; relatórios só

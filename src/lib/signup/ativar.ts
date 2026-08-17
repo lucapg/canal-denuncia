@@ -38,7 +38,10 @@ export type OpcoesAtivacao = {
   password?: string;
   // Chamado logo após o provisionamento, ANTES dos e-mails (a confirmação
   // marca o pendente como consumido nesse ponto — single-use).
-  aoProvisionar?: (companyId: string) => Promise<void>;
+  // Obrigatório (pode ser no-op): é o gancho que consome o PendingSignup logo
+  // após provisionar. Opcional, um chamador futuro provisionaria sem invalidar
+  // o token (check de segurança 17/08).
+  aoProvisionar: (companyId: string) => Promise<void>;
 };
 
 export type Ativacao =
@@ -79,7 +82,7 @@ export async function ativarCanal(
     throw e;
   }
 
-  await opcoes.aoProvisionar?.(result.company.id);
+  await opcoes.aoProvisionar(result.company.id);
 
   const base = await publicBaseUrl();
 

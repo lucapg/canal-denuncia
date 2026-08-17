@@ -10,6 +10,7 @@
 // descriptografia, para nenhum consumidor obter o texto em claro sem
 // deixar rastro (auditoria 16/08/2026: trilha registra leitura).
 
+import type { SessionAdmin } from "../auth/session";
 import { prisma } from "../db";
 import { decrypt, decryptNullable } from "./crypto";
 import { recordAuditDedup } from "../audit";
@@ -19,7 +20,9 @@ import { casoAcessivel } from "./acesso";
 // Janela de deduplicação do REPORT_VIEWED (mesmo avaliador, mesmo caso).
 export const REPORT_VIEWED_DEDUP_MS = 60 * 60 * 1000;
 
-export type AvaliadorSessao = { id: string; name: string; companyId: string };
+// Derivado da sessão real (não um objeto estrutural qualquer): impede que um
+// companyId vindo de formulário se passe por sessão (check de segurança 17/08).
+export type AvaliadorSessao = Pick<SessionAdmin, "id" | "name" | "companyId">;
 
 // A identificação é armazenada como JSON estruturado {nome, email?, telefone?}.
 // Registros antigos podem estar em texto livre — nesse caso vai cru em `texto`.

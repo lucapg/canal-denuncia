@@ -19,7 +19,8 @@ const RAIZ = path.join(__dirname, "..");
 const SRC = path.join(RAIZ, "src");
 const CANAL = path.join(SRC, "app", "c");
 const GUARDS = path.join(SRC, "lib", "action-guards.ts");
-const PROFUNDIDADE_MAX = 3;
+// Sem teto de profundidade: o BFS varre o fecho transitivo inteiro (o grafo
+// real tem 3 níveis hoje; um quarto amanhã não pode escapar da verificação).
 
 function arquivos(dir: string): string[] {
   const out: string[] = [];
@@ -80,12 +81,12 @@ function resolver(spec: string, deArquivo: string): string | null {
   return null;
 }
 
-// Módulos alcançáveis a partir de `raiz` até PROFUNDIDADE_MAX níveis, com a
+// Módulos alcançáveis a partir de `raiz` (fecho transitivo completo), com a
 // cadeia de imports que levou a cada um (para a mensagem de erro).
 function alcancaveis(raiz: string): Map<string, string[]> {
   const vistos = new Map<string, string[]>([[raiz, [raiz]]]);
   let fronteira = [raiz];
-  for (let nivel = 1; nivel <= PROFUNDIDADE_MAX && fronteira.length; nivel++) {
+  while (fronteira.length) {
     const proxima: string[] = [];
     for (const arq of fronteira) {
       const src = fs.readFileSync(arq, "utf8");

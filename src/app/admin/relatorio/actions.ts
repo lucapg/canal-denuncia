@@ -1,7 +1,8 @@
 "use server";
 
 import { requirePainelAccess } from "@/lib/auth/session";
-import { auditarComoAdmin } from "@/lib/audit";
+import { recordAuditDedup } from "@/lib/audit";
+import { rateLimit } from "@/lib/auth/ratelimit";
 
 // Registro na trilha de que o relatório de conformidade foi IMPRESSO/salvo em
 // PDF — disparado pelo clique em "Imprimir / salvar PDF" (PrintButton), antes
@@ -15,9 +16,20 @@ import { auditarComoAdmin } from "@/lib/audit";
 export async function registrarImpressaoRelatorio(): Promise<void> {
   const acesso = await requirePainelAccess();
   if (!acesso.ok) return;
-  await auditarComoAdmin(
-    acesso.admin,
-    "RELATORIO_GERADO",
-    "Relatório de conformidade impresso ou salvo em PDF",
+  // Um ADMIN autenticado poderia inflar a própria trilha clicando em série:
+  // limite por conta e deduplicação de 2 min (mesma janela do download de
+  // relatório à fiscalização) mantêm a trilha legível.
+  if (!rateLimit("relatorio-impressao", acesso.admin.id).ok) return;
+  await recordAuditDedup(
+    {
+      companyId: acesso.admin.companyId,
+      actorType: "ADMIN",
+      actorId: acesso.admin.id,
+      actorLabel: acesso.admin.name,
+      action: "RELATORIO_GERADO",
+      detail: "Relatório de conformidade impresso ou salvo em PDF",
+    },
+    2 * 60_000,
+    { matchDetail: true },
   );
 }
