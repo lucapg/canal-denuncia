@@ -35,7 +35,7 @@ const LINHA = rgb(0.78, 0.8, 0.83);
 const PRETO = rgb(0.1, 0.1, 0.12);
 
 export const PDF_PRODUCER = "FarolSeguro — relatorio-fiscalizacao (pdf-lib)";
-export const PDF_CREATOR = "FarolSeguro";
+const PDF_CREATOR = "FarolSeguro";
 
 // ---- Texto seguro para WinAnsi -------------------------------------------
 // Latin-1 (0x20–0x7E, 0xA0–0xFF) + os poucos símbolos tipográficos que a

@@ -29,7 +29,7 @@ export function instanteBR(d: Date): string {
 
 // Valida "AAAA-MM-DD" (existência real do dia) e devolve o instante do
 // início do dia em Brasília. null se malformado.
-export function inicioDoDia(dia: string): Date | null {
+function inicioDoDia(dia: string): Date | null {
   const m = REGEX_DIA.exec(dia);
   if (!m) return null;
   const [ano, mes, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
@@ -41,7 +41,7 @@ export function inicioDoDia(dia: string): Date | null {
   return new Date(utc - FUSO_OFFSET_MS); // 00:00 -03:00 == 03:00Z
 }
 
-export function fimDoDia(dia: string): Date | null {
+function fimDoDia(dia: string): Date | null {
   const ini = inicioDoDia(dia);
   return ini ? new Date(ini.getTime() + MS_DIA - 1) : null;
 }

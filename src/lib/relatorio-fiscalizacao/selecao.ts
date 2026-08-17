@@ -73,7 +73,7 @@ export const SELECAO_TRANSICAO = {
   createdAt: true,
   detail: true,
 } satisfies Prisma.AuditLogSelect;
-export const FILTRO_TRANSICAO = {
+const FILTRO_TRANSICAO = {
   action: "STATUS_CHANGED",
 } satisfies Prisma.AuditLogWhereInput;
 

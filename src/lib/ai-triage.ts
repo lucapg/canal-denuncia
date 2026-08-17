@@ -57,7 +57,10 @@
 import { prisma } from "./db";
 import { recordAudit } from "./audit";
 import { parseBlockedIds } from "./screening";
-import { appendScreeningEvents, type ScreeningInfoEvent } from "./screening-info";
+import {
+  appendScreeningEvents,
+  type ScreeningInfoEvent,
+} from "./screening-info";
 import {
   aiTriageEnabled,
   extractSnippetsForTerms,
@@ -92,7 +95,9 @@ export type AiTriageJob = {
 // Reavalia os bloqueios de UM report, um avaliador por vez (o Ollama serializa
 // as gerações; disparar N chamadas paralelas só estouraria a fila dele).
 // Nunca lança: qualquer erro mantém os bloqueios como estão.
-export async function refineScreeningForReport(job: AiTriageJob): Promise<void> {
+export async function refineScreeningForReport(
+  job: AiTriageJob,
+): Promise<void> {
   if (!aiTriageEnabled() || job.candidates.length === 0) return;
   try {
     // Cap por report (defesa 7): os excedentes seguem bloqueados e ganham um
@@ -174,9 +179,14 @@ export async function refineScreeningForReport(job: AiTriageJob): Promise<void> 
       };
       await appendScreeningEvents(job.reportId, [event]);
     }
-  } catch {
+  } catch (err) {
     // Fail-conservative: erro em banco/auditoria não pode derrubar o fluxo
-    // que disparou o refino nem liberar nada indevidamente.
+    // que disparou o refino nem liberar nada indevidamente — mas fica o
+    // rastro no log (antes sumia em silêncio).
+    console.warn(
+      `[ai-triage] refino do relato ${job.reportId} falhou:`,
+      err instanceof Error ? err.message : err,
+    );
   }
 }
 
@@ -189,8 +199,12 @@ export function refineScreeningInBackground(jobs: AiTriageJob[]): void {
     for (const job of jobs) {
       await refineScreeningForReport(job);
     }
-  })().catch(() => {
+  })().catch((err) => {
     // refineScreeningForReport já engole os próprios erros; isto é só o
     // cinto-e-suspensório para nunca gerar unhandled rejection.
+    console.warn(
+      "[ai-triage] refino em segundo plano falhou:",
+      err instanceof Error ? err.message : err,
+    );
   });
 }

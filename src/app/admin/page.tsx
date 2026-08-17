@@ -2,7 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
-import { CATEGORIES, categoryLabel, statusLabel } from "@/lib/constants";
+import {
+  CATEGORIES,
+  OPEN_STATUSES,
+  categoryLabel,
+  statusLabel,
+} from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
 import { isBlockedForAdmin } from "@/lib/screening";
 import { purgeExpiredAttachments } from "@/lib/attachments";
@@ -26,7 +31,6 @@ const PERIODS = [
 type PeriodKey = (typeof PERIODS)[number]["key"];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const OPEN_STATUSES = new Set(["RECEBIDA", "EM_ANALISE", "EM_INVESTIGACAO"]);
 
 function fmtDuration(ms: number): string {
   const totalMin = Math.round(ms / 60000);
@@ -133,7 +137,9 @@ export default async function AdminHome(props: {
       const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
       const key = `${d.getFullYear()}-${d.getMonth()}`;
       return {
-        label: d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""),
+        label: d
+          .toLocaleDateString("pt-BR", { month: "short" })
+          .replace(".", ""),
         value: subset.filter((r) => {
           const c = r.createdAt;
           return `${c.getFullYear()}-${c.getMonth()}` === key;
@@ -144,11 +150,19 @@ export default async function AdminHome(props: {
     const days = period === "30d" ? 30 : 7;
     labelEvery = period === "30d" ? 5 : 1;
     evolution = Array.from({ length: days }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1) + i);
+      const d = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() - (days - 1) + i,
+      );
       const next = new Date(d.getTime() + DAY_MS);
       return {
-        label: d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
-        value: subset.filter((r) => r.createdAt >= d && r.createdAt < next).length,
+        label: d.toLocaleDateString("pt-BR", {
+          day: "2-digit",
+          month: "2-digit",
+        }),
+        value: subset.filter((r) => r.createdAt >= d && r.createdAt < next)
+          .length,
       };
     });
   }
@@ -162,7 +176,8 @@ export default async function AdminHome(props: {
     .sort((a, b) => b.value - a.value);
 
   const recentes = visible.slice(0, 5);
-  const periodHref = (p: PeriodKey) => (p === "12m" ? "/admin" : `/admin?periodo=${p}`);
+  const periodHref = (p: PeriodKey) =>
+    p === "12m" ? "/admin" : `/admin?periodo=${p}`;
 
   return (
     <AdminShell

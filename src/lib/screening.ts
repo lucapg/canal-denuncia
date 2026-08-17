@@ -98,14 +98,6 @@ export function textMentionsFirstName(
   ).test(hay);
 }
 
-// O texto menciona o membro?
-export function textMentionsMember(
-  texts: Array<string | null | undefined>,
-  member: ScreenableMember,
-): boolean {
-  return memberMatchedTerms(texts, member).length > 0;
-}
-
 export type ScreenedMember = {
   member: ScreenableMember;
   terms: string[]; // termos que casaram (para IA e explicabilidade)
@@ -121,19 +113,13 @@ export function screenMembersDetailed(
     .filter((s) => s.terms.length > 0);
 }
 
-// IDs dos membros impedidos de ver um relato com estes textos.
-export function screenMembers(
-  texts: Array<string | null | undefined>,
-  members: ScreenableMember[],
-): string[] {
-  return screenMembersDetailed(texts, members).map((s) => s.member.id);
-}
-
 export function parseBlockedIds(json: string | null | undefined): string[] {
   if (!json) return [];
   try {
     const v = JSON.parse(json);
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+    return Array.isArray(v)
+      ? v.filter((x): x is string => typeof x === "string")
+      : [];
   } catch {
     return [];
   }

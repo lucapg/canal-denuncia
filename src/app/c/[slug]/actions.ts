@@ -48,7 +48,7 @@ export async function submitReport(
   // Anti-bot (quando configurado). Não coleta dados do denunciante.
   const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
   if (!human) {
-    return { ok: false, error: 'Confirme que você é humano e tente de novo.' };
+    return { ok: false, error: "Confirme que você é humano e tente de novo." };
   }
 
   const parsed = reportSchema.safeParse({
@@ -100,7 +100,8 @@ export async function submitReport(
   if (totalBytes > MAX_TOTAL_BYTES) {
     return {
       ok: false,
-      error: "Os anexos somados podem ter no máximo 15 MB. Reduza ou remova arquivos.",
+      error:
+        "Os anexos somados podem ter no máximo 15 MB. Reduza ou remova arquivos.",
     };
   }
   if (rawFiles.length > 0) {
@@ -146,9 +147,15 @@ export async function submitReport(
   // campos preenchidos, com o nome sempre presente. Anônimo → nada.
   let identity: string | undefined;
   if (data.identify === "identificar") {
-    const contato: Record<string, string> = { nome: data.identityName!.trim() };
+    // O superRefine de reportSchema já exige o nome quando a pessoa opta por
+    // se identificar; o tipo não carrega essa garantia, daí o guard (em vez
+    // de `!`) — na prática nunca dispara.
+    const nome = data.identityName?.trim();
+    if (!nome) return { ok: false, error: "Dados inválidos." };
+    const contato: Record<string, string> = { nome };
     if (data.identityEmail?.trim()) contato.email = data.identityEmail.trim();
-    if (data.identityPhone?.trim()) contato.telefone = data.identityPhone.trim();
+    if (data.identityPhone?.trim())
+      contato.telefone = data.identityPhone.trim();
     identity = JSON.stringify(contato);
   }
 

@@ -1,5 +1,3 @@
-"use client";
-
 // Medidor de força de senha (barrinhas), atualizado a cada tecla. Heurística
 // local e transparente — não substitui a validação do servidor (mín. 8).
 export function passwordScore(pw: string): number {
@@ -33,9 +31,7 @@ export function PasswordStrength({ password }: { password: string }) {
           <span
             key={i}
             className="pw-bar"
-            style={
-              show && score >= i ? { background: level.color } : undefined
-            }
+            style={show && score >= i ? { background: level.color } : undefined}
           />
         ))}
       </div>

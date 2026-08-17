@@ -5,7 +5,7 @@ import { newToken, tokenKey } from "@/lib/token";
 import { revalidatePath } from "next/cache";
 import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
-import { requirePainelAccess } from "@/lib/session";
+import { NAO_AUTORIZADO_MSG, requirePainelAccess } from "@/lib/session";
 import { hashSecret } from "@/lib/hash";
 import { recordAudit } from "@/lib/audit";
 import { userSchema } from "@/lib/validation";
@@ -67,7 +67,7 @@ export async function createUser(
     where: { id: admin.companyId },
     select: { name: true },
   });
-  if (!company) return { error: "Não autorizado." };
+  if (!company) return { error: NAO_AUTORIZADO_MSG };
 
   // Pessoa nova na plataforma: ninguém conhece esta senha (nem quem cadastra) —
   // a conta só se torna utilizável quando o convidado define a própria senha
@@ -224,7 +224,8 @@ export async function deleteUser(
   }
 
   const userId = formData.get("userId");
-  if (typeof userId !== "string" || !userId) return { error: "Dados inválidos." };
+  if (typeof userId !== "string" || !userId)
+    return { error: "Dados inválidos." };
 
   const target = await prisma.admin.findUnique({ where: { id: userId } });
   if (!target || target.companyId !== admin.companyId) {

@@ -127,7 +127,10 @@ const LEVEL_META: Record<Verdict["level"], { badge: string; cls: string }> = {
   obrigada: { badge: "Provável obrigação", cls: "quiz-verdict-obrigada" },
   recomendada: { badge: "Recomendado", cls: "quiz-verdict-recomendada" },
   coberta: { badge: "Provavelmente coberto", cls: "quiz-verdict-coberta" },
-  dispensada: { badge: "Sem obrigação aparente", cls: "quiz-verdict-dispensada" },
+  dispensada: {
+    badge: "Sem obrigação aparente",
+    cls: "quiz-verdict-dispensada",
+  },
 };
 
 export function Quiz() {
@@ -148,8 +151,9 @@ export function Quiz() {
       const t = setTimeout(() => setStep((s) => s + 1), 700);
       return () => clearTimeout(t);
     }
+    if (employees === null || channel === null || publico === null) return;
     const t = setTimeout(() => {
-      setVerdict(computeVerdict(employees!, channel!, publico!));
+      setVerdict(computeVerdict(employees, channel, publico));
       setPhase("done");
     }, 700);
     return () => clearTimeout(t);
@@ -188,8 +192,8 @@ export function Quiz() {
             a lei não obriga a contratar uma plataforma, desde que você garanta
             anonimato, apuração e registro. Mas considere: um canal em{" "}
             <strong>domínio externo e independente</strong> é o que transmite
-            mais credibilidade e sensação de anonimato a quem denuncia. 48,5%
-            de quem sofreu assédio moral não denuncia por medo de retaliação ou
+            mais credibilidade e sensação de anonimato a quem denuncia. 48,5% de
+            quem sofreu assédio moral não denuncia por medo de retaliação ou
             demissão (Exame) — e um formulário hospedado no site da própria
             empresa alimenta exatamente esse medo.
           </div>
@@ -239,10 +243,9 @@ export function Quiz() {
         <p className="muted" style={{ fontSize: "0.85rem", marginBottom: 0 }}>
           Este é um diagnóstico informativo baseado em três perguntas, com
           referência à Lei 14.457/2022, à NR-1 e à NR-5. Ele indica um
-          enquadramento provável — não é aconselhamento jurídico e não
-          determina quais obrigações se aplicam à sua empresa, o que depende de
-          análise do seu caso concreto. Suas respostas não saem do seu
-          navegador.
+          enquadramento provável — não é aconselhamento jurídico e não determina
+          quais obrigações se aplicam à sua empresa, o que depende de análise do
+          seu caso concreto. Suas respostas não saem do seu navegador.
         </p>
       </div>
     );
@@ -288,7 +291,10 @@ export function Quiz() {
           [
             ["nenhum", "Não existe um caminho formal"],
             ["interno", "Canal interno: RH, e-mail ou urna da empresa"],
-            ["externo", "Canal externo já contratado (plataforma independente)"],
+            [
+              "externo",
+              "Canal externo já contratado (plataforma independente)",
+            ],
           ] as [Channel, string][]
         ).map(([value, label]) => (
           <label key={value} className="quiz-opt">

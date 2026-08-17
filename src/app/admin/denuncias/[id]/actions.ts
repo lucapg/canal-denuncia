@@ -4,7 +4,11 @@ import { revalidatePath } from "next/cache";
 import type { Report } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requirePainelAccess, type SessionAdmin } from "@/lib/session";
+import {
+  NAO_AUTORIZADO_MSG,
+  requirePainelAccess,
+  type SessionAdmin,
+} from "@/lib/session";
 import { encrypt } from "@/lib/crypto";
 import { recordAudit } from "@/lib/audit";
 import { statusLabel } from "@/lib/constants";
@@ -50,10 +54,10 @@ async function authorize(reportId: string): Promise<AuthorizeResult> {
   const admin = acesso.admin;
   const report = await prisma.report.findUnique({ where: { id: reportId } });
   if (!report || report.companyId !== admin.companyId) {
-    return { error: "Não autorizado." };
+    return { error: NAO_AUTORIZADO_MSG };
   }
   if (isBlockedForAdmin(report.screeningBlockedIds, admin.id)) {
-    return { error: "Não autorizado." };
+    return { error: NAO_AUTORIZADO_MSG };
   }
   return { ctx: { admin, report } };
 }

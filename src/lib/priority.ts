@@ -1,3 +1,5 @@
+import { OPEN_STATUSES } from "./constants";
+
 // Prioridade manual do comitê + alerta automático de prazo de resposta.
 //
 // Base legal do prazo: nem a Lei 14.457/2022 (art. 23) nem a NR-1 (item
@@ -13,8 +15,6 @@ export const PRIORITIES = [
   { value: "MEDIA", label: "Média" },
   { value: "BAIXA", label: "Baixa" },
 ] as const;
-
-export const PRIORITY_VALUES = PRIORITIES.map((p) => p.value) as string[];
 
 export function priorityLabel(value: string | null | undefined): string | null {
   if (!value) return null;
@@ -33,8 +33,6 @@ export function priorityBadgeClass(value: string | null | undefined): string {
 // Boas práticas (não são prazos legais — ver nota acima).
 export const FIRST_RESPONSE_DAYS = 3;
 export const RESOLUTION_DAYS = 30;
-
-const OPEN_STATUSES = new Set(["RECEBIDA", "EM_ANALISE", "EM_INVESTIGACAO"]);
 
 export type SlaFlag = { level: "danger" | "warn"; label: string };
 

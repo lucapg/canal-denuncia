@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { NAO_AUTORIZADO_MSG, getSessionAdmin } from "@/lib/session";
 import { hashSecret, verifySecret } from "@/lib/hash";
 import { newToken, tokenKey } from "@/lib/token";
 import { publicBaseUrl } from "@/lib/public-url";
@@ -65,7 +65,7 @@ export async function requestPasswordChange(
   }
 
   const admin = await getSessionAdmin();
-  if (!admin) return { ok: false, error: "Não autorizado." };
+  if (!admin) return { ok: false, error: NAO_AUTORIZADO_MSG };
 
   const parsed = changeSchema.safeParse({
     current: formData.get("current"),
@@ -80,12 +80,16 @@ export async function requestPasswordChange(
   }
 
   const record = await prisma.admin.findUnique({ where: { id: admin.id } });
-  if (!record) return { ok: false, error: "Não autorizado." };
+  if (!record) return { ok: false, error: NAO_AUTORIZADO_MSG };
 
   // Bucket por CONTA além do por origem: uma sessão roubada não pode usar
   // esta action como oráculo da senha atual espalhando tentativas por IPs
   // (check de segurança 16/08, ressalva 1). 5 tentativas/10 min por e-mail.
-  const rlConta = rateLimit(`pwchange:acct:${tokenKey(admin.email)}`, 5, 10 * 60_000);
+  const rlConta = rateLimit(
+    `pwchange:acct:${tokenKey(admin.email)}`,
+    5,
+    10 * 60_000,
+  );
   if (!rlConta.ok) {
     return {
       ok: false,

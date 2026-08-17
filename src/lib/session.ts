@@ -1,3 +1,4 @@
+import type { Admin } from "@prisma/client";
 import { newToken, tokenKey } from "./token";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -8,12 +9,18 @@ import { materialChangeInForce } from "./terms";
 const COOKIE_NAME = "cd_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8; // 8 horas
 
-export type SessionAdmin = {
-  id: string;
-  name: string;
-  email: string;
-  companyId: string;
-  role: string;
+// Papéis do painel. O schema guarda `role` como String (SQLite não tem enum);
+// só estes dois valores entram no banco (userSchema em validation.ts,
+// provisioning.ts e seeds).
+export type AdminRole = "ADMIN" | "GESTOR";
+
+// A sessão expõe só estes campos do Admin — nunca o passwordHash. Derivado
+// do model para um campo novo no schema não passar despercebido aqui.
+export type SessionAdmin = Pick<
+  Admin,
+  "id" | "name" | "email" | "companyId"
+> & {
+  role: AdminRole;
 };
 
 export async function createSession(adminId: string): Promise<void> {
@@ -47,7 +54,7 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
     name: session.admin.name,
     email: session.admin.email,
     companyId: session.admin.companyId,
-    role: session.admin.role,
+    role: session.admin.role as AdminRole,
   };
 }
 
@@ -75,7 +82,8 @@ export async function requireCompanyAccess(): Promise<SessionAdmin> {
       termsVersion: true,
     },
   });
-  if (company != null && painelBloqueado(company)) redirect("/admin/assinatura");
+  if (company != null && painelBloqueado(company))
+    redirect("/admin/assinatura");
   if (
     company != null &&
     admin.role === "ADMIN" &&
@@ -100,6 +108,10 @@ async function empresaBloqueada(companyId: string): Promise<boolean> {
 export const PAINEL_BLOQUEADO_MSG =
   "Conta sem acesso ao painel. Regularize a assinatura.";
 
+// Resposta genérica das actions do painel quando não há sessão válida ou o
+// alvo não pertence à empresa da sessão (não distinguir os dois casos).
+export const NAO_AUTORIZADO_MSG = "Não autorizado.";
+
 export type PainelAccess =
   | { ok: true; admin: SessionAdmin }
   | { ok: false; admin: null; error: string; status: 401 | 403 };
@@ -115,7 +127,7 @@ export type PainelAccess =
 export async function requirePainelAccess(): Promise<PainelAccess> {
   const admin = await getSessionAdmin();
   if (!admin) {
-    return { ok: false, admin: null, error: "Não autorizado.", status: 401 };
+    return { ok: false, admin: null, error: NAO_AUTORIZADO_MSG, status: 401 };
   }
   if (await empresaBloqueada(admin.companyId)) {
     return { ok: false, admin: null, error: PAINEL_BLOQUEADO_MSG, status: 403 };
@@ -164,7 +176,6 @@ export async function switchSessionTo(targetAdminId: string): Promise<void> {
   }
   await createSession(targetAdminId);
 }
-
 
 export async function destroySession(): Promise<void> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;

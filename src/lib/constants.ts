@@ -21,6 +21,15 @@ export const STATUSES = [
 
 export const STATUS_VALUES = STATUSES.map((s) => s.value);
 
+// Status em que o caso ainda está aberto (conta como pendente no dashboard e
+// entra no alerta de prazo). Fonte única — antes havia duas cópias iguais em
+// src/app/admin/page.tsx e src/lib/priority.ts.
+export const OPEN_STATUSES: ReadonlySet<string> = new Set([
+  "RECEBIDA",
+  "EM_ANALISE",
+  "EM_INVESTIGACAO",
+]);
+
 export function categoryLabel(value: string): string {
   return CATEGORIES.find((c) => c.value === value)?.label ?? value;
 }
