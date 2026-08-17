@@ -17,6 +17,14 @@ import {
 // dispensada. Lido no shell, gravado pela action de /admin/termo.
 export const TERMS_NOTICE_COOKIE = "cd_termo_aviso";
 
+// Cookie de uso único do aviso "Termo aceito" mostrado em /admin/assinatura
+// logo depois do aceite em /admin/termo (antes era `?termo=aceito` na URL —
+// Fase 2 §6). Gravado pela action com validade curta e apagado no navegador
+// pelo componente que o mostra (AvisoUsoUnico), por isso NÃO é httpOnly; o
+// valor é só a versão aceita, sem nada sensível.
+export const TERMS_ACCEPTED_COOKIE = "cd_termo_aceito";
+export const TERMS_ACCEPTED_TTL_S = 60;
+
 export type AceiteTermo = {
   versaoAnterior: string | null;
   versaoNova: string;
@@ -84,7 +92,12 @@ export async function estadoTermoDaEmpresa(
     where: { id: companyId },
     select: { termsVersion: true, termsAcceptedAt: true },
   });
-  return estadoTermo(c?.termsVersion ?? null, c?.termsAcceptedAt ?? null, now, c == null);
+  return estadoTermo(
+    c?.termsVersion ?? null,
+    c?.termsAcceptedAt ?? null,
+    now,
+    c == null,
+  );
 }
 
 export function estadoTermo(
@@ -94,7 +107,12 @@ export function estadoTermo(
   inexistente = false,
 ): EstadoTermoEmpresa {
   if (inexistente) {
-    return { termsVersion, termsAcceptedAt, desatualizado: false, materialEmVigor: null };
+    return {
+      termsVersion,
+      termsAcceptedAt,
+      desatualizado: false,
+      materialEmVigor: null,
+    };
   }
   return {
     termsVersion,

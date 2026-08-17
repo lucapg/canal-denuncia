@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionAdmin } from "@/lib/session";
@@ -20,11 +21,12 @@ import {
   termsEffectiveFrom,
   fmtDataBr,
 } from "@/lib/terms";
-import { estadoTermo } from "@/lib/terms-accept";
+import { estadoTermo, TERMS_ACCEPTED_COOKIE } from "@/lib/terms-accept";
 import { CheckoutButton } from "./CheckoutButton";
 import { StatusCard } from "./StatusCard";
 import { SettingsShell } from "../SettingsShell";
 import { Notice } from "@/components/Notice";
+import { AvisoUsoUnico } from "@/components/AvisoUsoUnico";
 import { fmtBRL, fmtData, fmtDataHoraMin } from "@/lib/formato";
 
 export const metadata = {
@@ -44,10 +46,7 @@ export const metadata = {
 // (não dá para mandá-lo de volta a /admin — seria um loop) e vê SÓ a
 // situação, com o aviso de que a contratação é com o administrador. A action
 // iniciarCheckout reforça a regra no servidor.
-export default async function AssinaturaPage(props: {
-  searchParams: Promise<{ termo?: string }>;
-}) {
-  const searchParams = await props.searchParams;
+export default async function AssinaturaPage() {
   const admin = await getSessionAdmin();
   if (!admin) redirect("/admin/login");
   const podeOperar = admin.role === "ADMIN";
@@ -72,9 +71,10 @@ export default async function AssinaturaPage(props: {
 
   const now = new Date();
   // Termo de Adesão aceito pela conta (cláusula 12.6: versão + data/hora no
-  // painel). ?termo=aceito é a volta de /admin/termo logo após o aceite.
+  // painel). O cookie de uso único é a volta de /admin/termo logo após o
+  // aceite (antes, `?termo=aceito` na URL — Fase 2 §6).
   const termo = estadoTermo(company.termsVersion, company.termsAcceptedAt, now);
-  const termoRecemAceito = searchParams.termo === "aceito";
+  const termoRecemAceito = (await cookies()).has(TERMS_ACCEPTED_COOKIE);
   const expirado = trialExpirado(company, now);
 
   const vencida = assinaturaVencida(company, now);
@@ -176,11 +176,11 @@ export default async function AssinaturaPage(props: {
         )}
 
         {termoRecemAceito && (
-          <Notice style={{ marginBottom: 16 }} role="status">
+          <AvisoUsoUnico cookie={TERMS_ACCEPTED_COOKIE} path="/admin">
             <strong>Termo de Adesão {CURRENT_TERMS_VERSION} aceito.</strong> O
             aceite ficou registrado na trilha de auditoria da conta, com data,
             hora e versão.
-          </Notice>
+          </AvisoUsoUnico>
         )}
 
         <div className="card">

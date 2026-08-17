@@ -14,6 +14,7 @@ import {
 import { estadoTermo } from "@/lib/terms-accept";
 import { AdminShell } from "../AdminShell";
 import { aceitarTermo } from "./actions";
+import { FormComAviso } from "@/components/FormComAviso";
 import { fmtDataHoraMin } from "@/lib/formato";
 
 export const metadata = {
@@ -27,16 +28,11 @@ export const metadata = {
 // banner para versões não materiais. Por isso NÃO usa requireCompanyAccess
 // (seria um loop): usa requirePainelAccess — login + conta em dia — e trata
 // os dois casos com redirect próprio. GESTOR chega e vê só a situação.
+//
+// As recusas do aceite aparecem no próprio formulário, pelo estado devolvido
+// pela action (antes vinham em `?erro=` e um dicionário aqui — Fase 2 §6).
 
-const ERROS: Record<string, string> = {
-  confirmacao:
-    "Marque a confirmação de que leu o Termo e é representante autorizado para registrar o aceite.",
-  papel: "Só o administrador da conta pode aceitar o Termo de Adesão.",
-};
-
-export default async function TermoPage(props: {
-  searchParams: Promise<{ erro?: string }>;
-}) {
+export default async function TermoPage() {
   const acesso = await requirePainelAccess();
   if (!acesso.ok) {
     // Sessão ausente → login; conta bloqueada por cobrança → assinatura (a
@@ -44,7 +40,6 @@ export default async function TermoPage(props: {
     redirect(acesso.status === 401 ? "/admin/login" : "/admin/assinatura");
   }
   const admin = acesso.admin;
-  const { erro } = await props.searchParams;
 
   const company = await prisma.company.findUnique({
     where: { id: admin.companyId },
@@ -90,8 +85,6 @@ export default async function TermoPage(props: {
       semAvisoTermo
     >
       <div style={{ maxWidth: 760 }}>
-        {erro && ERROS[erro] && <p className="error">{ERROS[erro]}</p>}
-
         {!estado.desatualizado ? (
           <div className="card">
             <h2 style={{ marginTop: 0 }}>Sua empresa está na versão vigente</h2>
@@ -163,7 +156,7 @@ export default async function TermoPage(props: {
             {podeAceitar ? (
               <div className="card">
                 <h2 style={{ marginTop: 0 }}>Aceite</h2>
-                <form action={aceitarTermo}>
+                <FormComAviso acao={aceitarTermo}>
                   <label className="confirm-check">
                     <input type="checkbox" name="confirmo" required />
                     <span>
@@ -178,7 +171,7 @@ export default async function TermoPage(props: {
                       Li e aceito a versão {cur.version}
                     </button>
                   </div>
-                </form>
+                </FormComAviso>
               </div>
             ) : (
               <div className="card">
