@@ -3,8 +3,8 @@
 // cache e rate limit no servidor.
 
 import { NextResponse } from "next/server";
-import { lookupCnpj } from "@/lib/brasilapi";
-import { isValidCnpj } from "@/lib/cnpj";
+import { lookupCnpj } from "@/lib/signup/brasilapi";
+import { isValidCnpj } from "@/lib/signup/cnpj";
 import { limitarPorOrigem } from "@/lib/auth/client-key";
 
 export async function GET(request: Request) {

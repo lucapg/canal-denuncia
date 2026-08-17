@@ -6,7 +6,7 @@
 // de produção — provisiona na hora) e a confirmação do e-mail (fluxo B).
 
 import { publicBaseUrl } from "@/lib/public-url";
-import { provisionCompany } from "@/lib/provisioning";
+import { provisionCompany } from "@/lib/signup/provisioning";
 import { headcountRangeLabel } from "@/lib/billing/plans";
 import { TRIAL_TOTAL_DAYS, cycleLabel } from "@/lib/billing/assinatura";
 import { sendWelcomeEmail, sendSignupAlertEmail } from "@/lib/email";

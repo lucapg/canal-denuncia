@@ -1,7 +1,7 @@
-import { prisma } from "./db";
-import { hashSecret } from "./auth/hash";
+import { prisma } from "../db";
+import { hashSecret } from "../auth/hash";
 import { generateCompanySlug, generateInitialPassword } from "./slug";
-import { recordAudit } from "./audit";
+import { recordAudit } from "../audit";
 
 // Provisionamento de uma empresa contratante: cria Company, o canal "Principal"
 // (mesmo slug da empresa) e o primeiro Admin, com senha inicial forte e slug

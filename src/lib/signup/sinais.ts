@@ -4,7 +4,7 @@
 // bloqueia é o submit do /comecar (CNPJ inexistente/situação não-ATIVA) e a
 // verificação de e-mail; aqui é triagem humana: o dono olha e decide.
 
-import { porteConflitaComHeadcount } from "./billing/plans";
+import { porteConflitaComHeadcount } from "../billing/plans";
 
 // Domínios de e-mail gratuitos mais comuns no Brasil. Não é (nem precisa ser)
 // exaustivo: o sinal é "responsável de empresa sem e-mail corporativo" — um

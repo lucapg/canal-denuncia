@@ -5,12 +5,12 @@
 // confirmação do e-mail reconstrói para provisionar (src/lib/signup/pendente.ts).
 
 import { signupSchema } from "@/lib/validation";
-import { formatCnpj } from "@/lib/cnpj";
-import { lookupCnpj } from "@/lib/brasilapi";
+import { formatCnpj } from "@/lib/signup/cnpj";
+import { lookupCnpj } from "@/lib/signup/brasilapi";
 import { planFromHeadcount } from "@/lib/billing/plans";
 import { CURRENT_TERMS_VERSION } from "@/lib/terms";
 import { primeiroErro } from "@/lib/action-guards";
-import { sinaisDeCadastro } from "@/lib/signup-signals";
+import { sinaisDeCadastro } from "@/lib/signup/sinais";
 
 // Versão vigente do Termo de Adesão: fonte única em src/lib/terms.ts
 // (TERMS_HISTORY + CURRENT_TERMS_VERSION) — fica gravada no aceite de cada
@@ -137,7 +137,7 @@ export async function enriquecerComReceita(
   return { ok: true, cadastro };
 }
 
-// Sinais de atenção do cadastro (degrau antifraude, src/lib/signup-signals.ts)
+// Sinais de atenção do cadastro (degrau antifraude, src/lib/signup/sinais.ts)
 // para o e-mail de alerta ao dono.
 export function sinaisDoCadastro(c: CadastroPronto): string[] {
   return sinaisDeCadastro({

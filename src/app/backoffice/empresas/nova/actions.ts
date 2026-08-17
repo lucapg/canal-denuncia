@@ -23,10 +23,10 @@ import {
   isUniqueConstraintError,
 } from "@/lib/signup/guardas";
 import { backofficeCompanySchema } from "@/lib/validation";
-import { formatCnpj } from "@/lib/cnpj";
-import { lookupCnpj } from "@/lib/brasilapi";
+import { formatCnpj } from "@/lib/signup/cnpj";
+import { lookupCnpj } from "@/lib/signup/brasilapi";
 import { planFromHeadcount } from "@/lib/billing/plans";
-import { provisionCompany } from "@/lib/provisioning";
+import { provisionCompany } from "@/lib/signup/provisioning";
 import { TRIAL_TOTAL_DAYS } from "@/lib/billing/assinatura";
 import { auditarComoBackoffice } from "@/lib/audit";
 import { sendUserInviteEmail } from "@/lib/email";

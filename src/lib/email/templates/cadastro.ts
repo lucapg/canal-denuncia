@@ -70,7 +70,7 @@ export type SignupAlertInput = {
 
 // Alerta de CADASTRO NOVO no self-service para o contato da plataforma (degrau
 // antifraude): avisa o dono na hora, com os sinais de atenção já calculados
-// (src/lib/signup-signals.ts). Sem saudação e sem assinatura: é interno.
+// (src/lib/signup/sinais.ts). Sem saudação e sem assinatura: é interno.
 export function alertaDeCadastro(input: SignupAlertInput): EmailMontado {
   const sinaisHtml =
     input.sinais.length > 0

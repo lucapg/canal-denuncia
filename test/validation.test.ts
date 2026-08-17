@@ -21,7 +21,7 @@ import {
   signupSchema,
   backofficeCompanySchema,
 } from "../src/lib/validation";
-import { isValidCnpj, formatCnpj } from "../src/lib/cnpj";
+import { isValidCnpj, formatCnpj } from "../src/lib/signup/cnpj";
 import {
   HEADCOUNT_RANGE_VALUES,
   ENTERPRISE_HEADCOUNT,

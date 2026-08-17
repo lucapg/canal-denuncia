@@ -40,7 +40,7 @@ import {
   COLOR_ATIVIDADE,
   COLOR_RECEITA,
 } from "./charts";
-import { sinaisDeCadastro } from "@/lib/signup-signals";
+import { sinaisDeCadastro } from "@/lib/signup/sinais";
 import { logoutBackoffice } from "./actions";
 import { fmtBRL, fmtDataCurta, fmtNumero } from "@/lib/formato";
 

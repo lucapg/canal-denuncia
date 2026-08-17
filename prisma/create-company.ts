@@ -2,7 +2,7 @@ import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
 import { prisma } from "../src/lib/db";
-import { provisionCompany } from "../src/lib/provisioning";
+import { provisionCompany } from "../src/lib/signup/provisioning";
 
 // Script de onboarding: cria uma empresa contratante e seu primeiro
 // administrador, com slug público não óbvio (sufixo aleatório) e senha inicial
@@ -49,10 +49,9 @@ function fail(message: string): never {
 
 // Base pública usada apenas para montar os links exibidos no console.
 // Sobrescreva com APP_PUBLIC_URL no ambiente de produção, se desejar.
-const BASE_URL = (process.env.APP_PUBLIC_URL ?? "http://localhost:3000").replace(
-  /\/+$/,
-  "",
-);
+const BASE_URL = (
+  process.env.APP_PUBLIC_URL ?? "http://localhost:3000"
+).replace(/\/+$/, "");
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -90,7 +89,9 @@ async function main() {
   const PLAN_VALUES = ["ESSENCIAL", "CRESCIMENTO", "SOB_MEDIDA"];
   const plan = (args.plan ?? "ESSENCIAL").toUpperCase();
   if (!PLAN_VALUES.includes(plan)) {
-    fail(`Plano inválido: "${args.plan}". Use ESSENCIAL, CRESCIMENTO ou SOB_MEDIDA.`);
+    fail(
+      `Plano inválido: "${args.plan}". Use ESSENCIAL, CRESCIMENTO ou SOB_MEDIDA.`,
+    );
   }
 
   // Provisionamento pela lógica compartilhada. No CLI a conta nasce ACTIVE

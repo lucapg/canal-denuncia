@@ -14,7 +14,7 @@ import {
   GRACE_DAYS,
   SUBSCRIPTION_CYCLES,
 } from "@/lib/billing/assinatura";
-import { sinaisDeCadastro } from "@/lib/signup-signals";
+import { sinaisDeCadastro } from "@/lib/signup/sinais";
 import {
   registrarAdesao,
   corrigirAssinatura,

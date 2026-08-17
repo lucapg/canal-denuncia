@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { validityMsg } from "@/lib/form-validation";
-import { isValidCnpj } from "@/lib/cnpj";
+import { isValidCnpj } from "@/lib/signup/cnpj";
 import { HEADCOUNT_RANGES, ENTERPRISE_HEADCOUNT } from "@/lib/billing/plans";
 import { BRAND } from "@/lib/brand";
 import { Turnstile } from "@/components/Turnstile";
