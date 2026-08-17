@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireCompanyAccess } from "@/lib/auth/session";
 import { carregarCasoParaPainel } from "@/lib/caso/detalhe";
 import { categoryLabel } from "@/lib/constants";
-import { priorityLabel, slaFlag } from "@/lib/priority";
+import { priorityLabel, slaFlag } from "@/lib/caso/priority";
 import { AdminShell } from "../../AdminShell";
 import {
   StatusForm,

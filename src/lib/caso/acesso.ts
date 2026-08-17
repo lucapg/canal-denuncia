@@ -6,7 +6,7 @@
 // Fora disso devolve `null`: para o avaliador impedido é como se o caso não
 // existisse (a página dá 404 e a action responde "Não autorizado.").
 
-import { isBlockedForAdmin } from "../screening";
+import { isBlockedForAdmin } from "./screening";
 
 export type AvaliadorDoCaso = { id: string; companyId: string };
 

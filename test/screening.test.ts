@@ -14,7 +14,7 @@ import {
   parseBlockedIds,
   isBlockedForAdmin,
   normalize,
-} from "../src/lib/screening";
+} from "../src/lib/caso/screening";
 
 const MARIA = { id: "m1", name: "Maria da Silva", sector: "Recursos Humanos" };
 const JOAO = { id: "j1", name: "João Conceição", sector: "TI" };

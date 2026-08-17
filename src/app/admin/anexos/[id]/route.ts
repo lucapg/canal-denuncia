@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requirePainelAccess } from "@/lib/auth/session";
 import { auditarComoAdmin } from "@/lib/audit";
-import { isBlockedForAdmin } from "@/lib/screening";
-import { readAttachment } from "@/lib/attachments";
+import { isBlockedForAdmin } from "@/lib/caso/screening";
+import { readAttachment } from "@/lib/caso/attachments";
 
 // Download de anexo do relato — só para avaliador autenticado da MESMA
 // empresa e não impedido pela triagem de conflito. O arquivo sai decriptado

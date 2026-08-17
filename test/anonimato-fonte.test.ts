@@ -134,8 +134,8 @@ test("src/app/c/** não lê IP/UA nem importa client-key (direta ou transitivame
     `poucos módulos de src/lib alcançados: ${libs.length}`,
   );
   assert.ok(
-    modulos.has(path.join(SRC, "lib", "reports.ts")),
-    "src/lib/reports.ts deveria ser alcançável a partir de src/app/c",
+    modulos.has(path.join(SRC, "lib", "caso", "reports.ts")),
+    "src/lib/caso/reports.ts deveria ser alcançável a partir de src/app/c",
   );
 
   const erros: string[] = [];

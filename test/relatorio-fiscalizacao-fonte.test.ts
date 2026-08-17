@@ -2,7 +2,7 @@
 // (camada 2 do bloqueio estrutural — docs/relatorio-fiscalizacao-plano.md §3).
 //
 // Lê o código-fonte e falha se qualquer arquivo do diretório importar
-// @/lib/crypto, @/lib/reports ou @/lib/screening, ou contiver os tokens
+// @/lib/caso/crypto, @/lib/caso/reports ou @/lib/caso/screening, ou contiver os tokens
 // proibidos (decrypt, nomes de colunas cifradas, filename, incidentDate,
 // accessPasswordHash…). `detail` só é permitido em transicoes.ts (o único
 // leitor de AuditLog.detail). Também garante que a área pública /verificar,
@@ -27,15 +27,18 @@ const MODULO = path.join(RAIZ, "src", "lib", "relatorio-fiscalizacao");
 const VERIFICAR = path.join(RAIZ, "src", "app", "verificar");
 
 const IMPORTS_PROIBIDOS = [
-  "@/lib/crypto",
+  "@/lib/caso/crypto",
   "./crypto",
   "../crypto",
-  "lib/crypto",
-  "@/lib/reports",
-  "@/lib/screening",
-  "@/lib/screening-info",
-  "@/lib/ai-triage",
-  "@/lib/attachments",
+  "/crypto",
+  "@/lib/caso/reports",
+  "@/lib/caso/screening",
+  "@/lib/caso/screening-info",
+  "@/lib/caso/ai-triage",
+  "@/lib/caso/ai-triage-core",
+  "@/lib/caso/attachments",
+  "@/lib/caso/detalhe",
+  "@/lib/caso/acesso",
 ];
 
 // Tokens que não podem aparecer em NENHUM arquivo do módulo. `detail` fica
@@ -105,7 +108,9 @@ test("o módulo existe e tem os arquivos previstos no plano", () => {
 test("nenhum arquivo do módulo importa crypto.ts, reports.ts, screening.ts ou afins", () => {
   for (const arq of arquivosModulo) {
     const fonte = semComentarios(fs.readFileSync(arq, "utf8"));
-    const imports = [...fonte.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map((m) => m[1]);
+    const imports = [
+      ...fonte.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g),
+    ].map((m) => m[1]);
     for (const imp of imports) {
       for (const proibido of IMPORTS_PROIBIDOS) {
         assert.ok(
@@ -116,8 +121,8 @@ test("nenhum arquivo do módulo importa crypto.ts, reports.ts, screening.ts ou a
     }
     // Comentários também não devem trazer import de crypto (grep de auditoria).
     assert.ok(
-      !/from\s+["']@\/lib\/crypto["']/.test(fs.readFileSync(arq, "utf8")),
-      `${path.relative(RAIZ, arq)} menciona import de @/lib/crypto`,
+      !/from\s+["'][^"']*\/crypto["']/.test(fs.readFileSync(arq, "utf8")),
+      `${path.relative(RAIZ, arq)} menciona import de crypto`,
     );
   }
 });
@@ -130,11 +135,20 @@ test("nenhum arquivo do módulo contém tokens de campos sensíveis (fora de com
       // Exceção única e controlada: selecao.ts LISTA os nomes proibidos no
       // tipo `Proibidos` (é a whitelist negativa) — mas só dentro do union.
       if (path.basename(arq) === "selecao.ts") {
-        const semTipoProibidos = fonte.replace(/export type Proibidos =[\s\S]*?;/, "");
-        assert.ok(!re.test(semTipoProibidos), `${path.relative(RAIZ, arq)} usa "${token}" fora do tipo Proibidos`);
+        const semTipoProibidos = fonte.replace(
+          /export type Proibidos =[\s\S]*?;/,
+          "",
+        );
+        assert.ok(
+          !re.test(semTipoProibidos),
+          `${path.relative(RAIZ, arq)} usa "${token}" fora do tipo Proibidos`,
+        );
         continue;
       }
-      assert.ok(!re.test(fonte), `${path.relative(RAIZ, arq)} contém "${token}"`);
+      assert.ok(
+        !re.test(fonte),
+        `${path.relative(RAIZ, arq)} contém "${token}"`,
+      );
     }
   }
 });
@@ -148,7 +162,11 @@ test("`detail` só aparece em transicoes.ts (e na whitelist de seleção que o e
       // A seleção SELECAO_TRANSICAO precisa listar `detail: true` para o
       // Prisma entregá-lo ao parser — mas nada além disso.
       const ocorrencias = fonte.match(/\bdetail\b/g) ?? [];
-      assert.equal(ocorrencias.length, 1, "selecao.ts: `detail` só em SELECAO_TRANSICAO");
+      assert.equal(
+        ocorrencias.length,
+        1,
+        "selecao.ts: `detail` só em SELECAO_TRANSICAO",
+      );
       assert.match(fonte, /SELECAO_TRANSICAO = \{[^}]*detail: true/);
       continue;
     }
@@ -157,28 +175,69 @@ test("`detail` só aparece em transicoes.ts (e na whitelist de seleção que o e
       // (texto fixo, dentro de recordAudit) — nunca lê `.detail` nem o
       // seleciona do banco.
       assert.ok(!/\.detail\b/.test(fonte), "emissao.ts lê .detail");
-      assert.ok(!/detail:\s*true/.test(fonte), "emissao.ts seleciona detail do banco");
+      assert.ok(
+        !/detail:\s*true/.test(fonte),
+        "emissao.ts seleciona detail do banco",
+      );
       const escritas = fonte.match(/\bdetail\b/g) ?? [];
-      const dentroDeAudit = fonte.match(/recordAudit\(\s*\{[\s\S]*?\bdetail:/g) ?? [];
-      assert.equal(escritas.length, dentroDeAudit.length, "emissao.ts: `detail` só como chave de recordAudit");
+      const dentroDeAudit =
+        fonte.match(/recordAudit\(\s*\{[\s\S]*?\bdetail:/g) ?? [];
+      assert.equal(
+        escritas.length,
+        dentroDeAudit.length,
+        "emissao.ts: `detail` só como chave de recordAudit",
+      );
       continue;
     }
-    assert.ok(!/\bdetail\b/.test(fonte), `${path.relative(RAIZ, arq)} toca em detail`);
+    assert.ok(
+      !/\bdetail\b/.test(fonte),
+      `${path.relative(RAIZ, arq)} toca em detail`,
+    );
   }
 });
 
 test("selecao.ts mantém as asserções de tipo (canário de compilação) e o tipo Proibidos completo", () => {
   const fonte = fs.readFileSync(path.join(MODULO, "selecao.ts"), "utf8");
-  for (const c of ["SELECAO_CASO", "SELECAO_MENSAGEM", "SELECAO_ANEXO", "SELECAO_TRANSICAO", "SELECAO_EMPRESA", "SELECAO_CANAL"]) {
-    assert.match(fonte, new RegExp(`SemProibidos<typeof ${c}> = true`), `falta asserção para ${c}`);
-    assert.match(fonte, new RegExp(`export const ${c} = \\{`), `${c} deve ser constante exportada`);
+  for (const c of [
+    "SELECAO_CASO",
+    "SELECAO_MENSAGEM",
+    "SELECAO_ANEXO",
+    "SELECAO_TRANSICAO",
+    "SELECAO_EMPRESA",
+    "SELECAO_CANAL",
+  ]) {
+    assert.match(
+      fonte,
+      new RegExp(`SemProibidos<typeof ${c}> = true`),
+      `falta asserção para ${c}`,
+    );
+    assert.match(
+      fonte,
+      new RegExp(`export const ${c} = \\{`),
+      `${c} deve ser constante exportada`,
+    );
   }
   for (const campo of [
-    "descriptionEnc", "locationEnc", "witnessesEnc", "evidenceEnc", "identityEnc",
-    "screeningInfoEnc", "accessPasswordHash", "incidentDate", "bodyEnc", "filename",
-    "mime", "email", "name", "sector",
+    "descriptionEnc",
+    "locationEnc",
+    "witnessesEnc",
+    "evidenceEnc",
+    "identityEnc",
+    "screeningInfoEnc",
+    "accessPasswordHash",
+    "incidentDate",
+    "bodyEnc",
+    "filename",
+    "mime",
+    "email",
+    "name",
+    "sector",
   ]) {
-    assert.match(fonte, new RegExp(`\\| "${campo}"`), `tipo Proibidos sem "${campo}"`);
+    assert.match(
+      fonte,
+      new RegExp(`\\| "${campo}"`),
+      `tipo Proibidos sem "${campo}"`,
+    );
   }
 });
 
@@ -186,24 +245,38 @@ test("toda consulta Prisma do módulo usa uma seleção whitelist (select: SELEC
   for (const arq of arquivosModulo) {
     const fonte = semComentarios(fs.readFileSync(arq, "utf8"));
     // Leituras: findMany / findUnique / findFirst precisam de `select:`.
-    for (const m of fonte.matchAll(/prisma\.(\w+)\.(findMany|findUnique|findFirst|findUniqueOrThrow|findFirstOrThrow)\(([\s\S]*?)\n\s*\}\);/g)) {
+    for (const m of fonte.matchAll(
+      /prisma\.(\w+)\.(findMany|findUnique|findFirst|findUniqueOrThrow|findFirstOrThrow)\(([\s\S]*?)\n\s*\}\);/g,
+    )) {
       const corpo = m[3];
       assert.ok(
         /select:\s*(SELECAO_\w+|\{)/.test(corpo),
         `${path.relative(RAIZ, arq)}: prisma.${m[1]}.${m[2]} sem select explícito`,
       );
-      assert.ok(!/include:/.test(corpo), `${path.relative(RAIZ, arq)}: prisma.${m[1]}.${m[2]} usa include`);
+      assert.ok(
+        !/include:/.test(corpo),
+        `${path.relative(RAIZ, arq)}: prisma.${m[1]}.${m[2]} usa include`,
+      );
     }
     // Ninguém no módulo consulta mensagens, notas ou anexos diretamente:
     // eles só chegam aninhados em SELECAO_CASO.
-    assert.ok(!/prisma\.(message|attachment|internalNote)\./.test(fonte), `${path.relative(RAIZ, arq)} consulta tabela sensível diretamente`);
+    assert.ok(
+      !/prisma\.(message|attachment|internalNote)\./.test(fonte),
+      `${path.relative(RAIZ, arq)} consulta tabela sensível diretamente`,
+    );
   }
 });
 
 test("a área pública /verificar (quando existir) não importa o prisma diretamente", () => {
   for (const arq of arquivosTs(VERIFICAR)) {
     const fonte = semComentarios(fs.readFileSync(arq, "utf8"));
-    assert.ok(!/@\/lib\/db|from\s+["'][^"']*\/db["']|@prisma\/client/.test(fonte), `${path.relative(RAIZ, arq)} importa prisma`);
-    assert.ok(!/@\/lib\/crypto/.test(fonte), `${path.relative(RAIZ, arq)} importa crypto`);
+    assert.ok(
+      !/@\/lib\/db|from\s+["'][^"']*\/db["']|@prisma\/client/.test(fonte),
+      `${path.relative(RAIZ, arq)} importa prisma`,
+    );
+    assert.ok(
+      !/from\s+["'][^"']*\/crypto["']/.test(fonte),
+      `${path.relative(RAIZ, arq)} importa crypto`,
+    );
   }
 });

@@ -11,10 +11,13 @@ import { hashSecret } from "@/lib/auth/hash";
 import { recordAudit, auditarComoAdmin } from "@/lib/audit";
 import { userSchema } from "@/lib/validation";
 import { sendUserInviteEmail, sendUserAccessGrantedEmail } from "@/lib/email";
-import { textosDoRelatoParaTriagem } from "@/lib/reports";
-import { memberMatchedTerms, parseBlockedIds } from "@/lib/screening";
-import { refineScreeningInBackground, type AiTriageJob } from "@/lib/ai-triage";
-import { appendScreeningEvents } from "@/lib/screening-info";
+import { textosDoRelatoParaTriagem } from "@/lib/caso/reports";
+import { memberMatchedTerms, parseBlockedIds } from "@/lib/caso/screening";
+import {
+  refineScreeningInBackground,
+  type AiTriageJob,
+} from "@/lib/caso/ai-triage";
+import { appendScreeningEvents } from "@/lib/caso/screening-info";
 import { primeiroErro } from "@/lib/action-guards";
 import { erro, sucesso, type ActionState } from "@/lib/action-state";
 

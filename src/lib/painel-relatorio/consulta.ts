@@ -6,7 +6,7 @@
 
 import { prisma } from "../db";
 import type { SessionAdmin } from "../auth/session";
-import { isBlockedForAdmin } from "../screening";
+import { isBlockedForAdmin } from "../caso/screening";
 import type { EventoAuditoria } from "./trilha";
 
 // Denúncias da empresa (ordem cronológica asc) MENOS as bloqueadas pela

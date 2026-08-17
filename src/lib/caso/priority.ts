@@ -1,4 +1,4 @@
-import { OPEN_STATUSES } from "./constants";
+import { OPEN_STATUSES } from "../constants";
 
 // Prioridade manual do comitê + alerta automático de prazo de resposta.
 //

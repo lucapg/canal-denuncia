@@ -7,7 +7,7 @@ import {
   buildReporterView,
   addReporterMessage,
   type ReporterView,
-} from "@/lib/reports";
+} from "@/lib/caso/reports";
 import { rateLimit } from "@/lib/auth/ratelimit";
 import type { ActionState } from "@/lib/action-state";
 import {

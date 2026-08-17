@@ -25,8 +25,8 @@ if (process.env.SEED_FORCE !== "1") {
 
 import { PrismaClient } from "@prisma/client";
 import { hashSecret } from "../src/lib/auth/hash";
-import { createReport } from "../src/lib/reports";
-import { encrypt } from "../src/lib/crypto";
+import { createReport } from "../src/lib/caso/reports";
+import { encrypt } from "../src/lib/caso/crypto";
 
 const prisma = new PrismaClient();
 

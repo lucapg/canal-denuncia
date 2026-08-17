@@ -20,7 +20,7 @@ process.env.APP_ENCRYPTION_KEY = "fedcba9876543210".repeat(4);
 type Prisma = typeof import("../src/lib/db").prisma;
 type Detalhe = typeof import("../src/lib/caso/detalhe");
 type Acesso = typeof import("../src/lib/caso/acesso");
-type Cripto = typeof import("../src/lib/crypto");
+type Cripto = typeof import("../src/lib/caso/crypto");
 let prisma: Prisma;
 let detalhe: Detalhe;
 let acesso: Acesso;
@@ -199,7 +199,7 @@ before(async () => {
   ({ prisma } = await import("../src/lib/db"));
   detalhe = await import("../src/lib/caso/detalhe");
   acesso = await import("../src/lib/caso/acesso");
-  cripto = await import("../src/lib/crypto");
+  cripto = await import("../src/lib/caso/crypto");
   await semear();
 });
 

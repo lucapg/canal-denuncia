@@ -31,11 +31,11 @@ export function decrypt(payload: string): string {
   const ciphertext = raw.subarray(28);
   const decipher = crypto.createDecipheriv("aes-256-gcm", getKey(), iv);
   decipher.setAuthTag(tag);
-  return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString(
-    "utf8",
-  );
+  return Buffer.concat([
+    decipher.update(ciphertext),
+    decipher.final(),
+  ]).toString("utf8");
 }
-
 
 // Variante binária (anexos): mesmo formato iv||tag||ciphertext, sem base64 —
 // o arquivo criptografado é gravado direto em disco.
@@ -56,12 +56,16 @@ export function decryptBuffer(raw: Buffer): Buffer {
   return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
 }
 
-export function encryptNullable(value: string | null | undefined): string | null {
+export function encryptNullable(
+  value: string | null | undefined,
+): string | null {
   if (value == null || value === "") return null;
   return encrypt(value);
 }
 
-export function decryptNullable(value: string | null | undefined): string | null {
+export function decryptNullable(
+  value: string | null | undefined,
+): string | null {
   if (value == null || value === "") return null;
   return decrypt(value);
 }

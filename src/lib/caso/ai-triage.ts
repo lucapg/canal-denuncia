@@ -54,8 +54,8 @@
 // Node com type-stripping. Este arquivo fica com a orquestração que toca
 // banco/auditoria e reexporta o núcleo para os consumidores existentes.
 
-import { prisma } from "./db";
-import { recordAudit } from "./audit";
+import { prisma } from "../db";
+import { recordAudit } from "../audit";
 import { parseBlockedIds } from "./screening";
 import {
   appendScreeningEvents,

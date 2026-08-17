@@ -11,7 +11,7 @@ import {
   MAX_FILE_BYTES,
   MIN_DISK_FREE_BYTES,
   _resetCotasParaTeste,
-} from "../src/lib/attachments";
+} from "../src/lib/caso/attachments";
 
 const MB = 1024 * 1024;
 const T0 = 1_700_000_000_000;
@@ -49,7 +49,12 @@ test("avaliaCota: janela vencida recomeça do zero", () => {
     avaliaCota(cheia.janela, 1, T0 + DAILY_QUOTA_WINDOW_MS - 1, 100 * MB).ok,
     false,
   );
-  const depois = avaliaCota(cheia.janela, 1, T0 + DAILY_QUOTA_WINDOW_MS, 100 * MB);
+  const depois = avaliaCota(
+    cheia.janela,
+    1,
+    T0 + DAILY_QUOTA_WINDOW_MS,
+    100 * MB,
+  );
   assert.equal(depois.ok, true);
   assert.equal(depois.usadoBytes, 1);
   assert.equal(depois.janela.iniciadaEm, T0 + DAILY_QUOTA_WINDOW_MS);
@@ -65,13 +70,20 @@ test("verificaCotaDiaria: estado por chave; uma empresa não gasta a cota da out
   _resetCotasParaTeste();
   const chunk = DAILY_QUOTA_BYTES / 4;
   for (let i = 0; i < 4; i++) {
-    assert.equal(verificaCotaDiaria("anexos:empresa-a", chunk, T0 + i).ok, true);
+    assert.equal(
+      verificaCotaDiaria("anexos:empresa-a", chunk, T0 + i).ok,
+      true,
+    );
   }
   assert.equal(verificaCotaDiaria("anexos:empresa-a", 1, T0 + 10).ok, false);
   assert.equal(verificaCotaDiaria("anexos:empresa-b", chunk, T0 + 10).ok, true);
   // e a janela da empresa A reabre depois de 24 h
   assert.equal(
-    verificaCotaDiaria("anexos:empresa-a", chunk, T0 + DAILY_QUOTA_WINDOW_MS + 1).ok,
+    verificaCotaDiaria(
+      "anexos:empresa-a",
+      chunk,
+      T0 + DAILY_QUOTA_WINDOW_MS + 1,
+    ).ok,
     true,
   );
   _resetCotasParaTeste();
@@ -81,7 +93,8 @@ test("verificaCotaDiaria: relato cheio (15 MB) cabe muitas vezes, mas não infin
   _resetCotasParaTeste();
   let aceitos = 0;
   for (let i = 0; i < 100; i++) {
-    if (verificaCotaDiaria("anexos:empresa-c", MAX_TOTAL_BYTES, T0 + i).ok) aceitos++;
+    if (verificaCotaDiaria("anexos:empresa-c", MAX_TOTAL_BYTES, T0 + i).ok)
+      aceitos++;
   }
   assert.equal(aceitos, Math.floor(DAILY_QUOTA_BYTES / MAX_TOTAL_BYTES));
   _resetCotasParaTeste();

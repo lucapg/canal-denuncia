@@ -13,7 +13,7 @@ import {
   priorityLabel,
   priorityBadgeClass,
   slaFlag,
-} from "../src/lib/priority";
+} from "../src/lib/caso/priority";
 import { OPEN_STATUSES, STATUS_VALUES } from "../src/lib/constants";
 
 const DAY = 24 * 60 * 60 * 1000;

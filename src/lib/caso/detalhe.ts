@@ -11,9 +11,9 @@
 // deixar rastro (auditoria 16/08/2026: trilha registra leitura).
 
 import { prisma } from "../db";
-import { decrypt, decryptNullable } from "../crypto";
+import { decrypt, decryptNullable } from "./crypto";
 import { recordAuditDedup } from "../audit";
-import { parseBlockedIds } from "../screening";
+import { parseBlockedIds } from "./screening";
 import { casoAcessivel } from "./acesso";
 
 // Janela de deduplicação do REPORT_VIEWED (mesmo avaliador, mesmo caso).

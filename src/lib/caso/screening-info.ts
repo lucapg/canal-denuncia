@@ -6,7 +6,7 @@
 // O campo é CRIPTOGRAFADO com o mesmo AES-256-GCM dos demais campos sensíveis:
 // os termos que casaram e os motivos da IA revelam trechos do relato.
 
-import { prisma } from "./db";
+import { prisma } from "../db";
 import { encrypt, decryptNullable } from "./crypto";
 
 export type ScreeningInfoEvent =

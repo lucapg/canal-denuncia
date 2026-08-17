@@ -1,9 +1,9 @@
 import fs from "fs/promises";
 import path from "path";
 import { after } from "next/server";
-import { prisma } from "./db";
+import { prisma } from "../db";
 import { encryptBuffer, decryptBuffer } from "./crypto";
-import { discoInfo, DISCO_CRITICO_PCT } from "./infra";
+import { discoInfo, DISCO_CRITICO_PCT } from "../infra";
 
 // Anexos do relato: poucos arquivos, pequenos, por tempo limitado — o canal
 // não é um repositório de provas, é o meio de indicá-las. Limites e retenção

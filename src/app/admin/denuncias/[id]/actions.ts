@@ -9,7 +9,7 @@ import {
   requirePainelAccess,
   type SessionAdmin,
 } from "@/lib/auth/session";
-import { encrypt } from "@/lib/crypto";
+import { encrypt } from "@/lib/caso/crypto";
 import { auditarComoAdmin } from "@/lib/audit";
 import { statusLabel } from "@/lib/constants";
 import {
@@ -19,10 +19,10 @@ import {
   adminMessageSchema,
   restrictSchema,
 } from "@/lib/validation";
-import { priorityLabel } from "@/lib/priority";
-import { parseBlockedIds, textMentionsFirstName } from "@/lib/screening";
+import { priorityLabel } from "@/lib/caso/priority";
+import { parseBlockedIds, textMentionsFirstName } from "@/lib/caso/screening";
 import { casoAcessivel } from "@/lib/caso/acesso";
-import { appendScreeningEvents } from "@/lib/screening-info";
+import { appendScreeningEvents } from "@/lib/caso/screening-info";
 import { primeiroErro } from "@/lib/action-guards";
 import { erro, sucesso, type ActionState } from "@/lib/action-state";
 

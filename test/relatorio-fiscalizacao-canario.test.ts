@@ -25,7 +25,7 @@ process.env.APP_ENCRYPTION_KEY = "0123456789abcdef".repeat(4);
 
 type Prisma = typeof import("../src/lib/db").prisma;
 type Mod = typeof import("../src/lib/relatorio-fiscalizacao");
-type Cripto = typeof import("../src/lib/crypto");
+type Cripto = typeof import("../src/lib/caso/crypto");
 type Datas = typeof import("../src/lib/relatorio-fiscalizacao/datas");
 type SnapshotMod = typeof import("../src/lib/relatorio-fiscalizacao/snapshot");
 type Anon = typeof import("../src/lib/relatorio-fiscalizacao/anonimizacao");
@@ -343,7 +343,7 @@ before(async () => {
   );
   ({ prisma } = await import("../src/lib/db"));
   mod = await import("../src/lib/relatorio-fiscalizacao");
-  cripto = await import("../src/lib/crypto");
+  cripto = await import("../src/lib/caso/crypto");
   datas = await import("../src/lib/relatorio-fiscalizacao/datas");
   snapshotMod = await import("../src/lib/relatorio-fiscalizacao/snapshot");
   anon = await import("../src/lib/relatorio-fiscalizacao/anonimizacao");

@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { reportSchema } from "@/lib/validation";
-import { createReport } from "@/lib/reports";
+import { createReport } from "@/lib/caso/reports";
 import { rateLimit } from "@/lib/auth/ratelimit";
 import {
   MAX_FILES,
@@ -13,7 +13,7 @@ import {
   agendarExpurgoDeAnexos,
   verificaCotaDiaria,
   verificaEspacoParaAnexos,
-} from "@/lib/attachments";
+} from "@/lib/caso/attachments";
 import {
   checarHumano,
   ERRO_TURNSTILE,

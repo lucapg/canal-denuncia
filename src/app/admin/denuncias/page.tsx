@@ -8,8 +8,12 @@ import {
   statusLabel,
 } from "@/lib/constants";
 import { statusBadgeClass } from "@/lib/brand";
-import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
-import { isBlockedForAdmin } from "@/lib/screening";
+import {
+  priorityLabel,
+  priorityBadgeClass,
+  slaFlag,
+} from "@/lib/caso/priority";
+import { isBlockedForAdmin } from "@/lib/caso/screening";
 import { AdminShell } from "../AdminShell";
 import { ReportsTable, type ReportRow } from "./ReportsTable";
 import { fmtData } from "@/lib/formato";

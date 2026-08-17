@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { STATUSES } from "@/lib/constants";
-import { PRIORITIES } from "@/lib/priority";
+import { PRIORITIES } from "@/lib/caso/priority";
 import { validityMsg } from "@/lib/form-validation";
 import {
   changeStatus,

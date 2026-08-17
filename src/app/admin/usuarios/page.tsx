@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/auth/session";
-import { parseBlockedIds } from "@/lib/screening";
+import { parseBlockedIds } from "@/lib/caso/screening";
 import { SettingsShell } from "../SettingsShell";
 import { UserForm } from "./UserForm";
 import { DeleteUserButton } from "./DeleteUserButton";

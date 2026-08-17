@@ -16,7 +16,7 @@ import {
   extractSnippetsForTerms,
   evaluateConflictWithAi,
   evaluateConflictWithDoubleCheck,
-} from "../src/lib/ai-triage-core";
+} from "../src/lib/caso/ai-triage-core";
 
 // ---------------------------------------------------------------------------
 // normalize / escapeRegExp / aiTriageEnabled
