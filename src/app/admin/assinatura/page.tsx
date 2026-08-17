@@ -3,22 +3,16 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionAdmin } from "@/lib/session";
 import { BRAND } from "@/lib/brand";
-import {
-  ANNUAL_MONTHS_CHARGED,
-  headcountRangeLabel,
-  type PriceTier,
-} from "@/lib/plans";
+import { ANNUAL_MONTHS_CHARGED, headcountRangeLabel } from "@/lib/plans";
 import {
   tierForHeadcount,
   annualPriceForTier,
   trialExpirado,
   assinaturaVencida,
   cycleLabel,
-  diasAte,
-  GRACE_DAYS,
-  TRIAL_TOTAL_DAYS,
-  type BillingCycle,
 } from "@/lib/billing";
+import { statusHero } from "@/lib/billing/hero";
+import { paymentHref } from "@/lib/billing/contato";
 import { asaasConfigured } from "@/lib/asaas";
 import {
   CURRENT_TERMS_VERSION,
@@ -28,6 +22,7 @@ import {
 } from "@/lib/terms";
 import { estadoTermo } from "@/lib/terms-accept";
 import { CheckoutButton } from "./CheckoutButton";
+import { StatusCard } from "./StatusCard";
 import { SettingsShell } from "../SettingsShell";
 import { Notice } from "@/components/Notice";
 import { fmtBRL, fmtData, fmtDataHoraMin } from "@/lib/formato";
@@ -36,32 +31,6 @@ export const metadata = {
   title: "Assinatura · Painel",
   robots: { index: false, follow: false },
 };
-
-// CTA de pagamento por E-MAIL comercial, com os dados da contratação já
-// preenchidos (faturamento com NFS-e, Pix ou cartão — Cláusula 5 do Termo de
-// Adesão). É o caminho quando o checkout Asaas está desligado (sem
-// ASAAS_API_KEY, conta sem CNPJ) e a alternativa citada nos avisos de erro.
-function paymentHref(
-  tier: PriceTier,
-  cycle: BillingCycle,
-  companyName: string,
-  cnpj: string | null,
-): string {
-  const price =
-    cycle === "mensal"
-      ? `${fmtBRL(tier.monthly)}/mês`
-      : `${fmtBRL(annualPriceForTier(tier))}/ano`;
-  const subject = `Assinatura ${BRAND.name} — plano ${cycle} — faixa ${tier.label} colaboradores`;
-  const body = [
-    `Empresa: ${companyName}`,
-    `CNPJ: ${cnpj ?? "—"}`,
-    `Faixa de colaboradores: ${tier.label}`,
-    `Oferta: ${cycle} (${price})`,
-    "",
-    "Quero contratar. Forma de pagamento preferida (faturamento com NFS-e, Pix ou cartão):",
-  ].join("\n");
-  return `mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
 
 // Página de assinatura do painel: mostra o plano da FAIXA DECLARADA no
 // cadastro (a empresa não escolhe faixa menor aqui — reenquadramento é com o
@@ -107,7 +76,6 @@ export default async function AssinaturaPage(props: {
   const termo = estadoTermo(company.termsVersion, company.termsAcceptedAt, now);
   const termoRecemAceito = searchParams.termo === "aceito";
   const expirado = trialExpirado(company, now);
-  const emTrial = company.status === "TRIAL" && !expirado;
 
   const vencida = assinaturaVencida(company, now);
   const temAdesao =
@@ -127,166 +95,16 @@ export default async function AssinaturaPage(props: {
   // sentido ANTES da adesão registrada — depois, o que vale é billingCycle.
   const escolhaCadastro = !temAdesao ? company.intendedBillingCycle : null;
 
-  // ------------------------------------------------------------------
   // Card de destaque com o TEMPO RESTANTE do plano — presente em todos os
-  // estados (pedido do Lucas: "quanto tempo falta" sempre visível), com
-  // barra de progresso do período quando há período definido. Números sempre
-  // em texto (a cor da barra é reforço, nunca a única pista).
-  // ------------------------------------------------------------------
-  const s = (n: number) => (n === 1 ? "" : "s");
-  type Hero = {
-    label: string;
-    num: string;
-    unit?: string;
-    when?: string;
-    pct?: number; // 0..100: fração DECORRIDA do período
-    barLabel?: string;
-    nivel: "ok" | "atencao" | "critico" | "neutro";
-    note?: string;
-  };
-
-  let hero: Hero;
-  if (emTrial && company.trialEndsAt) {
-    const restantes = Math.max(1, diasAte(company.trialEndsAt, now));
-    const pct = ((TRIAL_TOTAL_DAYS - restantes) / TRIAL_TOTAL_DAYS) * 100;
-    hero = {
-      label: "Teste grátis",
-      num: String(restantes),
-      unit: `dia${s(restantes)} restante${s(restantes)}`,
-      when: `até ${fmtData(company.trialEndsAt)}`,
-      pct,
-      barLabel: `Período de teste de ${TRIAL_TOTAL_DAYS} dias decorrido`,
-      nivel: restantes <= 3 ? "critico" : restantes <= 7 ? "atencao" : "ok",
-      note: "Contrate agora e não interrompa o acesso ao painel.",
-    };
-  } else if (expirado && company.trialEndsAt) {
-    const ha = Math.max(0, -diasAte(company.trialEndsAt, now));
-    hero = {
-      label: "Teste grátis encerrado",
-      num: "0",
-      unit: "dias restantes",
-      when: `terminou em ${fmtData(company.trialEndsAt)}${ha > 0 ? ` (há ${ha} dia${s(ha)})` : ""}`,
-      pct: 100,
-      barLabel: "Período de teste decorrido",
-      nivel: "critico",
-    };
-  } else if (company.status === "SUSPENDED") {
-    hero = {
-      label: "Assinatura",
-      num: "Suspensa",
-      when: company.subscriptionEndsAt
-        ? `venceu em ${fmtData(company.subscriptionEndsAt)}`
-        : undefined,
-      nivel: "critico",
-    };
-  } else if (temAdesao && vencida && company.subscriptionEndsAt) {
-    const ha = Math.max(0, -diasAte(company.subscriptionEndsAt, now));
-    const bloqueiaEm = GRACE_DAYS - ha;
-    hero = {
-      label: `Assinatura ${ciclo} vencida`,
-      num: ha === 0 ? "venceu hoje" : `venceu há ${ha} dia${s(ha)}`,
-      when: `em ${fmtData(company.subscriptionEndsAt)}`,
-      pct: Math.min(100, (ha / GRACE_DAYS) * 100),
-      barLabel: `Carência de ${GRACE_DAYS} dias decorrida`,
-      nivel: "critico",
-      note:
-        bloqueiaEm > 0
-          ? `O painel será bloqueado em ${bloqueiaEm} dia${s(bloqueiaEm)} (carência de ${GRACE_DAYS} dias após o vencimento). Renove abaixo para não interromper o acesso.`
-          : `A carência de ${GRACE_DAYS} dias terminou e o painel está bloqueado — renove abaixo para voltar.`,
-    };
-  } else if (temAdesao && company.subscriptionEndsAt) {
-    const restantes = Math.max(1, diasAte(company.subscriptionEndsAt, now));
-    // Início real da vigência; sem registro do início (correção manual, por
-    // exemplo), aproxima pelo ciclo para a barra não sumir.
-    const inicioAprox = new Date(company.subscriptionEndsAt);
-    inicioAprox.setMonth(
-      inicioAprox.getMonth() - (company.billingCycle === "ANUAL" ? 12 : 1),
-    );
-    const inicio = company.subscriptionStartedAt ?? inicioAprox;
-    const total = company.subscriptionEndsAt.getTime() - inicio.getTime();
-    const pct =
-      total > 0
-        ? Math.min(
-            100,
-            Math.max(0, ((now.getTime() - inicio.getTime()) / total) * 100),
-          )
-        : 0;
-    hero = {
-      label: `Assinatura ${ciclo}`,
-      num: String(restantes),
-      unit: `dia${s(restantes)} restante${s(restantes)}`,
-      when: `válida até ${fmtData(company.subscriptionEndsAt)}`,
-      pct,
-      barLabel: "Ciclo de cobrança decorrido",
-      nivel: restantes <= 3 ? "critico" : restantes <= 7 ? "atencao" : "ok",
-      note:
-        company.status === "PAST_DUE"
-          ? "Há um pagamento pendente — regularize para evitar a suspensão do painel."
-          : undefined,
-    };
-  } else if (company.status === "ACTIVE") {
-    hero = {
-      label: "Assinatura ativa",
-      num: "Ativa",
-      when: "renovação ainda não registrada",
-      nivel: "neutro",
-      note: "A validade e os dias restantes aparecem aqui assim que a adesão for registrada pelo nosso comercial. Já contratou e não vê a data? Fale com a gente que registramos na hora.",
-    };
-  } else if (company.status === "PAST_DUE") {
-    hero = {
-      label: "Assinatura",
-      num: "Pagamento pendente",
-      nivel: "atencao",
-      note: "Regularize para evitar a suspensão do painel.",
-    };
-  } else {
-    hero = {
-      label: "Assinatura",
-      num: company.status === "CANCELED" ? "Cancelada" : company.status,
-      nivel: "neutro",
-      note: "Fale com a gente para reativar o seu canal.",
-    };
-  }
-  // GESTOR não tem "abaixo" para renovar: as notas viram o encaminhamento.
-  if (!podeOperar && hero.note) {
-    hero.note =
-      "A contratação e a renovação são feitas pelo administrador da conta — fale com ele para regularizar.";
-  }
+  // estados (máquina de estados em src/lib/billing/hero.ts, com teste).
+  const hero = statusHero(company, now, { podeOperar });
 
   return (
     <SettingsShell admin={admin} active="assinatura">
       <div style={{ maxWidth: 760 }}>
         <h2 className="settings-title">Assinatura</h2>
 
-        <section
-          className={`sub-status is-${hero.nivel}`}
-          aria-label="Situação da assinatura"
-        >
-          <div className="sub-status-top">
-            <span className="sub-status-label">{hero.label}</span>
-            {hero.when && <span className="sub-status-when">{hero.when}</span>}
-          </div>
-          <div className="sub-status-days">
-            {hero.num}
-            {hero.unit && <span className="sub-status-unit">{hero.unit}</span>}
-          </div>
-          {hero.pct != null && (
-            <div
-              className="sub-bar"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(hero.pct)}
-              aria-label={hero.barLabel ?? "Período decorrido"}
-            >
-              <span
-                className="sub-bar-fill"
-                style={{ width: `${Math.min(100, Math.max(hero.pct, 2))}%` }}
-              />
-            </div>
-          )}
-          {hero.note && <p className="sub-status-note">{hero.note}</p>}
-        </section>
+        <StatusCard hero={hero} />
 
         {expirado && (
           <Notice style={{ marginBottom: 16 }}>
