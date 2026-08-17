@@ -4,20 +4,20 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { validityMsg } from "@/lib/form-validation";
 import { PasswordStrength } from "@/components/PasswordStrength";
-import { changeOwnPassword, type ChangePasswordState } from "./actions";
+import { requestPasswordChange, type ChangePasswordState } from "./actions";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending}>
-      {pending ? "Alterando..." : "Alterar senha"}
+      {pending ? "Enviando..." : "Enviar link de confirmação"}
     </button>
   );
 }
 
 export function SenhaForm() {
   const [state, action] = useActionState<ChangePasswordState, FormData>(
-    changeOwnPassword,
+    requestPasswordChange,
     { ok: false },
   );
   const formRef = useRef<HTMLFormElement>(null);
@@ -34,9 +34,10 @@ export function SenhaForm() {
     <form ref={formRef} action={action}>
       {state.error && <p className="error">{state.error}</p>}
       {state.ok && (
-        <p className="muted">
-          Senha alterada com sucesso. Os outros dispositivos conectados foram
-          desconectados.
+        <p className="muted" role="status">
+          Enviamos um link de confirmação para{" "}
+          <strong>{state.maskedEmail}</strong>. A senha só muda depois que você
+          confirmar (válido por 1 hora).
         </p>
       )}
       <label htmlFor="current">Senha atual</label>

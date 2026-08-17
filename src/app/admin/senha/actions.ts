@@ -2,16 +2,23 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin, destroyOtherSessions } from "@/lib/session";
+import { getSessionAdmin } from "@/lib/session";
 import { hashSecret, verifySecret } from "@/lib/hash";
+import { newToken, tokenKey } from "@/lib/token";
+import { publicBaseUrl } from "@/lib/public-url";
+import { sendPasswordChangeConfirmEmail } from "@/lib/email";
+import { maskEmail } from "@/lib/mask-email";
 import { recordAudit } from "@/lib/audit";
 import { rateLimitBySource } from "@/lib/ratelimit";
 import { clientKey } from "@/lib/client-key";
 
+// Validade do link de confirmação da troca: 1h (como o de redefinição).
+const CHANGE_TTL_MS = 60 * 60 * 1000;
+
 // Mesmo critério de senha do restante do app (mín. 8, máx. 200).
 const changeSchema = z
   .object({
-    current: z.string().min(1, "Informe a senha atual."),
+    current: z.string().min(1, "Informe a senha atual.").max(200),
     password: z
       .string()
       .min(8, "A nova senha deve ter pelo menos 8 caracteres.")
@@ -28,9 +35,19 @@ const changeSchema = z
     }
   });
 
-export type ChangePasswordState = { ok: boolean; error?: string };
+export type ChangePasswordState = {
+  ok: boolean;
+  error?: string;
+  // E-mail mascarado para a UI dizer onde o link caiu (nunca o endereço cheio).
+  maskedEmail?: string;
+};
 
-export async function changeOwnPassword(
+// Pede a troca de senha do PRÓPRIO usuário logado. A senha NÃO muda aqui:
+// com a senha atual correta, grava um PasswordChangeRequest (hash da senha
+// nova + hash do token, 1 h) e manda o link de confirmação para o e-mail da
+// conta. A troca em si acontece em /admin/senha/confirmar (confirmPasswordChange).
+// Pedido do Lucas (16/08/2026): troca de senha confirmada por link no e-mail.
+export async function requestPasswordChange(
   _prev: ChangePasswordState,
   formData: FormData,
 ): Promise<ChangePasswordState> {
@@ -68,24 +85,56 @@ export async function changeOwnPassword(
   const valid = await verifySecret(record.passwordHash, parsed.data.current);
   if (!valid) return { ok: false, error: "Senha atual incorreta." };
 
-  // Credencial unificada por e-mail (avaliador multi-empresas): a nova senha
-  // vale para TODOS os vínculos da pessoa, em todas as empresas que atende.
-  await prisma.admin.updateMany({
-    where: { email: admin.email },
-    data: { passwordHash: await hashSecret(parsed.data.password) },
+  const now = new Date();
+  const token = newToken();
+  const newPasswordHash = await hashSecret(parsed.data.password);
+
+  await prisma.$transaction([
+    // Só vale o pedido mais recente: os pendentes anteriores deste vínculo
+    // são invalidados; os já vencidos são apagados (retenção — ver
+    // docs/politica-retencao.md, anexo interno).
+    prisma.passwordChangeRequest.deleteMany({
+      where: { adminId: admin.id, expiresAt: { lt: now } },
+    }),
+    prisma.passwordChangeRequest.updateMany({
+      where: { adminId: admin.id, usedAt: null },
+      data: { usedAt: now },
+    }),
+    prisma.passwordChangeRequest.create({
+      data: {
+        adminId: admin.id,
+        token: tokenKey(token),
+        newPasswordHash,
+        expiresAt: new Date(now.getTime() + CHANGE_TTL_MS),
+      },
+    }),
+  ]);
+
+  const confirmUrl = `${await publicBaseUrl()}/admin/senha/confirmar?token=${token}`;
+
+  const sent = await sendPasswordChangeConfirmEmail({
+    to: admin.email,
+    adminName: admin.name,
+    confirmUrl,
   });
-  // Mantém a sessão atual; derruba as demais da pessoa (outros dispositivos,
-  // inclusive sessões abertas em outras empresas).
-  await destroyOtherSessions(admin.email);
+  // Sem provedor de e-mail configurado (dev), o link só existe aqui: loga no
+  // console do servidor para permitir o teste manual. NUNCA em produção — o
+  // token cru não pode ir para log.
+  if (!sent && process.env.NODE_ENV !== "production") {
+    console.info(
+      `[dev] Link de confirmação da troca de senha (${maskEmail(admin.email)}): ${confirmUrl}`,
+    );
+  }
 
   await recordAudit({
     companyId: admin.companyId,
     actorType: "ADMIN",
     actorId: admin.id,
     actorLabel: admin.name,
-    action: "SENHA_ALTERADA",
-    detail: "Senha alterada pelo próprio usuário; demais sessões encerradas.",
+    action: "SENHA_TROCA_SOLICITADA",
+    detail:
+      "Troca de senha solicitada pelo próprio usuário; aguardando confirmação por link enviado ao e-mail (válido por 1 hora).",
   });
 
-  return { ok: true };
+  return { ok: true, maskedEmail: maskEmail(admin.email) };
 }
