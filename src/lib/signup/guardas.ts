@@ -9,7 +9,7 @@
 // (canal do denunciante — docs/anonimato.md).
 
 import { prisma } from "@/lib/db";
-import { limitarPorOrigem } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/auth/client-key";
 import { checarHumano, ERRO_TURNSTILE } from "@/lib/action-guards";
 
 // Mensagens do self-service (mesmas nos dois momentos: cadastro e confirmação).

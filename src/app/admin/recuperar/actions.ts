@@ -1,11 +1,11 @@
 "use server";
 
-import { newToken, tokenKey } from "@/lib/token";
+import { newToken, tokenKey } from "@/lib/auth/token";
 import { z } from "zod";
 import { publicBaseUrl } from "@/lib/public-url";
 import { RESET_TTL_MS } from "@/lib/ttl";
 import { prisma } from "@/lib/db";
-import { limitarPorOrigem } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/auth/client-key";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { checarHumano, ERRO_TURNSTILE } from "@/lib/action-guards";
 import { erro, sucesso, type ActionState } from "@/lib/action-state";

@@ -3,14 +3,12 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { BrandGlyph } from "@/components/BrandLogo";
-import { turnstileSiteKey } from "@/lib/turnstile";
+import { turnstileSiteKey } from "@/lib/auth/turnstile";
 import { ReportForm } from "./ReportForm";
 
-export default async function ChannelPage(
-  props: {
-    params: Promise<{ slug: string }>;
-  }
-) {
+export default async function ChannelPage(props: {
+  params: Promise<{ slug: string }>;
+}) {
   const params = await props.params;
   // O slug público identifica o CANAL (unidade); a empresa vem por relação.
   // Empresas antigas têm um canal "Principal" com o mesmo slug de antes.
@@ -43,7 +41,7 @@ export default async function ChannelPage(
               // Logo em data: URI (permitido pela CSP). Fundo branco para
               // logos escuros não sumirem no hero escuro.
               // eslint-disable-next-line @next/next/no-img-element
-              (<img
+              <img
                 src={`data:${company.logoMime};base64,${company.logoData}`}
                 alt={`Logo de ${company.name}`}
                 style={{
@@ -56,13 +54,13 @@ export default async function ChannelPage(
                   padding: 5,
                   marginTop: 14,
                 }}
-              />)
+              />
             )}
             <h1>Canal de Denúncias — {displayName}</h1>
           </div>
           <p>
-            Um espaço seguro e sigiloso para relatar condutas inadequadas. Você pode
-            permanecer anônimo do começo ao fim.
+            Um espaço seguro e sigiloso para relatar condutas inadequadas. Você
+            pode permanecer anônimo do começo ao fim.
           </p>
         </div>
       </header>
@@ -82,7 +80,8 @@ export default async function ChannelPage(
               <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
               <path d="M9 12l2 2 4-4" />
             </svg>
-            O que a gente <strong style={{ marginLeft: 4 }}>não</strong>&nbsp;coleta
+            O que a gente <strong style={{ marginLeft: 4 }}>não</strong>
+            &nbsp;coleta
           </div>
           <ul>
             <li>
@@ -95,13 +94,13 @@ export default async function ChannelPage(
               <span className="no">✕</span> Sua localização
             </li>
             <li>
-              <span className="no">✕</span> Sua identidade — a menos que você escolha se
-              identificar
+              <span className="no">✕</span> Sua identidade — a menos que você
+              escolha se identificar
             </li>
           </ul>
           <p className="seal-foot">
-            O anonimato aqui não é só uma promessa: esses dados simplesmente não são
-            registrados.
+            O anonimato aqui não é só uma promessa: esses dados simplesmente não
+            são registrados.
           </p>
         </div>
 
@@ -135,10 +134,7 @@ export default async function ChannelPage(
           </ul>
         </div>
 
-        <ReportForm
-          slug={channel.slug}
-          turnstileSiteKey={turnstileSiteKey()}
-        />
+        <ReportForm slug={channel.slug} turnstileSiteKey={turnstileSiteKey()} />
 
         {/* Link discreto do processo de reivindicação: é por aqui que a
             empresa VERDADEIRA descobre como agir se este canal tiver sido

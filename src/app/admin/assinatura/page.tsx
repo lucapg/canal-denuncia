@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
+import { getSessionAdmin } from "@/lib/auth/session";
 import { BRAND } from "@/lib/brand";
 import { ANNUAL_MONTHS_CHARGED, headcountRangeLabel } from "@/lib/plans";
 import {

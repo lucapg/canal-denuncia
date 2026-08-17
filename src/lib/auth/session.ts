@@ -2,9 +2,9 @@ import type { Admin } from "@prisma/client";
 import { newToken, tokenKey } from "./token";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { prisma } from "./db";
-import { painelBloqueado } from "./billing";
-import { materialChangeInForce } from "./terms";
+import { prisma } from "../db";
+import { painelBloqueado } from "../billing";
+import { materialChangeInForce } from "../terms";
 
 const COOKIE_NAME = "cd_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8; // 8 horas

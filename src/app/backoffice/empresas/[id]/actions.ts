@@ -16,7 +16,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { erro, sucesso, type ActionState } from "@/lib/action-state";
-import { requireBackoffice } from "@/lib/backoffice";
+import { requireBackoffice } from "@/lib/auth/backoffice";
 import { auditarComoBackoffice } from "@/lib/audit";
 import {
   fimDaVigencia,

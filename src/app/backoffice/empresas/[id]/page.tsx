@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { requireBackoffice } from "@/lib/backoffice";
+import { requireBackoffice } from "@/lib/auth/backoffice";
 import {
   ANNUAL_MONTHS_CHARGED,
   headcountRangeLabel,

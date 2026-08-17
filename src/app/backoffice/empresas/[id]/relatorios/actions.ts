@@ -17,7 +17,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { erro, sucesso, type ActionState } from "@/lib/action-state";
-import { requireBackoffice } from "@/lib/backoffice";
+import { requireBackoffice } from "@/lib/auth/backoffice";
 import { publicBaseUrl } from "@/lib/public-url";
 import {
   diaBR,

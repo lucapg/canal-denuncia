@@ -24,7 +24,7 @@ if (process.env.SEED_FORCE !== "1") {
 }
 
 import { PrismaClient } from "@prisma/client";
-import { hashSecret } from "../src/lib/hash";
+import { hashSecret } from "../src/lib/auth/hash";
 import { createReport } from "../src/lib/reports";
 import { encrypt } from "../src/lib/crypto";
 
@@ -95,7 +95,11 @@ async function main() {
         "Suspeito de pagamento de propina a um fornecedor para aprovação de notas fiscais superfaturadas.",
       incidentDate: "primeiro semestre de 2026",
       location: "departamento de compras",
-      identity: JSON.stringify({ nome: "João da Silva", email: "joao.exemplo@email.com", telefone: "(11) 98888-7777" }),
+      identity: JSON.stringify({
+        nome: "João da Silva",
+        email: "joao.exemplo@email.com",
+        telefone: "(11) 98888-7777",
+      }),
     },
   ];
 

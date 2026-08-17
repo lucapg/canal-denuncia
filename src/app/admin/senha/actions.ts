@@ -3,16 +3,16 @@
 import { z } from "zod";
 import { passwordWithConfirm } from "@/lib/validation";
 import { prisma } from "@/lib/db";
-import { NAO_AUTORIZADO_MSG, getSessionAdmin } from "@/lib/session";
-import { hashSecret, verifySecret } from "@/lib/hash";
-import { newToken, tokenKey } from "@/lib/token";
+import { NAO_AUTORIZADO_MSG, getSessionAdmin } from "@/lib/auth/session";
+import { hashSecret, verifySecret } from "@/lib/auth/hash";
+import { newToken, tokenKey } from "@/lib/auth/token";
 import { publicBaseUrl } from "@/lib/public-url";
 import { CHANGE_TTL_MS } from "@/lib/ttl";
 import { sendPasswordChangeConfirmEmail } from "@/lib/email";
 import { maskEmail } from "@/lib/mask-email";
 import { auditarComoAdmin } from "@/lib/audit";
-import { rateLimit } from "@/lib/ratelimit";
-import { limitarPorOrigem } from "@/lib/client-key";
+import { rateLimit } from "@/lib/auth/ratelimit";
+import { limitarPorOrigem } from "@/lib/auth/client-key";
 import { primeiroErro } from "@/lib/action-guards";
 import { erro, sucesso, type ActionState } from "@/lib/action-state";
 

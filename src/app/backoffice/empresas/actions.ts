@@ -14,7 +14,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { sucesso, type ActionState } from "@/lib/action-state";
-import { requireBackoffice } from "@/lib/backoffice";
+import { requireBackoffice } from "@/lib/auth/backoffice";
 import { publicBaseUrl } from "@/lib/public-url";
 import { sendTermsUpdateEmail } from "@/lib/email";
 import { auditarComoBackoffice } from "@/lib/audit";

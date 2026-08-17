@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/BrandLogo";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin, getCompanyLinks } from "@/lib/session";
+import { getSessionAdmin, getCompanyLinks } from "@/lib/auth/session";
 import { logout, switchCompany } from "./actions";
 import { AdminMobileNav } from "./AdminMobileNav";
 import { AdminTour, TourReplayButton } from "./AdminTour";

@@ -8,7 +8,7 @@ import {
   addReporterMessage,
   type ReporterView,
 } from "@/lib/reports";
-import { rateLimit } from "@/lib/ratelimit";
+import { rateLimit } from "@/lib/auth/ratelimit";
 import type { ActionState } from "@/lib/action-state";
 import {
   checarHumano,

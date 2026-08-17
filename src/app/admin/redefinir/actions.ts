@@ -2,11 +2,11 @@
 
 import { z } from "zod";
 import { passwordWithConfirm } from "@/lib/validation";
-import { tokenKey } from "@/lib/token";
+import { tokenKey } from "@/lib/auth/token";
 import { prisma } from "@/lib/db";
-import { hashSecret } from "@/lib/hash";
+import { hashSecret } from "@/lib/auth/hash";
 import { auditarComoAdmin } from "@/lib/audit";
-import { limitarPorOrigem } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/auth/client-key";
 import { primeiroErro } from "@/lib/action-guards";
 import { erro, sucesso, type ActionState } from "@/lib/action-state";
 

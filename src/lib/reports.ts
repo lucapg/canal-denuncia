@@ -1,6 +1,6 @@
 import { prisma } from "./db";
 import { encrypt, encryptNullable, decrypt, decryptNullable } from "./crypto";
-import { hashSecret, verifySecret } from "./hash";
+import { hashSecret, verifySecret } from "./auth/hash";
 import {
   generateProtocol,
   generateAccessPassword,

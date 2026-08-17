@@ -3,8 +3,8 @@
 import { createHash } from "crypto";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { getSessionAdmin } from "@/lib/session";
-import { rateLimit } from "@/lib/ratelimit";
+import { getSessionAdmin } from "@/lib/auth/session";
+import { rateLimit } from "@/lib/auth/ratelimit";
 import { BRAND } from "@/lib/brand";
 import {
   tierForHeadcount,

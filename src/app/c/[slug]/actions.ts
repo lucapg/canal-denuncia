@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/db";
 import { reportSchema } from "@/lib/validation";
 import { createReport } from "@/lib/reports";
-import { rateLimit } from "@/lib/ratelimit";
+import { rateLimit } from "@/lib/auth/ratelimit";
 import {
   MAX_FILES,
   MAX_FILE_BYTES,

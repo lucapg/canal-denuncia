@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isBackofficeSession } from "@/lib/backoffice";
+import { isBackofficeSession } from "@/lib/auth/backoffice";
 import { obterArquivo } from "@/lib/relatorio-fiscalizacao";
 import { respostaArquivo } from "@/lib/http";
 

@@ -172,7 +172,7 @@ test("o detector reconhece os padrões proibidos (autoteste)", () => {
       'import { NextResponse, userAgent } from "next/server"',
       "userAgent de next/server",
     ],
-    ['import { clientKey } from "@/lib/client-key"', "client-key"],
+    ['import { clientKey } from "@/lib/auth/client-key"', "client-key"],
   ];
   for (const [trecho, esperado] of casos) {
     const p = PROIBIDOS.find((x) => x.nome === esperado);

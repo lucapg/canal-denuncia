@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requireCompanyAccess } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/auth/session";
 import { categoryLabel } from "@/lib/constants";
 import { AdminShell } from "../AdminShell";
 import { PrintButton } from "./PrintButton";

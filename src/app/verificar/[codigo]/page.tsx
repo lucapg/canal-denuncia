@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CopyField } from "@/components/CopyField";
 import { BRAND } from "@/lib/brand";
-import { limitarPorOrigem } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/auth/client-key";
 import {
   SOLICITANTE_TIPO_LABEL,
   buscarPorCodigoPublico,

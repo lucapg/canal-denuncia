@@ -1,13 +1,13 @@
 "use server";
 
 import { z } from "zod";
-import { tokenKey } from "@/lib/token";
+import { tokenKey } from "@/lib/auth/token";
 import { prisma } from "@/lib/db";
-import { destroySession } from "@/lib/session";
+import { destroySession } from "@/lib/auth/session";
 import { publicBaseUrl } from "@/lib/public-url";
 import { sendPasswordChangedNoticeEmail } from "@/lib/email";
 import { auditarComoAdmin } from "@/lib/audit";
-import { limitarPorOrigem } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/auth/client-key";
 import { erro, sucesso, type ActionState } from "@/lib/action-state";
 
 const confirmSchema = z.object({ token: z.string().min(1).max(200) });

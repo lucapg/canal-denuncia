@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requirePainelAccess } from "@/lib/session";
+import { requirePainelAccess } from "@/lib/auth/session";
 import { recordAuditDedup } from "@/lib/audit";
 import { obterArquivo } from "@/lib/relatorio-fiscalizacao";
 import { respostaArquivo } from "@/lib/http";

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requireCompanyAccess } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/auth/session";
 import { SettingsShell } from "../SettingsShell";
 import { LogoForm } from "./BrandingForms";
 import { removeLogo } from "./actions";
@@ -24,73 +24,76 @@ export default async function PersonalizacaoPage() {
     <SettingsShell admin={admin} active="personalizacao">
       <h2 className="settings-title">Personalização</h2>
       <p className="muted">
-          Deixe a página pública do canal com a cara de{" "}
-          <strong>{company.name}</strong>: logo ao lado do nome.
-        </p>
+        Deixe a página pública do canal com a cara de{" "}
+        <strong>{company.name}</strong>: logo ao lado do nome.
+      </p>
 
-        <div className="card">
-          <h2>Prévia</h2>
-          <p className="muted" style={{ marginTop: 0 }}>
-            Como o topo da página do canal fica para o denunciante:
-          </p>
+      <div className="card">
+        <h2>Prévia</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Como o topo da página do canal fica para o denunciante:
+        </p>
+        <div
+          className="channel-hero"
+          style={{ borderRadius: "var(--radius-sm)" }}
+        >
           <div
-            className="channel-hero"
-            style={{ borderRadius: "var(--radius-sm)" }}
+            className="channel-hero-inner"
+            style={{ padding: "20px 22px 24px" }}
           >
-            <div className="channel-hero-inner" style={{ padding: "20px 22px 24px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                {hasLogo && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={`data:${company.logoMime};base64,${company.logoData}`}
-                    alt={`Logo de ${company.name}`}
-                    style={{
-                      height: 46,
-                      width: "auto",
-                      maxWidth: 160,
-                      objectFit: "contain",
-                      background: "#fff",
-                      borderRadius: 8,
-                      padding: 5,
-                    }}
-                  />
-                )}
-                <h3 style={{ color: "#fff", margin: 0 }}>
-                  Canal de Denúncias — {company.name}
-                </h3>
-              </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              {hasLogo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={`data:${company.logoMime};base64,${company.logoData}`}
+                  alt={`Logo de ${company.name}`}
+                  style={{
+                    height: 46,
+                    width: "auto",
+                    maxWidth: 160,
+                    objectFit: "contain",
+                    background: "#fff",
+                    borderRadius: 8,
+                    padding: 5,
+                  }}
+                />
+              )}
+              <h3 style={{ color: "#fff", margin: 0 }}>
+                Canal de Denúncias — {company.name}
+              </h3>
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="card">
-          <h2>Logo</h2>
-          {hasLogo && (
-            <div style={{ marginBottom: 6 }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`data:${company.logoMime};base64,${company.logoData}`}
-                alt={`Logo atual de ${company.name}`}
-                style={{
-                  height: 64,
-                  width: "auto",
-                  maxWidth: 220,
-                  objectFit: "contain",
-                  border: "1px solid var(--line)",
-                  borderRadius: "var(--radius-sm)",
-                  padding: 8,
-                  background: "#fff",
-                }}
-              />
-              <form action={removeLogo} style={{ marginTop: 10 }}>
-                <button className="btn-danger" type="submit">
-                  Remover logo
-                </button>
-              </form>
-            </div>
-          )}
-          <LogoForm />
-        </div>
+      <div className="card">
+        <h2>Logo</h2>
+        {hasLogo && (
+          <div style={{ marginBottom: 6 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`data:${company.logoMime};base64,${company.logoData}`}
+              alt={`Logo atual de ${company.name}`}
+              style={{
+                height: 64,
+                width: "auto",
+                maxWidth: 220,
+                objectFit: "contain",
+                border: "1px solid var(--line)",
+                borderRadius: "var(--radius-sm)",
+                padding: 8,
+                background: "#fff",
+              }}
+            />
+            <form action={removeLogo} style={{ marginTop: 10 }}>
+              <button className="btn-danger" type="submit">
+                Remover logo
+              </button>
+            </form>
+          </div>
+        )}
+        <LogoForm />
+      </div>
     </SettingsShell>
   );
 }

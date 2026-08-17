@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { requirePainelAccess } from "@/lib/session";
+import { requirePainelAccess } from "@/lib/auth/session";
 import { auditarComoAdmin } from "@/lib/audit";
 // Validação por magic bytes (nunca pelo Content-Type declarado) e limite de
 // tamanho ficam em src/lib/image.ts — "use server" só pode exportar async.

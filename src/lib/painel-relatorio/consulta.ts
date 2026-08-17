@@ -5,7 +5,7 @@
 // selecionado. Os cálculos ficam em kpis.ts e trilha.ts (puros).
 
 import { prisma } from "../db";
-import type { SessionAdmin } from "../session";
+import type { SessionAdmin } from "../auth/session";
 import { isBlockedForAdmin } from "../screening";
 import type { EventoAuditoria } from "./trilha";
 

@@ -8,7 +8,7 @@ import {
   NAO_AUTORIZADO_MSG,
   requirePainelAccess,
   type SessionAdmin,
-} from "@/lib/session";
+} from "@/lib/auth/session";
 import { encrypt } from "@/lib/crypto";
 import { auditarComoAdmin } from "@/lib/audit";
 import { statusLabel } from "@/lib/constants";

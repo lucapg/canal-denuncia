@@ -1,5 +1,5 @@
 import { prisma } from "./db";
-import { hashSecret } from "./hash";
+import { hashSecret } from "./auth/hash";
 import { generateCompanySlug, generateInitialPassword } from "./slug";
 import { recordAudit } from "./audit";
 

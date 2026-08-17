@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { getSessionAdmin } from "@/lib/session";
-import { turnstileSiteKey } from "@/lib/turnstile";
+import { getSessionAdmin } from "@/lib/auth/session";
+import { turnstileSiteKey } from "@/lib/auth/turnstile";
 import { BrandMark } from "@/components/BrandLogo";
 import { LoginForm } from "./LoginForm";
 

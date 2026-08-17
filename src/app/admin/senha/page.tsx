@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSessionAdmin } from "@/lib/session";
+import { getSessionAdmin } from "@/lib/auth/session";
 import { SettingsShell } from "../SettingsShell";
 import { SenhaForm } from "./SenhaForm";
 
@@ -17,8 +17,8 @@ export default async function SenhaPage() {
       <div style={{ maxWidth: 640 }}>
         <h2 className="settings-title">Alterar senha</h2>
         <p className="muted">
-          Conectado como <strong>{admin.name}</strong> ({admin.email}). A
-          troca só vale depois que você confirmar pelo link que enviamos ao seu
+          Conectado como <strong>{admin.name}</strong> ({admin.email}). A troca
+          só vale depois que você confirmar pelo link que enviamos ao seu
           e-mail; ao confirmar, todos os dispositivos conectados são
           desconectados e é preciso entrar de novo.
         </p>

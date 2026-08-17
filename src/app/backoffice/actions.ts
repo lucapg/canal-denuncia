@@ -1,14 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { limitarPorOrigem } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/auth/client-key";
 import { erro, type ActionState } from "@/lib/action-state";
 import {
   backofficeEnabled,
   checkBackofficePassword,
   createBackofficeSession,
   destroyBackofficeSession,
-} from "@/lib/backoffice";
+} from "@/lib/auth/backoffice";
 
 export type BackofficeLoginState = ActionState;
 

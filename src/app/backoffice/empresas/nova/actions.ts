@@ -12,11 +12,11 @@
 // termsAcceptedAt fica nula e o onboarding assistido cobre a formalização.
 
 import crypto from "crypto";
-import { newToken, tokenKey } from "@/lib/token";
+import { newToken, tokenKey } from "@/lib/auth/token";
 import { publicBaseUrl } from "@/lib/public-url";
 import { INVITE_TTL_MS } from "@/lib/ttl";
 import { prisma } from "@/lib/db";
-import { isBackofficeSession } from "@/lib/backoffice";
+import { isBackofficeSession } from "@/lib/auth/backoffice";
 import {
   emailJaExiste,
   cnpjJaExiste,

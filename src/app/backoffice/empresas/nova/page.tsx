@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireBackoffice } from "@/lib/backoffice";
+import { requireBackoffice } from "@/lib/auth/backoffice";
 import { ENTERPRISE_HEADCOUNT, HEADCOUNT_RANGES } from "@/lib/plans";
 import { NovaEmpresaForm } from "./NovaEmpresaForm";
 

@@ -1,6 +1,6 @@
 "use server";
 
-import { requirePainelAccess } from "@/lib/session";
+import { requirePainelAccess } from "@/lib/auth/session";
 import { auditarComoAdmin } from "@/lib/audit";
 
 // Registro na trilha de que o relatório de conformidade foi IMPRESSO/salvo em

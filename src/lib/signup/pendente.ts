@@ -5,7 +5,7 @@
 
 import type { PendingSignup } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { newToken, tokenKey } from "@/lib/token";
+import { newToken, tokenKey } from "@/lib/auth/token";
 import type { CadastroPronto } from "./dados";
 
 // Validade do link de verificação de e-mail (double opt-in): 24h.

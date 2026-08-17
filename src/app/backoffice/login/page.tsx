@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { isBackofficeSession } from "@/lib/backoffice";
+import { isBackofficeSession } from "@/lib/auth/backoffice";
 import { LoginForm } from "./LoginForm";
 
 export const metadata = {

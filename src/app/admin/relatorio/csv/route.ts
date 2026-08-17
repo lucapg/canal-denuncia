@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requirePainelAccess } from "@/lib/session";
+import { requirePainelAccess } from "@/lib/auth/session";
 import { auditarComoAdmin } from "@/lib/audit";
 import { categoryLabel, statusLabel } from "@/lib/constants";
 import { listarDenunciasVisiveis } from "@/lib/painel-relatorio/consulta";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { getSessionAdmin, getCompanyLinks } from "@/lib/session";
+import { getSessionAdmin, getCompanyLinks } from "@/lib/auth/session";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/BrandLogo";
 import { switchCompany, logout } from "../actions";

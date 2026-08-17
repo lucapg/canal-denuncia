@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { verifyTurnstile } from "./turnstile";
+import { verifyTurnstile } from "./auth/turnstile";
 
 // Guardas comuns do preâmbulo das server actions: anti-bot e primeiro erro do
 // zod. Só o MECANISMO é compartilhado — as mensagens de rate limit ficam em

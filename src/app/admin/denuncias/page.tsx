@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { requireCompanyAccess } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/auth/session";
 import {
   CATEGORIES,
   STATUSES,

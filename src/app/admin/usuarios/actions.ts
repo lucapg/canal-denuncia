@@ -1,13 +1,13 @@
 "use server";
 
 import crypto from "crypto";
-import { newToken, tokenKey } from "@/lib/token";
+import { newToken, tokenKey } from "@/lib/auth/token";
 import { revalidatePath } from "next/cache";
 import { publicBaseUrl } from "@/lib/public-url";
 import { INVITE_TTL_MS } from "@/lib/ttl";
 import { prisma } from "@/lib/db";
-import { NAO_AUTORIZADO_MSG, requirePainelAccess } from "@/lib/session";
-import { hashSecret } from "@/lib/hash";
+import { NAO_AUTORIZADO_MSG, requirePainelAccess } from "@/lib/auth/session";
+import { hashSecret } from "@/lib/auth/hash";
 import { recordAudit, auditarComoAdmin } from "@/lib/audit";
 import { userSchema } from "@/lib/validation";
 import { sendUserInviteEmail, sendUserAccessGrantedEmail } from "@/lib/email";

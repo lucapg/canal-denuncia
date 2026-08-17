@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requirePainelAccess } from "@/lib/session";
+import { requirePainelAccess } from "@/lib/auth/session";
 import { BRAND } from "@/lib/brand";
 import {
   TERMS_HISTORY,

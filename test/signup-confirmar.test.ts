@@ -31,9 +31,9 @@ type Prisma = typeof import("../src/lib/db").prisma;
 type Actions = typeof import("../src/app/comecar/actions");
 let prisma: Prisma;
 let actions: Actions;
-let newToken: typeof import("../src/lib/token").newToken;
-let tokenKey: typeof import("../src/lib/token").tokenKey;
-let verifySecret: typeof import("../src/lib/hash").verifySecret;
+let newToken: typeof import("../src/lib/auth/token").newToken;
+let tokenKey: typeof import("../src/lib/auth/token").tokenKey;
+let verifySecret: typeof import("../src/lib/auth/hash").verifySecret;
 let TERMS_VERSION: string;
 let TRIAL_DAYS: number;
 let CONTATO: string;
@@ -176,8 +176,8 @@ before(async () => {
   );
   ({ prisma } = await import("../src/lib/db"));
   actions = await import("../src/app/comecar/actions");
-  ({ newToken, tokenKey } = await import("../src/lib/token"));
-  ({ verifySecret } = await import("../src/lib/hash"));
+  ({ newToken, tokenKey } = await import("../src/lib/auth/token"));
+  ({ verifySecret } = await import("../src/lib/auth/hash"));
   ({ CURRENT_TERMS_VERSION: TERMS_VERSION } = await import("../src/lib/terms"));
   ({ TRIAL_TOTAL_DAYS: TRIAL_DAYS } = await import("../src/lib/billing"));
   ({

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { tokenKey } from "@/lib/token";
+import { tokenKey } from "@/lib/auth/token";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
@@ -13,11 +13,9 @@ export const metadata: Metadata = {
 
 // Roda em GET: valida o token só para decidir se mostra o formulário ou uma
 // mensagem amigável. A redefinição em si acontece na server action (POST).
-export default async function RedefinirPage(
-  props: {
-    searchParams: Promise<{ token?: string | string[] }>;
-  }
-) {
+export default async function RedefinirPage(props: {
+  searchParams: Promise<{ token?: string | string[] }>;
+}) {
   const searchParams = await props.searchParams;
   const raw = searchParams.token;
   const token = Array.isArray(raw) ? raw[0] : raw;
@@ -27,9 +25,7 @@ export default async function RedefinirPage(
     const reset = await prisma.passwordResetToken.findUnique({
       where: { token: tokenKey(token) },
     });
-    valid = Boolean(
-      reset && !reset.usedAt && reset.expiresAt > new Date(),
-    );
+    valid = Boolean(reset && !reset.usedAt && reset.expiresAt > new Date());
   }
 
   return (

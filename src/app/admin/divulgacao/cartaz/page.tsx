@@ -3,7 +3,7 @@ import { publicBaseUrl } from "@/lib/public-url";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
-import { requireCompanyAccess } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/auth/session";
 import { BrandGlyph, BrandName } from "@/components/BrandLogo";
 import { AdminShell } from "../../AdminShell";
 import { PrintButton } from "../../relatorio/PrintButton";
@@ -13,11 +13,9 @@ import { PrintButton } from "../../relatorio/PrintButton";
 // por tipografia e bordas, sem depender de fundos coloridos, que os
 // navegadores omitem por padrão na impressão).
 // Aceita ?unidade=<slug> para gerar o cartaz de uma unidade específica.
-export default async function CartazPage(
-  props: {
-    searchParams: Promise<{ unidade?: string }>;
-  }
-) {
+export default async function CartazPage(props: {
+  searchParams: Promise<{ unidade?: string }>;
+}) {
   const searchParams = await props.searchParams;
   // Guard do painel: exige login e redireciona para /admin/assinatura se o
   // trial venceu (o canal público do denunciante nunca é bloqueado).
@@ -73,7 +71,7 @@ export default async function CartazPage(
               // Logo da empresa acima do título (data: URI permitido pela CSP).
               // Altura contida (~18mm) para não competir com o QR.
               // eslint-disable-next-line @next/next/no-img-element
-              (<img
+              <img
                 src={`data:${company.logoMime};base64,${company.logoData}`}
                 alt={`Logo de ${company.name}`}
                 style={{
@@ -84,7 +82,7 @@ export default async function CartazPage(
                   display: "block",
                   margin: "0 auto 10px",
                 }}
-              />)
+              />
             )}
             <span className="poster-eyebrow">Canal de denúncias</span>
             <h2 className="poster-title">

@@ -5,7 +5,7 @@
 import { NextResponse } from "next/server";
 import { lookupCnpj } from "@/lib/brasilapi";
 import { isValidCnpj } from "@/lib/cnpj";
-import { limitarPorOrigem } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/auth/client-key";
 
 export async function GET(request: Request) {
   // Por origem 10/min (o formulário só consulta quando o CNPJ fica válido);

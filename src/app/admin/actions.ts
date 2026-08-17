@@ -3,18 +3,18 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { loginSchema } from "@/lib/validation";
-import { verifySecret, verifySecretDummy } from "@/lib/hash";
+import { verifySecret, verifySecretDummy } from "@/lib/auth/hash";
 import {
   createSession,
   destroySession,
   getSessionAdmin,
   requirePainelAccess,
   switchSessionTo,
-} from "@/lib/session";
+} from "@/lib/auth/session";
 import { auditarComoAdmin } from "@/lib/audit";
-import { rateLimit } from "@/lib/ratelimit";
-import { limitarPorOrigem } from "@/lib/client-key";
-import { tokenKey } from "@/lib/token";
+import { rateLimit } from "@/lib/auth/ratelimit";
+import { limitarPorOrigem } from "@/lib/auth/client-key";
+import { tokenKey } from "@/lib/auth/token";
 import {
   checarHumano,
   ERRO_TURNSTILE,

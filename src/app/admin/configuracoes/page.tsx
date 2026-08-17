@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requireCompanyAccess } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/auth/session";
 import { settingsHomeFor } from "../SettingsShell";
 
 // /admin/configuracoes é só a porta do hub: leva à primeira seção que o papel

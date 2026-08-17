@@ -3,7 +3,7 @@ import { publicBaseUrl } from "@/lib/public-url";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
-import { requireCompanyAccess } from "@/lib/session";
+import { requireCompanyAccess } from "@/lib/auth/session";
 import { SettingsShell } from "../SettingsShell";
 import { CopyField } from "@/components/CopyField";
 import { Notice } from "@/components/Notice";

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hashSecret, verifySecret, verifySecretDummy } from "../src/lib/hash";
+import {
+  hashSecret,
+  verifySecret,
+  verifySecretDummy,
+} from "../src/lib/auth/hash";
 
 test("verifySecretDummy custa o mesmo que uma verificação real (anti-enumeração por tempo)", async () => {
   const hash = await hashSecret("senha-qualquer");

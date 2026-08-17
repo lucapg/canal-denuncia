@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requirePainelAccess } from "@/lib/session";
+import { requirePainelAccess } from "@/lib/auth/session";
 import { auditarComoAdmin } from "@/lib/audit";
 import { isBlockedForAdmin } from "@/lib/screening";
 import { readAttachment } from "@/lib/attachments";

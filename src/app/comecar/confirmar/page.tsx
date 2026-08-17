@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { tokenKey } from "@/lib/token";
+import { tokenKey } from "@/lib/auth/token";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
@@ -14,11 +14,9 @@ export const metadata: Metadata = {
 // Página de confirmação do double opt-in. Roda em GET: apenas VALIDA o token e,
 // se estiver ok, mostra o botão que dispara a server action de provisionamento.
 // Nunca provisiona no GET (evita ativação acidental por prefetch).
-export default async function ConfirmarPage(
-  props: {
-    searchParams: Promise<{ token?: string | string[] }>;
-  }
-) {
+export default async function ConfirmarPage(props: {
+  searchParams: Promise<{ token?: string | string[] }>;
+}) {
   const searchParams = await props.searchParams;
   const raw = searchParams.token;
   const token = Array.isArray(raw) ? raw[0] : raw;
@@ -71,13 +69,7 @@ export default async function ConfirmarPage(
   );
 }
 
-function InvalidNotice({
-  title,
-  message,
-}: {
-  title: string;
-  message: string;
-}) {
+function InvalidNotice({ title, message }: { title: string; message: string }) {
   return (
     <div className="card">
       <h2>{title}</h2>

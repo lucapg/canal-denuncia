@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/BrandLogo";
-import { turnstileSiteKey } from "@/lib/turnstile";
+import { turnstileSiteKey } from "@/lib/auth/turnstile";
 import { RecuperarForm } from "./RecuperarForm";
 
 export const metadata: Metadata = {

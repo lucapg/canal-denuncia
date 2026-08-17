@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { LIMITES, rateLimit, rateLimitBySource } from "../src/lib/ratelimit";
+import {
+  LIMITES,
+  rateLimit,
+  rateLimitBySource,
+} from "../src/lib/auth/ratelimit";
 
 test("uma origem que abusa é barrada sozinha; outra origem segue passando", () => {
   const per = { limit: 3, windowMs: 60_000 };

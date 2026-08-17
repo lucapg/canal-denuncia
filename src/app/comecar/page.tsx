@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
-import { turnstileSiteKey } from "@/lib/turnstile";
+import { turnstileSiteKey } from "@/lib/auth/turnstile";
 import { HEADCOUNT_RANGE_VALUES } from "@/lib/plans";
 import { SignupForm } from "./SignupForm";
 
@@ -42,7 +42,8 @@ export default async function ComecarPage(props: {
         <div style={{ margin: "32px 0 8px" }}>
           <span className="eyebrow">Comece agora</span>
           <h1 style={{ marginTop: 8 }}>
-            Ative seu canal em minutos, <span className="hl">grátis por 30 dias</span>
+            Ative seu canal em minutos,{" "}
+            <span className="hl">grátis por 30 dias</span>
           </h1>
           <p className="muted">
             Preencha os dados da sua empresa. O canal é provisionado na hora,
@@ -57,12 +58,15 @@ export default async function ComecarPage(props: {
           intendedCycle={ciclo}
         />
 
-        <p className="muted" style={{ margin: "20px 0 48px", fontSize: "0.9rem" }}>
+        <p
+          className="muted"
+          style={{ margin: "20px 0 48px", fontSize: "0.9rem" }}
+        >
           Ao criar o canal, você concorda com o{" "}
           <Link href="/termos">Termo de Adesão</Link>, o{" "}
           <Link href="/dpa">Acordo de Tratamento de Dados (DPA)</Link> e a{" "}
-          <Link href="/privacidade">Política de Privacidade</Link>. Já tem conta?{" "}
-          <Link href="/admin/login">Entrar no painel</Link>.
+          <Link href="/privacidade">Política de Privacidade</Link>. Já tem
+          conta? <Link href="/admin/login">Entrar no painel</Link>.
         </p>
       </main>
       <SiteFooter />

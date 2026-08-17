@@ -3,14 +3,12 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { BrandGlyph } from "@/components/BrandLogo";
-import { turnstileSiteKey } from "@/lib/turnstile";
+import { turnstileSiteKey } from "@/lib/auth/turnstile";
 import { TrackClient } from "./TrackClient";
 
-export default async function AcompanharPage(
-  props: {
-    params: Promise<{ slug: string }>;
-  }
-) {
+export default async function AcompanharPage(props: {
+  params: Promise<{ slug: string }>;
+}) {
   const params = await props.params;
   // Resolução pelo canal (unidade), como na página principal do canal.
   const channel = await prisma.channel.findUnique({
@@ -41,7 +39,7 @@ export default async function AcompanharPage(
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             {company.logoMime && company.logoData && (
               // eslint-disable-next-line @next/next/no-img-element
-              (<img
+              <img
                 src={`data:${company.logoMime};base64,${company.logoData}`}
                 alt={`Logo de ${company.name}`}
                 style={{
@@ -54,7 +52,7 @@ export default async function AcompanharPage(
                   padding: 5,
                   marginTop: 14,
                 }}
-              />)
+              />
             )}
             <h1>Acompanhar denúncia — {displayName}</h1>
           </div>
