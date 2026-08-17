@@ -5,15 +5,13 @@
 import { NextResponse } from "next/server";
 import { lookupCnpj } from "@/lib/brasilapi";
 import { isValidCnpj } from "@/lib/cnpj";
-import { rateLimitBySource } from "@/lib/ratelimit";
-import { clientKey } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/client-key";
 
 export async function GET(request: Request) {
   // Por origem 10/min (o formulário só consulta quando o CNPJ fica válido);
   // teto global 120/min como cortesia à BrasilAPI.
-  const rl = rateLimitBySource(
+  const rl = await limitarPorOrigem(
     "cnpj-lookup",
-    await clientKey(),
     { limit: 10, windowMs: 60_000 },
     { limit: 120, windowMs: 60_000 },
   );

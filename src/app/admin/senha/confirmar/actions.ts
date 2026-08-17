@@ -7,8 +7,7 @@ import { destroySession } from "@/lib/session";
 import { publicBaseUrl } from "@/lib/public-url";
 import { sendPasswordChangedNoticeEmail } from "@/lib/email";
 import { auditarComoAdmin } from "@/lib/audit";
-import { rateLimitBySource } from "@/lib/ratelimit";
-import { clientKey } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/client-key";
 
 const confirmSchema = z.object({ token: z.string().min(1).max(200) });
 
@@ -25,9 +24,8 @@ export async function confirmPasswordChange(
   _prev: ConfirmChangeState,
   formData: FormData,
 ): Promise<ConfirmChangeState> {
-  const rl = rateLimitBySource(
+  const rl = await limitarPorOrigem(
     "pwchange-confirm",
-    await clientKey(),
     { limit: 10, windowMs: 60_000 },
     { limit: 300, windowMs: 60_000 },
   );

@@ -11,8 +11,9 @@ import { CHANGE_TTL_MS } from "@/lib/ttl";
 import { sendPasswordChangeConfirmEmail } from "@/lib/email";
 import { maskEmail } from "@/lib/mask-email";
 import { auditarComoAdmin } from "@/lib/audit";
-import { rateLimit, rateLimitBySource } from "@/lib/ratelimit";
-import { clientKey } from "@/lib/client-key";
+import { rateLimit } from "@/lib/ratelimit";
+import { limitarPorOrigem } from "@/lib/client-key";
+import { primeiroErro } from "@/lib/action-guards";
 
 // Mesmo critério de senha do restante do app (mín. 8, máx. 200).
 const changeSchema = passwordWithConfirm(
@@ -36,9 +37,8 @@ export async function requestPasswordChange(
   _prev: ChangePasswordState,
   formData: FormData,
 ): Promise<ChangePasswordState> {
-  const rl = rateLimitBySource(
+  const rl = await limitarPorOrigem(
     "pwchange",
-    await clientKey(),
     { limit: 5, windowMs: 60_000 },
     { limit: 300, windowMs: 60_000 },
   );
@@ -60,7 +60,7 @@ export async function requestPasswordChange(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Dados inválidos.",
+      error: primeiroErro(parsed),
     };
   }
 

@@ -14,6 +14,11 @@
 // cadastro e o backoffice para todo mundo (auditoria 16/08/2026, achado A4).
 import crypto from "crypto";
 import { headers } from "next/headers";
+import {
+  rateLimitBySource,
+  type Limit,
+  type RateLimitResult,
+} from "./ratelimit";
 
 let salt: { day: string; value: string } = { day: "", value: "" };
 function currentSalt(): string {
@@ -41,4 +46,16 @@ export async function clientKey(): Promise<string> {
     .update(`${currentSalt()}|${ip}`)
     .digest("hex")
     .slice(0, 24);
+}
+
+// Rate limit por origem + teto global (rateLimitBySource) já com a chave desta
+// requisição. Vive aqui, e não em action-guards.ts, para que o único módulo
+// que lê o IP continue sendo este — e a verificação
+// `grep -rln "client-key" src/app/c` siga valendo.
+export async function limitarPorOrigem(
+  acao: string,
+  perSource: Limit,
+  ceiling: Limit,
+): Promise<RateLimitResult> {
+  return rateLimitBySource(acao, await clientKey(), perSource, ceiling);
 }

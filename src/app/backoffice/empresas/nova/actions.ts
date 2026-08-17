@@ -26,6 +26,7 @@ import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
 import { auditarComoBackoffice } from "@/lib/audit";
 import { sendUserInviteEmail } from "@/lib/email";
 import { BRAND } from "@/lib/brand";
+import { primeiroErro } from "@/lib/action-guards";
 
 // Mesma duração do trial do self-service (fonte única em src/lib/billing.ts).
 const TRIAL_DAYS = TRIAL_TOTAL_DAYS;
@@ -66,7 +67,7 @@ export async function cadastrarEmpresa(
     inicio: formData.get("inicio"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: primeiroErro(parsed) };
   }
   const data = parsed.data;
 

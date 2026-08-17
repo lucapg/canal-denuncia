@@ -4,7 +4,6 @@ import { prisma } from "@/lib/db";
 import { reportSchema } from "@/lib/validation";
 import { createReport } from "@/lib/reports";
 import { rateLimit } from "@/lib/ratelimit";
-import { verifyTurnstile } from "@/lib/turnstile";
 import {
   MAX_FILES,
   MAX_FILE_BYTES,
@@ -15,6 +14,11 @@ import {
   verificaCotaDiaria,
   verificaEspacoParaAnexos,
 } from "@/lib/attachments";
+import {
+  checarHumano,
+  ERRO_TURNSTILE,
+  primeiroErro,
+} from "@/lib/action-guards";
 
 // O <input type="date"> envia "YYYY-MM-DD"; guardamos em pt-BR (dd/mm/aaaa),
 // que é como o admin e o acompanhamento exibem o texto livre já existente.
@@ -46,9 +50,8 @@ export async function submitReport(
   if (!channel) return { ok: false, error: "Canal não encontrado." };
 
   // Anti-bot (quando configurado). Não coleta dados do denunciante.
-  const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
-  if (!human) {
-    return { ok: false, error: "Confirme que você é humano e tente de novo." };
+  if (!(await checarHumano(formData))) {
+    return { ok: false, error: ERRO_TURNSTILE };
   }
 
   const parsed = reportSchema.safeParse({
@@ -68,7 +71,7 @@ export async function submitReport(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Dados inválidos.",
+      error: primeiroErro(parsed),
     };
   }
 

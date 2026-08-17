@@ -6,8 +6,8 @@ import { tokenKey } from "@/lib/token";
 import { prisma } from "@/lib/db";
 import { hashSecret } from "@/lib/hash";
 import { auditarComoAdmin } from "@/lib/audit";
-import { rateLimitBySource } from "@/lib/ratelimit";
-import { clientKey } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/client-key";
+import { primeiroErro } from "@/lib/action-guards";
 
 // Mesmo critério de senha do userSchema (mín. 8, máx. 200), com confirmação.
 const resetSchema = passwordWithConfirm({ token: z.string().min(1) });
@@ -22,9 +22,8 @@ export async function resetPassword(
   _prev: ResetState,
   formData: FormData,
 ): Promise<ResetState> {
-  const rl = rateLimitBySource(
+  const rl = await limitarPorOrigem(
     "pwreset-confirm",
-    await clientKey(),
     { limit: 10, windowMs: 60_000 },
     { limit: 300, windowMs: 60_000 },
   );
@@ -43,7 +42,7 @@ export async function resetPassword(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Dados inválidos.",
+      error: primeiroErro(parsed),
     };
   }
 

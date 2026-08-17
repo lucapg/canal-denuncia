@@ -15,6 +15,7 @@ import { decrypt, decryptNullable } from "@/lib/crypto";
 import { memberMatchedTerms, parseBlockedIds } from "@/lib/screening";
 import { refineScreeningInBackground, type AiTriageJob } from "@/lib/ai-triage";
 import { appendScreeningEvents } from "@/lib/screening-info";
+import { primeiroErro } from "@/lib/action-guards";
 
 export type UserActionState = { error?: string; ok?: boolean; warn?: string };
 
@@ -37,7 +38,7 @@ export async function createUser(
     sector: formData.get("sector"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: primeiroErro(parsed) };
   }
 
   const { name, email, role, sector } = parsed.data;

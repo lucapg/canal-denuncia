@@ -1,8 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { rateLimitBySource } from "@/lib/ratelimit";
-import { clientKey } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/client-key";
 import {
   backofficeEnabled,
   checkBackofficePassword,
@@ -20,9 +19,8 @@ export async function loginBackoffice(
   // público); sem superfície pública, o Turnstile foi removido — nenhum bot
   // anônimo alcança aqui. Restam a rede privada, a senha (HKDF) e este rate
   // limit por origem como freio a força bruta de dentro da tailnet.
-  const rl = rateLimitBySource(
+  const rl = await limitarPorOrigem(
     "backoffice-login",
-    await clientKey(),
     { limit: 5, windowMs: 60_000 },
     { limit: 30, windowMs: 60_000 },
   );

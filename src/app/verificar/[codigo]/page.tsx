@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { CopyField } from "@/components/CopyField";
 import { BRAND } from "@/lib/brand";
-import { clientKey } from "@/lib/client-key";
-import { rateLimitBySource } from "@/lib/ratelimit";
+import { limitarPorOrigem } from "@/lib/client-key";
 import {
   SOLICITANTE_TIPO_LABEL,
   buscarPorCodigoPublico,
@@ -53,22 +52,28 @@ function SeloNaoEncontrado({ digitado }: { digitado: string }) {
       <p className="vf-lead">
         Confira o código impresso no documento (cabeçalho e rodapé do PDF;
         primeira linha do CSV) e tente de novo. Se o código estiver correto e
-        continuar sem resultado, o documento não foi emitido por esta
-        plataforma — trate-o com cautela e fale com o encarregado de dados
-        indicado no rodapé.
+        continuar sem resultado, o documento não foi emitido por esta plataforma
+        — trate-o com cautela e fale com o encarregado de dados indicado no
+        rodapé.
       </p>
       <FormularioCodigo valorInicial={digitado} />
     </section>
   );
 }
 
-export default async function VerificarCodigoPage(props: { params: Promise<{ codigo: string }> }) {
+export default async function VerificarCodigoPage(props: {
+  params: Promise<{ codigo: string }>;
+}) {
   const { codigo: bruto } = await props.params;
   // O Next entrega o segmento já decodificado; o slice só limita o eco de
   // um valor arbitrário no formulário de nova tentativa.
   const digitado = bruto.slice(0, 40);
 
-  const rl = rateLimitBySource("verificar", await clientKey(), LIMITE_POR_ORIGEM, TETO_GLOBAL);
+  const rl = await limitarPorOrigem(
+    "verificar",
+    LIMITE_POR_ORIGEM,
+    TETO_GLOBAL,
+  );
   if (!rl.ok) {
     return (
       <VerificarShell>
@@ -84,8 +89,8 @@ export default async function VerificarCodigoPage(props: { params: Promise<{ cod
           </div>
           <p className="vf-lead">
             Para proteger o serviço, limitamos o número de verificações por
-            origem em um curto intervalo. Nada foi registrado sobre você além
-            de um contador temporário em memória.
+            origem em um curto intervalo. Nada foi registrado sobre você além de
+            um contador temporário em memória.
           </p>
         </section>
       </VerificarShell>
@@ -110,12 +115,22 @@ export default async function VerificarCodigoPage(props: { params: Promise<{ cod
         {revogado ? (
           <div className="vf-selo vf-selo--revogado" role="status">
             <span className="vf-selo-icone" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+              <svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              >
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
             </span>
             <span className="vf-selo-texto">
-              <strong id="vf-resultado">Emissão revogada em {revogadoDia}</strong>
+              <strong id="vf-resultado">
+                Emissão revogada em {revogadoDia}
+              </strong>
               <span>
                 O código existe, mas a plataforma revogou esta emissão. O
                 documento não deve ser aceito como válido.
@@ -125,7 +140,16 @@ export default async function VerificarCodigoPage(props: { params: Promise<{ cod
         ) : (
           <div className="vf-selo vf-selo--ok" role="status">
             <span className="vf-selo-icone" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                width="30"
+                height="30"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M4.5 12.5l5 5L19.5 7" />
               </svg>
             </span>
@@ -151,7 +175,9 @@ export default async function VerificarCodigoPage(props: { params: Promise<{ cod
             <dt>Empresa (contratante)</dt>
             <dd>
               {v.empresaNome}
-              {v.empresaCnpj ? <span className="vf-dados-sub">CNPJ {v.empresaCnpj}</span> : null}
+              {v.empresaCnpj ? (
+                <span className="vf-dados-sub">CNPJ {v.empresaCnpj}</span>
+              ) : null}
             </dd>
           </div>
           <div>
@@ -168,7 +194,9 @@ export default async function VerificarCodigoPage(props: { params: Promise<{ cod
             <dt>Emitido por</dt>
             <dd>
               {v.emitidoPor.nome}
-              <span className="vf-dados-sub">CNPJ {v.emitidoPor.cnpj} — operadora do {BRAND.name}</span>
+              <span className="vf-dados-sub">
+                CNPJ {v.emitidoPor.cnpj} — operadora do {BRAND.name}
+              </span>
             </dd>
           </div>
           <div>
@@ -189,7 +217,10 @@ export default async function VerificarCodigoPage(props: { params: Promise<{ cod
           byte a byte o original.
         </p>
         <div className="vf-hashes">
-          <CopyField label="SHA-256 do conteúdo (impresso no documento)" value={v.conteudoHash} />
+          <CopyField
+            label="SHA-256 do conteúdo (impresso no documento)"
+            value={v.conteudoHash}
+          />
           <CopyField label="SHA-256 do arquivo PDF" value={v.pdfHash} />
           <CopyField label="SHA-256 do arquivo CSV" value={v.csvHash} />
         </div>

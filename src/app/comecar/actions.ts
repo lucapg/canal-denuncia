@@ -4,9 +4,7 @@ import { newToken, tokenKey } from "@/lib/token";
 import { publicBaseUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/db";
 import { passwordWithConfirm, signupSchema } from "@/lib/validation";
-import { rateLimitBySource } from "@/lib/ratelimit";
-import { clientKey } from "@/lib/client-key";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { limitarPorOrigem } from "@/lib/client-key";
 import { provisionCompany } from "@/lib/provisioning";
 import { planFromHeadcount, headcountRangeLabel } from "@/lib/plans";
 import { formatCnpj } from "@/lib/cnpj";
@@ -19,6 +17,11 @@ import {
   sendVerificationEmail,
   sendSignupAlertEmail,
 } from "@/lib/email";
+import {
+  checarHumano,
+  ERRO_TURNSTILE,
+  primeiroErro,
+} from "@/lib/action-guards";
 
 // Versão vigente do Termo de Adesão: fonte única em src/lib/terms.ts
 // (TERMS_HISTORY + CURRENT_TERMS_VERSION) — fica gravada no aceite de cada
@@ -79,9 +82,8 @@ export async function submitSignup(
 ): Promise<SignupState> {
   // Rate limit do cadastro (fluxo da contratante — não do denunciante).
   // Por origem 3/min; teto global 30/min (cada cadastro envia e-mail).
-  const rl = rateLimitBySource(
+  const rl = await limitarPorOrigem(
     "signup",
-    await clientKey(),
     { limit: 3, windowMs: 60_000 },
     { limit: 30, windowMs: 60_000 },
   );
@@ -93,9 +95,8 @@ export async function submitSignup(
   }
 
   // Anti-bot (quando configurado).
-  const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
-  if (!human) {
-    return { ok: false, error: "Confirme que você é humano e tente de novo." };
+  if (!(await checarHumano(formData))) {
+    return { ok: false, error: ERRO_TURNSTILE };
   }
 
   const parsed = signupSchema.safeParse({
@@ -112,7 +113,7 @@ export async function submitSignup(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Dados inválidos.",
+      error: primeiroErro(parsed),
     };
   }
 
@@ -354,7 +355,7 @@ export async function confirmSignupForm(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Dados inválidos.",
+      error: primeiroErro(parsed),
     };
   }
   return confirmSignup(
@@ -377,9 +378,8 @@ export async function confirmSignup(
   }
 
   // Rate limit defensivo do endpoint de confirmação.
-  const rl = rateLimitBySource(
+  const rl = await limitarPorOrigem(
     "signup-confirm",
-    await clientKey(),
     { limit: 10, windowMs: 60_000 },
     { limit: 200, windowMs: 60_000 },
   );

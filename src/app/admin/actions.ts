@@ -12,10 +12,14 @@ import {
   switchSessionTo,
 } from "@/lib/session";
 import { auditarComoAdmin } from "@/lib/audit";
-import { rateLimit, rateLimitBySource } from "@/lib/ratelimit";
-import { clientKey } from "@/lib/client-key";
+import { rateLimit } from "@/lib/ratelimit";
+import { limitarPorOrigem } from "@/lib/client-key";
 import { tokenKey } from "@/lib/token";
-import { verifyTurnstile } from "@/lib/turnstile";
+import {
+  checarHumano,
+  ERRO_TURNSTILE,
+  primeiroErro,
+} from "@/lib/action-guards";
 
 export type LoginState = { error?: string };
 
@@ -28,7 +32,7 @@ export async function login(
     password: formData.get("password"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: primeiroErro(parsed) };
   }
 
   const { email, password } = parsed.data;
@@ -37,9 +41,8 @@ export async function login(
   // por conta, um limite mais folgado em janela maior — protege contra
   // credential stuffing distribuído sem que 5 erros de um estranho tranquem
   // o dono da conta por um minuto (o e-mail entra hasheado na chave).
-  const rl = rateLimitBySource(
+  const rl = await limitarPorOrigem(
     "login",
-    await clientKey(),
     { limit: 10, windowMs: 60_000 },
     { limit: 600, windowMs: 60_000 },
   );
@@ -49,9 +52,8 @@ export async function login(
   }
 
   // Anti-bot (quando configurado): mesma checagem do cadastro e da denúncia.
-  const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
-  if (!human) {
-    return { error: "Confirme que você é humano e tente de novo." };
+  if (!(await checarHumano(formData))) {
+    return { error: ERRO_TURNSTILE };
   }
 
   // Avaliador multi-empresas: o mesmo e-mail pode ter um vínculo (Admin) por

@@ -5,10 +5,9 @@ import { z } from "zod";
 import { publicBaseUrl } from "@/lib/public-url";
 import { RESET_TTL_MS } from "@/lib/ttl";
 import { prisma } from "@/lib/db";
-import { rateLimitBySource } from "@/lib/ratelimit";
-import { clientKey } from "@/lib/client-key";
+import { limitarPorOrigem } from "@/lib/client-key";
 import { sendPasswordResetEmail } from "@/lib/email";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { checarHumano, ERRO_TURNSTILE } from "@/lib/action-guards";
 
 const emailSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
@@ -24,9 +23,8 @@ export async function requestPasswordReset(
   formData: FormData,
 ): Promise<RecoverState> {
   // Por origem 3/min; teto global 60/min (cada pedido pode enviar e-mail).
-  const rl = rateLimitBySource(
+  const rl = await limitarPorOrigem(
     "pwreset-request",
-    await clientKey(),
     { limit: 3, windowMs: 60_000 },
     { limit: 60, windowMs: 60_000 },
   );
@@ -38,9 +36,8 @@ export async function requestPasswordReset(
   }
 
   // Anti-bot (quando configurado): mesma checagem do cadastro e do login.
-  const human = await verifyTurnstile(formData.get("cf-turnstile-response"));
-  if (!human) {
-    return { ok: false, error: "Confirme que você é humano e tente de novo." };
+  if (!(await checarHumano(formData))) {
+    return { ok: false, error: ERRO_TURNSTILE };
   }
 
   const parsed = emailSchema.safeParse({ email: formData.get("email") });

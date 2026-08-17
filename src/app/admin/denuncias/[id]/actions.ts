@@ -26,6 +26,7 @@ import {
   textMentionsFirstName,
 } from "@/lib/screening";
 import { appendScreeningEvents } from "@/lib/screening-info";
+import { primeiroErro } from "@/lib/action-guards";
 
 // `suggest`: colegas citados pelo primeiro nome na mensagem/nota que o autor
 // acabou de enviar — alimenta o aviso não-bloqueante "você citou fulano;
@@ -158,7 +159,7 @@ export async function restrictEvaluator(
     reason: formData.get("reason"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: primeiroErro(parsed) };
   }
 
   // Mesmo guard das demais actions: empresa do admin + não estar ele próprio
@@ -233,7 +234,7 @@ export async function addNote(
     reportId: formData.get("reportId"),
     body: formData.get("body"),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  if (!parsed.success) return { error: primeiroErro(parsed) };
 
   const { ctx, error } = await authorize(parsed.data.reportId);
   if (!ctx) return { error };
@@ -266,7 +267,7 @@ export async function replyToReporter(
     reportId: formData.get("reportId"),
     body: formData.get("body"),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  if (!parsed.success) return { error: primeiroErro(parsed) };
 
   const { ctx, error } = await authorize(parsed.data.reportId);
   if (!ctx) return { error };
