@@ -1,4 +1,4 @@
-// Aceite do Termo de Adesão no painel (src/lib/terms-accept.ts) num SQLite
+// Aceite do Termo de Adesão no painel (src/lib/termo/aceite.ts) num SQLite
 // descartável, no padrão do canário: registrarAceiteTermo atualiza
 // Company.termsVersion/termsAcceptedAt e grava TERMO_ACEITO com ator e
 // versão substituída; estadoTermoDaEmpresa reflete antes/depois.
@@ -17,8 +17,8 @@ process.env.DATABASE_URL = `file:${path.join(dir, "test.db")}`;
 process.env.APP_ENCRYPTION_KEY = "0123456789abcdef".repeat(4);
 
 type Prisma = typeof import("../src/lib/db").prisma;
-type Mod = typeof import("../src/lib/terms-accept");
-type Terms = typeof import("../src/lib/terms");
+type Mod = typeof import("../src/lib/termo/aceite");
+type Terms = typeof import("../src/lib/termo/versoes");
 let prisma: Prisma;
 let mod: Mod;
 let terms: Terms;
@@ -36,8 +36,8 @@ before(async () => {
     },
   );
   ({ prisma } = await import("../src/lib/db"));
-  mod = await import("../src/lib/terms-accept");
-  terms = await import("../src/lib/terms");
+  mod = await import("../src/lib/termo/aceite");
+  terms = await import("../src/lib/termo/versoes");
 
   const company = await prisma.company.create({
     data: {
@@ -67,7 +67,10 @@ after(async () => {
 });
 
 test("estadoTermoDaEmpresa: v8 está desatualizada e tem mudança material (v9) em vigor", async () => {
-  const e = await mod.estadoTermoDaEmpresa(companyId, new Date("2026-08-20T12:00:00Z"));
+  const e = await mod.estadoTermoDaEmpresa(
+    companyId,
+    new Date("2026-08-20T12:00:00Z"),
+  );
   assert.equal(e.termsVersion, "v8");
   assert.equal(e.desatualizado, true);
   assert.equal(e.materialEmVigor?.version, "v9");
@@ -81,13 +84,19 @@ test("registrarAceiteTermo: atualiza campos e grava TERMO_ACEITO com ator e vers
   const agora = new Date("2026-08-20T15:30:00.000Z");
   const r = await mod.registrarAceiteTermo(
     companyId,
-    { id: adminId, name: "Ana Administradora", email: "adm@empresa-termo.test" },
+    {
+      id: adminId,
+      name: "Ana Administradora",
+      email: "adm@empresa-termo.test",
+    },
     agora,
   );
   assert.equal(r.versaoAnterior, "v8");
   assert.equal(r.versaoNova, terms.CURRENT_TERMS_VERSION);
 
-  const c = await prisma.company.findUniqueOrThrow({ where: { id: companyId } });
+  const c = await prisma.company.findUniqueOrThrow({
+    where: { id: companyId },
+  });
   assert.equal(c.termsVersion, terms.CURRENT_TERMS_VERSION);
   assert.equal(c.termsAcceptedAt?.toISOString(), agora.toISOString());
 
@@ -111,8 +120,15 @@ test("registrarAceiteTermo: atualiza campos e grava TERMO_ACEITO com ator e vers
 
 test("registrarAceiteTermo: empresa inexistente lança e nada é gravado", async () => {
   await assert.rejects(
-    mod.registrarAceiteTermo("nao-existe", { id: "a", name: "A", email: "a@a.test" }),
+    mod.registrarAceiteTermo("nao-existe", {
+      id: "a",
+      name: "A",
+      email: "a@a.test",
+    }),
     /Empresa não encontrada/,
   );
-  assert.equal(await prisma.auditLog.count({ where: { companyId: "nao-existe" } }), 0);
+  assert.equal(
+    await prisma.auditLog.count({ where: { companyId: "nao-existe" } }),
+    0,
+  );
 });

@@ -137,7 +137,7 @@ export async function cadastrarEmpresa(
       cnpjCapitalSocial,
       cnpjSituacao,
       // SEM termsVersion: aceite não houve (igual ao CLI) — fica pendente. O
-      // ADMIN aceita a versão vigente (src/lib/terms.ts) no painel, em /admin/termo.
+      // ADMIN aceita a versão vigente (src/lib/termo/versoes.ts) no painel, em /admin/termo.
       password: unusablePassword,
       origin: "backoffice/cadastro-manual",
     });

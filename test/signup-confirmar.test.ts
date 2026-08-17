@@ -178,7 +178,8 @@ before(async () => {
   actions = await import("../src/app/comecar/actions");
   ({ newToken, tokenKey } = await import("../src/lib/auth/token"));
   ({ verifySecret } = await import("../src/lib/auth/hash"));
-  ({ CURRENT_TERMS_VERSION: TERMS_VERSION } = await import("../src/lib/terms"));
+  ({ CURRENT_TERMS_VERSION: TERMS_VERSION } =
+    await import("../src/lib/termo/versoes"));
   ({ TRIAL_TOTAL_DAYS: TRIAL_DAYS } =
     await import("../src/lib/billing/assinatura"));
   ({

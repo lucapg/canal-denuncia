@@ -196,7 +196,8 @@ before(async () => {
   ({ prisma } = await import("../src/lib/db"));
   actions = await import("../src/app/comecar/actions");
   ({ tokenKey } = await import("../src/lib/auth/token"));
-  ({ CURRENT_TERMS_VERSION: TERMS_VERSION } = await import("../src/lib/terms"));
+  ({ CURRENT_TERMS_VERSION: TERMS_VERSION } =
+    await import("../src/lib/termo/versoes"));
   ({ TRIAL_TOTAL_DAYS: TRIAL_DAYS } =
     await import("../src/lib/billing/assinatura"));
   const plans = await import("../src/lib/billing/plans");

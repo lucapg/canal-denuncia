@@ -4,7 +4,7 @@
 // dia seguinte para tudo o que acontece depois das 21h em Brasília.
 //
 // Fora daqui, de propósito: src/lib/relatorio-fiscalizacao/datas.ts (módulo
-// isolado, offset fixo -3h por exigência do documento), src/lib/terms.ts e
+// isolado, offset fixo -3h por exigência do documento), src/lib/termo/versoes.ts e
 // src/lib/asaas.ts (datas ISO "aaaa-mm-dd" para contrato/API, en-CA) e
 // src/lib/backoffice/metrics.ts (partes de data em en-US para agrupar).
 

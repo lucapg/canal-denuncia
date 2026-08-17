@@ -1,11 +1,11 @@
-import { prisma } from "./db";
-import { recordAudit } from "./audit";
+import { prisma } from "../db";
+import { recordAudit } from "../audit";
 import {
   CURRENT_TERMS_VERSION,
   isTermsOutdated,
   materialChangeInForce,
   type TermsVersion,
-} from "./terms";
+} from "./versoes";
 
 // Aceite do Termo de Adesão NO PAINEL (cláusulas 12.4 e 12.6) e leitura do
 // estado da empresa frente ao registro de versões. Funções com Prisma mas sem

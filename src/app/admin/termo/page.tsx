@@ -10,8 +10,8 @@ import {
   termsVersionNumber,
   termsEffectiveFrom,
   fmtDataBr,
-} from "@/lib/terms";
-import { estadoTermo } from "@/lib/terms-accept";
+} from "@/lib/termo/versoes";
+import { estadoTermo } from "@/lib/termo/aceite";
 import { AdminShell } from "../AdminShell";
 import { aceitarTermo } from "./actions";
 import { FormComAviso } from "@/components/FormComAviso";

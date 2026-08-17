@@ -11,7 +11,7 @@ import {
   termsByVersion,
   termsValidityRange,
   fmtDataBr,
-} from "@/lib/terms";
+} from "@/lib/termo/versoes";
 import { termoHistorico } from "@/content/termos";
 import { Notice } from "@/components/Notice";
 

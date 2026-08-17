@@ -8,7 +8,7 @@ import {
   CURRENT_TERMS_VERSION,
   termsValidityRange,
   fmtDataBr,
-} from "@/lib/terms";
+} from "@/lib/termo/versoes";
 import { termoHistorico } from "@/content/termos";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 // Histórico público das versões do Termo (cláusula 12.1): a tabela nasce do
-// registro único src/lib/terms.ts; o texto de cada versão anterior vem de
+// registro único src/lib/termo/versoes.ts; o texto de cada versão anterior vem de
 // src/content/termos/ (fonte canônica: docs/termos-historico/). A vigente
 // aponta para /termos. Mesmo layout de /termos.
 
@@ -40,7 +40,9 @@ export default function TermosHistoricoPage() {
       <SiteNav />
 
       <main className="container-wide" style={{ maxWidth: 860 }}>
-        <h1 style={{ marginTop: 32 }}>Histórico de versões do Termo de Adesão</h1>
+        <h1 style={{ marginTop: 32 }}>
+          Histórico de versões do Termo de Adesão
+        </h1>
         <p className="muted">
           {BRAND.name} · {BRAND.domain} · versão vigente:{" "}
           <Link href="/termos">{CURRENT_TERMS_VERSION}</Link>
@@ -78,11 +80,19 @@ export default function TermosHistoricoPage() {
                           </>
                         )}
                       </td>
-                      <td style={{ whiteSpace: "nowrap" }}>{vigenciaLabel(t.version)}</td>
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        {vigenciaLabel(t.version)}
+                      </td>
                       <td>{t.summary}</td>
                       <td style={{ whiteSpace: "nowrap" }}>
                         {temTexto ? (
-                          <Link href={vigente ? "/termos" : `/termos/historico/${t.version}`}>
+                          <Link
+                            href={
+                              vigente
+                                ? "/termos"
+                                : `/termos/historico/${t.version}`
+                            }
+                          >
                             ler
                           </Link>
                         ) : (

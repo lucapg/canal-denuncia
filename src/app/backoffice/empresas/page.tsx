@@ -11,7 +11,7 @@ import {
   isTermsOutdated,
   termsEffectiveFrom,
   fmtDataBr,
-} from "@/lib/terms";
+} from "@/lib/termo/versoes";
 import { NotificarTermoForm } from "./NotificarTermoForm";
 import { fmtBRL, fmtDataCurta } from "@/lib/formato";
 

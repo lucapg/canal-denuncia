@@ -12,7 +12,7 @@ numa VPS via Docker (`ssh vps`, app em `/home/ubuntu/farolseguro-app`).
   valores em outro lugar.
 - **Termos**: qualquer mudança no texto de `src/app/termos/page.tsx` exige
   registrar a versão nova em `TERMS_HISTORY` e subir `CURRENT_TERMS_VERSION`
-  em `src/lib/terms.ts` (fonte única — resumo, data, material/effectiveFrom),
+  em `src/lib/termo/versoes.ts` (fonte única — resumo, data, material/effectiveFrom),
   sincronizar `docs/termo-de-adesao.md` e arquivar a versão que sai em
   `docs/termos-historico/` + `src/content/termos/`. Passo a passo em
   `docs/termos-versionamento.md`.

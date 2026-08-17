@@ -8,8 +8,8 @@ import {
   TERMS_ACCEPTED_COOKIE,
   TERMS_ACCEPTED_TTL_S,
   TERMS_NOTICE_COOKIE,
-} from "@/lib/terms-accept";
-import { CURRENT_TERMS_VERSION } from "@/lib/terms";
+} from "@/lib/termo/aceite";
+import { CURRENT_TERMS_VERSION } from "@/lib/termo/versoes";
 import { erro, type ActionState } from "@/lib/action-state";
 
 // Aceite do Termo de Adesão pelo ADMIN no painel (cláusulas 12.4/12.6) e
@@ -32,7 +32,7 @@ const ERROS = {
   papel: "Só o administrador da conta pode aceitar o Termo de Adesão.",
 };
 
-// Cookie da dispensa do banner (TERMS_NOTICE_COOKIE em src/lib/terms-accept):
+// Cookie da dispensa do banner (TERMS_NOTICE_COOKIE em src/lib/termo/aceite):
 // guarda a versão dispensada por 30 dias — uma versão nova volta a mostrar o
 // aviso. Só do painel (path /admin).
 const NOTICE_TTL_S = 30 * 24 * 60 * 60;

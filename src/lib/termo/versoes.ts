@@ -98,8 +98,13 @@ export function termsByVersion(v: string): TermsVersion | null {
 }
 
 // Empresa aceitou versão anterior à vigente (ou nenhuma).
-export function isTermsOutdated(companyVersion: string | null | undefined): boolean {
-  return termsVersionNumber(companyVersion) < termsVersionNumber(CURRENT_TERMS_VERSION);
+export function isTermsOutdated(
+  companyVersion: string | null | undefined,
+): boolean {
+  return (
+    termsVersionNumber(companyVersion) <
+    termsVersionNumber(CURRENT_TERMS_VERSION)
+  );
 }
 
 // Maior versão MATERIAL posterior à aceita pela empresa — a que exige aceite

@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { estadoTermoDaEmpresa, TERMS_NOTICE_COOKIE } from "@/lib/terms-accept";
-import { CURRENT_TERMS_VERSION, currentTerms, fmtDataBr, termsEffectiveFrom } from "@/lib/terms";
+import { estadoTermoDaEmpresa, TERMS_NOTICE_COOKIE } from "@/lib/termo/aceite";
+import {
+  CURRENT_TERMS_VERSION,
+  currentTerms,
+  fmtDataBr,
+  termsEffectiveFrom,
+} from "@/lib/termo/versoes";
 import { dispensarAvisoTermo } from "./termo/actions";
 
 // Faixa do Termo de Adesão no topo do painel (cláusula 12). Não bloqueia:
@@ -51,7 +56,10 @@ export async function TermsBanner({
         {cur.summary}
       </p>
       <div className="ash-terms-actions">
-        <Link href="/termos/historico" className="btn btn-secondary btn-compact">
+        <Link
+          href="/termos/historico"
+          className="btn btn-secondary btn-compact"
+        >
           Ler o que mudou
         </Link>
         <Link href="/admin/termo" className="btn btn-beacon btn-compact">

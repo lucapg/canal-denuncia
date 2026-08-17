@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "../db";
 import { painelBloqueado } from "../billing/assinatura";
-import { materialChangeInForce } from "../terms";
+import { materialChangeInForce } from "../termo/versoes";
 
 const COOKIE_NAME = "cd_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8; // 8 horas

@@ -4,7 +4,7 @@
 > A cláusula 12 é redação nova (17/08/2026), ainda **não validada pelo
 > advogado** — entra na próxima rodada de revisão. Versões anteriores em
 > `docs/termos-historico/` e em farolseguro.com.br/termos/historico; registro
-> das versões em `src/lib/terms.ts` (ver `docs/termos-versionamento.md`).
+> das versões em `src/lib/termo/versoes.ts` (ver `docs/termos-versionamento.md`).
 
 # Termo de Adesão — FarolSeguro
 

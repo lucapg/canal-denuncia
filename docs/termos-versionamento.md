@@ -1,6 +1,6 @@
 # Versionamento do Termo de Adesão — como publicar uma versão nova
 
-Fonte única das versões: `src/lib/terms.ts` (`TERMS_HISTORY` +
+Fonte única das versões: `src/lib/termo/versoes.ts` (`TERMS_HISTORY` +
 `CURRENT_TERMS_VERSION`). O texto vigente vive em `docs/termo-de-adesao.md`
 (canônico) e `src/app/termos/page.tsx` (JSX estático); as versões anteriores
 em `docs/termos-historico/vN.md` e `src/content/termos/vN.ts`. Regras da

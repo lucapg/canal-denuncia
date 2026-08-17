@@ -1,4 +1,4 @@
-// Registro de versões do Termo de Adesão (src/lib/terms.ts): número da
+// Registro de versões do Termo de Adesão (src/lib/termo/versoes.ts): número da
 // versão, desatualização, mudança material pendente (com effectiveFrom),
 // versão vigente e faixa de vigência do histórico.
 //
@@ -18,7 +18,7 @@ import {
   termsValidityRange,
   todayBrasilia,
   fmtDataBr,
-} from "../src/lib/terms";
+} from "../src/lib/termo/versoes";
 
 test("termsVersionNumber: 'v10' → 10, 'v9' → 9, nulo/vazio/fora do padrão → 0", () => {
   assert.equal(termsVersionNumber("v10"), 10);
@@ -39,7 +39,10 @@ test("TERMS_HISTORY: ordem crescente, datas AAAA-MM-DD, vigente é a última", (
     if (t.effectiveFrom) assert.match(t.effectiveFrom, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(t.summary.length > 10);
   }
-  assert.equal(TERMS_HISTORY[TERMS_HISTORY.length - 1].version, CURRENT_TERMS_VERSION);
+  assert.equal(
+    TERMS_HISTORY[TERMS_HISTORY.length - 1].version,
+    CURRENT_TERMS_VERSION,
+  );
   assert.equal(currentTerms().version, CURRENT_TERMS_VERSION);
   assert.equal(currentTerms().version, "v10");
   assert.equal(currentTerms().material, false);
@@ -75,7 +78,10 @@ test("materialChangeInForce: respeita effectiveFrom (hoje ≥ vigência) no cale
   // Meia-noite UTC de 16/08 ainda é 15/08 em Brasília (UTC-3).
   assert.equal(todayBrasilia(new Date("2026-08-16T02:00:00Z")), "2026-08-15");
   assert.equal(todayBrasilia(new Date("2026-08-16T03:00:00Z")), "2026-08-16");
-  assert.equal(materialChangeInForce("v8", new Date("2026-08-16T02:00:00Z")), null);
+  assert.equal(
+    materialChangeInForce("v8", new Date("2026-08-16T02:00:00Z")),
+    null,
+  );
   assert.equal(
     materialChangeInForce("v8", new Date("2026-08-16T03:00:00Z"))?.version,
     "v9",
@@ -83,20 +89,49 @@ test("materialChangeInForce: respeita effectiveFrom (hoje ≥ vigência) no cale
 });
 
 test("termsEffectiveFrom: effectiveFrom quando há, senão date", () => {
-  assert.equal(termsEffectiveFrom({ version: "vX", date: "2026-01-01", material: true, summary: "x" }), "2026-01-01");
   assert.equal(
-    termsEffectiveFrom({ version: "vX", date: "2026-01-01", material: true, summary: "x", effectiveFrom: "2026-01-31" }),
+    termsEffectiveFrom({
+      version: "vX",
+      date: "2026-01-01",
+      material: true,
+      summary: "x",
+    }),
+    "2026-01-01",
+  );
+  assert.equal(
+    termsEffectiveFrom({
+      version: "vX",
+      date: "2026-01-01",
+      material: true,
+      summary: "x",
+      effectiveFrom: "2026-01-31",
+    }),
     "2026-01-31",
   );
 });
 
 test("termsValidityRange: fim = dia anterior à próxima; vigente sem fim; desconhecida null", () => {
-  assert.deepEqual(termsValidityRange("v5"), { start: "2026-07-29", end: "2026-07-29" });
-  assert.deepEqual(termsValidityRange("v7"), { start: "2026-08-04", end: "2026-08-15" });
+  assert.deepEqual(termsValidityRange("v5"), {
+    start: "2026-07-29",
+    end: "2026-07-29",
+  });
+  assert.deepEqual(termsValidityRange("v7"), {
+    start: "2026-08-04",
+    end: "2026-08-15",
+  });
   // v8 e v9 no mesmo dia: fim < início (a página trata como "substituída no mesmo dia").
-  assert.deepEqual(termsValidityRange("v8"), { start: "2026-08-16", end: "2026-08-15" });
-  assert.deepEqual(termsValidityRange("v9"), { start: "2026-08-16", end: "2026-08-16" });
-  assert.deepEqual(termsValidityRange("v10"), { start: "2026-08-17", end: null });
+  assert.deepEqual(termsValidityRange("v8"), {
+    start: "2026-08-16",
+    end: "2026-08-15",
+  });
+  assert.deepEqual(termsValidityRange("v9"), {
+    start: "2026-08-16",
+    end: "2026-08-16",
+  });
+  assert.deepEqual(termsValidityRange("v10"), {
+    start: "2026-08-17",
+    end: null,
+  });
   assert.equal(termsValidityRange("v99"), null);
   assert.equal(fmtDataBr("2026-08-17"), "17/08/2026");
 });

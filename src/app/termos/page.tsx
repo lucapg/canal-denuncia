@@ -13,7 +13,7 @@ export const metadata: Metadata = TERMOS_META;
 // Só a casca: o texto do Termo (versão vigente) mora em
 // src/content/legal/termos.tsx, ao lado das versões históricas em
 // src/content/termos/. Mudar aquele texto exige subir CURRENT_TERMS_VERSION
-// em src/lib/terms.ts e TERMS_VERSION em src/lib/signup/dados.ts — passo a
+// em src/lib/termo/versoes.ts e TERMS_VERSION em src/lib/signup/dados.ts — passo a
 // passo em docs/termos-versionamento.md.
 export default function TermosPage() {
   return (

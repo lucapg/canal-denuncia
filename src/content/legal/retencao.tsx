@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRAND } from "@/lib/brand";
-import { CURRENT_TERMS_VERSION } from "@/lib/terms";
+import { CURRENT_TERMS_VERSION } from "@/lib/termo/versoes";
 import { RodapeVersao } from "@/components/PaginaLegal";
 
 // Política de Retenção e Descarte de Dados — transcrição do texto público de

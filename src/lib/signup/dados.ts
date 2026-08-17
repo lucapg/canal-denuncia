@@ -8,11 +8,11 @@ import { signupSchema } from "@/lib/validation";
 import { formatCnpj } from "@/lib/signup/cnpj";
 import { lookupCnpj } from "@/lib/signup/brasilapi";
 import { planFromHeadcount } from "@/lib/billing/plans";
-import { CURRENT_TERMS_VERSION } from "@/lib/terms";
+import { CURRENT_TERMS_VERSION } from "@/lib/termo/versoes";
 import { primeiroErro } from "@/lib/action-guards";
 import { sinaisDeCadastro } from "@/lib/signup/sinais";
 
-// Versão vigente do Termo de Adesão: fonte única em src/lib/terms.ts
+// Versão vigente do Termo de Adesão: fonte única em src/lib/termo/versoes.ts
 // (TERMS_HISTORY + CURRENT_TERMS_VERSION) — fica gravada no aceite de cada
 // empresa. O histórico de mudanças (v6 reivindicação, v7 razão social/foro,
 // v8 carência sem juros, v9 revisão do advogado, v10 cláusula de alterações)

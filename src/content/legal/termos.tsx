@@ -4,7 +4,7 @@ import { RodapeVersao } from "@/components/PaginaLegal";
 
 // Termo de Adesão (versão v10) — transcrição de docs/termo-de-adesao.md em JSX
 // estático. Ao atualizar o texto, suba a versão aqui e registre-a em
-// TERMS_HISTORY / CURRENT_TERMS_VERSION (src/lib/terms.ts), pois a versão fica
+// TERMS_HISTORY / CURRENT_TERMS_VERSION (src/lib/termo/versoes.ts), pois a versão fica
 // gravada no aceite de cada empresa — passo a passo em
 // docs/termos-versionamento.md. Cláusulas 1–11 revisadas por advogado em
 // 16/08/2026 — não "melhorar" a redação jurídica sem nova revisão. Cláusula

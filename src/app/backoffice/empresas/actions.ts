@@ -23,7 +23,7 @@ import {
   isTermsOutdated,
   termsEffectiveFrom,
   fmtDataBr,
-} from "@/lib/terms";
+} from "@/lib/termo/versoes";
 
 // Contagens do envio + a versão avisada (a mensagem é montada na tela) e o
 // sinal de ambiente sem BREVO_API_KEY, que explica falhas em massa no dev.

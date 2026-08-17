@@ -23,8 +23,8 @@ import {
   currentTerms,
   termsEffectiveFrom,
   fmtDataBr,
-} from "@/lib/terms";
-import { estadoTermo, TERMS_ACCEPTED_COOKIE } from "@/lib/terms-accept";
+} from "@/lib/termo/versoes";
+import { estadoTermo, TERMS_ACCEPTED_COOKIE } from "@/lib/termo/aceite";
 import { CheckoutButton } from "./CheckoutButton";
 import { StatusCard } from "./StatusCard";
 import { SettingsShell } from "../SettingsShell";
