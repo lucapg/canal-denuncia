@@ -202,3 +202,63 @@ Preenchido por bloco conforme os commits entram (hash + o que mudou + o que foi 
   siteverify do Turnstile em fail-open por rede, rate limit em memória por processo,
   filename sem escape em `http.ts` (nome gerado no servidor).
 
+- **Fase 2 §4. DTO do caso em claro — `642d132`, `93f9bab`** (17/08/2026).
+  `src/lib/caso/detalhe.ts` (**desvio de nome**: `caso/`, não `cases/` —
+  domínio em pt-BR como `painel-relatorio/`): `carregarCasoParaPainel(reportId,
+  admin)` autoriza, carrega (report com mensagens/notas/trilha/anexos + admins
+  da empresa — 2 consultas em vez de 4: os nomes dos autores saem do mesmo
+  `findMany` de membros, resultado idêntico), descriptografa UMA vez e devolve
+  `CasoPainel` tipado em claro (`relato`, `identidade` {contato|texto},
+  `mensagens`/`notas` com `autor` já resolvido — "Responsável"/"Denunciante" —,
+  `anexos` só metadados, `trilha` com `ator`, `avaliadoresComAcesso`).
+  `screeningInfoEnc` NÃO é aberto (sem UI; abrir seria decrypt a mais). O
+  `REPORT_VIEWED` deduplicado (60 min) mora no loader, junto da
+  descriptografia: nenhum consumidor obtém texto em claro sem deixar rastro
+  (é o único efeito colateral de GET que fica, de propósito). Regra de acesso
+  única em `src/lib/caso/acesso.ts` (`casoAcessivel`: empresa da sessão +
+  `isBlockedForAdmin`), usada pelo `authorize` das actions (mensagens de erro
+  iguais). Página: só render, sem `decrypt`; o último `decrypt(` de `src/app`
+  (re-triagem ao criar avaliador, `/admin/usuarios/actions.ts`) virou
+  `textosDoRelatoParaTriagem()` em `reports.ts` (mesma lista/ordem;
+  `reports.ts` recebeu o Prettier por ter sido tocado). `grep -rn "decrypt("
+  src/app` → 0. Teste `test/caso-detalhe.test.ts` (SQLite descartável, 5
+  casos): bloqueado pela triagem / outra empresa / id inexistente → `null` sem
+  gravar leitura; permitido → DTO em claro (nenhum ciphertext do banco no
+  JSON do DTO); dedup do REPORT_VIEWED; identidade em texto livre. Dev server
+  (admin@demo.com): HTML de 2 casos × 3 abas byte a byte igual ao anterior
+  (sem `<script>` e sem `?v=`), exceto um separador `<!-- -->` a menos no
+  `<time>` das mensagens (`{autor}{" "}· ` → `{autor} · ` pelo Prettier;
+  texto idêntico); caso vedado continua 404.
+- **Fase 2 §10a. RELATORIO_GERADO só ao exportar/imprimir — `1ca5114`**
+  (17/08/2026). O `auditarComoAdmin` no render de `/admin/relatorio` saiu.
+  CSV já registrava na rota de download ("exportado em CSV"); "Imprimir /
+  salvar PDF" dispara a server action `registrarImpressaoRelatorio()`
+  (`src/app/admin/relatorio/actions.ts`: `requirePainelAccess` +
+  `auditarComoAdmin`, detail "impresso ou salvo em PDF") ANTES do
+  `window.print()` — `PrintButton` ganhou a prop opcional `antesDeImprimir`
+  (aguarda o registro; imprime de qualquer jeito no `finally`; o cartaz de
+  divulgação continua sem registro). Mesmo action name para o histórico;
+  rótulo da trilha (`ACTION_LABELS`) vira "Relatório de conformidade
+  exportado/impresso". Verificado no dev server: 2 aberturas → contagem
+  inalterada (30); CSV → 31; action com sessão → 32; sem sessão → nada.
+- **Fase 2 §10b. Expurgo de anexos fora do caminho da requisição — `ab430ba`**
+  (17/08/2026). `agendarExpurgoDeAnexos()` em `attachments.ts` usa `after()`
+  de `next/server` (estável no 15.5.22) para rodar `purgeExpiredAttachments()`
+  depois da resposta, com try/catch (`console.warn`); dashboard e
+  `submitReport` chamam a variante assíncrona. Sem endpoint novo; continua
+  oportunista; rotina agendada segue no backlog (`docs/politica-retencao.md`
+  §B/§D atualizados). Verificado no dev server: anexo com `expiresAt` no
+  passado é removido logo após o 200 do dashboard e após o `{ok:true}` de um
+  relato de teste (removido em seguida do dev.db); dashboard com texto
+  idêntico ao anterior.
+- **Teste de anonimato ampliado — `aea8f9e`** (17/08/2026, ressalva 4 do
+  check). `test/anonimato-fonte.test.ts` resolve os imports `@/…` e relativos
+  até 3 níveis a partir de `src/app/c/**` (leitura de arquivos, sem bundler,
+  comentários descartados) e falha se qualquer módulo alcançado for
+  `client-key.ts`, ler `x-forwarded-for`/`cf-connecting-ip`/`x-real-ip`/
+  `"user-agent"`/`req.ip`/`remoteAddress` ou importar `userAgent` de
+  `next/server`; mensagem com a cadeia de imports; autoteste dos padrões.
+  Verificado por mutação (import de client-key em `ratelimit.ts`;
+  `headers().get("user-agent")` em `reports.ts`) — os dois derrubam o teste.
+- Verificação do bloco: tsc, 204 testes (198 + 5 caso-detalhe + 1 anonimato),
+  lint 0/0, `npx next build` em worktree temporário (sem `prisma generate`).
