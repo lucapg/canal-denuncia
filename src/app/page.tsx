@@ -9,6 +9,7 @@ import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
 import { PricingSection } from "@/components/PricingSection";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
+import { fmtDataExtenso } from "@/lib/formato";
 
 // Cadastro self-service com trial de 30 dias grátis — CTA primário do funil.
 const COMECAR = "/comecar";
@@ -22,11 +23,7 @@ function nr1Status() {
   const now = Date.now();
   const day = 1000 * 60 * 60 * 24;
   const diffDays = Math.round((now - NR1_ENFORCEMENT_DATE.getTime()) / day);
-  const dateLabel = NR1_ENFORCEMENT_DATE.toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
+  const dateLabel = fmtDataExtenso(NR1_ENFORCEMENT_DATE);
   if (diffDays >= 0) {
     return {
       inForce: true,
@@ -98,13 +95,15 @@ const BENEFICIOS = [
     ico: "◎",
     title: "Fraudes descobertas mais cedo",
     body: "Denúncias internas são o principal meio de detecção de fraudes nas empresas — na frente de auditorias e controles. Quanto antes o relato chega, menor a perda.",
-    anchor: "ACFE, Report to the Nations: ~43% das fraudes são descobertas por denúncias.",
+    anchor:
+      "ACFE, Report to the Nations: ~43% das fraudes são descobertas por denúncias.",
   },
   {
     ico: "◈",
     title: "Pontos em licitações e grandes clientes",
     body: "Programa de integridade conta na nova Lei de Licitações e é exigido por leis estaduais e por grandes empresas na cadeia de fornecedores. Um canal ativo é a base dele.",
-    anchor: "Lei 14.133/2021 (critério de desempate; obrigatório em contratos de grande vulto).",
+    anchor:
+      "Lei 14.133/2021 (critério de desempate; obrigatório em contratos de grande vulto).",
   },
   {
     ico: "☀",
@@ -151,7 +150,6 @@ const LEIS = [
     body: "A Lei Anticorrupção trata de atos contra a administração pública. Se a sua empresa contrata com órgãos públicos, o canal é um dos componentes do programa de integridade que ela espera. Corrupção e fraude são categorias nativas do relato.",
   },
 ];
-
 
 const FAQ = [
   {
@@ -259,14 +257,13 @@ export default function Home() {
                   preenche. Atributos de produto descem para o lede. */}
               <h1>
                 Se um dia perguntarem o que a sua empresa fez com aquela
-                denúncia, <span className="hl">a resposta vai estar
-                registrada</span>.
+                denúncia,{" "}
+                <span className="hl">a resposta vai estar registrada</span>.
               </h1>
               <p className="lp-lede">
-                Canal de denúncias com anonimato verificável, protocolo em
-                cada relato e trilha de auditoria de quem fez o quê, e
-                quando. Preço público, no ar em minutos, 30 dias grátis para
-                testar.
+                Canal de denúncias com anonimato verificável, protocolo em cada
+                relato e trilha de auditoria de quem fez o quê, e quando. Preço
+                público, no ar em minutos, 30 dias grátis para testar.
               </p>
 
               <div className="lp-hero-cta">
@@ -315,9 +312,7 @@ export default function Home() {
                 </li>
                 <li>
                   <span className="lp-stats-value">2 min</span>
-                  <span className="lp-stats-label">
-                    do relato ao protocolo
-                  </span>
+                  <span className="lp-stats-label">do relato ao protocolo</span>
                 </li>
                 <li>
                   <span className="lp-stats-value">
@@ -466,9 +461,9 @@ export default function Home() {
           <span className="eyebrow">Anonimato verificável</span>
           <h2>Anonimato que você pode conferir</h2>
           <p>
-            A maioria dos canais promete anonimato em contrato. Aqui ele é
-            uma consequência da arquitetura: o dado não deixa de ser
-            mostrado — ele não chega a existir.
+            A maioria dos canais promete anonimato em contrato. Aqui ele é uma
+            consequência da arquitetura: o dado não deixa de ser mostrado — ele
+            não chega a existir.
           </p>
         </div>
         <div className="anon-table">
@@ -497,8 +492,7 @@ export default function Home() {
                 <span className="mark" aria-hidden="true">
                   ✕
                 </span>
-                Identidade — a menos que a própria pessoa escolha se
-                identificar
+                Identidade — a menos que a própria pessoa escolha se identificar
               </li>
             </ul>
           </div>
@@ -541,9 +535,9 @@ export default function Home() {
           </div>
         </div>
         <p className="anon-close">
-          A coluna da esquerda é o que protege quem relata. A da direita é o
-          que você apresenta à fiscalização. Nenhuma das duas depende de
-          confiar na nossa palavra.
+          A coluna da esquerda é o que protege quem relata. A da direita é o que
+          você apresenta à fiscalização. Nenhuma das duas depende de confiar na
+          nossa palavra.
         </p>
       </section>
 
@@ -573,8 +567,8 @@ export default function Home() {
           <span className="eyebrow">Por dentro do painel</span>
           <h2>O painel que o auditor vai ver</h2>
           <p>
-            Não é ilustração: é o painel real — indicadores, prioridades,
-            prazos e a trilha de auditoria de cada caso.
+            Não é ilustração: é o painel real — indicadores, prioridades, prazos
+            e a trilha de auditoria de cada caso.
           </p>
         </div>
         <div className="mock-wrap" aria-hidden="true">
@@ -663,8 +657,8 @@ export default function Home() {
             <h2>Por trás do canal, pessoas</h2>
             <p>
               Quem relata é protegido pelo anonimato de ponta a ponta. Quem
-              apura — o comitê da sua empresa — recebe cada caso organizado,
-              com protocolo, prazo e um chat para responder com respeito.
+              apura — o comitê da sua empresa — recebe cada caso organizado, com
+              protocolo, prazo e um chat para responder com respeito.
             </p>
             <p>
               O canal não substitui a escuta: ele garante que nenhum relato se
@@ -684,7 +678,9 @@ export default function Home() {
               não substitui o PGR — prometer conformidade integral é falso.
               A H2 descreve o que a seção realmente mostra. */}
           <h2>O que cada norma pede, e o que o canal registra</h2>
-          <p>{nr1.detail} Um único canal cobre as três frentes que a lei exige.</p>
+          <p>
+            {nr1.detail} Um único canal cobre as três frentes que a lei exige.
+          </p>
         </div>
         <div className="lp-laws">
           {LEIS.map((l) => (
@@ -837,8 +833,8 @@ export default function Home() {
                 Em minutos o canal está no ar, e a partir daí cada relato tem
                 protocolo, resposta registrada e data. São 30 dias grátis, sem
                 pedir cartão — você testa com o canal em produção antes de
-                decidir. Prefere ver antes? Abra a demonstração e faça um
-                relato de teste.
+                decidir. Prefere ver antes? Abra a demonstração e faça um relato
+                de teste.
               </p>
               <div className="lp-cta-actions">
                 <Link className="btn btn-beacon" href={COMECAR}>

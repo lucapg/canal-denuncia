@@ -4,20 +4,13 @@ import { BRAND } from "@/lib/brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { POSTS } from "./posts";
+import { fmtDataExtenso } from "@/lib/formato";
 
 export const metadata: Metadata = {
   title: `Blog — ${BRAND.name}`,
   description:
     "Conformidade sem juridiquês: NR-1, Lei 14.457/2022, anonimato e boas práticas de canal de denúncias para empresas de qualquer porte.",
 };
-
-function fmtDate(iso: string): string {
-  return new Date(`${iso}T12:00:00-03:00`).toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
-}
 
 export default function BlogPage() {
   const posts = [...POSTS].sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -44,7 +37,9 @@ export default function BlogPage() {
         <div className="blog-grid">
           {posts.map((p) => (
             <Link key={p.slug} href={`/blog/${p.slug}`} className="blog-card">
-              <span className="blog-card-date">{fmtDate(p.date)}</span>
+              <span className="blog-card-date">
+                {fmtDataExtenso(new Date(`${p.date}T12:00:00-03:00`))}
+              </span>
               <h2>{p.title}</h2>
               <p>{p.description}</p>
               <span className="blog-card-tags">

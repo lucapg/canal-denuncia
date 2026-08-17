@@ -8,6 +8,7 @@
 import os from "os";
 import path from "path";
 import { promises as fsp } from "fs";
+import { fmtNumero } from "./formato";
 
 export type NivelAlerta = "ok" | "atencao" | "critico";
 
@@ -82,7 +83,11 @@ export function cargaInfo(): CargaInfo {
   const cpus = Math.max(1, os.cpus().length);
   const razao = load5 / cpus;
   const nivel: NivelAlerta =
-    razao >= CARGA_CRITICA ? "critico" : razao >= CARGA_ATENCAO ? "atencao" : "ok";
+    razao >= CARGA_CRITICA
+      ? "critico"
+      : razao >= CARGA_ATENCAO
+        ? "atencao"
+        : "ok";
   return { load1, load5, load15, cpus, razao, nivel };
 }
 
@@ -122,5 +127,5 @@ export async function memoriaInfo(): Promise<MemoriaInfo> {
 }
 
 export function fmtGB(bytes: number): string {
-  return `${(bytes / 1024 ** 3).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} GB`;
+  return `${fmtNumero(bytes / 1024 ** 3, 1)} GB`;
 }

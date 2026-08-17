@@ -11,6 +11,7 @@ import {
 } from "@/lib/terms";
 import { notificarTermoDesatualizado } from "./actions";
 import { Notice } from "@/components/Notice";
+import { fmtBRL, fmtDataCurta } from "@/lib/formato";
 
 export const metadata = {
   title: "Backoffice · Empresas",
@@ -20,14 +21,6 @@ export const metadata = {
 // Mesma razão do /backoffice: sem isso o build pré-renderiza e congela o
 // redirect de login (BACKOFFICE_PASSWORD não existe no build).
 export const dynamic = "force-dynamic";
-
-function fmtData(d: Date): string {
-  return d.toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "2-digit",
-  });
-}
 
 // Lista de empresas do backoffice — porta de entrada para a visão comercial
 // de cada uma (registrar adesão/renovação, corrigir, suspender/cancelar).
@@ -189,16 +182,11 @@ export default async function BackofficeEmpresasPage(props: {
                   </td>
                   <td>{c.cnpj ?? "—"}</td>
                   <td>{headcountRangeLabel(c.headcount)}</td>
-                  <td>
-                    R${" "}
-                    {monthlyPriceForHeadcount(c.headcount).toLocaleString(
-                      "pt-BR",
-                    )}
-                  </td>
+                  <td>{fmtBRL(monthlyPriceForHeadcount(c.headcount))}</td>
                   <td>
                     {c.status}
                     {c.status === "TRIAL" && c.trialEndsAt
-                      ? ` (até ${fmtData(c.trialEndsAt)})`
+                      ? ` (até ${fmtDataCurta(c.trialEndsAt)})`
                       : ""}
                   </td>
                   <td style={{ textTransform: "capitalize" }}>
@@ -207,7 +195,7 @@ export default async function BackofficeEmpresasPage(props: {
                   <td>
                     {c.subscriptionEndsAt ? (
                       <>
-                        {fmtData(c.subscriptionEndsAt)}
+                        {fmtDataCurta(c.subscriptionEndsAt)}
                         {assinaturaVencida(c, now) ? " · vencida" : ""}
                       </>
                     ) : (

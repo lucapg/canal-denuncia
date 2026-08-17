@@ -4,6 +4,7 @@ import {
   diaBR,
   type EmissaoResumo,
 } from "@/lib/relatorio-fiscalizacao";
+import { fmtData, fmtDataHora } from "@/lib/formato";
 
 // Card "Relatórios emitidos pela plataforma" do /admin/relatorio (Termo v9,
 // cláusula 8; docs/relatorio-fiscalizacao-plano.md §4). Só na tela
@@ -18,17 +19,15 @@ import {
 // de EmissaoResumo (a página projeta antes de passar; em dev o React
 // serializa props de server components no payload de depuração).
 
-function fmtDataHora(d: Date): string {
-  return d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
-}
-
-function fmtData(d: Date): string {
-  return d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-}
-
 export type EmissaoPainel = Pick<
   EmissaoResumo,
-  "id" | "codigo" | "emitidoEm" | "periodoInicioDia" | "periodoFimDia" | "solicitanteTipo" | "revogadoEm"
+  | "id"
+  | "codigo"
+  | "emitidoEm"
+  | "periodoInicioDia"
+  | "periodoFimDia"
+  | "solicitanteTipo"
+  | "revogadoEm"
 >;
 
 // Projeção segura para o painel: só o que o card mostra.
@@ -58,11 +57,11 @@ export function EmissoesPlataforma({
       <p className="muted" style={{ marginTop: 0 }}>
         Pela cláusula 8 do Termo de Adesão, a {BRAND.legalName} (operadora do{" "}
         {BRAND.name}) pode emitir, a pedido da fiscalização ou da própria
-        empresa, um <strong>relatório de verificação</strong> do canal:
-        somente metadados e indicadores (contagens, datas por dia, códigos
-        anonimizados), sem relato, mensagem, anexo ou identidade de
-        denunciante. Cada emissão recebe um código público de verificação
-        (<code>/verificar</code>), fica registrada nesta trilha de auditoria e
+        empresa, um <strong>relatório de verificação</strong> do canal: somente
+        metadados e indicadores (contagens, datas por dia, códigos
+        anonimizados), sem relato, mensagem, anexo ou identidade de denunciante.
+        Cada emissão recebe um código público de verificação (
+        <code>/verificar</code>), fica registrada nesta trilha de auditoria e
         aparece abaixo.
       </p>
       {!podeVer ? (
@@ -98,11 +97,19 @@ export function EmissoesPlataforma({
                     <td style={riscado}>
                       {diaBR(e.periodoInicioDia)} a {diaBR(e.periodoFimDia)}
                     </td>
-                    <td style={riscado}>{SOLICITANTE_TIPO_LABEL[e.solicitanteTipo]}</td>
+                    <td style={riscado}>
+                      {SOLICITANTE_TIPO_LABEL[e.solicitanteTipo]}
+                    </td>
                     <td>
                       <code style={riscado}>{e.codigo}</code>
                       {revogado && (
-                        <span style={{ display: "block", fontSize: "0.85rem", color: "var(--danger)" }}>
+                        <span
+                          style={{
+                            display: "block",
+                            fontSize: "0.85rem",
+                            color: "var(--danger)",
+                          }}
+                        >
                           Revogado em {fmtData(e.revogadoEm as Date)}
                         </span>
                       )}
@@ -112,7 +119,11 @@ export function EmissoesPlataforma({
                       {" · "}
                       <a href={`/admin/relatorio/emitidos/${e.id}/csv`}>CSV</a>
                       {" · "}
-                      <a href={`/verificar/${e.codigo}`} target="_blank" rel="noopener">
+                      <a
+                        href={`/verificar/${e.codigo}`}
+                        target="_blank"
+                        rel="noopener"
+                      >
                         Verificar
                       </a>
                     </td>

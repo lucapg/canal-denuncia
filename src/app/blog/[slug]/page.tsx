@@ -6,6 +6,7 @@ import { STARTING_MONTHLY_PRICE } from "@/lib/plans";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { POSTS, getPost } from "../posts";
+import { fmtDataExtenso } from "@/lib/formato";
 
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
@@ -21,14 +22,6 @@ export async function generateMetadata(props: {
     title: `${post.title} — ${BRAND.name}`,
     description: post.description,
   };
-}
-
-function fmtDate(iso: string): string {
-  return new Date(`${iso}T12:00:00-03:00`).toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
 }
 
 export default async function BlogPostPage(props: {
@@ -49,7 +42,7 @@ export default async function BlogPostPage(props: {
           <Link href="/blog">← Todos os artigos</Link>
         </p>
         <p className="blog-card-date" style={{ marginTop: 16 }}>
-          {fmtDate(post.date)}
+          {fmtDataExtenso(new Date(`${post.date}T12:00:00-03:00`))}
         </p>
         <h1>{post.title}</h1>
         <p className="blog-card-tags" style={{ marginBottom: 28 }}>

@@ -16,33 +16,12 @@ import { AuditTrail, type AuditRow } from "./AuditTrail";
 import { EmissoesPlataforma, paraPainel } from "./EmissoesPlataforma";
 import { listarEmissoesDaEmpresa } from "@/lib/relatorio-fiscalizacao";
 import { StatusBadge } from "@/components/StatusBadge";
+import { fmtData, fmtDataHora, fmtDuracao } from "@/lib/formato";
 
 // O relatório NUNCA exibe conteúdo de denúncias (relatos, notas, mensagens são
 // criptografados). Apenas metadados: protocolo, categoria, status, datas e
 // contagens. Nomes de administradores podem aparecer (rastreabilidade); a
 // identidade e o relato do denunciante jamais.
-
-function fmtDateTime(d: Date) {
-  return new Date(d).toLocaleString("pt-BR");
-}
-
-function fmtDate(d: Date) {
-  return new Date(d).toLocaleDateString("pt-BR");
-}
-
-// Formata uma duração (ms) em algo legível: "3 d 4 h", "6 h 20 min" ou "18 min".
-function fmtDuration(ms: number): string {
-  const totalMin = Math.round(ms / 60000);
-  if (totalMin < 60) return `${totalMin} min`;
-  const totalHours = Math.floor(totalMin / 60);
-  const min = totalMin % 60;
-  if (totalHours < 24) {
-    return min > 0 ? `${totalHours} h ${min} min` : `${totalHours} h`;
-  }
-  const days = Math.floor(totalHours / 24);
-  const hours = totalHours % 24;
-  return hours > 0 ? `${days} d ${hours} h` : `${days} d`;
-}
 
 // Rótulos legíveis para os códigos de ação do AuditLog.
 const ACTION_LABELS: Record<string, string> = {
@@ -298,7 +277,7 @@ export default async function RelatorioPage() {
   const auditRows: AuditRow[] = audits
     .map((a) => ({
       id: a.id,
-      when: fmtDateTime(a.createdAt),
+      when: fmtDataHora(a.createdAt),
       actor: resolveActor(a),
       action: a.action,
       label: actionLabel(a.action),
@@ -349,13 +328,13 @@ export default async function RelatorioPage() {
               <span className="report-meta-label">Período coberto</span>
               <span>
                 {periodStart
-                  ? `${fmtDate(periodStart)} a ${fmtDate(generatedAt)}`
+                  ? `${fmtData(periodStart)} a ${fmtData(generatedAt)}`
                   : "Sem denúncias registradas"}
               </span>
             </div>
             <div>
               <span className="report-meta-label">Gerado em</span>
-              <span>{fmtDateTime(generatedAt)}</span>
+              <span>{fmtDataHora(generatedAt)}</span>
             </div>
             <div>
               <span className="report-meta-label">Gerado por</span>
@@ -385,9 +364,7 @@ export default async function RelatorioPage() {
             </div>
             <div className="report-kpi">
               <span className="report-kpi-num">
-                {avgFirstResponse !== null
-                  ? fmtDuration(avgFirstResponse)
-                  : "—"}
+                {avgFirstResponse !== null ? fmtDuracao(avgFirstResponse) : "—"}
               </span>
               <span className="report-kpi-label">
                 Tempo médio de 1ª resposta
@@ -395,7 +372,7 @@ export default async function RelatorioPage() {
             </div>
             <div className="report-kpi">
               <span className="report-kpi-num">
-                {avgConclusion !== null ? fmtDuration(avgConclusion) : "—"}
+                {avgConclusion !== null ? fmtDuracao(avgConclusion) : "—"}
               </span>
               <span className="report-kpi-label">
                 Tempo médio até conclusão
@@ -491,8 +468,8 @@ export default async function RelatorioPage() {
                     <StatusBadge status={r.status} />
                   </td>
                   <td>{r.isAnonymous ? "Anônima" : "Identificada"}</td>
-                  <td>{fmtDateTime(r.createdAt)}</td>
-                  <td>{fmtDateTime(r.updatedAt)}</td>
+                  <td>{fmtDataHora(r.createdAt)}</td>
+                  <td>{fmtDataHora(r.updatedAt)}</td>
                   <td>{r._count.messages}</td>
                 </tr>
               ))}

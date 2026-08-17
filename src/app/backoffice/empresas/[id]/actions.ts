@@ -17,6 +17,7 @@ import {
   cycleLabel,
   type SubscriptionCycle,
 } from "@/lib/billing";
+import { fmtData } from "@/lib/formato";
 
 // "YYYY-MM-DD" do <input type="date"> → Date ancorada ao meio-dia local, para
 // a data exibida (toLocaleDateString) não escorregar um dia por fuso/DST.
@@ -24,10 +25,6 @@ function parseDateInput(v: unknown): Date | null {
   if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
   const d = new Date(`${v}T12:00:00`);
   return Number.isNaN(d.getTime()) ? null : d;
-}
-
-function fmt(d: Date): string {
-  return d.toLocaleDateString("pt-BR");
 }
 
 async function findCompany(companyId: string) {
@@ -72,7 +69,7 @@ export async function registrarAdesao(formData: FormData): Promise<void> {
   await auditarComoBackoffice(
     company.id,
     renovacao ? "ASSINATURA_RENOVADA" : "ADESAO_REGISTRADA",
-    `Ciclo ${cycleLabel(ciclo)} · vigência de ${fmt(inicio)} até ${fmt(fim)} · status ACTIVE (antes: ${company.status})`,
+    `Ciclo ${cycleLabel(ciclo)} · vigência de ${fmtData(inicio)} até ${fmtData(fim)} · status ACTIVE (antes: ${company.status})`,
   );
   voltarCom(`/backoffice/empresas/${company.id}`, {
     msg: renovacao ? "renovada" : "adesao",
@@ -100,7 +97,7 @@ export async function corrigirAssinatura(formData: FormData): Promise<void> {
     company.id,
     "ASSINATURA_CORRIGIDA",
     `Ciclo ${cycleLabel(company.billingCycle)} → ${cycleLabel(ciclo)} · validade ` +
-      `${company.subscriptionEndsAt ? fmt(company.subscriptionEndsAt) : "—"} → ${fmt(validade)}`,
+      `${company.subscriptionEndsAt ? fmtData(company.subscriptionEndsAt) : "—"} → ${fmtData(validade)}`,
   );
   voltarCom(`/backoffice/empresas/${company.id}`, { msg: "corrigida" });
 }

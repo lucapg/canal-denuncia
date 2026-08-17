@@ -18,15 +18,12 @@ import {
 import { PriorityBadge } from "@/components/PriorityBadge";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Notice } from "@/components/Notice";
+import { fmtData, fmtDataHora } from "@/lib/formato";
 
 // Detalhe do caso reorganizado em abas (Visão geral · Mensagens & linha do
 // tempo · Anexos), como na referência. As abas são links com ?aba= — tudo
 // server-rendered, sem JS novo — e NENHUMA regra mudou: mesmo guard, mesma
 // triagem de conflito, mesmas actions e mesmo acesso a anexos de antes.
-
-function fmt(d: Date) {
-  return new Date(d).toLocaleString("pt-BR");
-}
 
 const TABS = [
   { key: "visao-geral", label: "Visão geral" },
@@ -192,11 +189,11 @@ export default async function CaseDetail(props: {
         <dl className="case-head-meta">
           <div>
             <dt>Recebida em</dt>
-            <dd>{fmt(report.createdAt)}</dd>
+            <dd>{fmtDataHora(report.createdAt)}</dd>
           </div>
           <div>
             <dt>Última atualização</dt>
-            <dd>{fmt(report.updatedAt)}</dd>
+            <dd>{fmtDataHora(report.updatedAt)}</dd>
           </div>
         </dl>
       </header>
@@ -373,7 +370,7 @@ export default async function CaseDetail(props: {
                       ? ((m.authorId && authorName.get(m.authorId)) ??
                         "Responsável")
                       : "Denunciante"}{" "}
-                    · {fmt(m.createdAt)}
+                    · {fmtDataHora(m.createdAt)}
                   </time>
                 </div>
               ))}
@@ -397,7 +394,7 @@ export default async function CaseDetail(props: {
                   </div>
                   <time className="muted">
                     {(authorName.get(n.authorId) ?? "Responsável") + " · "}
-                    {fmt(n.createdAt)}
+                    {fmtDataHora(n.createdAt)}
                   </time>
                 </Notice>
               ))}
@@ -420,7 +417,7 @@ export default async function CaseDetail(props: {
                 <tbody>
                   {report.audits.map((a) => (
                     <tr key={a.id}>
-                      <td>{fmt(a.createdAt)}</td>
+                      <td>{fmtDataHora(a.createdAt)}</td>
                       <td>{a.actorLabel ?? a.actorType}</td>
                       <td>
                         <code>{a.action}</code>
@@ -454,7 +451,7 @@ export default async function CaseDetail(props: {
                       <span className="case-file-name">{a.filename}</span>
                       <span className="case-file-meta muted">
                         {Math.max(1, Math.round(a.size / 1024))} KB · disponível
-                        até {new Date(a.expiresAt).toLocaleDateString("pt-BR")}
+                        até {fmtData(new Date(a.expiresAt))}
                       </span>
                     </a>
                   </li>

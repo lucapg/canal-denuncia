@@ -8,6 +8,7 @@ import { purgeExpiredAttachments } from "@/lib/attachments";
 import { BarChart, HBars } from "@/app/backoffice/charts";
 import { AdminShell } from "./AdminShell";
 import { StatusBadge } from "@/components/StatusBadge";
+import { fmtData, fmtDuracao } from "@/lib/formato";
 
 // Dashboard — home da área do cliente. REGRA CRÍTICA: todos os números saem
 // do MESMO conjunto filtrado pela triagem de conflito que a lista usa — um
@@ -26,19 +27,6 @@ const PERIODS = [
 type PeriodKey = (typeof PERIODS)[number]["key"];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-function fmtDuration(ms: number): string {
-  const totalMin = Math.round(ms / 60000);
-  if (totalMin < 60) return `${totalMin} min`;
-  const totalHours = Math.floor(totalMin / 60);
-  const min = totalMin % 60;
-  if (totalHours < 24) {
-    return min > 0 ? `${totalHours} h ${min} min` : `${totalHours} h`;
-  }
-  const days = Math.floor(totalHours / 24);
-  const hours = totalHours % 24;
-  return hours > 0 ? `${days} d ${hours} h` : `${days} d`;
-}
 
 export default async function AdminHome(props: {
   searchParams: Promise<{
@@ -216,7 +204,7 @@ export default async function AdminHome(props: {
           <span className="dash-kpi-label">Pendentes de resposta</span>
           {avgFirstResponseMs !== null && (
             <span className="dash-kpi-hint">
-              1ª resposta em {fmtDuration(avgFirstResponseMs)} (média)
+              1ª resposta em {fmtDuracao(avgFirstResponseMs)} (média)
             </span>
           )}
         </div>
@@ -286,7 +274,7 @@ export default async function AdminHome(props: {
                     <td>
                       <StatusBadge status={r.status} />
                     </td>
-                    <td>{r.createdAt.toLocaleDateString("pt-BR")}</td>
+                    <td>{fmtData(r.createdAt)}</td>
                     <td>
                       <Link
                         className="btn btn-secondary btn-compact"

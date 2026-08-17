@@ -34,6 +34,7 @@ import {
 } from "./RelatorioFiscalizacaoCards";
 import type { ErroFormularioRelatorio } from "./relatorios/actions";
 import { Notice } from "@/components/Notice";
+import { fmtBRL, fmtData, fmtDataHora } from "@/lib/formato";
 
 export const metadata = {
   title: "Backoffice · Empresa",
@@ -92,14 +93,6 @@ const BILLING_ACTIONS = [
   "CONTA_REATIVADA",
   "CONTA_CANCELADA",
 ];
-
-function fmtData(d: Date): string {
-  return d.toLocaleDateString("pt-BR");
-}
-
-function fmtBRL(v: number): string {
-  return `R$ ${v.toLocaleString("pt-BR")}`;
-}
 
 function hojeISO(): string {
   const d = new Date();
@@ -460,7 +453,7 @@ export default async function BackofficeEmpresaPage(props: {
               <tbody>
                 {audits.map((a) => (
                   <tr key={a.id}>
-                    <td>{a.createdAt.toLocaleString("pt-BR")}</td>
+                    <td>{fmtDataHora(a.createdAt)}</td>
                     <td>{a.action}</td>
                     <td>{a.detail ?? "—"}</td>
                   </tr>

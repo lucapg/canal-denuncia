@@ -14,6 +14,7 @@ import {
 import { estadoTermo } from "@/lib/terms-accept";
 import { AdminShell } from "../AdminShell";
 import { aceitarTermo } from "./actions";
+import { fmtDataHoraMin } from "@/lib/formato";
 
 export const metadata = {
   title: "Termo de Adesão · Painel",
@@ -32,17 +33,6 @@ const ERROS: Record<string, string> = {
     "Marque a confirmação de que leu o Termo e é representante autorizado para registrar o aceite.",
   papel: "Só o administrador da conta pode aceitar o Termo de Adesão.",
 };
-
-function fmtDataHora(d: Date): string {
-  return d.toLocaleString("pt-BR", {
-    timeZone: "America/Sao_Paulo",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 export default async function TermoPage(props: {
   searchParams: Promise<{ erro?: string }>;
@@ -92,7 +82,9 @@ export default async function TermoPage(props: {
         <>
           {company.name} · versão aceita:{" "}
           <strong>{company.termsVersion ?? "nenhuma registrada"}</strong>
-          {company.termsAcceptedAt && <> em {fmtDataHora(company.termsAcceptedAt)}</>}
+          {company.termsAcceptedAt && (
+            <> em {fmtDataHoraMin(company.termsAcceptedAt)}</>
+          )}
         </>
       }
       semAvisoTermo
@@ -109,7 +101,8 @@ export default async function TermoPage(props: {
               aceita por {company.name}
               {company.termsAcceptedAt && (
                 <>
-                  , em <strong>{fmtDataHora(company.termsAcceptedAt)}</strong>
+                  , em{" "}
+                  <strong>{fmtDataHoraMin(company.termsAcceptedAt)}</strong>
                 </>
               )}
               . O registro fica na trilha de auditoria da conta (cláusula 12.6).
@@ -135,17 +128,15 @@ export default async function TermoPage(props: {
                 <>
                   A versão {estado.materialEmVigor?.version} traz mudança
                   material (cláusula 12.4) e já está em vigor: o acesso do
-                  administrador ao painel depende do aceite expresso abaixo.
-                  Até o aceite, permanece aplicável a versão anteriormente
-                  aceita.
+                  administrador ao painel depende do aceite expresso abaixo. Até
+                  o aceite, permanece aplicável a versão anteriormente aceita.
                 </>
               ) : (
                 <>
                   Esta versão não agrava obrigações da sua empresa (cláusula
                   12.3): passa a valer pelo uso continuado do serviço a partir
-                  da vigência, sem exigir aceite. Se preferir, registre o
-                  aceite expresso abaixo — ele fica na trilha de auditoria da
-                  conta.
+                  da vigência, sem exigir aceite. Se preferir, registre o aceite
+                  expresso abaixo — ele fica na trilha de auditoria da conta.
                 </>
               )}
             </section>
@@ -162,9 +153,10 @@ export default async function TermoPage(props: {
                 ))}
               </ul>
               <p className="muted" style={{ marginBottom: 0 }}>
-                Texto integral: <Link href="/termos">Termo de Adesão vigente</Link>{" "}
-                · <Link href="/termos/historico">histórico de versões</Link>{" "}
-                (com o texto de cada versão anterior).
+                Texto integral:{" "}
+                <Link href="/termos">Termo de Adesão vigente</Link> ·{" "}
+                <Link href="/termos/historico">histórico de versões</Link> (com
+                o texto de cada versão anterior).
               </p>
             </div>
 

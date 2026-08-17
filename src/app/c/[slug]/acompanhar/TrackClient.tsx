@@ -8,10 +8,7 @@ import { Turnstile } from "@/components/Turnstile";
 import { loadReport, sendReporterMessage, type TrackState } from "./actions";
 import { FormError } from "@/components/FormError";
 import { StatusBadge } from "@/components/StatusBadge";
-
-function fmt(d: Date | string) {
-  return new Date(d).toLocaleString("pt-BR");
-}
+import { fmtDataHora } from "@/lib/formato";
 
 function Pending({ children, label }: { children: string; label: string }) {
   const { pending } = useFormStatus();
@@ -90,7 +87,9 @@ export function TrackClient({
           <StatusBadge status={v.status} />{" "}
           <span className="muted">{categoryLabel(v.category)}</span>
         </p>
-        <p className="muted">Registrada em {fmt(v.createdAt)}</p>
+        <p className="muted">
+          Registrada em {fmtDataHora(new Date(v.createdAt))}
+        </p>
         {v.incidentDate && (
           <p>
             <strong>Data aproximada:</strong> {v.incidentDate}
@@ -121,7 +120,7 @@ export function TrackClient({
               <div>{m.body}</div>
               <time>
                 {m.sender === "ADMIN" ? "Responsável" : "Você"} ·{" "}
-                {fmt(m.createdAt)}
+                {fmtDataHora(new Date(m.createdAt))}
               </time>
             </div>
           ))}

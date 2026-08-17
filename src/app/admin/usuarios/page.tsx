@@ -7,10 +7,7 @@ import { UserForm } from "./UserForm";
 import { DeleteUserButton } from "./DeleteUserButton";
 import { roleLabel } from "@/lib/constants";
 import { Notice } from "@/components/Notice";
-
-function fmt(d: Date) {
-  return new Date(d).toLocaleString("pt-BR");
-}
+import { fmtDataHora } from "@/lib/formato";
 
 export default async function UsuariosPage() {
   // Guard do painel: exige login e redireciona para /admin/assinatura se o
@@ -87,7 +84,7 @@ export default async function UsuariosPage() {
                   <td>{u.email}</td>
                   <td>{u.sector ?? <span className="muted">—</span>}</td>
                   <td>{roleLabel(u.role)}</td>
-                  <td>{fmt(u.createdAt)}</td>
+                  <td>{fmtDataHora(u.createdAt)}</td>
                   <td>
                     {u.id !== admin.id && (
                       <DeleteUserButton userId={u.id} userName={u.name} />

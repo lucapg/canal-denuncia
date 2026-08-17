@@ -10,6 +10,7 @@ import {
   revogarRelatorioFiscalizacao,
 } from "./relatorios/actions";
 import { Notice } from "@/components/Notice";
+import { fmtData, fmtDataHora } from "@/lib/formato";
 
 // Cards do relatório de verificação à fiscalização (Termo v9, cláusula 8) na
 // página da empresa do backoffice — docs/relatorio-fiscalizacao-plano.md §4.
@@ -29,14 +30,6 @@ type Props = {
   fimPadrao: string;
   emissoes: EmissaoResumo[];
 };
-
-function fmtDataHora(d: Date): string {
-  return d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
-}
-
-function fmtData(d: Date): string {
-  return d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-}
 
 function urlVerificar(urlBase: string, codigo: string): string {
   return `${urlBase.replace(/\/+$/, "")}/verificar/${codigo}`;

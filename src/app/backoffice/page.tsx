@@ -39,6 +39,7 @@ import {
 } from "./charts";
 import { sinaisDeCadastro } from "@/lib/signup-signals";
 import { logoutBackoffice } from "./actions";
+import { fmtBRL, fmtDataCurta, fmtNumero } from "@/lib/formato";
 
 export const metadata = {
   title: "Backoffice · Métricas",
@@ -82,18 +83,6 @@ function weeklyBuckets(dates: Date[]): { label: string; value: number }[] {
     if (b) b.value += 1;
   }
   return buckets.map(({ label, value }) => ({ label, value }));
-}
-
-function fmtBRL(v: number): string {
-  return `R$ ${v.toLocaleString("pt-BR")}`;
-}
-
-function fmtData(d: Date): string {
-  return d.toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "2-digit",
-  });
 }
 
 export default async function BackofficePage() {
@@ -264,9 +253,7 @@ export default async function BackofficePage() {
         <InfraTile
           label="Disco (volume dos dados)"
           value={
-            disco
-              ? `${disco.livrePct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% livre`
-              : "sem leitura"
+            disco ? `${fmtNumero(disco.livrePct, 1)}% livre` : "sem leitura"
           }
           nivel={disco?.nivel ?? "atencao"}
           detail={
@@ -278,14 +265,14 @@ export default async function BackofficePage() {
         />
         <InfraTile
           label="Carga da CPU (load 5 min)"
-          value={`${carga.load5.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} / ${carga.cpus} CPU${carga.cpus > 1 ? "s" : ""}`}
+          value={`${fmtNumero(carga.load5, 2)} / ${carga.cpus} CPU${carga.cpus > 1 ? "s" : ""}`}
           nivel={carga.nivel}
           detail={`1 min ${carga.load1.toFixed(2)} · 15 min ${carga.load15.toFixed(2)}`}
           tooltip={`Atenção quando o load de 5 min passa de ${CARGA_ATENCAO} por CPU (fila de processamento).`}
         />
         <InfraTile
           label="Memória em uso"
-          value={`${memoria.usadaPct.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%`}
+          value={`${fmtNumero(memoria.usadaPct, 0)}%`}
           nivel={memoria.nivel}
           detail={`${fmtGB(memoria.disponivelBytes)} disponíveis de ${fmtGB(memoria.totalBytes)}`}
           tooltip={`Atenção acima de ${MEM_ATENCAO_PCT}% em uso (MemAvailable do kernel, conta o cache liberável).`}
@@ -450,7 +437,7 @@ export default async function BackofficePage() {
                     <Link href={`/backoffice/empresas/${c.id}`}>{c.name}</Link>
                   </td>
                   <td>{headcountRangeLabel(c.headcount)}</td>
-                  <td>{fmtData(c.fim)}</td>
+                  <td>{fmtDataCurta(c.fim)}</td>
                   <td>
                     <TrialBar diasRestantes={c.dias} />
                   </td>
@@ -499,9 +486,9 @@ export default async function BackofficePage() {
                   </td>
                   <td>{headcountRangeLabel(c.headcount)}</td>
                   <td>{fmtBRL(monthlyPriceForHeadcount(c.headcount))}</td>
-                  <td>{fmtData(c.base)}</td>
+                  <td>{fmtDataCurta(c.base)}</td>
                   <td>
-                    {fmtData(c.renovaEm)}
+                    {fmtDataCurta(c.renovaEm)}
                     {c.estimado ? " (estimado)" : ""}
                   </td>
                   <td>
@@ -602,7 +589,7 @@ export default async function BackofficePage() {
                     <td>{headcountRangeLabel(c.headcount)}</td>
                     <td>{c.cnpjPorte ?? "—"}</td>
                     <td>{c.status}</td>
-                    <td>{fmtData(c.createdAt)}</td>
+                    <td>{fmtDataCurta(c.createdAt)}</td>
                     <td>
                       {sinais.length > 0 ? (
                         <span title={sinais.join("; ")}>

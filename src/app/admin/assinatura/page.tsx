@@ -30,33 +30,12 @@ import { estadoTermo } from "@/lib/terms-accept";
 import { CheckoutButton } from "./CheckoutButton";
 import { SettingsShell } from "../SettingsShell";
 import { Notice } from "@/components/Notice";
+import { fmtBRL, fmtData, fmtDataHoraMin } from "@/lib/formato";
 
 export const metadata = {
   title: "Assinatura · Painel",
   robots: { index: false, follow: false },
 };
-
-function brl(value: number): string {
-  return value.toLocaleString("pt-BR", {
-    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
-}
-
-function fmtData(d: Date): string {
-  return d.toLocaleDateString("pt-BR");
-}
-
-function fmtDataHora(d: Date): string {
-  return d.toLocaleString("pt-BR", {
-    timeZone: "America/Sao_Paulo",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 // CTA de pagamento por E-MAIL comercial, com os dados da contratação já
 // preenchidos (faturamento com NFS-e, Pix ou cartão — Cláusula 5 do Termo de
@@ -70,8 +49,8 @@ function paymentHref(
 ): string {
   const price =
     cycle === "mensal"
-      ? `R$ ${brl(tier.monthly)}/mês`
-      : `R$ ${brl(annualPriceForTier(tier))}/ano`;
+      ? `${fmtBRL(tier.monthly)}/mês`
+      : `${fmtBRL(annualPriceForTier(tier))}/ano`;
   const subject = `Assinatura ${BRAND.name} — plano ${cycle} — faixa ${tier.label} colaboradores`;
   const body = [
     `Empresa: ${companyName}`,
@@ -398,7 +377,7 @@ export default async function AssinaturaPage(props: {
                       {company.termsVersion ?? "nenhuma registrada"}
                     </strong>
                     {company.termsAcceptedAt && (
-                      <>, aceita em {fmtDataHora(company.termsAcceptedAt)}</>
+                      <>, aceita em {fmtDataHoraMin(company.termsAcceptedAt)}</>
                     )}
                   </td>
                 </tr>
@@ -498,7 +477,7 @@ export default async function AssinaturaPage(props: {
                       )}
                     </td>
                     <td>
-                      R$ {brl(tier.monthly)}
+                      {fmtBRL(tier.monthly)}
                       <small>/mês</small>
                     </td>
                     <td>
@@ -534,11 +513,11 @@ export default async function AssinaturaPage(props: {
                       )}
                     </td>
                     <td>
-                      R$ {brl(annualPriceForTier(tier))}
+                      {fmtBRL(annualPriceForTier(tier))}
                       <small>/ano</small>{" "}
                       <span className="muted">
-                        (paga {ANNUAL_MONTHS_CHARGED}, usa 12 — equivale a R${" "}
-                        {brl(annualPriceForTier(tier) / 12)}/mês)
+                        (paga {ANNUAL_MONTHS_CHARGED}, usa 12 — equivale a{" "}
+                        {fmtBRL(annualPriceForTier(tier) / 12)}/mês)
                       </span>
                     </td>
                     <td>

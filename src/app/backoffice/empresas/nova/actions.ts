@@ -27,6 +27,7 @@ import { auditarComoBackoffice } from "@/lib/audit";
 import { sendUserInviteEmail } from "@/lib/email";
 import { BRAND } from "@/lib/brand";
 import { primeiroErro } from "@/lib/action-guards";
+import { fmtData } from "@/lib/formato";
 
 // Mesma duração do trial do self-service (fonte única em src/lib/billing.ts).
 const TRIAL_DAYS = TRIAL_TOTAL_DAYS;
@@ -197,7 +198,7 @@ export async function cadastrarEmpresa(
       inviteUrl,
       emailSent,
       status: data.inicio,
-      trialEndsAt: trialEndsAt ? trialEndsAt.toLocaleDateString("pt-BR") : null,
+      trialEndsAt: trialEndsAt ? fmtData(trialEndsAt) : null,
     },
   };
 }

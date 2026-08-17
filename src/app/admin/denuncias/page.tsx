@@ -12,6 +12,7 @@ import { priorityLabel, priorityBadgeClass, slaFlag } from "@/lib/priority";
 import { isBlockedForAdmin } from "@/lib/screening";
 import { AdminShell } from "../AdminShell";
 import { ReportsTable, type ReportRow } from "./ReportsTable";
+import { fmtData } from "@/lib/formato";
 
 // Lista de denúncias (antes morava em /admin): tabela no estilo da referência
 // — protocolo + tag Anônima/Identificada, categoria, status como chip,
@@ -20,7 +21,11 @@ import { ReportsTable, type ReportRow } from "./ReportsTable";
 // e a paginação são client-side (os metadados já vêm inteiros do servidor).
 
 export default async function DenunciasPage(props: {
-  searchParams: Promise<{ status?: string; category?: string; unidade?: string }>;
+  searchParams: Promise<{
+    status?: string;
+    category?: string;
+    unidade?: string;
+  }>;
 }) {
   const searchParams = await props.searchParams;
   // Guard do painel: exige login e redireciona para /admin/assinatura se o
@@ -42,7 +47,10 @@ export default async function DenunciasPage(props: {
     category?: string;
     channelId?: string;
   } = { companyId: admin.companyId };
-  if (searchParams.status && STATUSES.some((s) => s.value === searchParams.status)) {
+  if (
+    searchParams.status &&
+    STATUSES.some((s) => s.value === searchParams.status)
+  ) {
     where.status = searchParams.status;
   }
   if (
@@ -99,8 +107,8 @@ export default async function DenunciasPage(props: {
       slaLevel: flag?.level ?? null,
       slaLabel: flag?.label ?? null,
       messages: r._count.messages,
-      updatedAt: r.updatedAt.toLocaleDateString("pt-BR"),
-      createdAt: r.createdAt.toLocaleDateString("pt-BR"),
+      updatedAt: fmtData(r.updatedAt),
+      createdAt: fmtData(r.createdAt),
     };
   });
 
@@ -118,7 +126,11 @@ export default async function DenunciasPage(props: {
       <form className="card inline-actions no-print" method="get">
         <div>
           <label htmlFor="status">Status</label>
-          <select id="status" name="status" defaultValue={searchParams.status ?? ""}>
+          <select
+            id="status"
+            name="status"
+            defaultValue={searchParams.status ?? ""}
+          >
             <option value="">Todos</option>
             {STATUSES.map((s) => (
               <option key={s.value} value={s.value}>

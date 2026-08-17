@@ -4,6 +4,7 @@ import {
   ANNUAL_MONTHS_CHARGED,
   ENTERPRISE_HEADCOUNT,
 } from "@/lib/plans";
+import { fmtBRL, fmtPreco } from "@/lib/formato";
 
 // Preço por faixa de colaboradores em cards verticais, um por faixa, com
 // toggle Mensal/Anual no topo. Tudo incluído em todas as faixas — o checklist
@@ -25,26 +26,62 @@ const FEATURES = [
 // direita — uma pessoa, duas pessoas, um prédio, duas torres.
 const TIER_ICONS = [
   // 1 a 19 — uma pessoa
-  <svg key="i1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    key="i1"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <circle cx="12" cy="8" r="3.4" />
     <path d="M5.6 19.4c1-3.6 3.5-5.4 6.4-5.4s5.4 1.8 6.4 5.4" />
   </svg>,
   // 20 a 99 — duas pessoas
-  <svg key="i2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    key="i2"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <circle cx="9" cy="8.6" r="3" />
     <path d="M3.6 19.2c.9-3.2 3-4.8 5.4-4.8s4.5 1.6 5.4 4.8" />
     <path d="M15 6a3 3 0 1 1 1.3 5.7" />
     <path d="M16.6 14.6c2.1.5 3.4 2 4 4.6" />
   </svg>,
   // 100 a 499 — um prédio
-  <svg key="i3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    key="i3"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M6 20V6.8L12 4l6 2.8V20" />
     <path d="M3.5 20h17" />
     <path d="M9.2 10h5.6M9.2 13h5.6" />
     <path d="M10.6 20v-3.2h2.8V20" />
   </svg>,
   // 500 a 1999 — duas torres
-  <svg key="i4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    key="i4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M4.5 20V8.5h6V20" />
     <path d="M13.5 20V4h6v16" />
     <path d="M2.5 20h19" />
@@ -54,7 +91,15 @@ const TIER_ICONS = [
 
 // 2000+ — o farol da casa
 const ENTERPRISE_ICON = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M9.6 21 11 7.5h2L14.4 21" />
     <path d="M10.4 7.5V4.8h3.2v2.7" />
     <path d="M7.5 21h9" />
@@ -62,13 +107,6 @@ const ENTERPRISE_ICON = (
     <path d="M10.1 15.5h3.8" />
   </svg>
 );
-
-function brl(value: number): string {
-  return value.toLocaleString("pt-BR", {
-    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
-}
 
 export function PricingSection({
   comecarHref,
@@ -128,18 +166,18 @@ export function PricingSection({
               <p className="tier-price tier-price-mensal">
                 <span className="tier-amount">
                   <span className="cur">R$ </span>
-                  {brl(tier.monthly)}
+                  {fmtPreco(tier.monthly)}
                 </span>
                 <span className="tier-per">/mês</span>
               </p>
               <p className="tier-price tier-price-anual">
                 <span className="tier-amount">
                   <span className="cur">R$ </span>
-                  {brl(annual)}
+                  {fmtPreco(annual)}
                 </span>
                 <span className="tier-per">/ano</span>
                 <span className="tier-eq">
-                  equivale a R$ {brl(equivalent)}/mês
+                  equivale a {fmtBRL(equivalent)}/mês
                 </span>
               </p>
               {/* CTA por faixa+ciclo: como o toggle é CSS-only, cada card tem
@@ -173,8 +211,8 @@ export function PricingSection({
       </div>
 
       <p className="lp-annual-note">
-        No anual, você paga {ANNUAL_MONTHS_CHARGED} meses e usa 12 — em
-        qualquer faixa. O plano vale por CNPJ e você cancela quando quiser.
+        No anual, você paga {ANNUAL_MONTHS_CHARGED} meses e usa 12 — em qualquer
+        faixa. O plano vale por CNPJ e você cancela quando quiser.
       </p>
 
       <aside className="tier-enterprise">
@@ -182,9 +220,7 @@ export function PricingSection({
           {ENTERPRISE_ICON}
         </span>
         <div className="tier-enterprise-copy">
-          <h3>
-            Sua empresa tem {ENTERPRISE_HEADCOUNT.label} colaboradores?
-          </h3>
+          <h3>Sua empresa tem {ENTERPRISE_HEADCOUNT.label} colaboradores?</h3>
           <p>
             Fale conosco e feche um plano personalizado — proposta e onboarding
             dedicados, com tudo incluído do mesmo jeito.
