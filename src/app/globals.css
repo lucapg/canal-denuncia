@@ -260,21 +260,19 @@ button:disabled {
 }
 
 /* .btn-secondary sobre superfícies escuras (bandas ink, hero da landing,
-   hero do canal, topbar do admin): o texto var(--ink) some no fundo escuro.
+   hero do canal): o texto var(--ink) some no fundo escuro.
    Inverte para texto claro + borda clara translúcida, mantendo o mesmo
    estilo "outline" em qualquer contexto escuro — solução sistemática. */
 .lp-hero .btn-secondary,
 .lp-band .btn-secondary,
-.channel-hero .btn-secondary,
-.topbar .btn-secondary {
+.channel-hero .btn-secondary {
   background: transparent;
   color: #eaf1f6;
   border-color: rgba(255, 255, 255, 0.4);
 }
 .lp-hero .btn-secondary:hover,
 .lp-band .btn-secondary:hover,
-.channel-hero .btn-secondary:hover,
-.topbar .btn-secondary:hover {
+.channel-hero .btn-secondary:hover {
   background: rgba(255, 255, 255, 0.12);
   border-color: #fff;
   color: #fff;
@@ -835,7 +833,7 @@ button:disabled {
 }
 
 /* =========================================================================
-   Dashboard do painel (/admin) — KPIs e gráficos sem libs
+   Dashboard do painel (/admin) — KPIs
    ========================================================================= */
 .dash-kpis {
   display: grid;
@@ -862,57 +860,13 @@ button:disabled {
   font-size: 0.85rem;
   color: #6b7683;
 }
-.dash-charts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-bottom: 18px;
-}
 .dash-card h3 {
   font-size: 0.95rem;
   margin: 0 0 12px;
 }
-.dash-bars {
-  display: grid;
-  gap: 10px;
-}
-.dash-bar-row {
-  display: grid;
-  grid-template-columns: minmax(90px, 40%) 1fr auto;
-  gap: 10px;
-  align-items: center;
-}
-.dash-bar-label {
-  font-size: 0.85rem;
-  color: var(--ink-700);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dash-bar-track {
-  display: block;
-  height: 12px;
-}
-.dash-bar-fill {
-  display: block;
-  height: 100%;
-  min-width: 4px;
-  background: #1d4361;
-  border-radius: 0 4px 4px 0; /* ponta de dado arredondada; base reta */
-}
-.dash-bar-value {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--ink-700);
-  min-width: 2ch;
-  text-align: right;
-}
 @media (max-width: 960px) {
   .dash-kpis {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .dash-charts {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -1172,15 +1126,6 @@ button:disabled {
 
 /* ---- painel admin no celular ---- */
 @media (max-width: 640px) {
-  /* Topbar: os grupos de links quebram linha em vez de estourar a largura. */
-  .topbar-inner {
-    flex-wrap: wrap;
-    row-gap: 4px;
-  }
-  .topbar-inner > span {
-    flex-wrap: wrap;
-    row-gap: 4px;
-  }
   /* Filtros empilhados, selects na largura toda. */
   .inline-actions > div {
     flex: 1 1 100%;
@@ -1291,31 +1236,6 @@ tbody tr:hover {
 .table-wrap {
   overflow-x: auto;
 }
-
-/* ---- topbar (admin) ---- */
-.topbar {
-  background: var(--ink);
-  color: #fff;
-  padding: 14px 20px;
-  border-bottom: 3px solid var(--beacon);
-}
-.topbar a {
-  color: #fff;
-  text-decoration: none;
-}
-.topbar-inner {
-  max-width: var(--maxw);
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-.topbar .brand-mark {
-  color: #fff;
-}
-/* .topbar .btn-secondary: coberto pela regra sistemática de contexto escuro
-   (ver bloco .btn-secondary sobre superfícies escuras acima). */
 
 /* ---- chat ---- */
 .chat {
@@ -1565,37 +1485,8 @@ tbody tr:hover {
 }
 /* .lp-hero-cta .btn-secondary: coberto pela regra sistemática de contexto
    escuro (.lp-hero .btn-secondary, ver bloco acima). */
-.lp-trust {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  margin-top: 26px;
-  list-style: none;
-  padding: 0;
-}
-.lp-trust li {
-  font-size: 0.9rem;
-  color: #a9bccb;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.lp-trust li::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--beacon);
-}
-.lp-trust a {
-  color: var(--beacon);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
-/* três números-âncora do hero (substituem o .lp-trust dentro do hero — a
-   regra .lp-trust acima segue existindo para outras páginas que a usem). */
+/* três números-âncora do hero */
 .lp-stats {
   display: flex;
   flex-wrap: wrap;
@@ -1779,89 +1670,6 @@ tbody tr:hover {
   }
 }
 
-/* cartão de preço em destaque no hero */
-.lp-hero-card {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: var(--radius-lg);
-  padding: 26px;
-  backdrop-filter: blur(4px);
-  /* fio de luz na aresta superior: o cartão está sob o facho */
-  box-shadow:
-    inset 0 1px 0 rgba(246, 168, 33, 0.4),
-    0 24px 48px -28px rgba(0, 0, 0, 0.55);
-}
-.lp-hero-card .eyebrow {
-  color: var(--beacon);
-}
-.lp-hero-card .price-hint {
-  font-family: var(--font-display);
-  color: #fff;
-  font-size: 2.8rem;
-  font-weight: 800;
-  line-height: 1;
-  margin: 14px 0 4px;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-.lp-hero-card .price-hint .cur {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #c3d0da;
-}
-.lp-hero-card .price-hint small {
-  font-size: 1rem;
-  font-weight: 500;
-  color: #a9bccb;
-}
-.lp-hero-card-sub {
-  display: block;
-  font-size: 0.9rem;
-  color: #a9bccb;
-}
-.lp-hero-card-note {
-  margin: 16px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 0.92rem;
-  color: #c3d0da;
-}
-.lp-hero-card ul {
-  list-style: none;
-  padding: 0;
-  margin: 16px 0 0;
-  display: grid;
-  gap: 9px;
-}
-.lp-hero-card li {
-  font-size: 0.92rem;
-  color: #d5e0e9;
-  display: flex;
-  gap: 9px;
-  align-items: flex-start;
-}
-.lp-hero-card li::before {
-  content: "✓";
-  color: var(--beacon);
-  font-weight: 700;
-}
-.lp-hero-card-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 20px;
-  color: var(--beacon);
-  font-weight: 600;
-  font-size: 0.95rem;
-  text-decoration: none;
-  transition: color 0.15s, gap 0.15s;
-}
-.lp-hero-card-cta:hover {
-  color: #fff;
-  gap: 10px;
-}
-
 /* =========================================================================
    Ficha de caso no hero — a janela do painel sob o facho. Mockup decorativo
    (aria-hidden): mesma linguagem do mock-frame de #painel — papel branco,
@@ -2029,7 +1837,6 @@ tbody tr:hover {
 }
 @media (prefers-reduced-motion: no-preference) {
   .lp-hero-grid > div:first-child > *,
-  .lp-hero-card,
   .lp-hero-mock {
     animation: lp-rise 0.65s cubic-bezier(0.22, 0.75, 0.25, 1) both;
   }
@@ -2054,7 +1861,6 @@ tbody tr:hover {
   .lp-hero-grid > div:first-child > *:nth-child(7) {
     animation-delay: 0.53s;
   }
-  .lp-hero-card,
   .lp-hero-mock {
     animation-delay: 0.5s;
   }
@@ -2413,19 +2219,6 @@ tbody tr:hover {
 }
 
 /* preços */
-.lp-price-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #fef6e6;
-  border: 1px dashed var(--beacon-600);
-  color: #8a5a06;
-  font-size: 0.88rem;
-  font-weight: 500;
-  padding: 8px 14px;
-  border-radius: 999px;
-  margin-bottom: 24px;
-}
 /* Nota sob o título de Preços: reforça que os recursos são iguais em todos os
    planos e a diferença é o tamanho da empresa. */
 .lp-plans-note {
@@ -3326,8 +3119,7 @@ tbody tr:hover {
     background: #fff !important;
     color: #000;
   }
-  /* Esconde tudo que não faz parte do documento: topbar, botões, dicas. */
-  .topbar,
+  /* Esconde tudo que não faz parte do documento: botões, dicas. */
   .no-print {
     display: none !important;
   }
