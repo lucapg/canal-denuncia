@@ -7,6 +7,10 @@ import { RodapeVersao } from "@/components/PaginaLegal";
 // docs/contrato-modelo-saas.md em JSX estático. Integra o Termo de Adesão
 // (cláusula 7.1, a partir da v9) e o Contrato de Prestação de Serviços. Ao
 // alterar o Anexo I no doc, atualize esta página junto (e vice-versa).
+//
+// A4.1-d, A8.4, A8.6 e A9.1 foram APROVADAS no parecer jurídico de 17/08/2026
+// (docs/revisao-juridica/parecer-2-2026-08-17.md, seção 5.B) e por isso
+// deixaram de trazer o marcador [REVISÃO JURÍDICA].
 export const DPA_META = {
   title: `Acordo de Tratamento de Dados Pessoais (DPA) — ${BRAND.name}`,
   description:
@@ -19,7 +23,7 @@ export const DPA_TITULO = (
 
 export const DPA_SUBTITULO = (
   <>
-    Versão de 16 de agosto de 2026 · anexo integrante do{" "}
+    Versão de 17 de agosto de 2026 · anexo integrante do{" "}
     <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link> e do
     Contrato de Prestação de Serviços
   </>
@@ -127,8 +131,11 @@ export function TextoDpa() {
             cifradas integralmente no servidor da CONTRATADA antes do envio
             (conteúdo e nomes de arquivo), e os campos sensíveis (relato,
             mensagens e identificação opcional) permanecem adicionalmente
-            cifrados (AES-256-GCM) dentro delas.{" "}
-            <strong>[REVISÃO JURÍDICA]</strong>
+            cifrados (AES-256-GCM) dentro delas. A <strong>salvaguarda</strong>{" "}
+            desta transferência é a{" "}
+            <strong>cifragem AES-256-GCM anterior ao envio</strong>, que entrega
+            ao suboperador apenas blocos opacos, nos termos dos arts. 33 e
+            seguintes da LGPD e da Resolução CD/ANPD nº 19/2024.
           </li>
         </ul>
         <p>
@@ -218,7 +225,7 @@ export function TextoDpa() {
           formalizado o recebimento — ou transcorrido o prazo da Cláusula 9.3 do
           Termo de Adesão ou da Cláusula 7.3 do Contrato de Prestação de
           Serviços sem manifestação da Controladora —, a CONTRATADA procederá à
-          eliminação. <strong>[REVISÃO JURÍDICA]</strong>
+          eliminação.
         </p>
         <p>
           A8.5. Os prazos e mecanismos de retenção e descarte de cada tipo de
@@ -243,8 +250,7 @@ export function TextoDpa() {
             5 (cinco) anos contados da emissão, ainda que encerrado o contrato
           </strong>
           , como evidência do que foi disponibilizado, e é eliminado ao fim
-          desse prazo; a eliminação prevista em A8.3 não o alcança.{" "}
-          <strong>[REVISÃO JURÍDICA]</strong>
+          desse prazo; a eliminação prevista em A8.3 não o alcança.
         </p>
 
         <h2>A9. Transferência internacional</h2>
@@ -257,7 +263,12 @@ export function TextoDpa() {
           suboperador da alínea &quot;d&quot; de A4.1 situam-se fora do país,
           com os campos sensíveis cifrados. Caso algum suboperador processe
           dados fora do país, a CONTRATADA assegurará salvaguardas compatíveis
-          com a LGPD (arts. 33 e seguintes). <strong>[REVISÃO JURÍDICA]</strong>
+          com a LGPD (arts. 33 e seguintes). A salvaguarda adotada na
+          transferência de que trata a alínea &quot;d&quot; de A4.1 é a{" "}
+          <strong>cifragem AES-256-GCM anterior ao envio</strong>: o suboperador
+          recebe apenas blocos opacos, sem acesso a conteúdo ou a nomes de
+          arquivo, na forma dos arts. 33 e seguintes da LGPD e da Resolução
+          CD/ANPD nº 19/2024.
         </p>
 
         <h2>A10. Vigência</h2>
@@ -268,7 +279,7 @@ export function TextoDpa() {
         </p>
 
         <RodapeVersao>
-          Versão de 16 de agosto de 2026. Anexo integrante do{" "}
+          Versão de 17 de agosto de 2026. Anexo integrante do{" "}
           <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link> e
           do Contrato de Prestação de Serviços; leia também a{" "}
           <Link href="/privacidade">Política de Privacidade</Link>.

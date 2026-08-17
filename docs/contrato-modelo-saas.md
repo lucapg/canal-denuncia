@@ -6,6 +6,12 @@
 > Uso: vendas assistidas (empresas com 2.000 ou mais colaboradores, ou
 > contratação fora do self-service). Para o self-service vale o Termo de Adesão
 > (docs/termo-de-adesao.md), documento autônomo — parecer jurídico de 16/08/2026.
+>
+> **Anexo I (DPA):** as cláusulas A4.1-d (suboperador Backblaze), A8.4 (entrega
+> com termo de recebimento), A8.6 (registro de emissão de relatórios) e A9.1
+> (transferência internacional) foram **aprovadas** no parecer de 17/08/2026
+> (`docs/revisao-juridica/parecer-2-2026-08-17.md`, seção 5.B) e não trazem
+> mais o marcador **[REVISÃO JURÍDICA]**.
 
 ---
 
@@ -172,7 +178,7 @@ A4.1. A Controladora autoriza a CONTRATADA a utilizar suboperadores para a infra
 a) **Hospedagem** — servidor dedicado em datacenter localizado no **Brasil** (região de São Paulo);
 b) **Cloudflare, Inc.** — camada de proteção de rede, TLS e mitigação de ataques (proxy/CDN);
 c) **Brevo (Sendinblue GmbH)** — envio de comunicações operacionais (e-mail transacional: verificação de cadastro, boas-vindas, convites e redefinição de senha), com processamento na União Europeia — trafegam apenas dados de conta dos usuários do Painel, nunca conteúdo de denúncias;
-d) **Backblaze, Inc.** — armazenamento externo (espelho) de cópias de segurança, fora do Brasil; as cópias são cifradas integralmente no servidor da CONTRATADA antes do envio (conteúdo e nomes de arquivo), e os campos sensíveis (relato, mensagens e identificação opcional) permanecem adicionalmente cifrados (AES-256-GCM) dentro delas. **[REVISÃO JURÍDICA]**
+d) **Backblaze, Inc.** — armazenamento externo (espelho) de cópias de segurança, fora do Brasil; as cópias são cifradas integralmente no servidor da CONTRATADA antes do envio (conteúdo e nomes de arquivo), e os campos sensíveis (relato, mensagens e identificação opcional) permanecem adicionalmente cifrados (AES-256-GCM) dentro delas. A **salvaguarda** desta transferência é a **cifragem AES-256-GCM anterior ao envio**, que entrega ao suboperador apenas blocos opacos, nos termos dos arts. 33 e seguintes da LGPD e da Resolução CD/ANPD nº 19/2024.
 
 A4.2. A CONTRATADA informará a Controladora sobre inclusão ou substituição de suboperadores, facultada oposição fundamentada.
 
@@ -200,15 +206,15 @@ A8.2. **Anexos de denúncias:** arquivos anexados pelo denunciante ao relato (JP
 
 A8.3. Encerrado o contrato e transcorrido o prazo de exportação (Cláusula 7.3 do Contrato), a CONTRATADA **eliminará definitivamente** os dados, salvo obrigação legal de retenção. Recomenda-se à Controladora conservar as apurações concluídas pelo **prazo prescricional trabalhista** (5 anos na vigência do contrato de trabalho e até 2 anos após o desligamento — art. 7º, XXIX, da CF/88).
 
-A8.4. **Entrega mediante termo de recebimento:** encerrado o contrato, a CONTRATADA entregará à Controladora, mediante **termo de recebimento**, cópia de segurança **cifrada** dos dados do Canal (banco e anexos vigentes), como condição prévia à eliminação definitiva prevista em A8.3; formalizado o recebimento — ou transcorrido o prazo da Cláusula 7.3 do Contrato sem manifestação da Controladora —, a CONTRATADA procederá à eliminação. **[REVISÃO JURÍDICA]**
+A8.4. **Entrega mediante termo de recebimento:** encerrado o contrato, a CONTRATADA entregará à Controladora, mediante **termo de recebimento**, cópia de segurança **cifrada** dos dados do Canal (banco e anexos vigentes), como condição prévia à eliminação definitiva prevista em A8.3; formalizado o recebimento — ou transcorrido o prazo da Cláusula 7.3 do Contrato sem manifestação da Controladora —, a CONTRATADA procederá à eliminação.
 
 A8.5. Os prazos e mecanismos de retenção e descarte de cada tipo de dado (relatos, anexos, cadastro, trilha de auditoria, backups, logs, e-mails e sessões) estão detalhados na Política de Retenção e Descarte de Dados (`docs/politica-retencao.md`, publicada em farolseguro.com.br/retencao), que integra este Anexo.
 
-A8.6. **Registro de emissão de relatórios de verificação:** os relatórios eletrônicos de verificação emitidos pela CONTRATADA à auditoria fiscal, a órgãos reguladores ou à própria CONTRATANTE (Cláusula 8 do Termo de Adesão ou autorização equivalente da CONTRATANTE) ficam registrados na plataforma — código público de verificação, período coberto, data da emissão, solicitante, destinatário, total de casos, resumos de integridade e o documento entregue, que contém exclusivamente metadados e indicadores estatísticos, além do nome e do CNPJ da CONTRATANTE. O registro é conservado por **5 (cinco) anos contados da emissão, ainda que encerrado o contrato**, como evidência do que foi disponibilizado, e é eliminado ao fim desse prazo; a eliminação prevista em A8.3 não o alcança. **[REVISÃO JURÍDICA]**
+A8.6. **Registro de emissão de relatórios de verificação:** os relatórios eletrônicos de verificação emitidos pela CONTRATADA à auditoria fiscal, a órgãos reguladores ou à própria CONTRATANTE (Cláusula 8 do Termo de Adesão ou autorização equivalente da CONTRATANTE) ficam registrados na plataforma — código público de verificação, período coberto, data da emissão, solicitante, destinatário, total de casos, resumos de integridade e o documento entregue, que contém exclusivamente metadados e indicadores estatísticos, além do nome e do CNPJ da CONTRATANTE. O registro é conservado por **5 (cinco) anos contados da emissão, ainda que encerrado o contrato**, como evidência do que foi disponibilizado, e é eliminado ao fim desse prazo; a eliminação prevista em A8.3 não o alcança.
 
 ## A9. Transferência internacional
 
-A9.1. O armazenamento primário dos dados ocorre no **Brasil** (região de São Paulo), e a triagem assistida por IA, quando ativa, executa **localmente** na infraestrutura da CONTRATADA, em rede isolada, sem envio de dados a provedores externos de IA. Cópias de segurança espelhadas no suboperador da alínea "d" de A4.1 situam-se fora do país, com os campos sensíveis cifrados. Caso algum suboperador processe dados fora do país, a CONTRATADA assegurará salvaguardas compatíveis com a LGPD (arts. 33 e seguintes). **[REVISÃO JURÍDICA]**
+A9.1. O armazenamento primário dos dados ocorre no **Brasil** (região de São Paulo), e a triagem assistida por IA, quando ativa, executa **localmente** na infraestrutura da CONTRATADA, em rede isolada, sem envio de dados a provedores externos de IA. Cópias de segurança espelhadas no suboperador da alínea "d" de A4.1 situam-se fora do país, com os campos sensíveis cifrados. Caso algum suboperador processe dados fora do país, a CONTRATADA assegurará salvaguardas compatíveis com a LGPD (arts. 33 e seguintes). A salvaguarda adotada na transferência de que trata a alínea "d" de A4.1 é a **cifragem AES-256-GCM anterior ao envio**: o suboperador recebe apenas blocos opacos, sem acesso a conteúdo ou a nomes de arquivo, na forma dos arts. 33 e seguintes da LGPD e da Resolução CD/ANPD nº 19/2024.
 
 ## A10. Vigência
 
