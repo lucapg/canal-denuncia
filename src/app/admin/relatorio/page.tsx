@@ -2,71 +2,32 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
 import { auditarComoAdmin } from "@/lib/audit";
-import {
-  CATEGORIES,
-  STATUSES,
-  categoryLabel,
-  statusLabel,
-} from "@/lib/constants";
-import { isBlockedForAdmin } from "@/lib/screening";
+import { categoryLabel } from "@/lib/constants";
 import { AdminShell } from "../AdminShell";
 import { PrintButton } from "./PrintButton";
 import { PaginatedTable } from "./PaginatedTable";
-import { AuditTrail, type AuditRow } from "./AuditTrail";
+import { AuditTrail } from "./AuditTrail";
 import { EmissoesPlataforma, paraPainel } from "./EmissoesPlataforma";
 import { listarEmissoesDaEmpresa } from "@/lib/relatorio-fiscalizacao";
 import { StatusBadge } from "@/components/StatusBadge";
 import { fmtData, fmtDataHora, fmtDuracao } from "@/lib/formato";
+import {
+  listarDenunciasVisiveis,
+  listarUnidades,
+  listarTrilhaVisivel,
+  mapaNomesDosAdmins,
+} from "@/lib/painel-relatorio/consulta";
+import { resumoExecutivo, contarPorUnidade } from "@/lib/painel-relatorio/kpis";
+import { montarLinhasDaTrilha } from "@/lib/painel-relatorio/trilha";
 
 // O relatório NUNCA exibe conteúdo de denúncias (relatos, notas, mensagens são
 // criptografados). Apenas metadados: protocolo, categoria, status, datas e
 // contagens. Nomes de administradores podem aparecer (rastreabilidade); a
 // identidade e o relato do denunciante jamais.
-
-// Rótulos legíveis para os códigos de ação do AuditLog.
-const ACTION_LABELS: Record<string, string> = {
-  REPORT_CREATED: "Denúncia registrada",
-  REPORTER_MESSAGE: "Mensagem do denunciante",
-  ADMIN_MESSAGE: "Resposta ao denunciante",
-  NOTE_ADDED: "Nota interna adicionada",
-  STATUS_CHANGED: "Status alterado",
-  ADMIN_LOGIN: "Login de usuário",
-  ADMIN_LOGOUT: "Logout de usuário",
-  USUARIO_CRIADO: "Usuário cadastrado",
-  RELATORIO_GERADO: "Relatório de conformidade gerado",
-  EMPRESA_CRIADA: "Empresa criada",
-  TERMO_ACEITO: "Termo de Adesão aceito",
-  TERMO_NOTIFICADO: "Aviso de nova versão do Termo de Adesão enviado",
-  SENHA_REDEFINIDA: "Senha redefinida",
-  SENHA_TROCA_SOLICITADA:
-    "Troca de senha solicitada (aguardando confirmação por e-mail)",
-  SENHA_ALTERADA: "Senha alterada",
-  TRIAGEM_CONFLITO: "Triagem de conflito de interesses",
-  RESTRICAO_MANUAL: "Restrição manual de avaliador",
-  USUARIO_EXCLUIDO: "Usuário excluído",
-  PRIORIDADE_ALTERADA: "Prioridade alterada",
-  UNIDADE_CRIADA: "Unidade criada",
-  PERSONALIZACAO_ALTERADA: "Personalização alterada",
-  // Relatório de verificação emitido PELA PLATAFORMA à fiscalização (Termo v9,
-  // cl. 8) — src/lib/relatorio-fiscalizacao/. Não confundir com RELATORIO_GERADO.
-  RELATORIO_FISCALIZACAO_EMITIDO:
-    "Relatório de verificação emitido pela plataforma",
-  RELATORIO_FISCALIZACAO_REVOGADO:
-    "Relatório de verificação revogado pela plataforma",
-  RELATORIO_FISCALIZACAO_BAIXADO: "Relatório de verificação baixado",
-  // Eventos de ACESSO (leitura) e de segurança — fora do filtro padrão da
-  // trilha impressa (AuditTrail.DEFAULT_ACTIONS); entram quando o auditor
-  // marca "todas".
-  REPORT_VIEWED: "Caso aberto por avaliador",
-  ATTACHMENT_DOWNLOADED: "Anexo baixado",
-  ADMIN_LOGIN_FALHA: "Tentativa de login com senha incorreta",
-};
-
-function actionLabel(action: string): string {
-  return ACTION_LABELS[action] ?? action;
-}
-
-const CONCLUIDA_LABEL = statusLabel("CONCLUIDA");
+//
+// Consultas em src/lib/painel-relatorio/consulta.ts (compartilhadas com a
+// exportação CSV), KPIs em kpis.ts e trilha em trilha.ts — esta página é
+// consulta + render.
 
 export default async function RelatorioPage() {
   // Guard do painel: exige login e redireciona para /admin/assinatura se o
@@ -89,78 +50,15 @@ export default async function RelatorioPage() {
     "Relatório de conformidade gerado para exportação",
   );
 
-  // Denúncias (só metadados). Inclui a primeira resposta do admin (para o
-  // tempo de primeira resposta) e a contagem total de mensagens.
   // Unidades (canais) da empresa: com mais de uma, o resumo executivo ganha a
   // quebra "Por unidade".
-  const channels = await prisma.channel.findMany({
-    where: { companyId: admin.companyId },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, name: true },
-  });
+  const channels = await listarUnidades(admin.companyId);
   const multiUnit = channels.length > 1;
 
-  const allReports = await prisma.report.findMany({
-    where: { companyId: admin.companyId },
-    orderBy: { createdAt: "asc" },
-    select: {
-      id: true,
-      protocol: true,
-      category: true,
-      status: true,
-      channelId: true,
-      screeningBlockedIds: true,
-      isAnonymous: true,
-      createdAt: true,
-      updatedAt: true,
-      _count: { select: { messages: true } },
-      messages: {
-        where: { sender: "ADMIN" },
-        orderBy: { createdAt: "asc" },
-        take: 1,
-        select: { createdAt: true },
-      },
-    },
-  });
-
-  // Triagem de conflito de interesse: o relatório reflete apenas os casos
-  // acessíveis a quem o gera — um avaliador citado num relato não pode vê-lo
-  // nem aqui.
-  const blockedReportIds = new Set(
-    allReports
-      .filter((r) => isBlockedForAdmin(r.screeningBlockedIds, admin.id))
-      .map((r) => r.id),
-  );
-  const reports = allReports.filter((r) => !blockedReportIds.has(r.id));
-
-  // Trilha de auditoria consolidada da empresa (ordem cronológica).
-  const allAudits = await prisma.auditLog.findMany({
-    where: { companyId: admin.companyId },
-    orderBy: { createdAt: "asc" },
-    select: {
-      id: true,
-      reportId: true,
-      actorType: true,
-      actorId: true,
-      actorLabel: true,
-      action: true,
-      detail: true,
-      createdAt: true,
-      report: { select: { protocol: true } },
-    },
-  });
-  // Os eventos RELATORIO_FISCALIZACAO_* (relatório emitido PELA PLATAFORMA,
-  // Termo v9 cl. 8) trazem no detail o código público e o total de casos do
-  // período — 100% dos casos, inclusive os bloqueados pela triagem. Um GESTOR
-  // bloqueado poderia usar o código em /verificar e comparar totais; por
-  // isso, como a listagem (decisão 2 do plano), esses eventos só aparecem
-  // ao papel ADMIN.
-  const audits = allAudits.filter(
-    (a) =>
-      (!a.reportId || !blockedReportIds.has(a.reportId)) &&
-      (admin.role === "ADMIN" ||
-        !a.action.startsWith("RELATORIO_FISCALIZACAO_")),
-  );
+  // Denúncias (só metadados) visíveis a quem gera — a triagem de conflito de
+  // interesse vale aqui como na listagem — e a trilha com o mesmo filtro.
+  const { reports, blockedReportIds } = await listarDenunciasVisiveis(admin);
+  const audits = await listarTrilhaVisivel(admin, blockedReportIds);
 
   // Relatórios de verificação emitidos PELA PLATAFORMA (Termo v9, cl. 8):
   // listagem só para o papel ADMIN (decisão 2 do plano — cobre 100% dos
@@ -170,121 +68,24 @@ export default async function RelatorioPage() {
       ? (await listarEmissoesDaEmpresa(admin.companyId)).map(paraPainel)
       : [];
 
-  // Resolve nomes atuais dos admins que aparecem na trilha (actorType=ADMIN).
-  const adminIds = Array.from(
-    new Set(
-      audits
-        .filter((a) => a.actorType === "ADMIN" && a.actorId)
-        .map((a) => a.actorId as string),
-    ),
-  );
-  const admins = adminIds.length
-    ? await prisma.admin.findMany({
-        where: { id: { in: adminIds } },
-        select: { id: true, name: true },
-      })
-    : [];
-  const adminName = new Map(admins.map((a) => [a.id, a.name]));
-
-  function resolveActor(a: {
-    actorType: string;
-    actorId: string | null;
-    actorLabel: string | null;
-  }): string {
-    if (a.actorType === "ADMIN" && a.actorId && adminName.has(a.actorId)) {
-      return adminName.get(a.actorId) as string;
-    }
-    return a.actorLabel ?? a.actorType;
-  }
+  const adminName = await mapaNomesDosAdmins(audits);
 
   // ---- Resumo executivo ----
-  const total = reports.length;
+  const resumo = resumoExecutivo(reports, audits);
+  const {
+    total,
+    anonimas: anonymous,
+    identificadas: identified,
+    porStatus: byStatus,
+    porCategoria: byCategory,
+    tempoMedioPrimeiraResposta: avgFirstResponse,
+    tempoMedioConclusao: avgConclusion,
+    inicioPeriodo: periodStart,
+  } = resumo;
+  // Quebra por unidade — só faz sentido com mais de um canal.
+  const byChannel = multiUnit ? contarPorUnidade(reports, channels) : [];
 
-  const byStatus = STATUSES.map((s) => ({
-    label: s.label,
-    value: s.value,
-    count: reports.filter((r) => r.status === s.value).length,
-  }));
-
-  const byCategory = CATEGORIES.map((c) => ({
-    label: c.label,
-    value: c.value,
-    count: reports.filter((r) => r.category === c.value).length,
-  })).filter((c) => c.count > 0);
-
-  // Contagem por unidade. Denúncias sem channelId (anteriores ao backfill —
-  // não deve haver) contam na unidade principal (a mais antiga).
-  const byChannel = multiUnit
-    ? channels.map((c, idx) => ({
-        id: c.id,
-        label: c.name,
-        count: reports.filter(
-          (r) => r.channelId === c.id || (idx === 0 && r.channelId === null),
-        ).length,
-      }))
-    : [];
-
-  const anonymous = reports.filter((r) => r.isAnonymous).length;
-  const identified = total - anonymous;
-  const pct = (n: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
-
-  // Tempo médio de primeira resposta: Report.createdAt -> primeira Message ADMIN.
-  const firstResponseDurations = reports
-    .filter((r) => r.messages.length > 0)
-    .map((r) => r.messages[0].createdAt.getTime() - r.createdAt.getTime())
-    .filter((ms) => ms >= 0);
-  const avgFirstResponse =
-    firstResponseDurations.length > 0
-      ? firstResponseDurations.reduce((a, b) => a + b, 0) /
-        firstResponseDurations.length
-      : null;
-
-  // Tempo médio até conclusão: Report.createdAt -> primeiro STATUS_CHANGED cujo
-  // destino é "Concluída" (detail termina com o rótulo do status CONCLUIDA).
-  const reportCreatedAt = new Map(
-    reports.map((r) => [r.protocol, r.createdAt]),
-  );
-  const firstConclusionAt = new Map<string, Date>();
-  for (const a of audits) {
-    if (
-      a.action === "STATUS_CHANGED" &&
-      a.report?.protocol &&
-      a.detail &&
-      a.detail.trim().endsWith(CONCLUIDA_LABEL) &&
-      !firstConclusionAt.has(a.report.protocol)
-    ) {
-      firstConclusionAt.set(a.report.protocol, a.createdAt);
-    }
-  }
-  const conclusionDurations: number[] = [];
-  for (const [protocol, concludedAt] of firstConclusionAt) {
-    const created = reportCreatedAt.get(protocol);
-    if (created) {
-      const ms = concludedAt.getTime() - created.getTime();
-      if (ms >= 0) conclusionDurations.push(ms);
-    }
-  }
-  const avgConclusion =
-    conclusionDurations.length > 0
-      ? conclusionDurations.reduce((a, b) => a + b, 0) /
-        conclusionDurations.length
-      : null;
-
-  const periodStart = total > 0 ? reports[0].createdAt : null;
-
-  // Trilha exibida do mais recente para o mais antigo (a consulta permanece
-  // ascendente porque o cálculo de tempo até conclusão depende dessa ordem).
-  const auditRows: AuditRow[] = audits
-    .map((a) => ({
-      id: a.id,
-      when: fmtDataHora(a.createdAt),
-      actor: resolveActor(a),
-      action: a.action,
-      label: actionLabel(a.action),
-      protocol: a.report?.protocol ?? null,
-      detail: a.detail ?? "",
-    }))
-    .reverse();
+  const auditRows = montarLinhasDaTrilha(audits, adminName);
 
   return (
     <AdminShell admin={admin} active="none">
@@ -356,7 +157,7 @@ export default async function RelatorioPage() {
             </div>
             <div className="report-kpi">
               <span className="report-kpi-num">
-                {pct(anonymous)}% / {pct(identified)}%
+                {resumo.pctAnonimas}% / {resumo.pctIdentificadas}%
               </span>
               <span className="report-kpi-label">
                 Anônimas ({anonymous}) / identificadas ({identified})

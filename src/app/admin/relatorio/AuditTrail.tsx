@@ -3,15 +3,9 @@
 import { useMemo, useState } from "react";
 import { PaginatedTable } from "./PaginatedTable";
 
-export type AuditRow = {
-  id: string;
-  when: string;
-  actor: string;
-  action: string;
-  label: string;
-  protocol: string | null;
-  detail: string;
-};
+import type { AuditRow } from "@/lib/painel-relatorio/trilha";
+
+export type { AuditRow };
 
 // Ações que demonstram o tratamento das denúncias — é o que interessa à
 // auditoria por padrão. O restante (logins, personalização, gestão de

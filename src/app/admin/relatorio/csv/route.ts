@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
 import { requirePainelAccess } from "@/lib/session";
 import { auditarComoAdmin } from "@/lib/audit";
 import { categoryLabel, statusLabel } from "@/lib/constants";
-import { isBlockedForAdmin } from "@/lib/screening";
+import { listarDenunciasVisiveis } from "@/lib/painel-relatorio/consulta";
 // Mesmo dialeto (escape de campo) do CSV do relatório de verificação — a
 // dependência vai do painel PARA o módulo isolado, nunca o contrário.
 import { csvField } from "@/lib/relatorio-fiscalizacao/csv";
@@ -37,27 +36,9 @@ export async function GET() {
   }
   const admin = acesso.admin;
 
-  const allReports = await prisma.report.findMany({
-    where: { companyId: admin.companyId },
-    orderBy: { createdAt: "asc" },
-    select: {
-      id: true,
-      protocol: true,
-      category: true,
-      status: true,
-      screeningBlockedIds: true,
-      isAnonymous: true,
-      createdAt: true,
-      updatedAt: true,
-      _count: { select: { messages: true } },
-    },
-  });
-
-  // Triagem de conflito de interesse: quem exporta só leva os casos que pode
-  // ver — igual à página do relatório.
-  const reports = allReports.filter(
-    (r) => !isBlockedForAdmin(r.screeningBlockedIds, admin.id),
-  );
+  // Mesma consulta e mesma triagem de conflito de interesse da página do
+  // relatório: quem exporta só leva os casos que pode ver.
+  const { reports } = await listarDenunciasVisiveis(admin);
 
   // A exportação também fica registrada na trilha de auditoria.
   await auditarComoAdmin(
