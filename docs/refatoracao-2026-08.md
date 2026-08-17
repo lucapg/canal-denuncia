@@ -69,3 +69,38 @@ Preenchido por bloco conforme os commits entram (hash + o que mudou + o que foi 
   `monthlyPriceForHeadcount(2000+)` = maior faixa × `tierForHeadcount` = ENTERPRISE,
   delimitadores do prompt não escapados no relato. Verificado: tsc, 147 testes,
   `next build` ok, lint 0/0. (`formato.ts` fica para o bloco C.)
+- **F. CSS — `3226618`, `e5199a8`, `1fe06fe`, `679926a`, `368f16d`, `c211dbc`**
+  (17/08/2026). Um commit por passo: (1) `--ink-500` no `:root`, `.btn`/`.btn:hover`
+  fundidos no bloco de botões (depois de `:active`, mesmo resultado), `.law`/
+  `.tier-card` com hover junto da definição, `.demo-card` e `.demo-hero .eyebrow`
+  fundidos; (2) ~210 linhas órfãs removidas (`.topbar*`, `.dash-charts`/`.dash-bar*`,
+  `.lp-hero-card*`, `.lp-trust*`, `.lp-price-note` — grep refeito em `src/**/*.ts(x)`
+  antes de cada uma; as "incertas" ficaram); (3) guard de `prefers-reduced-motion`
+  para `.quiz-spinner`/`.quiz-verdict` e duas redundâncias do bloco de a11y; (4)
+  `--on-ink`, `--on-ink-muted`, `--warn`, `--warn-tint`, `--warn-line`, `--beacon-rgb`,
+  `--ink-rgb` — 139 trocas literal→`var()` por busca exata de valor idêntico
+  (inclui `#1f7a4d`→`--ok`, `#6b7683`→`--ink-500`, `background: #fff`→`--surface`);
+  (5) facho do farol em regra única (`.lp-hero::before, .auth-brand::before,
+  .vf-page::before` com `--beam-op`/`--beam-op-edge`/`--beam-at`; animações e
+  guards continuam por seção), `.badge-analise,.badge-prio-media` e
+  `.badge-arquivada,.badge-prio-baixa` agrupadas, duas MQs 640 consecutivas da
+  landing fundidas (as demais não: cascata ou distância do bloco); (6) `globals.css`
+  vira 8 `@import` em `src/styles/` (base → landing → publico → painel → backoffice →
+  demo → print → a11y), sem editar regra ao mover, com asserção de cobertura do
+  arquivo. 5.457 → 5.290 linhas (8 arquivos + 14 do índice). Verificado: `next build`
+  ok (CSS sai em 2 chunks na ordem certa); diff cascata-consciente do CSS gerado
+  antes/depois (por seletor+contexto, última declaração vence): só as 35 regras
+  órfãs removidas, os 2 guards novos do quiz, as trocas literal→var, as variáveis
+  novas e a parametrização do facho — nenhuma outra diferença; 30 capturas
+  (6 rotas × desktop 1280 e 390px × posições de rolagem, animações congeladas)
+  antes/depois **pixel-idênticas**. Duas mudanças de cascata conhecidas e
+  invisíveis na tela: com a11y por último, `.billing-opt { transition: none }` em
+  movimento reduzido passa a valer (antes era sobrescrito pela definição do toggle);
+  com print por último, `.demo-card` herda `margin: 0 0 14px` do `.card` de impressão
+  (só ao imprimir /demo). Não feito: `#fff` como cor de texto (não é superfície),
+  `.on-dark` e cards-base (exigiriam mudar .tsx), colapso de breakpoints,
+  formatação Prettier do CSS (o original também não era; faria o diff explodir).
+  Atenção: `prisma generate` rodado num worktree com `node_modules` linkado
+  reaponta o client compartilhado para o `prisma/` do worktree — o dev server da
+  raiz ficou sem tabela até ser reiniciado (regenerado na raiz em seguida; nos
+  builds de verificação usar `npx next build`, não `npm run build`).
