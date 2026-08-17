@@ -513,7 +513,8 @@ button:disabled {
   color: #0f5566;
   border-color: #c4dfe5;
 }
-.badge-analise {
+.badge-analise,
+.badge-prio-media {
   background: var(--warn-tint);
   color: var(--warn);
   border-color: var(--warn-line);
@@ -528,27 +529,19 @@ button:disabled {
   color: var(--ok);
   border-color: #bfe3cd;
 }
-.badge-arquivada {
+.badge-arquivada,
+.badge-prio-baixa {
   background: #eef1f4;
   color: #56636f;
   border-color: #dbe0e6;
 }
 
-/* Prioridade de tratamento (classificação manual do comitê) */
+/* Prioridade de tratamento (classificação manual do comitê); média e baixa
+   compartilham o visual de "em análise" e "arquivada" (agrupadas acima). */
 .badge-prio-alta {
   background: #fdeaea;
   color: #a12a2a;
   border-color: #f2c4c4;
-}
-.badge-prio-media {
-  background: var(--warn-tint);
-  color: var(--warn);
-  border-color: var(--warn-line);
-}
-.badge-prio-baixa {
-  background: #eef1f4;
-  color: #56636f;
-  border-color: #dbe0e6;
 }
 
 /* Alerta automático de prazo de resposta (SLA de boas práticas) */
@@ -1306,6 +1299,41 @@ tbody tr:hover {
   color: var(--beacon-600);
 }
 
+/* facho do farol — a varredura de luz que assina os fundos navy: hero da
+   landing, painel de marca do login e cais do /verificar. Regra única; cada
+   contexto ajusta só intensidade e ponto da lanterna pelas variáveis, e
+   declara a própria animação (o guard de movimento reduzido fica em cada
+   seção). O contêiner precisa de position: relative + isolation: isolate. */
+.lp-hero::before,
+.auth-brand::before,
+.vf-page::before {
+  --beam-op: 0.22; /* âmbar no coração do facho */
+  --beam-op-edge: 0.05; /* borda do facho */
+  --beam-at: 86% 8%; /* posição da lanterna */
+  content: "";
+  position: absolute;
+  inset: -60% -20% -20% 20%;
+  background: conic-gradient(
+    from 210deg at var(--beam-at),
+    transparent 0deg,
+    rgba(var(--beacon-rgb), var(--beam-op)) 10deg,
+    rgba(var(--beacon-rgb), var(--beam-op-edge)) 20deg,
+    transparent 30deg,
+    transparent 360deg
+  );
+  transform-origin: var(--beam-at);
+  z-index: -1;
+  pointer-events: none;
+}
+@keyframes beam {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+
 /* =========================================================================
    LANDING (.lp*)
    ========================================================================= */
@@ -1423,23 +1451,10 @@ tbody tr:hover {
   color: #eaf1f6;
   isolation: isolate;
 }
-/* facho do farol — varredura sutil */
+/* facho do farol — varredura sutil (geometria e gradiente: regra única
+   "facho" no bloco Marca; aqui só a animação) */
 .lp-hero::before {
-  content: "";
-  position: absolute;
-  inset: -60% -20% -20% 20%;
-  background: conic-gradient(
-    from 210deg at 86% 8%,
-    transparent 0deg,
-    rgba(var(--beacon-rgb), 0.22) 10deg,
-    rgba(var(--beacon-rgb), 0.05) 20deg,
-    transparent 30deg,
-    transparent 360deg
-  );
-  transform-origin: 86% 8%;
   animation: beam 11s ease-in-out infinite alternate;
-  z-index: -1;
-  pointer-events: none;
 }
 /* lâmpada do farol */
 .lp-hero::after {
@@ -1453,14 +1468,6 @@ tbody tr:hover {
   filter: blur(6px);
   z-index: -1;
   pointer-events: none;
-}
-@keyframes beam {
-  from {
-    transform: rotate(-20deg);
-  }
-  to {
-    transform: rotate(24deg);
-  }
 }
 .lp-hero-inner {
   max-width: var(--maxw);
@@ -2720,9 +2727,6 @@ tbody tr:hover {
   .tier-enterprise .btn {
     width: 100%;
   }
-}
-
-@media (max-width: 640px) {
   /* barra mais opaca no mobile: sobre o hero escuro, a versão translúcida
      deixava marca e botão se perderem na imagem de fundo */
   .lp-nav {
@@ -4300,23 +4304,11 @@ tbody tr:hover {
     radial-gradient(120% 90% at 88% -10%, rgba(var(--beacon-rgb), 0.16) 0%, transparent 45%),
     linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
 }
-/* facho do farol — a mesma varredura sutil do hero da landing */
+/* facho do farol — a mesma varredura do hero da landing (regra única "facho"
+   no bloco Marca), um pouco mais discreta */
 .auth-brand::before {
-  content: "";
-  position: absolute;
-  inset: -60% -20% -20% 20%;
-  background: conic-gradient(
-    from 210deg at 86% 8%,
-    transparent 0deg,
-    rgba(var(--beacon-rgb), 0.2) 10deg,
-    rgba(var(--beacon-rgb), 0.05) 20deg,
-    transparent 30deg,
-    transparent 360deg
-  );
-  transform-origin: 86% 8%;
+  --beam-op: 0.2;
   animation: beam 11s ease-in-out infinite alternate;
-  z-index: -1;
-  pointer-events: none;
 }
 .auth-brand-inner {
   margin: auto;
@@ -4872,22 +4864,12 @@ tbody tr:hover {
     radial-gradient(90% 70% at 88% -10%, rgba(var(--beacon-rgb), 0.14) 0%, transparent 46%),
     linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
 }
-/* facho do farol varrendo — o mesmo gesto do hero da landing */
+/* facho do farol varrendo — o mesmo gesto do hero da landing (regra única
+   "facho" no bloco Marca): mais tênue, lanterna um pouco mais alta */
 .vf-page::before {
-  content: "";
-  position: absolute;
-  inset: -60% -20% -20% 20%;
-  z-index: -1;
-  pointer-events: none;
-  background: conic-gradient(
-    from 210deg at 86% 6%,
-    transparent 0deg,
-    rgba(var(--beacon-rgb), 0.16) 10deg,
-    rgba(var(--beacon-rgb), 0.04) 20deg,
-    transparent 30deg,
-    transparent 360deg
-  );
-  transform-origin: 86% 6%;
+  --beam-op: 0.16;
+  --beam-op-edge: 0.04;
+  --beam-at: 86% 6%;
 }
 @media (prefers-reduced-motion: no-preference) {
   .vf-page::before {
