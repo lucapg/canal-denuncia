@@ -60,6 +60,20 @@ const nextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // O histórico público de versões do Termo saiu do ar em 17/08/2026 (o
+  // produto ainda não tinha cliente e as versões eram iteração de
+  // desenvolvimento). O link circulou no rodapé do site e em e-mails já
+  // enviados aos administradores: em vez de 404, leva ao Termo vigente.
+  async redirects() {
+    return [
+      { source: "/termos/historico", destination: "/termos", permanent: true },
+      {
+        source: "/termos/historico/:path*",
+        destination: "/termos",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;

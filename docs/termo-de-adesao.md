@@ -12,7 +12,7 @@
 
 # Termo de Adesão — FarolSeguro
 
-**Versão v1 — 18 de agosto de 2026**
+**Versão v1 — 17 de agosto de 2026**
 
 Ao concluir o cadastro e assinalar expressamente o aceite eletrônico, a pessoa jurídica identificada no formulário de contratação ("CONTRATANTE") adere integralmente aos presentes termos e condições, que regem o licenciamento e uso da plataforma FarolSeguro, operada por Digital Logic Desenvolvimento de Software Ltda., inscrita no CNPJ/MF sob o nº 68.375.028/0001-47 ("CONTRATADA").
 
@@ -116,4 +116,4 @@ d) a permanência do inadimplemento por prazo superior a 30 (trinta) dias facult
 
 12.6. A versão aceita por cada CONTRATANTE, com data e hora, fica registrada na trilha de auditoria da sua conta e é exibida no painel.
 
-Versão v1 — 18 de agosto de 2026.
+Versão v1 — 17 de agosto de 2026.

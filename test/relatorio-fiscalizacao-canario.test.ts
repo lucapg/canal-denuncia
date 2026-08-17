@@ -835,7 +835,7 @@ test("emissão: grava registro + auditoria na mesma transação; hashes batem; a
   });
   assert.equal(linha.companyId, empresaId);
   assert.equal(linha.codigo, r.codigo);
-  assert.equal(linha.autorizacao, "TERMO_V9");
+  assert.equal(linha.autorizacao, "TERMO_CLAUSULA_8");
   assert.equal(linha.termosVersao, "v9");
   assert.equal(linha.solicitanteTipo, "ORGAO_FISCALIZADOR");
   assert.equal(linha.totalCasos, 5);

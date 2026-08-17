@@ -24,7 +24,7 @@ export const TERMOS_TITULO = <>Termo de Adesão — {BRAND.name}</>;
 
 export const TERMOS_SUBTITULO = (
   <>
-    Versão v1 — 18 de agosto de 2026 · {BRAND.name} · {BRAND.domain}
+    Versão v1 — 17 de agosto de 2026 · {BRAND.name} · {BRAND.domain}
   </>
 );
 
@@ -41,7 +41,7 @@ export function TextoTermos() {
     <>
       <div className="card">
         <p>
-          <strong>Versão v1 — 18 de agosto de 2026</strong>
+          <strong>Versão v1 — 17 de agosto de 2026</strong>
         </p>
         <p>
           Ao concluir o cadastro e assinalar expressamente o aceite eletrônico,
@@ -352,7 +352,7 @@ export function TextoTermos() {
         </p>
 
         <RodapeVersao>
-          Versão v1 — 18 de agosto de 2026. Cláusulas 1–11 revisadas por
+          Versão v1 — 17 de agosto de 2026. Cláusulas 1–11 revisadas por
           assessoria jurídica em 16/08/2026 e cláusula 12 no parecer de
           17/08/2026.
         </RodapeVersao>

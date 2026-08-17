@@ -5,7 +5,12 @@
 // textos fixos: base legal, "o que este relatório NÃO contém", método de
 // anonimização e como verificar a autenticidade. Tudo em pt-BR.
 import { BRAND } from "@/lib/brand";
-import { CATEGORIES, STATUSES, categoryLabel, statusLabel } from "@/lib/constants";
+import {
+  CATEGORIES,
+  STATUSES,
+  categoryLabel,
+  statusLabel,
+} from "@/lib/constants";
 import { diaBR, instanteBR } from "./datas";
 import type { Snapshot } from "./selecao";
 
@@ -16,20 +21,23 @@ export const SOLICITANTE_TIPO_LABEL: Record<SolicitanteTipo, string> = {
   EMPRESA: "A própria empresa contratante",
 };
 
-export const TITULO_RELATORIO = "Relatório de verificação do canal de denúncias";
+export const TITULO_RELATORIO =
+  "Relatório de verificação do canal de denúncias";
 
 // Gravado em RelatorioFiscalizacao.baseLegal e impresso no documento.
 export const BASE_LEGAL =
   "Termo de Adesão, cláusula 8 (autorização prévia e expressa da contratante " +
   "para a disponibilização de relatórios eletrônicos de verificação, contendo " +
   "única e exclusivamente metadados e indicadores estatísticos); Lei nº 13.709/2018 " +
-  "(LGPD), art. 7º, incisos II e VI, e art. 11, inciso II, alínea \"a\" " +
+  '(LGPD), art. 7º, incisos II e VI, e art. 11, inciso II, alínea "a" ' +
   "(cumprimento de obrigação legal ou regulatória e exercício regular de direitos).";
 
-// Código gravado em RelatorioFiscalizacao.autorizacao — formato do registro
+// Código gravado em RelatorioFiscalizacao.autorizacao — formato do registro,
+// sem número de versão: a cláusula 8 existe desde a v1 do Termo. Emissões
+// anteriores a 17/08/2026 gravaram "TERMO_V9", quando a cláusula estava na v9.
 // (documentado no schema), não uma referência à versão vigente do Termo: as
 // emissões antigas continuam legíveis depois da renumeração para v1.
-export const AUTORIZACAO_TERMO_V9 = "TERMO_V9";
+export const AUTORIZACAO_TERMO = "TERMO_CLAUSULA_8";
 
 const NAO_CONTEM: string[] = [
   "o teor das denúncias (relato, local, testemunhas, evidências);",
@@ -53,7 +61,10 @@ const METODO_ANONIMIZACAO: string[] = [
     "interesses, não são visíveis a avaliadores específicos da empresa.",
 ];
 
-function comoVerificar(urlVerificacao: string, urlBaseVerificar: string): string[] {
+function comoVerificar(
+  urlVerificacao: string,
+  urlBaseVerificar: string,
+): string[] {
   return [
     `Acesse ${urlVerificacao} (ou ${urlBaseVerificar} e digite o código de verificação). A página, pública e sem cadastro, ` +
       "confirma se o código existe, mostra empresa, período, data de emissão, total de casos e os três resumos criptográficos: " +
@@ -67,7 +78,12 @@ function comoVerificar(urlVerificacao: string, urlBaseVerificar: string): string
 }
 
 export type Tabela = { titulo?: string; colunas: string[]; linhas: string[][] };
-export type Secao = { titulo: string; paragrafos: string[]; itens?: string[]; tabelas?: Tabela[] };
+export type Secao = {
+  titulo: string;
+  paragrafos: string[];
+  itens?: string[];
+  tabelas?: Tabela[];
+};
 
 export type Documento = {
   titulo: string;
@@ -127,8 +143,14 @@ export function montarDocumento(snapshot: Snapshot, cab: Cabecalho): Documento {
     { rotulo: "CNPJ", valor: cab.empresaCnpj ?? "não informado" },
     { rotulo: "Período coberto", valor: periodoTexto },
     { rotulo: "Emitido em", valor: emitidoEm },
-    { rotulo: "Emitido por (operadora)", valor: `${BRAND.legalName} — CNPJ ${BRAND.legalCnpj}` },
-    { rotulo: "Solicitante", valor: `${SOLICITANTE_TIPO_LABEL[cab.solicitanteTipo]}: ${cab.solicitante}` },
+    {
+      rotulo: "Emitido por (operadora)",
+      valor: `${BRAND.legalName} — CNPJ ${BRAND.legalCnpj}`,
+    },
+    {
+      rotulo: "Solicitante",
+      valor: `${SOLICITANTE_TIPO_LABEL[cab.solicitanteTipo]}: ${cab.solicitante}`,
+    },
     { rotulo: "Destinatário", valor: cab.destinatario },
     {
       rotulo: "Autorização",
@@ -144,7 +166,10 @@ export function montarDocumento(snapshot: Snapshot, cab: Cabecalho): Documento {
 
   const canais: Tabela = {
     colunas: ["Endereço público do canal", "No ar desde"],
-    linhas: snapshot.canais.map((c) => [`${urlBase}/c/${c.slug}`, diaBR(c.criadoEm.slice(0, 10))]),
+    linhas: snapshot.canais.map((c) => [
+      `${urlBase}/c/${c.slug}`,
+      diaBR(c.criadoEm.slice(0, 10)),
+    ]),
   };
 
   const secoes: Secao[] = [
@@ -152,11 +177,13 @@ export function montarDocumento(snapshot: Snapshot, cab: Cabecalho): Documento {
       titulo: "1. Base legal e finalidade",
       paragrafos: [
         "Este relatório atesta a existência e o funcionamento do canal de denúncias da empresa identificada acima, " +
-          "hospedado na plataforma " + BRAND.name + ", e apresenta indicadores estatísticos do período coberto. " +
+          "hospedado na plataforma " +
+          BRAND.name +
+          ", e apresenta indicadores estatísticos do período coberto. " +
           "Destina-se à auditoria fiscal do trabalho, a órgãos reguladores ou à própria contratante (Lei nº 14.457/2022; NR-1).",
         "Base legal: " + BASE_LEGAL,
         "A plataforma atua como operadora de dados; a empresa contratante é a controladora. O relatório contém exclusivamente " +
-          "metadados e contadores — ver a seção \"O que este relatório NÃO contém\".",
+          'metadados e contadores — ver a seção "O que este relatório NÃO contém".',
       ],
     },
     {
@@ -166,7 +193,9 @@ export function montarDocumento(snapshot: Snapshot, cab: Cabecalho): Documento {
           `Conta criada em ${diaBR(snapshot.empresa.criadaEm.slice(0, 10))}. ` +
           `Avaliadores com acesso ao painel: ${snapshot.empresa.avaliadores}. ` +
           `Termo de Adesão aceito: ${snapshot.empresa.termosVersao ?? "—"}` +
-          (snapshot.empresa.termosAceitosEm ? ` em ${diaBR(snapshot.empresa.termosAceitosEm.slice(0, 10))}.` : "."),
+          (snapshot.empresa.termosAceitosEm
+            ? ` em ${diaBR(snapshot.empresa.termosAceitosEm.slice(0, 10))}.`
+            : "."),
         snapshot.canais.length > 1
           ? `A empresa mantém ${snapshot.canais.length} canais públicos (unidades), listados abaixo. O canal do denunciante nunca é bloqueado pela plataforma, mesmo com pendências comerciais.`
           : "O canal público está listado abaixo. O canal do denunciante nunca é bloqueado pela plataforma, mesmo com pendências comerciais.",
@@ -189,19 +218,28 @@ export function montarDocumento(snapshot: Snapshot, cab: Cabecalho): Documento {
         {
           titulo: "Por status atual",
           colunas: ["Status", "Casos"],
-          linhas: STATUSES.map((s) => [s.label, String(t.porStatus[s.value] ?? 0)]),
+          linhas: STATUSES.map((s) => [
+            s.label,
+            String(t.porStatus[s.value] ?? 0),
+          ]),
         },
         {
           titulo: "Por categoria",
           colunas: ["Categoria", "Casos"],
-          linhas: CATEGORIES.map((c) => [c.label, String(t.porCategoria[c.value] ?? 0)]),
+          linhas: CATEGORIES.map((c) => [
+            c.label,
+            String(t.porCategoria[c.value] ?? 0),
+          ]),
         },
         ...(snapshot.canais.length > 1
           ? [
               {
                 titulo: "Por unidade (canal)",
                 colunas: ["Unidade", "Casos"],
-                linhas: Object.entries(t.porUnidade).map(([slug, qtd]) => [`${urlBase}/c/${slug}`, String(qtd)]),
+                linhas: Object.entries(t.porUnidade).map(([slug, qtd]) => [
+                  `${urlBase}/c/${slug}`,
+                  String(qtd),
+                ]),
               },
             ]
           : []),
@@ -238,7 +276,9 @@ export function montarDocumento(snapshot: Snapshot, cab: Cabecalho): Documento {
                   categoryLabel(c.categoria),
                   statusLabel(c.statusAtual),
                   diaBR(c.aberturaDia),
-                  c.primeiraRespostaHoras === null ? "—" : `${c.primeiraRespostaHoras} h`,
+                  c.primeiraRespostaHoras === null
+                    ? "—"
+                    : `${c.primeiraRespostaHoras} h`,
                   c.encerramentoDia === null
                     ? "—"
                     : `${diaBR(c.encerramentoDia)} (${c.encerramentoDias} d, ${statusLabel(c.encerradoComo ?? "")})`,
@@ -258,8 +298,14 @@ export function montarDocumento(snapshot: Snapshot, cab: Cabecalho): Documento {
       ],
       itens: NAO_CONTEM,
     },
-    { titulo: "6. Método de anonimização e cálculo", paragrafos: METODO_ANONIMIZACAO },
-    { titulo: "7. Como verificar a autenticidade", paragrafos: comoVerificar(urlVerificacao, `${urlBase}/verificar`) },
+    {
+      titulo: "6. Método de anonimização e cálculo",
+      paragrafos: METODO_ANONIMIZACAO,
+    },
+    {
+      titulo: "7. Como verificar a autenticidade",
+      paragrafos: comoVerificar(urlVerificacao, `${urlBase}/verificar`),
+    },
   ];
 
   return {

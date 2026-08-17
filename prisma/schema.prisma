@@ -328,7 +328,7 @@ model AsaasWebhookEvent {
   @@unique([paymentId, event])
 }
 
-// Emissão de relatório de verificação à fiscalização (Termo v9, cláusula 8;
+// Emissão de relatório de verificação à fiscalização (Termo, cláusula 8;
 // docs/relatorio-fiscalizacao-plano.md). Guarda o artefato exato entregue
 // (PDF/CSV) e o snapshot canônico de metadados que o originou. NADA aqui vem
 // de campo cifrado: o módulo src/lib/relatorio-fiscalizacao/ só lê contadores,
@@ -350,8 +350,8 @@ model RelatorioFiscalizacao {
   solicitanteTipo String              // "ORGAO_FISCALIZADOR" | "EMPRESA"
   solicitante     String              // identificação (ex.: "AFT — SRTb/PR, ofício nº …")
   destinatario    String              // a quem o documento foi entregue
-  baseLegal       String              // texto fixo gravado na emissão (Termo v9 cl. 8; LGPD art. 7º II/VI, art. 11 II "a")
-  // Fixo em "TERMO_V9": a emissão exige Company.termsVersion v9 ou posterior
+  baseLegal       String              // texto fixo gravado na emissão (Termo cl. 8; LGPD art. 7º II/VI, art. 11 II "a")
+  // Fixo em "TERMO_CLAUSULA_8": a emissão exige uma versão de Termo aceita
   // (decisão 1 do plano, 16/08/2026 — não há caminho de autorização escrita).
   autorizacao     String
   termosVersao    String?             // Company.termsVersion no momento

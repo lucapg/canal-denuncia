@@ -10,7 +10,7 @@ import { jsonCanonico, sha256Hex } from "./canonico";
 import { renderCsv } from "./csv";
 import { diaISO, periodoDeDias } from "./datas";
 import {
-  AUTORIZACAO_TERMO_V9,
+  AUTORIZACAO_TERMO,
   BASE_LEGAL,
   montarDocumento,
   urlVerificacaoDe,
@@ -40,7 +40,9 @@ const SELECAO_CABECALHO = {
 } as const;
 
 // "v1", "v2", … autorizam; nulo ou fora do padrão ("9", "v1-beta") não.
-export function termoAutorizaRelatorio(termsVersion: string | null | undefined): boolean {
+export function termoAutorizaRelatorio(
+  termsVersion: string | null | undefined,
+): boolean {
   const m = /^v(\d{1,3})$/.exec(termsVersion?.trim() ?? "");
   return !!m && Number(m[1]) >= VERSAO_MINIMA_TERMO;
 }
@@ -48,7 +50,11 @@ export function termoAutorizaRelatorio(termsVersion: string | null | undefined):
 function textoObrigatorio(valor: unknown, campo: string): string {
   const s = typeof valor === "string" ? valor.trim() : "";
   if (!s) throw new ErroRelatorio("DADOS_INVALIDOS", `Informe ${campo}.`);
-  if (s.length > MAX_TEXTO) throw new ErroRelatorio("DADOS_INVALIDOS", `${campo} é longo demais (máx. ${MAX_TEXTO} caracteres).`);
+  if (s.length > MAX_TEXTO)
+    throw new ErroRelatorio(
+      "DADOS_INVALIDOS",
+      `${campo} é longo demais (máx. ${MAX_TEXTO} caracteres).`,
+    );
   return s;
 }
 
@@ -76,22 +82,41 @@ export type EmissaoResultado = {
   urlVerificacao: string;
 };
 
-export async function emitirRelatorio(input: EmissaoInput): Promise<EmissaoResultado> {
+export async function emitirRelatorio(
+  input: EmissaoInput,
+): Promise<EmissaoResultado> {
   const agora = input.agora ?? new Date();
   const solicitanteTipo = input.solicitanteTipo;
-  if (solicitanteTipo !== "ORGAO_FISCALIZADOR" && solicitanteTipo !== "EMPRESA") {
+  if (
+    solicitanteTipo !== "ORGAO_FISCALIZADOR" &&
+    solicitanteTipo !== "EMPRESA"
+  ) {
     throw new ErroRelatorio("DADOS_INVALIDOS", "Tipo de solicitante inválido.");
   }
-  const solicitante = textoObrigatorio(input.solicitante, "a identificação do solicitante");
+  const solicitante = textoObrigatorio(
+    input.solicitante,
+    "a identificação do solicitante",
+  );
   const destinatario = textoObrigatorio(input.destinatario, "o destinatário");
-  const urlBase = textoObrigatorio(input.urlBase, "a URL pública").replace(/\/+$/, "");
-  const periodo = periodoDeDias(input.periodo?.inicioDia, input.periodo?.fimDia, agora);
+  const urlBase = textoObrigatorio(input.urlBase, "a URL pública").replace(
+    /\/+$/,
+    "",
+  );
+  const periodo = periodoDeDias(
+    input.periodo?.inicioDia,
+    input.periodo?.fimDia,
+    agora,
+  );
 
   const empresa = await prisma.company.findUnique({
     where: { id: input.companyId },
     select: SELECAO_CABECALHO,
   });
-  if (!empresa) throw new ErroRelatorio("EMPRESA_NAO_ENCONTRADA", "Empresa não encontrada.");
+  if (!empresa)
+    throw new ErroRelatorio(
+      "EMPRESA_NAO_ENCONTRADA",
+      "Empresa não encontrada.",
+    );
   if (!termoAutorizaRelatorio(empresa.termsVersion)) {
     throw new ErroRelatorio(
       "TERMO_SEM_CLAUSULA_8",
@@ -106,7 +131,10 @@ export async function emitirRelatorio(input: EmissaoInput): Promise<EmissaoResul
   // Código único (colisão em 100 bits é teórica; conferimos mesmo assim).
   let codigo = gerarCodigo();
   for (let i = 0; i < 5; i++) {
-    const existe = await prisma.relatorioFiscalizacao.findUnique({ where: { codigo }, select: { id: true } });
+    const existe = await prisma.relatorioFiscalizacao.findUnique({
+      where: { codigo },
+      select: { id: true },
+    });
     if (!existe) break;
     codigo = gerarCodigo();
   }
@@ -139,7 +167,7 @@ export async function emitirRelatorio(input: EmissaoInput): Promise<EmissaoResul
         solicitante,
         destinatario,
         baseLegal: BASE_LEGAL,
-        autorizacao: AUTORIZACAO_TERMO_V9,
+        autorizacao: AUTORIZACAO_TERMO,
         termosVersao: empresa.termsVersion,
         totalCasos: snapshot.totais.casos,
         conteudoJson,
@@ -186,15 +214,28 @@ export async function revogarRelatorio(input: {
   agora?: Date;
 }): Promise<{ id: string; codigo: string; revogadoEm: Date }> {
   const motivo = (typeof input.motivo === "string" ? input.motivo : "").trim();
-  if (!motivo) throw new ErroRelatorio("MOTIVO_OBRIGATORIO", "Informe o motivo da revogação.");
-  if (motivo.length > MAX_TEXTO) throw new ErroRelatorio("DADOS_INVALIDOS", `O motivo é longo demais (máx. ${MAX_TEXTO} caracteres).`);
+  if (!motivo)
+    throw new ErroRelatorio(
+      "MOTIVO_OBRIGATORIO",
+      "Informe o motivo da revogação.",
+    );
+  if (motivo.length > MAX_TEXTO)
+    throw new ErroRelatorio(
+      "DADOS_INVALIDOS",
+      `O motivo é longo demais (máx. ${MAX_TEXTO} caracteres).`,
+    );
   const agora = input.agora ?? new Date();
   const r = await prisma.relatorioFiscalizacao.findFirst({
     where: { id: input.id, companyId: input.companyId },
     select: { id: true, codigo: true, companyId: true, revogadoEm: true },
   });
-  if (!r) throw new ErroRelatorio("RELATORIO_NAO_ENCONTRADO", "Relatório não encontrado.");
-  if (r.revogadoEm) throw new ErroRelatorio("JA_REVOGADO", "Este relatório já foi revogado.");
+  if (!r)
+    throw new ErroRelatorio(
+      "RELATORIO_NAO_ENCONTRADO",
+      "Relatório não encontrado.",
+    );
+  if (r.revogadoEm)
+    throw new ErroRelatorio("JA_REVOGADO", "Este relatório já foi revogado.");
   await prisma.$transaction(async (tx) => {
     await tx.relatorioFiscalizacao.update({
       where: { id: r.id },
@@ -233,7 +274,9 @@ export type VerificacaoPublica = {
   revogadoEm: Date | null;
 };
 
-export async function buscarPorCodigoPublico(codigoInformado: string): Promise<VerificacaoPublica | null> {
+export async function buscarPorCodigoPublico(
+  codigoInformado: string,
+): Promise<VerificacaoPublica | null> {
   const codigo = normalizarCodigo(codigoInformado);
   if (!codigo) return null;
   const r = await prisma.relatorioFiscalizacao.findUnique({
@@ -289,7 +332,9 @@ export type EmissaoResumo = {
   revogadoMotivo: string | null;
 };
 
-export async function listarEmissoesDaEmpresa(companyId: string): Promise<EmissaoResumo[]> {
+export async function listarEmissoesDaEmpresa(
+  companyId: string,
+): Promise<EmissaoResumo[]> {
   const linhas = await prisma.relatorioFiscalizacao.findMany({
     where: { companyId },
     orderBy: { emitidoEm: "desc" },
@@ -369,7 +414,8 @@ export async function obterArquivo(
   return {
     bytes: new Uint8Array(bytes),
     nomeArquivo: `relatorio-verificacao-${r.codigo}.${formato}`,
-    contentType: formato === "pdf" ? "application/pdf" : "text/csv; charset=utf-8",
+    contentType:
+      formato === "pdf" ? "application/pdf" : "text/csv; charset=utf-8",
     hash: formato === "pdf" ? r.pdfHash : r.csvHash,
     codigo: r.codigo,
     companyId: r.companyId,

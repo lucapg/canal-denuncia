@@ -23,7 +23,7 @@ export const DPA_TITULO = (
 
 export const DPA_SUBTITULO = (
   <>
-    Versão de 18 de agosto de 2026 · anexo integrante do{" "}
+    Versão de 17 de agosto de 2026 · anexo integrante do{" "}
     <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link> e do
     Contrato de Prestação de Serviços
   </>
@@ -285,7 +285,7 @@ export function TextoDpa() {
         </p>
 
         <RodapeVersao>
-          Versão de 18 de agosto de 2026. Anexo integrante do{" "}
+          Versão de 17 de agosto de 2026. Anexo integrante do{" "}
           <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link> e
           do Contrato de Prestação de Serviços; leia também a{" "}
           <Link href="/privacidade">Política de Privacidade</Link>.

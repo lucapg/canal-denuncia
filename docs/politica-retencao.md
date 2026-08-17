@@ -1,6 +1,6 @@
 # Política de Retenção e Descarte de Dados — FarolSeguro
 
-**Versão de 18 de agosto de 2026.** Documento canônico; a página pública
+**Versão de 17 de agosto de 2026.** Documento canônico; a página pública
 `/retencao` (`src/app/retencao/page.tsx`) é a transcrição das seções 1 a 8
 deste texto — ao alterar um, altere o outro. O **Anexo interno** ao final
 (pendências, prazos assumidos e divergências) **não é publicado**.
@@ -25,7 +25,7 @@ deste texto — ao alterar um, altere o outro. O **Anexo interno** ao final
 
 ## Texto público (seções 1 a 8 — idêntico à página /retencao)
 
-Versão de 18 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do Termo de
+Versão de 17 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do Termo de
 Adesão, o A8 do DPA e a seção 6 da Política de Privacidade.
 
 ### 1. Alcance e princípios

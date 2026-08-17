@@ -2,7 +2,7 @@
 // versão, desatualização, mudança material pendente (com effectiveFrom) e
 // espera de vigência.
 //
-// O registro tem UMA versão só (v1, 18/08/2026): quando o Termo foi
+// O registro tem UMA versão só (v1, 17/08/2026): quando o Termo foi
 // consolidado como primeira versão, o produto não tinha contratante real e as
 // versões de desenvolvimento deixaram de ser histórico contratual. As regras
 // de aceite da cláusula 12 valem das PRÓXIMAS versões em diante, então os
@@ -58,12 +58,12 @@ test("TERMS_HISTORY: uma única versão (v1), que é a vigente", () => {
   const [v1] = TERMS_HISTORY;
   assert.equal(v1.version, "v1");
   assert.equal(v1.version, CURRENT_TERMS_VERSION);
-  assert.equal(v1.date, "2026-08-18");
+  assert.equal(v1.date, "2026-08-17");
   assert.match(v1.date, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(v1.summary.length > 10);
   // Vigência = publicação: a primeira versão não tem aviso prévio a cumprir.
   assert.equal(v1.effectiveFrom, undefined);
-  assert.equal(termsEffectiveFrom(v1), "2026-08-18");
+  assert.equal(termsEffectiveFrom(v1), "2026-08-17");
   assert.equal(currentTerms().version, CURRENT_TERMS_VERSION);
 });
 
@@ -158,12 +158,12 @@ test("termsAguardandoVigencia: versão publicada antes de valer ainda não vige 
   );
   // A v1 vigora desde a publicação: nada a esperar.
   assert.equal(
-    termsAguardandoVigencia(currentTerms(), new Date("2026-08-18T03:00:00Z")),
+    termsAguardandoVigencia(currentTerms(), new Date("2026-08-17T03:00:00Z")),
     false,
   );
 });
 
 test("fmtDataBr: AAAA-MM-DD → DD/MM/AAAA", () => {
-  assert.equal(fmtDataBr("2026-08-18"), "18/08/2026");
-  assert.equal(fmtDataBr(termsEffectiveFrom(currentTerms())), "18/08/2026");
+  assert.equal(fmtDataBr("2026-08-17"), "17/08/2026");
+  assert.equal(fmtDataBr(termsEffectiveFrom(currentTerms())), "17/08/2026");
 });

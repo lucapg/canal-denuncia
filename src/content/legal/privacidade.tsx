@@ -15,7 +15,7 @@ export const PRIVACIDADE_TITULO = <>Política de Privacidade</>;
 
 export const PRIVACIDADE_SUBTITULO = (
   <>
-    Versão de 18 de agosto de 2026 · {BRAND.name} · {BRAND.domain}
+    Versão de 17 de agosto de 2026 · {BRAND.name} · {BRAND.domain}
   </>
 );
 

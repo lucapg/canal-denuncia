@@ -28,7 +28,7 @@ export type TermsVersion = {
 export const TERMS_HISTORY: readonly TermsVersion[] = [
   {
     version: "v1",
-    date: "2026-08-18",
+    date: "2026-08-17",
     material: false,
     summary: "Versão inicial do Termo de Adesão.",
   },
