@@ -9,6 +9,7 @@ import {
   emitirRelatorioFiscalizacao,
   revogarRelatorioFiscalizacao,
 } from "./relatorios/actions";
+import { Notice } from "@/components/Notice";
 
 // Cards do relatório de verificação à fiscalização (Termo v9, cláusula 8) na
 // página da empresa do backoffice — docs/relatorio-fiscalizacao-plano.md §4.
@@ -41,10 +42,13 @@ function urlVerificar(urlBase: string, codigo: string): string {
   return `${urlBase.replace(/\/+$/, "")}/verificar/${codigo}`;
 }
 
-function downloadHref(companyId: string, rid: string, formato: "pdf" | "csv"): string {
+function downloadHref(
+  companyId: string,
+  rid: string,
+  formato: "pdf" | "csv",
+): string {
   return `/backoffice/empresas/${companyId}/relatorios/${rid}/${formato}`;
 }
-
 
 // Aviso pós-emissão (?msg=rel-emitido&rid=…): código, link público copiável
 // e downloads. A página o renderiza no topo, junto das outras mensagens.
@@ -59,30 +63,48 @@ export function NoticeEmissao({
 }) {
   const recemEmitida = emissao;
   return (
-    <div className="notice" style={{ marginBottom: 16 }}>
+    <Notice style={{ marginBottom: 16 }}>
       <p style={{ marginTop: 0 }}>
         <strong>Relatório de verificação emitido</strong> —{" "}
         {recemEmitida.totalCasos} caso(s) no período{" "}
-        {diaBR(recemEmitida.periodoInicioDia)} a {diaBR(recemEmitida.periodoFimDia)}.
-        A emissão foi registrada na trilha de auditoria da empresa.
+        {diaBR(recemEmitida.periodoInicioDia)} a{" "}
+        {diaBR(recemEmitida.periodoFimDia)}. A emissão foi registrada na trilha
+        de auditoria da empresa.
       </p>
       <CopyField label="Código de verificação" value={recemEmitida.codigo} />
       <CopyField
         label="Link público de verificação"
         value={urlVerificar(urlBase, recemEmitida.codigo)}
       />
-      <p style={{ marginBottom: 0, marginTop: 12, display: "flex", flexWrap: "wrap", gap: 10 }}>
-        <a className="btn btn-beacon btn-compact" href={downloadHref(companyId, recemEmitida.id, "pdf")}>
+      <p
+        style={{
+          marginBottom: 0,
+          marginTop: 12,
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 10,
+        }}
+      >
+        <a
+          className="btn btn-beacon btn-compact"
+          href={downloadHref(companyId, recemEmitida.id, "pdf")}
+        >
           Baixar PDF
         </a>
-        <a className="btn btn-secondary btn-compact" href={downloadHref(companyId, recemEmitida.id, "csv")}>
+        <a
+          className="btn btn-secondary btn-compact"
+          href={downloadHref(companyId, recemEmitida.id, "csv")}
+        >
           Baixar CSV
         </a>
-        <a className="btn btn-secondary btn-compact" href={`/verificar/${recemEmitida.codigo}`}>
+        <a
+          className="btn btn-secondary btn-compact"
+          href={`/verificar/${recemEmitida.codigo}`}
+        >
           Abrir /verificar
         </a>
       </p>
-    </div>
+    </Notice>
   );
 }
 
@@ -98,25 +120,27 @@ export function RelatorioFiscalizacaoCards({
   return (
     <>
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>Relatório à fiscalização (Termo v9, cl. 8)</h2>
+        <h2 style={{ marginTop: 0 }}>
+          Relatório à fiscalização (Termo v9, cl. 8)
+        </h2>
         <p className="muted" style={{ marginTop: 0 }}>
           Emite, em nome da Digital Logic, o relatório de verificação do canal
           desta empresa: <strong>só metadados</strong> (contagens, datas por
           dia, códigos anonimizados), <strong>100% dos casos</strong> do período
           — inclusive os bloqueados pela triagem de conflito. A emissão fica na
-          trilha de auditoria da empresa e visível aos administradores no
-          painel dela. PDF e CSV ficam guardados aqui, com código público de
+          trilha de auditoria da empresa e visível aos administradores no painel
+          dela. PDF e CSV ficam guardados aqui, com código público de
           verificação em <code>/verificar</code>.
         </p>
 
         {!autorizado && (
-          <div className="notice notice-warn" role="status">
+          <Notice tipo="warn" role="status">
             <strong>Emissão indisponível.</strong> Esta empresa aceitou o Termo
-            de Adesão <strong>{termsVersion ?? "sem versão registrada"}</strong>,
-            que não contém a cláusula 8 (relatório à fiscalização). A emissão
+            de Adesão <strong>{termsVersion ?? "sem versão registrada"}</strong>
+            , que não contém a cláusula 8 (relatório à fiscalização). A emissão
             exige o termo v9 ou posterior — não há caminho de autorização
             escrita (decisão de 16/08/2026: as empresas pré-v9 são de teste).
-          </div>
+          </Notice>
         )}
 
         <form action={emitirRelatorioFiscalizacao}>
@@ -125,22 +149,50 @@ export function RelatorioFiscalizacaoCards({
             disabled={!autorizado}
             style={{ border: "none", padding: 0, margin: 0, minWidth: 0 }}
           >
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 12,
+                alignItems: "flex-end",
+              }}
+            >
               <label style={{ flex: "1 1 160px", margin: 0 }}>
                 Período — início
                 <br />
-                <input type="date" name="inicio" defaultValue={inicioPadrao} max={fimPadrao} required />
+                <input
+                  type="date"
+                  name="inicio"
+                  defaultValue={inicioPadrao}
+                  max={fimPadrao}
+                  required
+                />
               </label>
               <label style={{ flex: "1 1 160px", margin: 0 }}>
                 Período — fim
                 <br />
-                <input type="date" name="fim" defaultValue={fimPadrao} max={fimPadrao} required />
+                <input
+                  type="date"
+                  name="fim"
+                  defaultValue={fimPadrao}
+                  max={fimPadrao}
+                  required
+                />
               </label>
               <label style={{ flex: "1 1 220px", margin: 0 }}>
                 Solicitante
                 <br />
-                <select name="solicitanteTipo" defaultValue="ORGAO_FISCALIZADOR" required style={{ minHeight: 46 }}>
-                  {(Object.keys(SOLICITANTE_TIPO_LABEL) as (keyof typeof SOLICITANTE_TIPO_LABEL)[]).map((k) => (
+                <select
+                  name="solicitanteTipo"
+                  defaultValue="ORGAO_FISCALIZADOR"
+                  required
+                  style={{ minHeight: 46 }}
+                >
+                  {(
+                    Object.keys(
+                      SOLICITANTE_TIPO_LABEL,
+                    ) as (keyof typeof SOLICITANTE_TIPO_LABEL)[]
+                  ).map((k) => (
                     <option key={k} value={k}>
                       {SOLICITANTE_TIPO_LABEL[k]}
                     </option>
@@ -174,12 +226,16 @@ export function RelatorioFiscalizacaoCards({
               <input type="checkbox" name="confirmo" required />
               <span>
                 Confirmo que a solicitação está amparada na cláusula 8 do Termo
-                de Adesão {termsVersion ?? "v9"} aceito por esta empresa e que
-                o documento será entregue apenas ao destinatário informado.
+                de Adesão {termsVersion ?? "v9"} aceito por esta empresa e que o
+                documento será entregue apenas ao destinatário informado.
               </span>
             </label>
             <div style={{ marginTop: 16 }}>
-              <button type="submit" className="btn-beacon" disabled={!autorizado}>
+              <button
+                type="submit"
+                className="btn-beacon"
+                disabled={!autorizado}
+              >
                 Emitir relatório
               </button>
             </div>
@@ -198,18 +254,28 @@ export function RelatorioFiscalizacaoCards({
             {emissoes.map((e) => {
               const revogada = e.revogadoEm != null;
               return (
-                <li key={e.id} className={`bo-emissao${revogada ? " bo-emissao--revogada" : ""}`}>
+                <li
+                  key={e.id}
+                  className={`bo-emissao${revogada ? " bo-emissao--revogada" : ""}`}
+                >
                   <div className="bo-emissao-topo">
-                    <span className="bo-emissao-quando">{fmtDataHora(e.emitidoEm)}</span>
+                    <span className="bo-emissao-quando">
+                      {fmtDataHora(e.emitidoEm)}
+                    </span>
                     <span>
-                      Período <strong>{diaBR(e.periodoInicioDia)} a {diaBR(e.periodoFimDia)}</strong>
+                      Período{" "}
+                      <strong>
+                        {diaBR(e.periodoInicioDia)} a {diaBR(e.periodoFimDia)}
+                      </strong>
                     </span>
                     <span>
                       <strong>{e.totalCasos}</strong> caso(s)
                     </span>
                     <span>Termo {e.termosVersao ?? "—"}</span>
                     {revogada ? (
-                      <span className="badge badge-arquivada">Revogada em {fmtData(e.revogadoEm as Date)}</span>
+                      <span className="badge badge-arquivada">
+                        Revogada em {fmtData(e.revogadoEm as Date)}
+                      </span>
                     ) : (
                       <span className="badge badge-concluida">Vigente</span>
                     )}
@@ -237,20 +303,38 @@ export function RelatorioFiscalizacaoCards({
                     <CopyField label="Código de verificação" value={e.codigo} />
                   </div>
                   <div className="bo-emissao-acoes">
-                    <a className="btn btn-secondary btn-compact" href={downloadHref(companyId, e.id, "pdf")}>
+                    <a
+                      className="btn btn-secondary btn-compact"
+                      href={downloadHref(companyId, e.id, "pdf")}
+                    >
                       Baixar PDF
                     </a>
-                    <a className="btn btn-secondary btn-compact" href={downloadHref(companyId, e.id, "csv")}>
+                    <a
+                      className="btn btn-secondary btn-compact"
+                      href={downloadHref(companyId, e.id, "csv")}
+                    >
                       Baixar CSV
                     </a>
-                    <a className="btn btn-secondary btn-compact" href={`/verificar/${e.codigo}`}>
+                    <a
+                      className="btn btn-secondary btn-compact"
+                      href={`/verificar/${e.codigo}`}
+                    >
                       Abrir /verificar
                     </a>
                     {!revogada && (
-                      <form action={revogarRelatorioFiscalizacao} className="bo-emissao-revogar">
-                        <input type="hidden" name="companyId" value={companyId} />
+                      <form
+                        action={revogarRelatorioFiscalizacao}
+                        className="bo-emissao-revogar"
+                      >
+                        <input
+                          type="hidden"
+                          name="companyId"
+                          value={companyId}
+                        />
                         <input type="hidden" name="rid" value={e.id} />
-                        <label htmlFor={`motivo-${e.id}`}>Motivo da revogação</label>
+                        <label htmlFor={`motivo-${e.id}`}>
+                          Motivo da revogação
+                        </label>
                         <input
                           id={`motivo-${e.id}`}
                           type="text"
@@ -259,7 +343,10 @@ export function RelatorioFiscalizacaoCards({
                           placeholder="obrigatório — vai para a trilha da empresa"
                           required
                         />
-                        <button type="submit" className="btn-danger btn-compact">
+                        <button
+                          type="submit"
+                          className="btn-danger btn-compact"
+                        >
                           Revogar
                         </button>
                       </form>

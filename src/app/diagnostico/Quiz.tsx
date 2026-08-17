@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { STARTING_MONTHLY_PRICE } from "@/lib/plans";
+import { Notice } from "@/components/Notice";
 
 // Diagnóstico honesto: as regras abaixo seguem docs/nr1-ancoras-legais.md.
 // - Lei 14.457/2022 (art. 23) + NR-1 1.4.1.1: canal obrigatório para empresas
@@ -187,7 +188,7 @@ export function Quiz() {
         </ul>
 
         {verdict.ownChannelNote && (
-          <div className="notice" style={{ marginTop: 16 }}>
+          <Notice style={{ marginTop: 16 }}>
             <strong>Você pode montar um canal próprio, no seu domínio</strong> —
             a lei não obriga a contratar uma plataforma, desde que você garanta
             anonimato, apuração e registro. Mas considere: um canal em{" "}
@@ -196,7 +197,7 @@ export function Quiz() {
             quem sofreu assédio moral não denuncia por medo de retaliação ou
             demissão (Exame) — e um formulário hospedado no site da própria
             empresa alimenta exatamente esse medo.
-          </div>
+          </Notice>
         )}
 
         <div className="lp-cta-actions" style={{ marginTop: 20 }}>

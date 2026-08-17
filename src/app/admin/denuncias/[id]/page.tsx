@@ -17,6 +17,7 @@ import {
 } from "./CaseForms";
 import { PriorityBadge } from "@/components/PriorityBadge";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Notice } from "@/components/Notice";
 
 // Detalhe do caso reorganizado em abas (Visão geral · Mensagens & linha do
 // tempo · Anexos), como na referência. As abas são links com ?aba= — tudo
@@ -278,12 +279,12 @@ export default async function CaseDetail(props: {
             {/* Recomendação jurídica: denúncia identificada envolve dado pessoal
                 sensível (LGPD) — lembrete de sigilo funcional para a comissão. */}
             {!report.isAnonymous && (
-              <div className="notice notice-warn">
+              <Notice tipo="warn">
                 Relato identificado: os dados do denunciante são pessoais e
                 sensíveis (LGPD). Trate-os com sigilo funcional — não os
                 reproduza fora do painel. Todo acesso e ação neste caso fica
                 registrado na trilha de auditoria.
-              </div>
+              </Notice>
             )}
             <p>
               <strong>Descrição:</strong>
@@ -390,7 +391,7 @@ export default async function CaseDetail(props: {
             )}
             <div className="stack">
               {report.notes.map((n) => (
-                <div key={n.id} className="notice">
+                <Notice key={n.id}>
                   <div style={{ whiteSpace: "pre-wrap" }}>
                     {decrypt(n.bodyEnc)}
                   </div>
@@ -398,7 +399,7 @@ export default async function CaseDetail(props: {
                     {(authorName.get(n.authorId) ?? "Responsável") + " · "}
                     {fmt(n.createdAt)}
                   </time>
-                </div>
+                </Notice>
               ))}
             </div>
             <NoteForm reportId={report.id} />

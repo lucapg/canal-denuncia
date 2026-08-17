@@ -9,6 +9,7 @@ import { Turnstile } from "@/components/Turnstile";
 import { submitReport, type SubmitState } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/FormError";
+import { Notice } from "@/components/Notice";
 
 const RELATIONS = [
   { value: "COLABORADOR", label: "Colaborador(a)" },
@@ -60,12 +61,12 @@ export function ReportForm({
           você acompanha o caso.
         </p>
 
-        <div className="notice notice-warn">
+        <Notice tipo="warn">
           <strong>⚠️ Atenção: estes dados são exibidos uma única vez.</strong>{" "}
           Anote ou copie o protocolo e a senha agora. Sem eles não é possível
           acompanhar a denúncia nem receber respostas — e, por segurança, não
           conseguimos recuperá-los depois.
-        </div>
+        </Notice>
 
         <CopyField label="Protocolo" value={state.result.protocol} />
         <CopyField label="Senha de acesso" value={state.result.password} />

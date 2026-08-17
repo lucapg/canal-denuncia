@@ -13,7 +13,7 @@
 // comerciais de ../actions.ts.
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { voltarCom } from "@/lib/redirect-msg";
 import { requireBackoffice } from "@/lib/backoffice";
 import { publicBaseUrl } from "@/lib/public-url";
 import {
@@ -22,11 +22,6 @@ import {
   ErroRelatorio,
   type SolicitanteTipo,
 } from "@/lib/relatorio-fiscalizacao";
-
-function backTo(companyId: string, query: string): never {
-  revalidatePath(`/backoffice/empresas/${companyId}`);
-  redirect(`/backoffice/empresas/${companyId}?${query}`);
-}
 
 function campo(formData: FormData, nome: string): string {
   const v = formData.get(nome);
@@ -46,7 +41,10 @@ export async function emitirRelatorioFiscalizacao(
   if (!companyId) redirect("/backoffice/empresas");
 
   if (campo(formData, "confirmo") !== "on") {
-    backTo(companyId, "msg=rel-erro&erro=CONFIRMACAO_OBRIGATORIA");
+    voltarCom(`/backoffice/empresas/${companyId}`, {
+      msg: "rel-erro",
+      erro: "CONFIRMACAO_OBRIGATORIA",
+    });
   }
 
   // Sem redirect dentro do try: redirect() lança e seria engolido pelo catch.
@@ -77,12 +75,15 @@ export async function emitirRelatorioFiscalizacao(
     }
   }
   if (!resultado) {
-    backTo(
-      companyId,
-      `msg=rel-erro&erro=${encodeURIComponent(erro ?? "INESPERADO")}`,
-    );
+    voltarCom(`/backoffice/empresas/${companyId}`, {
+      msg: "rel-erro",
+      erro: erro ?? "INESPERADO",
+    });
   }
-  backTo(companyId, `msg=rel-emitido&rid=${encodeURIComponent(resultado.id)}`);
+  voltarCom(`/backoffice/empresas/${companyId}`, {
+    msg: "rel-emitido",
+    rid: resultado.id,
+  });
 }
 
 export async function revogarRelatorioFiscalizacao(
@@ -113,6 +114,7 @@ export async function revogarRelatorioFiscalizacao(
       erro = "INESPERADO";
     }
   }
-  if (erro) backTo(companyId, `msg=rel-erro&erro=${encodeURIComponent(erro)}`);
-  backTo(companyId, "msg=rel-revogado");
+  if (erro)
+    voltarCom(`/backoffice/empresas/${companyId}`, { msg: "rel-erro", erro });
+  voltarCom(`/backoffice/empresas/${companyId}`, { msg: "rel-revogado" });
 }

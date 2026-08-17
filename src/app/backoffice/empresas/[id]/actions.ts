@@ -7,7 +7,7 @@
 // auditoria da empresa (actorType SYSTEM, rótulo "Backoffice").
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { voltarCom } from "@/lib/redirect-msg";
 import { prisma } from "@/lib/db";
 import { requireBackoffice } from "@/lib/backoffice";
 import { auditarComoBackoffice } from "@/lib/audit";
@@ -17,11 +17,6 @@ import {
   cycleLabel,
   type SubscriptionCycle,
 } from "@/lib/billing";
-
-function backTo(companyId: string, flag: string): never {
-  revalidatePath(`/backoffice/empresas/${companyId}`);
-  redirect(`/backoffice/empresas/${companyId}?msg=${flag}`);
-}
 
 // "YYYY-MM-DD" do <input type="date"> → Date ancorada ao meio-dia local, para
 // a data exibida (toLocaleDateString) não escorregar um dia por fuso/DST.
@@ -59,7 +54,8 @@ export async function registrarAdesao(formData: FormData): Promise<void> {
   const inicio = parseDateInput(formData.get("inicio"));
   const company = companyId ? await findCompany(companyId) : null;
   if (!company) redirect("/backoffice/empresas");
-  if (!isSubscriptionCycle(ciclo) || !inicio) backTo(company.id, "invalido");
+  if (!isSubscriptionCycle(ciclo) || !inicio)
+    voltarCom(`/backoffice/empresas/${company.id}`, { msg: "invalido" });
 
   const fim = fimDaVigencia(inicio, ciclo as SubscriptionCycle);
   const renovacao = company.subscriptionEndsAt != null;
@@ -78,7 +74,9 @@ export async function registrarAdesao(formData: FormData): Promise<void> {
     renovacao ? "ASSINATURA_RENOVADA" : "ADESAO_REGISTRADA",
     `Ciclo ${cycleLabel(ciclo)} · vigência de ${fmt(inicio)} até ${fmt(fim)} · status ACTIVE (antes: ${company.status})`,
   );
-  backTo(company.id, renovacao ? "renovada" : "adesao");
+  voltarCom(`/backoffice/empresas/${company.id}`, {
+    msg: renovacao ? "renovada" : "adesao",
+  });
 }
 
 // Correção manual (erro de digitação, acordo comercial): muda ciclo e/ou
@@ -91,7 +89,8 @@ export async function corrigirAssinatura(formData: FormData): Promise<void> {
   const validade = parseDateInput(formData.get("validade"));
   const company = companyId ? await findCompany(companyId) : null;
   if (!company) redirect("/backoffice/empresas");
-  if (!isSubscriptionCycle(ciclo) || !validade) backTo(company.id, "invalido");
+  if (!isSubscriptionCycle(ciclo) || !validade)
+    voltarCom(`/backoffice/empresas/${company.id}`, { msg: "invalido" });
 
   await prisma.company.update({
     where: { id: company.id },
@@ -103,7 +102,7 @@ export async function corrigirAssinatura(formData: FormData): Promise<void> {
     `Ciclo ${cycleLabel(company.billingCycle)} → ${cycleLabel(ciclo)} · validade ` +
       `${company.subscriptionEndsAt ? fmt(company.subscriptionEndsAt) : "—"} → ${fmt(validade)}`,
   );
-  backTo(company.id, "corrigida");
+  voltarCom(`/backoffice/empresas/${company.id}`, { msg: "corrigida" });
 }
 
 // Mudança manual de status (suspender / reativar / cancelar). Suspender é o
@@ -120,7 +119,8 @@ async function mudarStatus(
   const companyId = String(formData.get("companyId") ?? "");
   const company = companyId ? await findCompany(companyId) : null;
   if (!company) redirect("/backoffice/empresas");
-  if (company.status === novoStatus) backTo(company.id, "semmudanca");
+  if (company.status === novoStatus)
+    voltarCom(`/backoffice/empresas/${company.id}`, { msg: "semmudanca" });
 
   await prisma.company.update({
     where: { id: company.id },
@@ -131,7 +131,7 @@ async function mudarStatus(
     action,
     `Status ${company.status} → ${novoStatus}`,
   );
-  backTo(company.id, flag);
+  voltarCom(`/backoffice/empresas/${company.id}`, { msg: flag });
 }
 
 export async function suspenderConta(formData: FormData): Promise<void> {

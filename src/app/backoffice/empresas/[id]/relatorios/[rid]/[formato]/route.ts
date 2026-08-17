@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isBackofficeSession } from "@/lib/backoffice";
 import { obterArquivo } from "@/lib/relatorio-fiscalizacao";
+import { respostaArquivo } from "@/lib/http";
 
 // Download, pelo backoffice, do PDF/CSV de um relatório de verificação
 // (Termo v9, cl. 8): os bytes exatos gravados na emissão — o mesmo arquivo
@@ -26,12 +27,5 @@ export async function GET(
   const arq = await obterArquivo(rid, formato, { companyId: id });
   if (!arq) return new NextResponse("Não encontrado", { status: 404 });
 
-  return new NextResponse(new Uint8Array(arq.bytes), {
-    headers: {
-      "Content-Type": arq.contentType,
-      "Content-Disposition": `attachment; filename="${arq.nomeArquivo}"`,
-      "Content-Length": String(arq.bytes.byteLength),
-      "Cache-Control": "no-store",
-    },
-  });
+  return respostaArquivo(arq);
 }

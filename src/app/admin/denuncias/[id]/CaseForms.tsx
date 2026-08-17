@@ -15,6 +15,7 @@ import {
 } from "./actions";
 import { FormError } from "@/components/FormError";
 import { SubmitButton } from "@/components/SubmitButton";
+import { Notice } from "@/components/Notice";
 
 export function StatusForm({
   reportId,
@@ -138,7 +139,7 @@ function CitedSuggestions({
   return (
     <div role="status">
       {visible.map((s) => (
-        <div key={s.id} className="notice notice-warn">
+        <Notice key={s.id} tipo="warn">
           <p style={{ margin: "0 0 10px" }}>
             Você citou <strong>{s.name}</strong>. Ele(a) está envolvido(a) nos
             fatos? Se sim, restrinja-o(a) deste caso — ele(a) deixará de vê-lo.
@@ -158,7 +159,7 @@ function CitedSuggestions({
               Não está envolvido(a)
             </button>
           </p>
-        </div>
+        </Notice>
       ))}
     </div>
   );
@@ -244,10 +245,10 @@ export function RestrictForm({
       <input type="hidden" name="reportId" value={reportId} />
       <FormError error={state.error} />
       {state.ok && (
-        <div className="notice" role="status">
+        <Notice role="status">
           Restrição aplicada: o avaliador deixou de ver este caso na lista, no
           dashboard, no relatório e na trilha de auditoria.
-        </div>
+        </Notice>
       )}
       <div className="row">
         <div>

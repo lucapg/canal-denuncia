@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CopyField } from "@/components/CopyField";
 import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
 import type { SignupResult } from "./actions";
+import { Notice } from "@/components/Notice";
 
 // Tela de sucesso compartilhada entre o cadastro direto (SignupForm, quando
 // sem verificação de e-mail) e a confirmação por link (/comecar/confirmar).
@@ -23,11 +24,11 @@ export function SuccessPanel({ r }: { r: SignupResult }) {
       </p>
 
       {r.password && (
-        <div className="notice notice-warn">
+        <Notice tipo="warn">
           <strong>⚠️ Atenção: a senha é exibida uma única vez.</strong> Anote ou
-          copie a senha agora. Por segurança, não conseguimos recuperá-la depois —
-          no máximo redefini-la.
-        </div>
+          copie a senha agora. Por segurança, não conseguimos recuperá-la depois
+          — no máximo redefini-la.
+        </Notice>
       )}
 
       <CopyField label="Link público do canal" value={r.channelUrl} />

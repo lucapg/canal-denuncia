@@ -13,6 +13,7 @@ import {
   fmtDataBr,
 } from "@/lib/terms";
 import { termoHistorico } from "@/content/termos";
+import { Notice } from "@/components/Notice";
 
 // Texto integral de uma versão ANTERIOR do Termo (v5..v9), com a faixa no
 // topo dizendo o período em que vigorou e apontando para a vigente. Rotas
@@ -54,10 +55,13 @@ function faixaVigencia(versao: string, proxima: string | null): string {
   return `vigente de ${fmtDataBr(r.start)} a ${fmtDataBr(r.end)}`;
 }
 
-export default async function TermoVersaoPage(props: { params: Promise<Params> }) {
+export default async function TermoVersaoPage(props: {
+  params: Promise<Params>;
+}) {
   const { versao } = await props.params;
   const meta = termsByVersion(versao);
-  const texto = versao === CURRENT_TERMS_VERSION ? null : termoHistorico(versao);
+  const texto =
+    versao === CURRENT_TERMS_VERSION ? null : termoHistorico(versao);
   if (!meta || !texto) notFound();
 
   const idx = TERMS_HISTORY.findIndex((t) => t.version === versao);
@@ -73,7 +77,7 @@ export default async function TermoVersaoPage(props: { params: Promise<Params> }
           Versão {versao} (anterior) · {BRAND.name} · {BRAND.domain}
         </p>
 
-        <div className="notice notice-warn" role="note">
+        <Notice tipo="warn" role="note">
           <strong>
             Versão {versao} — {faixaVigencia(versao, proxima)}.
           </strong>{" "}
@@ -81,21 +85,17 @@ export default async function TermoVersaoPage(props: { params: Promise<Params> }
           <Link href="/termos">{BRAND.domain}/termos</Link> (versão{" "}
           {CURRENT_TERMS_VERSION}) e o{" "}
           <Link href="/termos/historico">histórico de versões</Link>.
-          {meta.summary && (
-            <>
-              {" "}
-              O que esta versão trouxe: {meta.summary}
-            </>
-          )}
-        </div>
+          {meta.summary && <> O que esta versão trouxe: {meta.summary}</>}
+        </Notice>
 
         <div className="card">
           <MarkdownMinimo source={texto} />
         </div>
 
         <p className="muted" style={{ margin: "24px 0 48px" }}>
-          Voltar para o <Link href="/termos/historico">histórico de versões</Link>{" "}
-          ou para o <Link href="/termos">Termo de Adesão vigente</Link>.
+          Voltar para o{" "}
+          <Link href="/termos/historico">histórico de versões</Link> ou para o{" "}
+          <Link href="/termos">Termo de Adesão vigente</Link>.
         </p>
       </main>
       <SiteFooter />

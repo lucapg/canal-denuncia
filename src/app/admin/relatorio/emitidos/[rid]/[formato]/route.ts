@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requirePainelAccess } from "@/lib/session";
 import { recordAuditDedup } from "@/lib/audit";
 import { obterArquivo } from "@/lib/relatorio-fiscalizacao";
+import { respostaArquivo } from "@/lib/http";
 
 // Download, pelo painel da empresa, do PDF/CSV de um relatório de
 // verificação emitido pela plataforma (Termo v9, cl. 8). Os bytes são os
@@ -50,12 +51,5 @@ export async function GET(
     { matchDetail: true }, // PDF e CSV, ou relatórios distintos, geram linhas próprias
   );
 
-  return new NextResponse(new Uint8Array(arq.bytes), {
-    headers: {
-      "Content-Type": arq.contentType,
-      "Content-Disposition": `attachment; filename="${arq.nomeArquivo}"`,
-      "Content-Length": String(arq.bytes.byteLength),
-      "Cache-Control": "no-store",
-    },
-  });
+  return respostaArquivo(arq);
 }

@@ -4,6 +4,9 @@ import { requirePainelAccess } from "@/lib/session";
 import { auditarComoAdmin } from "@/lib/audit";
 import { categoryLabel, statusLabel } from "@/lib/constants";
 import { isBlockedForAdmin } from "@/lib/screening";
+// Mesmo dialeto (escape de campo) do CSV do relatório de verificação — a
+// dependência vai do painel PARA o módulo isolado, nunca o contrário.
+import { csvField } from "@/lib/relatorio-fiscalizacao/csv";
 
 // Exportação CSV da tabela "Denúncias registradas" do relatório de
 // conformidade. Mesmas regras da página: só metadados (protocolo, categoria,
@@ -23,16 +26,6 @@ function fmtDateTime(d: Date): string {
   const hh = String(d.getHours()).padStart(2, "0");
   const mi = String(d.getMinutes()).padStart(2, "0");
   return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
-}
-
-// Escapa um campo CSV: aspas duplicadas e o campo entre aspas quando contém
-// separador, aspas ou quebra de linha.
-function csvField(value: string | number): string {
-  const s = String(value);
-  if (/[";\n\r]/.test(s)) {
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-  return s;
 }
 
 export async function GET() {

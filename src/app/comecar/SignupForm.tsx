@@ -12,6 +12,7 @@ import { submitSignup, type SignupState } from "./actions";
 import { SuccessPanel } from "./SuccessPanel";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/FormError";
+import { Notice } from "@/components/Notice";
 
 // Máscara leve de CNPJ enquanto o usuário digita (só apresentação; o servidor
 // revalida e formata pelo formatCnpj/isValidCnpj).
@@ -131,10 +132,10 @@ export function SignupForm({
           Clique nele para ativar o seu canal de denúncias. O link vale por 24
           horas.
         </p>
-        <div className="notice">
+        <Notice>
           Não recebeu? Confira a caixa de spam. Se precisar, você pode{" "}
           <Link href="/comecar">refazer o cadastro</Link> para reenviar o link.
-        </div>
+        </Notice>
       </div>
     );
   }

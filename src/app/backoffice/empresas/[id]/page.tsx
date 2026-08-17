@@ -33,6 +33,7 @@ import {
   RelatorioFiscalizacaoCards,
 } from "./RelatorioFiscalizacaoCards";
 import type { ErroFormularioRelatorio } from "./relatorios/actions";
+import { Notice } from "@/components/Notice";
 
 export const metadata = {
   title: "Backoffice · Empresa",
@@ -186,19 +187,11 @@ export default async function BackofficeEmpresaPage(props: {
       </p>
       <h1 style={{ marginTop: 0 }}>{company.name}</h1>
 
-      {msg && (
-        <div className="notice" style={{ marginBottom: 16 }}>
-          {msg}
-        </div>
-      )}
+      {msg && <Notice style={{ marginBottom: 16 }}>{msg}</Notice>}
       {erroRelatorio && (
-        <div
-          className="notice notice-warn"
-          role="alert"
-          style={{ marginBottom: 16 }}
-        >
+        <Notice tipo="warn" role="alert" style={{ marginBottom: 16 }}>
           {erroRelatorio}
-        </div>
+        </Notice>
       )}
       {recemEmitida && (
         <NoticeEmissao

@@ -29,6 +29,7 @@ import {
 import { estadoTermo } from "@/lib/terms-accept";
 import { CheckoutButton } from "./CheckoutButton";
 import { SettingsShell } from "../SettingsShell";
+import { Notice } from "@/components/Notice";
 
 export const metadata = {
   title: "Assinatura · Painel",
@@ -130,7 +131,8 @@ export default async function AssinaturaPage(props: {
   const emTrial = company.status === "TRIAL" && !expirado;
 
   const vencida = assinaturaVencida(company, now);
-  const temAdesao = company.billingCycle != null && company.subscriptionEndsAt != null;
+  const temAdesao =
+    company.billingCycle != null && company.subscriptionEndsAt != null;
 
   const tier = tierForHeadcount(company.headcount);
   const faixaLabel = headcountRangeLabel(company.headcount);
@@ -167,8 +169,7 @@ export default async function AssinaturaPage(props: {
   let hero: Hero;
   if (emTrial && company.trialEndsAt) {
     const restantes = Math.max(1, diasAte(company.trialEndsAt, now));
-    const pct =
-      ((TRIAL_TOTAL_DAYS - restantes) / TRIAL_TOTAL_DAYS) * 100;
+    const pct = ((TRIAL_TOTAL_DAYS - restantes) / TRIAL_TOTAL_DAYS) * 100;
     hero = {
       label: "Teste grátis",
       num: String(restantes),
@@ -226,7 +227,10 @@ export default async function AssinaturaPage(props: {
     const total = company.subscriptionEndsAt.getTime() - inicio.getTime();
     const pct =
       total > 0
-        ? Math.min(100, Math.max(0, ((now.getTime() - inicio.getTime()) / total) * 100))
+        ? Math.min(
+            100,
+            Math.max(0, ((now.getTime() - inicio.getTime()) / total) * 100),
+          )
         : 0;
     hero = {
       label: `Assinatura ${ciclo}`,
@@ -247,8 +251,7 @@ export default async function AssinaturaPage(props: {
       num: "Ativa",
       when: "renovação ainda não registrada",
       nivel: "neutro",
-      note:
-        "A validade e os dias restantes aparecem aqui assim que a adesão for registrada pelo nosso comercial. Já contratou e não vê a data? Fale com a gente que registramos na hora.",
+      note: "A validade e os dias restantes aparecem aqui assim que a adesão for registrada pelo nosso comercial. Já contratou e não vê a data? Fale com a gente que registramos na hora.",
     };
   } else if (company.status === "PAST_DUE") {
     hero = {
@@ -307,34 +310,37 @@ export default async function AssinaturaPage(props: {
         </section>
 
         {expirado && (
-          <div className="notice" style={{ marginBottom: 16 }}>
+          <Notice style={{ marginBottom: 16 }}>
             <strong>
               Seu período de teste de 30 dias terminou
-              {company.trialEndsAt ? ` em ${fmtData(company.trialEndsAt)}` : ""}.
+              {company.trialEndsAt ? ` em ${fmtData(company.trialEndsAt)}` : ""}
+              .
             </strong>{" "}
-            O painel fica bloqueado até a contratação do plano — mas o seu
-            canal de denúncias <strong>continua no ar</strong>: colaboradores
-            seguem registrando e acompanhando relatos normalmente, e nada se
-            perde.
-          </div>
+            O painel fica bloqueado até a contratação do plano — mas o seu canal
+            de denúncias <strong>continua no ar</strong>: colaboradores seguem
+            registrando e acompanhando relatos normalmente, e nada se perde.
+          </Notice>
         )}
         {company.status === "SUSPENDED" && (
-          <div className="notice" style={{ marginBottom: 16 }}>
+          <Notice style={{ marginBottom: 16 }}>
             <strong>Conta suspensa.</strong>{" "}
             {company.subscriptionEndsAt
               ? `Sua assinatura ${ciclo !== "—" ? `${ciclo} ` : ""}venceu em ${fmtData(company.subscriptionEndsAt)} e não foi renovada. `
               : ""}
             Regularize a assinatura para voltar ao painel. O canal de denúncias
             continua no ar e nenhum relato se perde.
-          </div>
+          </Notice>
         )}
-        {company.status !== "SUSPENDED" && vencida && company.subscriptionEndsAt && (
-          <div className="notice" style={{ marginBottom: 16 }}>
-            O seu canal de denúncias <strong>continua no ar normalmente</strong>{" "}
-            durante a renovação — colaboradores seguem registrando e
-            acompanhando relatos, e nada se perde.
-          </div>
-        )}
+        {company.status !== "SUSPENDED" &&
+          vencida &&
+          company.subscriptionEndsAt && (
+            <Notice style={{ marginBottom: 16 }}>
+              O seu canal de denúncias{" "}
+              <strong>continua no ar normalmente</strong> durante a renovação —
+              colaboradores seguem registrando e acompanhando relatos, e nada se
+              perde.
+            </Notice>
+          )}
 
         {temAdesao && (
           <div className="card">
@@ -358,7 +364,9 @@ export default async function AssinaturaPage(props: {
                   )}
                   {company.subscriptionEndsAt && (
                     <tr>
-                      <th scope="row">{vencida ? "Venceu em" : "Válida até"}</th>
+                      <th scope="row">
+                        {vencida ? "Venceu em" : "Válida até"}
+                      </th>
                       <td>
                         <strong>{fmtData(company.subscriptionEndsAt)}</strong>
                       </td>
@@ -371,11 +379,11 @@ export default async function AssinaturaPage(props: {
         )}
 
         {termoRecemAceito && (
-          <div className="notice" style={{ marginBottom: 16 }} role="status">
+          <Notice style={{ marginBottom: 16 }} role="status">
             <strong>Termo de Adesão {CURRENT_TERMS_VERSION} aceito.</strong> O
             aceite ficou registrado na trilha de auditoria da conta, com data,
             hora e versão.
-          </div>
+          </Notice>
         )}
 
         <div className="card">
@@ -386,7 +394,9 @@ export default async function AssinaturaPage(props: {
                 <tr>
                   <th scope="row">Versão aceita</th>
                   <td>
-                    <strong>{company.termsVersion ?? "nenhuma registrada"}</strong>
+                    <strong>
+                      {company.termsVersion ?? "nenhuma registrada"}
+                    </strong>
                     {company.termsAcceptedAt && (
                       <>, aceita em {fmtDataHora(company.termsAcceptedAt)}</>
                     )}
@@ -442,8 +452,8 @@ export default async function AssinaturaPage(props: {
           <div className="card">
             <h2 style={{ marginTop: 0 }}>Proposta dedicada</h2>
             <p>
-              Sua empresa declarou <strong>{faixaLabel}</strong> no cadastro.
-              A partir de 2000 colaboradores a contratação é por proposta e
+              Sua empresa declarou <strong>{faixaLabel}</strong> no cadastro. A
+              partir de 2000 colaboradores a contratação é por proposta e
               onboarding dedicados — fale com a gente e retornamos rápido.
             </p>
             <a
@@ -458,7 +468,9 @@ export default async function AssinaturaPage(props: {
         ) : (
           <div className="card">
             <h2 style={{ marginTop: 0 }}>
-              {temAdesao ? "Renovar ou mudar de ciclo" : "Seu plano — tudo incluído"}
+              {temAdesao
+                ? "Renovar ou mudar de ciclo"
+                : "Seu plano — tudo incluído"}
             </h2>
             <p className="muted" style={{ marginTop: 0 }}>
               O preço corresponde à faixa de colaboradores declarada no
@@ -500,7 +512,12 @@ export default async function AssinaturaPage(props: {
                       ) : (
                         <a
                           className="btn btn-secondary btn-compact"
-                          href={paymentHref(tier, "mensal", company.name, company.cnpj)}
+                          href={paymentHref(
+                            tier,
+                            "mensal",
+                            company.name,
+                            company.cnpj,
+                          )}
                         >
                           Assinar mensal
                         </a>
@@ -535,7 +552,12 @@ export default async function AssinaturaPage(props: {
                       ) : (
                         <a
                           className="btn btn-beacon btn-compact"
-                          href={paymentHref(tier, "anual", company.name, company.cnpj)}
+                          href={paymentHref(
+                            tier,
+                            "anual",
+                            company.name,
+                            company.cnpj,
+                          )}
                         >
                           Assinar anual
                         </a>
@@ -548,12 +570,12 @@ export default async function AssinaturaPage(props: {
 
             {gatewayAtivo ? (
               <p className="muted" style={{ marginBottom: 0 }}>
-                Ao clicar, você será direcionado ao nosso parceiro de
-                pagamentos (Asaas) para pagar com Pix, boleto ou cartão de
-                crédito — a ativação é automática na confirmação do pagamento,
-                com NFS-e. A faixa declarada determina o preço (Cláusula 4 do
-                Termo de Adesão) — se o número de colaboradores mudou, fale
-                com a gente antes de contratar.
+                Ao clicar, você será direcionado ao nosso parceiro de pagamentos
+                (Asaas) para pagar com Pix, boleto ou cartão de crédito — a
+                ativação é automática na confirmação do pagamento, com NFS-e. A
+                faixa declarada determina o preço (Cláusula 4 do Termo de
+                Adesão) — se o número de colaboradores mudou, fale com a gente
+                antes de contratar.
               </p>
             ) : (
               <p className="muted" style={{ marginBottom: 0 }}>

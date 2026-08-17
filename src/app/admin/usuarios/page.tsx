@@ -6,6 +6,7 @@ import { SettingsShell } from "../SettingsShell";
 import { UserForm } from "./UserForm";
 import { DeleteUserButton } from "./DeleteUserButton";
 import { roleLabel } from "@/lib/constants";
+import { Notice } from "@/components/Notice";
 
 function fmt(d: Date) {
   return new Date(d).toLocaleString("pt-BR");
@@ -53,7 +54,7 @@ export default async function UsuariosPage() {
       </p>
 
       {standbyCount > 0 && (
-        <div className="notice notice-warn">
+        <Notice tipo="warn">
           <strong>
             {standbyCount === 1
               ? "Há 1 denúncia em stand-by"
@@ -62,7 +63,7 @@ export default async function UsuariosPage() {
           aguardando um avaliador sem conflito de interesse: a triagem impediu
           todos os usuários atuais de acessá-la(s). Cadastre um novo usuário de
           outro setor para liberá-la(s) — o conteúdo permanece protegido até lá.
-        </div>
+        </Notice>
       )}
 
       <div className="card">

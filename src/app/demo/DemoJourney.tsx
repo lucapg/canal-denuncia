@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Notice } from "@/components/Notice";
 
 // Contato: mesmo mailto usado na landing (src/app/page.tsx).
 const CONTACT = `mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(
@@ -194,9 +195,9 @@ function LeftTrack({ step }: { step: number }) {
       </p>
 
       {step === 3 && (
-        <div className="notice notice-warn">
+        <Notice tipo="warn">
           O comitê moveu seu caso para <strong>Em análise</strong>.
-        </div>
+        </Notice>
       )}
 
       {showChat && (
@@ -290,11 +291,11 @@ function RightList() {
           </tbody>
         </table>
       </div>
-      <div className="notice" style={{ marginTop: 12 }}>
+      <Notice style={{ marginTop: 12 }}>
         <strong>Triagem de conflito de interesse executada</strong> — o relato
         não cita nome nem setor de nenhum avaliador: caso visível para todo o
         comitê. Se citasse, o avaliador envolvido simplesmente não o veria.
-      </div>
+      </Notice>
     </div>
   );
 }
@@ -350,12 +351,12 @@ function RightCase({ step }: { step: number }) {
           <p className="muted demo-hint">
             Visíveis apenas para a equipe. O denunciante não as vê.
           </p>
-          <div className="notice">
+          <Notice>
             <div>{NOTA_INTERNA}</div>
             <time className="muted">
               {ADMIN} · {NOTA_EM}
             </time>
-          </div>
+          </Notice>
         </div>
       )}
 

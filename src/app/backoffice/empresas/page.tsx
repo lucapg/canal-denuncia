@@ -10,6 +10,7 @@ import {
   fmtDataBr,
 } from "@/lib/terms";
 import { notificarTermoDesatualizado } from "./actions";
+import { Notice } from "@/components/Notice";
 
 export const metadata = {
   title: "Backoffice · Empresas",
@@ -124,7 +125,7 @@ export default async function BackofficeEmpresasPage(props: {
           {termo.material ? ", mudança material" : ", não material"})
         </h2>
         {resultado && (
-          <div className="notice" role="status">
+          <Notice role="status">
             Aviso do Termo {termo.version}:{" "}
             <strong>{resultado.enviados}</strong> e-mail(s) enviado(s),{" "}
             <strong>{resultado.falhas}</strong> falha(s)
@@ -135,7 +136,7 @@ export default async function BackofficeEmpresasPage(props: {
             {resultado.falhas > 0 && !process.env.BREVO_API_KEY
               ? " Sem BREVO_API_KEY neste ambiente — nenhum e-mail sai de verdade."
               : ""}
-          </div>
+          </Notice>
         )}
         <p style={{ marginTop: 0 }}>
           <strong>{desatualizadas.length}</strong> empresa(s) ativa(s) em versão
