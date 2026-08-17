@@ -158,3 +158,38 @@ Preenchido por bloco conforme os commits entram (hash + o que mudou + o que foi 
   por padrão, conferência visual (portal) de /admin, /admin/denuncias/[id],
   /admin/relatorio, /termos, /dpa, /comecar, /c/demo. Deixados para a Fase 2: §3b
   (layout de e-mail) e §10 (provisionamento).
+- **E. Extrações — `0800929`, `4ae7440`, `1553816`, `ea9f475`** (17/08/2026).
+  Um commit por item, testes de caracterização escritos ANTES de mover (chamando
+  a lógica no lugar novo) e páginas comparadas no dev server antes/depois
+  (texto extraído do HTML, diff). (1) `/admin/relatorio` →
+  `src/lib/painel-relatorio/` (**desvio de nome**: não `src/lib/relatorio/`,
+  para não confundir com `relatorio-fiscalizacao/`): `consulta.ts`
+  (`listarDenunciasVisiveis` com a triagem de conflito — a rota CSV passa a
+  chamar a MESMA função —, `listarUnidades`, `listarTrilhaVisivel` com o filtro
+  por papel, `mapaNomesDosAdmins`), `kpis.ts` (puro: `contarPorStatus/
+  Categoria/Unidade`, `percentual`, `tempoMedioPrimeiraResposta`,
+  `tempoMedioConclusao` pelo `detail` de STATUS_CHANGED, `resumoExecutivo`) e
+  `trilha.ts` (`ACTION_LABELS`, `actionLabel`, `resolveActor`,
+  `montarLinhasDaTrilha`, tipo `AuditRow` — `AuditTrail.tsx` importa e
+  reexporta). `recordAudit` no GET fica (Fase 2, §10). `test/relatorio-kpis.test.ts`
+  (14). Diff da página: só "Gerado em" e a contagem de RELATORIO_GERADO na
+  trilha (novas gerações); KPIs (34 · 85%/15% · 13 h 49 min · 16 d 12 h · por
+  status/categoria/unidade), tabela e CSV byte a byte iguais. (2) `/backoffice`
+  → `src/lib/backoffice/metrics.ts` (o antigo `backoffice-metrics.ts` movido —
+  único importador era a página, sem re-export — mais `weekStart`,
+  `weeklyBuckets(dates, now)`, `mrr`, `mrrPorFaixa`, `contarPorPlano`,
+  `funilOptIn`, `trialsExpirandoEm`, `trialsDetalhe`, `renovacoesProximas`
+  (regra `subscriptionEndsAt ?? proximoAniversario(subscriptionStartedAt ??
+  termsAcceptedAt ?? createdAt)`, `RENOVACAO_DIAS`), `divergentesDePorte`) e
+  `consulta.ts` (`carregarPainel(now)`). `test/backoffice-metrics.test.ts`
+  (15). Diff da página: só leituras de infra (CPU/memória) e os eventos novos
+  da trilha nos histogramas. (3) `/admin/assinatura` →
+  `src/lib/billing/hero.ts` (`statusHero(company, now, { podeOperar })`, 7 ramos
+  + fallback + nota do GESTOR), `src/lib/billing/contato.ts` (`paymentHref`) e
+  `StatusCard.tsx` puro (`src/lib/billing.ts` e `src/lib/billing/` convivem:
+  arquivo vence o diretório na resolução). `test/billing-hero.test.ts` (10, datas
+  fixas). Diff da página: texto e mailtos iguais; só a largura da barra (ms).
+  (4) `nr1Status(now)` → `src/lib/nr1.ts` + `test/nr1.test.ts` (4); landing
+  idêntica. Não feitos (Fase 2): seções da landing (§1), DTO descriptografado
+  (§4), templates de e-mail (§7). Verificado: tsc, 198 testes (155 + 43), lint
+  0/0, `npx next build` em worktree temporário (sem `prisma generate`).
