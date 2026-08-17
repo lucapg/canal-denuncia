@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND, NR1_ENFORCEMENT_DATE } from "@/lib/brand";
+import { BRAND } from "@/lib/brand";
 import {
   PRICE_TIERS,
   STARTING_MONTHLY_PRICE,
@@ -9,7 +9,7 @@ import { TRIAL_TOTAL_DAYS } from "@/lib/billing";
 import { PricingSection } from "@/components/PricingSection";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { fmtDataExtenso } from "@/lib/formato";
+import { nr1Status } from "@/lib/nr1";
 
 // Cadastro self-service com trial de 30 dias grátis — CTA primário do funil.
 const COMECAR = "/comecar";
@@ -18,27 +18,6 @@ const DEMO = "/demo";
 const CONTACT = `mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(
   `Quero conhecer o ${BRAND.name}`,
 )}`;
-
-function nr1Status() {
-  const now = Date.now();
-  const day = 1000 * 60 * 60 * 24;
-  const diffDays = Math.round((now - NR1_ENFORCEMENT_DATE.getTime()) / day);
-  const dateLabel = fmtDataExtenso(NR1_ENFORCEMENT_DATE);
-  if (diffDays >= 0) {
-    return {
-      inForce: true,
-      dateLabel,
-      lead: "Fiscalização da NR-1 (riscos psicossociais) em vigor",
-      detail: `A fiscalização dos riscos psicossociais começou em ${dateLabel}.`,
-    };
-  }
-  return {
-    inForce: false,
-    dateLabel,
-    lead: `Faltam ${Math.abs(diffDays)} dias`,
-    detail: `A fiscalização da NR-1 começa em ${dateLabel}.`,
-  };
-}
 
 const DIFERENCIAIS = [
   {
