@@ -359,10 +359,181 @@ Preenchido por bloco conforme os commits entram (hash + o que mudou + o que foi 
   conteúdo vivo (horário do "Gerado em" e leituras de CPU/disco/memória),
   confirmado por recorte das regiões. tsc, 229 testes, lint 0/0, build ok.
 
+- **Fase 2 §1. Landing em seções — `e133ad9`** (17/08/2026). `src/app/page.tsx`
+  (845 linhas, um componente com 12 `<section>`) vira composição: `nr1Status()`
+  uma vez e as 12 faixas em `src/app/_sections/` (Hero, Beneficios,
+  Diferenciais, Anonimato, ComoFunciona, Painel, FaixaHumana, Conformidade,
+  Precos, Comparativo, Faq, CtaFinal). **Desvio de lugar**: `src/app/_sections/`
+  em vez de `src/components/landing/` — as seções só existem para a rota `/` e
+  o prefixo `_` é a convenção do Next para diretório fora do roteamento;
+  `src/components/` segue sendo o kit compartilhado. O conteúdo declarativo foi
+  para `src/content/landing.ts` (dados puros, sem JSX): `COMECAR`/`DEMO`/
+  `CONTACT`, `DIFERENCIAIS`, `BENEFICIOS`, `PASSOS`, `LEIS`, `FAQ` movidos sem
+  tocar no texto, mais `ANONIMATO_NAO_COLETADO`, `ANONIMATO_REGISTRADO` e
+  `COMPARATIVO`, que eram `<li>`/`<tr>` repetidos no JSX. Conferido no dev
+  server: fora o payload RSC do `<script>`, a única diferença no documento
+  inteiro são dois separadores `<!-- -->` a menos na célula de preço do
+  comparativo (`R$ {STARTING_MONTHLY_PRICE}/mês` virou template string);
+  `textContent` do corpo byte a byte igual.
+- **Fase 2 §2. Páginas jurídicas com o texto em `src/content/legal/` —
+  `79a97da`** (17/08/2026). `/termos`, `/dpa`, `/retencao` e `/privacidade`
+  ficam só com a casca (metadata + `PaginaLegal` + o componente de texto);
+  título, subtítulo, rodapé, corpo e a tabela de retenção moram em
+  `src/content/legal/{termos,dpa,retencao,privacidade}.tsx`, ao lado das versões
+  históricas em `src/content/termos/`. **Decisão**: o texto foi movido VERBATIM
+  como JSX, não convertido para markdown/dados — os quatro documentos têm
+  marcação inline densa e links internos dentro das cláusulas, e o
+  `MarkdownMinimo` que serve o histórico não tem sintaxe de link; escrever um
+  renderizador novo seria exatamente o risco que o rito do Termo proíbe. Linhas:
+  termos 352→28, dpa 274→24, retencao 864→25, privacidade 362→24 (em `/retencao`
+  vieram junto as 553 linhas de `ROWS`). `CURRENT_TERMS_VERSION` intocado (v10).
+  Prova no dev server: `textContent` do `<main>` byte a byte igual nas 4 rotas;
+  HTML cru idêntico em `/termos` e `/dpa`, e nas outras duas a única diferença
+  é o deslocamento de dois separadores `<!-- -->` na linha de subtítulo, pelo
+  `{" "}` que o Prettier reposicionou.
+- **Fase 2 §6. `?msg=`/`?erro=` viram estado — `7ec9f4a`, `4e70c9e`, `03898af`**
+  (17/08/2026). Estado em URL vazava no histórico e no Referer, e a mensagem
+  reaparecia a cada recarga ou link compartilhado. (1) Backoffice da empresa: as
+  ações comerciais e as do relatório à fiscalização revalidam a página e
+  devolvem `ActionState`; `FormComAviso` (novo, compartilhado) deixa o `<form>`
+  e o aviso no cliente e recebe os CAMPOS como children do componente de
+  servidor — nenhum módulo de servidor vai para o bundle. Suspender/reativar/
+  cancelar viraram UMA action escolhida pelo botão (`name="acao"`), senão o
+  aviso da ação anterior ficaria na tela, agora falso; a emissão devolve código,
+  link público e downloads em `result`; a tradução dos códigos do módulo de
+  relatório virou um `Record` exaustivo (código novo quebra o build);
+  `src/lib/redirect-msg.ts` (`voltarCom`) foi apagado. (2) Lista do backoffice:
+  `notificarTermoDesatualizado` devolve `{versao, enviados, falhas, puladas,
+  semChaveBrevo}` em vez de quatro parâmetros na URL. (3) Aceite do Termo: a
+  recusa volta em `ActionState`; a confirmação, que aparece em OUTRA página
+  (`/admin/assinatura`, para onde a action redireciona e onde `useActionState`
+  não alcança), usa a **exceção combinada** — cookie de uso único
+  `cd_termo_aceito` (não httpOnly, path `/admin`, 60 s), lido no render e
+  apagado por `AvisoUsoUnico` no navegador (componente de servidor não escreve
+  cookie no Next); o valor é só a versão aceita. Verificado a cada passo: tsc,
+  241 testes, lint 0/0, build em worktree e roteiro manual no dev server, com o
+  `dev.db` restaurado ao estado anterior.
+- **Fase 2 §7. `DemoJourney`, `AdminTour` e `email.ts` divididos — `fb310cf`,
+  `ff34be5`, `3e0f7dc`** (17/08/2026). (1) `DemoJourney.tsx` (542 linhas) vira
+  `_roteiro.ts` (dados de exemplo, os 5 STEPS, `TOTAL`, `statusForStep`),
+  `_panels/{LeftForm,LeftReceipt,LeftTrack,RightEmpty,RightList,RightCase}.tsx`
+  (puros, só props) e um `DemoJourney.tsx` de 133 linhas com o único estado. Os
+  painéis continuam no bundle do cliente — o ganho é de organização, não de
+  bundle, e isso ficou anotado no cabeçalho para ninguém "consertar" com RSC.
+  Os 10 blocos saem byte a byte iguais (extração + diff) e o HTML de `/demo`
+  bate com o de um worktree em HEAD servido em paralelo. (2) `AdminTour.tsx`
+  (455 linhas) vira `_tour-steps.ts` (13 passos, `ZONE_PATHS`, `inZone`),
+  `useTourState.ts` (quando abre e em que passo: filtro por papel, mount,
+  evento "Rever tour"), `useSpotlight.ts` (medição do alvo, scroll/resize com
+  rAF, posicionamento e foco) e 140 linhas de JSX + Esc. A ORDEM DOS EFEITOS foi
+  preservada; no diff bloco a bloco só mudam o efeito de medição (recebe
+  `target` por parâmetro e troca `[open, idx, role]` + eslint-disable por
+  `[open, idx, target]`) e as deps do Esc. Testado à mão em 1380 px e 390 px,
+  incluindo a persistência em `sessionStorage`/`tourCompletedAt`. (3)
+  `src/lib/email.ts` (346 linhas) vira `src/lib/email/`: `brevo.ts`
+  (transporte), `layout.ts` (`esc`, `layoutEmail`), `templates/{cadastro,
+  usuarios,senha,termo}.ts` e `index.ts` com as MESMAS assinaturas — nenhum dos
+  8 chamadores mudou uma linha. Como o corpo do e-mail é texto que chega ao
+  cliente, `test/email-templates.test.ts` (12) guarda o HTML capturado do
+  arquivo ANTIGO (fetch stubado, corpo do POST da Brevo gravado) e compara com
+  o que a API pública monta hoje, incluindo os dois ramos do alerta de cadastro
+  e os dois do aviso de Termo, com `&`, `<` e `>` para provar o escape;
+  conferido por mutação (um caractere trocado no rodapé derruba 9 dos 11).
+- **Fase 2 §9. `src/lib` por domínio e convenção de idioma — `48d3e3a`,
+  `b1185f4`, `c7de110`, `7fbe737`, `4eba278`, `2a9c6ec`, `5562a9e`, `8033e9e`,
+  `8e701ff`** (17/08/2026). Um commit por grupo movido, **com `git mv` e imports
+  reescritos de verdade — sem re-export temporário** (o plano previa re-exports;
+  o desvio é proposital: dois caminhos para o mesmo módulo é o estado que a
+  arrumação queria acabar, e a reescrita foi mecânica). 46 arquivos soltos na
+  raiz de `src/lib` viraram 18 transversais + 9 diretórios de domínio; 237
+  especificadores de import reescritos em `src/`, `test/` e `prisma/`.
+  - `auth/` — session, token, hash, ratelimit, client-key, turnstile e o antigo
+    `backoffice.ts` (que também desfaz a ambiguidade com o diretório
+    `backoffice/`, onde o arquivo vencia na resolução).
+  - `caso/` — reports, priority, screening, screening-info, ai-triage,
+    ai-triage-core, anexos e crypto, junto de `acesso.ts`/`detalhe.ts`. `crypto`
+    passa a morar ao lado do que descriptografa.
+  - `billing/` — plans, asaas, checkout-lock e `assinatura.ts` (o antigo
+    `billing.ts`), junto de `hero.ts`/`contato.ts`.
+  - `signup/` — provisioning, brasilapi, cnpj, slug e `sinais.ts` (o antigo
+    `signup-signals.ts`), junto de guardas/dados/pendente/ativar.
+  - `termo/` — `versoes.ts` (antigo `terms.ts`) e `aceite.ts` (antigo
+    `terms-accept.ts`). **Desvio do mapa do levantamento**, que separava os dois
+    em `auth/` e `content/`: são o mesmo rito, e separá-los era justamente a
+    queixa do §2(a).
+  - **Não criei `content/`**: `src/content/` já é conteúdo de página e
+    `src/lib/copy.ts` não é "copy" de texto, é a área de transferência
+    (`copyText`). `brand`, `copy` e `constants` ficaram na raiz, como
+    transversais. `protocol.ts` também ficou na raiz (o levantamento o punha em
+    `cases/`): é primitiva compartilhada e `relatorio-fiscalizacao/codigo.ts`
+    depende dela — o módulo isolado importando de `caso/` mentiria sobre o
+    isolamento. Raiz final: `action-guards`, `action-state`, `audit`, `brand`,
+    `constants`, `copy`, `db`, `form-validation`, `formato`, `http`, `image`,
+    `infra`, `mask-email`, `nr1`, `protocol`, `public-url`, `ttl`, `validation`.
+  - Os dois testes estáticos foram reapontados **sem perder força** e conferidos
+    por mutação: `relatorio-fiscalizacao-fonte` passou a proibir `@/lib/caso/*`
+    (ganhou ai-triage-core, detalhe e acesso) e trocou o casamento exato de
+    `"@/lib/crypto"` pelo sufixo `"/crypto"`, que continua liberando o `crypto`
+    do Node; `anonimato-fonte` procura `reports.ts` no caminho novo e continua
+    vigiando `client-key` pelo nome do arquivo. As duas mutações (importar
+    `caso/crypto` em `relatorio-fiscalizacao/codigo.ts`; importar
+    `auth/client-key` em `caso/reports.ts`) derrubam os testes.
+  - **Convenção de idioma no CLAUDE.md**: camada Prisma/schema em inglês (models,
+    campos, enums — o que o client gera), camada de domínio e UI em pt-BR
+    (funções, variáveis, tipos próprios, componentes, mensagens), sem misturar
+    no mesmo arquivo; junto, o mapa de `src/lib` e a regra de que módulo novo
+    nasce dentro do domínio.
+  - **Renomeações aplicadas** (os dois piores arquivos do §2(a)):
+    `attachments.ts` → `caso/anexos.ts` (`MAX_FILES`→`MAX_ANEXOS`,
+    `MAX_FILE_BYTES`→`MAX_BYTES_POR_ANEXO`, `MAX_TOTAL_BYTES`→
+    `MAX_BYTES_POR_RELATO`, `RETENTION_DAYS`→`RETENCAO_DIAS`,
+    `DAILY_QUOTA_*`→`COTA_DIARIA_*`, `MIN_DISK_FREE_BYTES`→
+    `MIN_DISCO_LIVRE_BYTES`, `sniffAttachmentMime`→`detectaMimeDoAnexo`,
+    `saveAttachments`→`gravaAnexos`, `readAttachment`→`leAnexo`,
+    `purgeExpiredAttachments`→`expurgaAnexosVencidos`, mais os privados) e
+    `billing.ts` → `billing/assinatura.ts` (`SUBSCRIPTION_CYCLES`→
+    `CICLOS_DE_COBRANCA`, `SubscriptionCycle`→`CicloDeCobranca`,
+    `isSubscriptionCycle`→`ehCicloDeCobranca`, `cycleLabel`→`rotuloDoCiclo`,
+    `tierForHeadcount`→`faixaPorColaboradores`, `annualPriceForTier`→
+    `precoAnualDaFaixa`, `BillingCompany`→`EmpresaParaCobranca`,
+    `AssinaturaResumoInput`→`AssinaturaParaResumo`, `BillingCycle`→
+    `CicloDaOferta`, `GRACE_DAYS`→`CARENCIA_DIAS`, `TRIAL_TOTAL_DAYS`→
+    `TRIAL_DIAS_TOTAIS`, e os parâmetros company/now/cycle/tier). Acesso a campo
+    do Prisma continua em inglês.
+  - **Pendências de idioma anotadas** (fora do escopo desta rodada, para o diff
+    não explodir): as server actions de `src/app/admin/denuncias/[id]/actions.ts`
+    (`changeStatus`, `changePriority`, `restrictEvaluator`, `addNote`,
+    `replyToReporter`) e o resto de `src/app/**`; `requirePainelAccess`
+    (`auth/session.ts`); `PRICE_TIERS`/`PriceTier`/`porteConflitaComHeadcount`
+    (`billing/plans.ts`); `fmtGB` (`infra.ts`); `backoffice/metrics.ts`; e os
+    identificadores ingleses de `termo/versoes.ts` × `aceite.ts`. Estão listadas
+    no CLAUDE.md.
+  - Docs: varredura dos caminhos citados nos documentos vivos (um commit à
+    parte, `2a9c6ec`). Ficaram como estavam, de propósito,
+    `docs/auditoria-seguranca-2026-08-16.md`,
+    `docs/revisao-juridica/parecer-2026-08-16.md`, este arquivo e os
+    levantamentos de `docs/refatoracao-2026-08/` — são registro datado, e
+    reescrever o caminho mudaria o que foi observado naquela data. Em
+    `prisma/schema.prisma` mudou **só um comentário** que apontava para
+    `src/lib/attachments.ts`; nenhum model, campo ou índice foi tocado.
+  - Verificado: `npx tsc --noEmit -p .` a cada passo, 241 testes, `npm run lint`
+    0/0, `npx next build` em worktree temporário (sem `prisma generate`) e smoke
+    no dev server — `/`, `/comecar`, `/c/demo`, `/admin/login` (200) e, logado
+    como admin@demo.com, `/admin`, `/admin/denuncias`, `/admin/denuncias/[id]`,
+    `/admin/assinatura`, `/admin/relatorio` e `/admin/usuarios` (200, sem erro
+    no log do dev).
+
 ## Fase 2 — o que ficou de fora (para uma próxima rodada)
 
-Itens 1, 2, 6, 7 e 9 do plano: landing em seções + `src/content/landing.ts`;
-conteúdo das páginas jurídicas em `src/content`; `?msg=`/`?erro=` na URL virando
-estado; `DemoJourney`/`AdminTour` divididos e `email.ts` em transporte +
-templates; convenção de idioma e `src/lib` agrupada por domínio.
+Os dez itens do plano da Fase 2 estão feitos. Ficam para uma próxima rodada,
+todas registradas acima:
+
+- as **pendências de idioma** do §9 (server actions de `/admin/denuncias/[id]`
+  e o resto de `src/app/**`, `requirePainelAccess`, `billing/plans.ts`,
+  `fmtGB`, `backoffice/metrics.ts`, os identificadores de `termo/`);
+- o **teste do `cadastrarEmpresa`** do backoffice (§3) e o P2002 de corrida;
+- a **rotina agendada** de expurgo de anexos (§10b continua oportunista,
+  backlog em `docs/politica-retencao.md` §D);
+- os itens de CSS que exigiriam mexer em `.tsx` (§F: `.on-dark`, cards-base,
+  colapso de breakpoints, Prettier no CSS).
 
