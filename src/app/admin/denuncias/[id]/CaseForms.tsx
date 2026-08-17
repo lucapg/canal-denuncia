@@ -11,7 +11,7 @@ import {
   addNote,
   replyToReporter,
   restrictEvaluator,
-  type ActionState,
+  type CasoState,
 } from "./actions";
 import { FormError } from "@/components/FormError";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -24,10 +24,7 @@ export function StatusForm({
   reportId: string;
   current: string;
 }) {
-  const [state, action] = useActionState<ActionState, FormData>(
-    changeStatus,
-    {},
-  );
+  const [state, action] = useActionState<CasoState, FormData>(changeStatus, {});
   return (
     <form action={action} className="inline-actions">
       <input type="hidden" name="reportId" value={reportId} />
@@ -60,7 +57,7 @@ export function PriorityForm({
   reportId: string;
   current: string | null;
 }) {
-  const [state, action] = useActionState<ActionState, FormData>(
+  const [state, action] = useActionState<CasoState, FormData>(
     changePriority,
     {},
   );
@@ -166,13 +163,13 @@ function CitedSuggestions({
 }
 
 export function NoteForm({ reportId }: { reportId: string }) {
-  const [state, action] = useActionState<ActionState, FormData>(addNote, {});
+  const [state, action] = useActionState<CasoState, FormData>(addNote, {});
   return (
     <form action={action}>
       <input type="hidden" name="reportId" value={reportId} />
       <FormError error={state.error} />
-      {state.suggest && state.suggest.length > 0 && (
-        <CitedSuggestions reportId={reportId} suggest={state.suggest} />
+      {state.result && state.result.length > 0 && (
+        <CitedSuggestions reportId={reportId} suggest={state.result} />
       )}
       <label htmlFor="note-body">
         Nova nota interna (invisível ao denunciante)
@@ -191,7 +188,7 @@ export function NoteForm({ reportId }: { reportId: string }) {
 }
 
 export function ReplyForm({ reportId }: { reportId: string }) {
-  const [state, action] = useActionState<ActionState, FormData>(
+  const [state, action] = useActionState<CasoState, FormData>(
     replyToReporter,
     {},
   );
@@ -199,8 +196,8 @@ export function ReplyForm({ reportId }: { reportId: string }) {
     <form action={action}>
       <input type="hidden" name="reportId" value={reportId} />
       <FormError error={state.error} />
-      {state.suggest && state.suggest.length > 0 && (
-        <CitedSuggestions reportId={reportId} suggest={state.suggest} />
+      {state.result && state.result.length > 0 && (
+        <CitedSuggestions reportId={reportId} suggest={state.result} />
       )}
       <label htmlFor="reply-body">Responder ao denunciante</label>
       <textarea
@@ -236,7 +233,7 @@ export function RestrictForm({
   defaultTargetId?: string;
   defaultReason?: string;
 }) {
-  const [state, action] = useActionState<ActionState, FormData>(
+  const [state, action] = useActionState<CasoState, FormData>(
     restrictEvaluator,
     {},
   );

@@ -24,16 +24,15 @@ import { parseBlockedIds, textMentionsFirstName } from "@/lib/screening";
 import { casoAcessivel } from "@/lib/caso/acesso";
 import { appendScreeningEvents } from "@/lib/screening-info";
 import { primeiroErro } from "@/lib/action-guards";
+import { erro, sucesso, type ActionState } from "@/lib/action-state";
 
-// `suggest`: colegas citados pelo primeiro nome na mensagem/nota que o autor
-// acabou de enviar — alimenta o aviso não-bloqueante "você citou fulano;
-// se ele está envolvido, restrinja-o". Efêmero por desenho: vive só no estado
-// da action (não vai ao banco) e some ao sair da página.
-export type ActionState = {
-  error?: string;
-  ok?: boolean;
-  suggest?: { id: string; name: string }[];
-};
+// `result` (só em addNote/replyToReporter): colegas citados pelo primeiro nome
+// na mensagem/nota que o autor acabou de enviar — alimenta o aviso
+// não-bloqueante "você citou fulano; se ele está envolvido, restrinja-o".
+// Efêmero por desenho: vive só no estado da action (não vai ao banco) e some
+// ao sair da página.
+export type Citado = { id: string; name: string };
+export type CasoState = ActionState<Citado[]>;
 
 type AuthorizedCase = { admin: SessionAdmin; report: Report };
 
@@ -60,17 +59,17 @@ async function authorize(reportId: string): Promise<AuthorizeResult> {
 }
 
 export async function changeStatus(
-  _prev: ActionState,
+  _prev: CasoState,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<CasoState> {
   const parsed = statusSchema.safeParse({
     reportId: formData.get("reportId"),
     status: formData.get("status"),
   });
-  if (!parsed.success) return { error: "Status inválido." };
+  if (!parsed.success) return erro("Status inválido.");
 
   const { ctx, error } = await authorize(parsed.data.reportId);
-  if (!ctx) return { error };
+  if (!ctx) return erro(error);
 
   await prisma.report.update({
     where: { id: parsed.data.reportId },
@@ -84,21 +83,21 @@ export async function changeStatus(
   );
 
   revalidatePath(`/admin/denuncias/${parsed.data.reportId}`);
-  return { ok: true };
+  return sucesso();
 }
 
 export async function changePriority(
-  _prev: ActionState,
+  _prev: CasoState,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<CasoState> {
   const parsed = prioritySchema.safeParse({
     reportId: formData.get("reportId"),
     priority: formData.get("priority"),
   });
-  if (!parsed.success) return { error: "Prioridade inválida." };
+  if (!parsed.success) return erro("Prioridade inválida.");
 
   const { ctx, error } = await authorize(parsed.data.reportId);
-  if (!ctx) return { error };
+  if (!ctx) return erro(error);
 
   await prisma.report.update({
     where: { id: parsed.data.reportId },
@@ -113,7 +112,7 @@ export async function changePriority(
 
   revalidatePath(`/admin/denuncias/${parsed.data.reportId}`);
   revalidatePath("/admin");
-  return { ok: true };
+  return sucesso();
 }
 
 // Sugestão pós-envio: o texto que o AVALIADOR acabou de escrever cita o
@@ -126,7 +125,7 @@ async function suggestCitedColleagues(
   authorId: string,
   blockedIdsJson: string | null,
   body: string,
-): Promise<{ id: string; name: string }[]> {
+): Promise<Citado[]> {
   const members = await prisma.admin.findMany({
     where: { companyId },
     select: { id: true, name: true },
@@ -146,22 +145,22 @@ async function suggestCitedColleagues(
 // lista, dashboard, relatório, trilha e acesso ao caso já respeitam o campo
 // sem nenhum código novo. Como na triagem, só ADICIONA — não há desfazer.
 export async function restrictEvaluator(
-  _prev: ActionState,
+  _prev: CasoState,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<CasoState> {
   const parsed = restrictSchema.safeParse({
     reportId: formData.get("reportId"),
     targetId: formData.get("targetId"),
     reason: formData.get("reason"),
   });
   if (!parsed.success) {
-    return { error: primeiroErro(parsed) };
+    return erro(primeiroErro(parsed));
   }
 
   // Mesmo guard das demais actions: empresa do admin + não estar ele próprio
   // bloqueado no caso (quem foi restringido não restringe ninguém aqui).
   const { ctx, error } = await authorize(parsed.data.reportId);
-  if (!ctx) return { error };
+  if (!ctx) return erro(error);
 
   // O alvo precisa ser avaliador DA MESMA EMPRESA (auto-restrição permitida).
   const target = await prisma.admin.findUnique({
@@ -169,7 +168,7 @@ export async function restrictEvaluator(
     select: { id: true, name: true, companyId: true },
   });
   if (!target || target.companyId !== ctx.admin.companyId) {
-    return { error: "Avaliador inválido." };
+    return erro("Avaliador inválido.");
   }
 
   const blocked = parseBlockedIds(ctx.report.screeningBlockedIds);
@@ -219,21 +218,21 @@ export async function restrictEvaluator(
   // do caso passaria a dar 404, então volta direto para a lista.
   if (target.id === ctx.admin.id) redirect("/admin/denuncias");
   revalidatePath(`/admin/denuncias/${ctx.report.id}`);
-  return { ok: true };
+  return sucesso();
 }
 
 export async function addNote(
-  _prev: ActionState,
+  _prev: CasoState,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<CasoState> {
   const parsed = noteSchema.safeParse({
     reportId: formData.get("reportId"),
     body: formData.get("body"),
   });
-  if (!parsed.success) return { error: primeiroErro(parsed) };
+  if (!parsed.success) return erro(primeiroErro(parsed));
 
   const { ctx, error } = await authorize(parsed.data.reportId);
-  if (!ctx) return { error };
+  if (!ctx) return erro(error);
 
   await prisma.internalNote.create({
     data: {
@@ -252,21 +251,21 @@ export async function addNote(
   );
 
   revalidatePath(`/admin/denuncias/${parsed.data.reportId}`);
-  return { ok: true, suggest };
+  return sucesso(suggest);
 }
 
 export async function replyToReporter(
-  _prev: ActionState,
+  _prev: CasoState,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<CasoState> {
   const parsed = adminMessageSchema.safeParse({
     reportId: formData.get("reportId"),
     body: formData.get("body"),
   });
-  if (!parsed.success) return { error: primeiroErro(parsed) };
+  if (!parsed.success) return erro(primeiroErro(parsed));
 
   const { ctx, error } = await authorize(parsed.data.reportId);
-  if (!ctx) return { error };
+  if (!ctx) return erro(error);
 
   await prisma.message.create({
     data: {
@@ -286,5 +285,5 @@ export async function replyToReporter(
   );
 
   revalidatePath(`/admin/denuncias/${parsed.data.reportId}`);
-  return { ok: true, suggest };
+  return sucesso(suggest);
 }

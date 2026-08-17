@@ -7,8 +7,9 @@ import { auditarComoAdmin } from "@/lib/audit";
 // Validação por magic bytes (nunca pelo Content-Type declarado) e limite de
 // tamanho ficam em src/lib/image.ts — "use server" só pode exportar async.
 import { LOGO_MAX_BYTES, sniffImageMime } from "@/lib/image";
+import { erro, sucesso, type ActionState } from "@/lib/action-state";
 
-export type BrandingState = { error?: string; ok?: boolean };
+export type BrandingState = ActionState;
 
 async function audit(
   admin: { companyId: string; id: string; name: string },
@@ -30,23 +31,21 @@ export async function uploadLogo(
 ): Promise<BrandingState> {
   // Login + conta em dia (bloqueio por cobrança vale também para actions).
   const acesso = await requirePainelAccess();
-  if (!acesso.ok) return { error: acesso.error };
+  if (!acesso.ok) return erro(acesso.error);
   const admin = acesso.admin;
 
   const file = formData.get("logo");
   if (!(file instanceof File) || file.size === 0) {
-    return { error: "Selecione um arquivo de imagem." };
+    return erro("Selecione um arquivo de imagem.");
   }
   if (file.size > LOGO_MAX_BYTES) {
-    return { error: "Arquivo muito grande. O limite é 300 KB." };
+    return erro("Arquivo muito grande. O limite é 300 KB.");
   }
 
   const buf = Buffer.from(await file.arrayBuffer());
   const mime = sniffImageMime(buf);
   if (!mime) {
-    return {
-      error: "Formato não suportado. Envie uma imagem PNG, JPEG ou WebP.",
-    };
+    return erro("Formato não suportado. Envie uma imagem PNG, JPEG ou WebP.");
   }
 
   await prisma.company.update({
@@ -59,7 +58,7 @@ export async function uploadLogo(
   );
 
   revalidateBranding();
-  return { ok: true };
+  return sucesso();
 }
 
 export async function removeLogo(): Promise<void> {

@@ -21,14 +21,16 @@ export function UserForm() {
   return (
     <form ref={formRef} action={action}>
       <FormError error={state.error} />
-      {state.ok && !state.warn && (
+      {state.ok && !state.result?.warn && (
         <p className="muted">
           Usuário cadastrado. Ele recebeu um e-mail com as instruções de acesso
           (link para definir a senha ou, se já usa a plataforma por outra
           empresa, aviso do novo acesso).
         </p>
       )}
-      {state.ok && state.warn && <p className="error">{state.warn}</p>}
+      {state.ok && state.result?.warn && (
+        <p className="error">{state.result.warn}</p>
+      )}
       <label htmlFor="name">Nome</label>
       <input
         id="name"

@@ -16,8 +16,11 @@ import { memberMatchedTerms, parseBlockedIds } from "@/lib/screening";
 import { refineScreeningInBackground, type AiTriageJob } from "@/lib/ai-triage";
 import { appendScreeningEvents } from "@/lib/screening-info";
 import { primeiroErro } from "@/lib/action-guards";
+import { erro, sucesso, type ActionState } from "@/lib/action-state";
 
-export type UserActionState = { error?: string; ok?: boolean; warn?: string };
+// `result.warn`: o usuário FOI criado, mas o e-mail (convite/aviso) não saiu —
+// a UI mostra o aviso no lugar da confirmação normal.
+export type UserActionState = ActionState<{ warn: string }>;
 
 export async function createUser(
   _prev: UserActionState,
@@ -25,10 +28,10 @@ export async function createUser(
 ): Promise<UserActionState> {
   // Login + conta em dia (bloqueio por cobrança vale também para actions).
   const acesso = await requirePainelAccess();
-  if (!acesso.ok) return { error: acesso.error };
+  if (!acesso.ok) return erro(acesso.error);
   const admin = acesso.admin;
   if (admin.role !== "ADMIN") {
-    return { error: "Apenas administradores podem cadastrar usuários." };
+    return erro("Apenas administradores podem cadastrar usuários.");
   }
 
   const parsed = userSchema.safeParse({
@@ -38,7 +41,7 @@ export async function createUser(
     sector: formData.get("sector"),
   });
   if (!parsed.success) {
-    return { error: primeiroErro(parsed) };
+    return erro(primeiroErro(parsed));
   }
 
   const { name, email, role, sector } = parsed.data;
@@ -50,7 +53,7 @@ export async function createUser(
     select: { id: true },
   });
   if (sameCompany) {
-    return { error: "Já existe um usuário com esse e-mail nesta empresa." };
+    return erro("Já existe um usuário com esse e-mail nesta empresa.");
   }
 
   // Vínculo mais recente do e-mail em OUTRA empresa, se houver. A credencial é
@@ -66,7 +69,7 @@ export async function createUser(
     where: { id: admin.companyId },
     select: { name: true },
   });
-  if (!company) return { error: NAO_AUTORIZADO_MSG };
+  if (!company) return erro(NAO_AUTORIZADO_MSG);
 
   // Pessoa nova na plataforma: ninguém conhece esta senha (nem quem cadastra) —
   // a conta só se torna utilizável quando o convidado define a própria senha
@@ -187,16 +190,15 @@ export async function createUser(
 
   revalidatePath("/admin/usuarios");
   if (!sent) {
-    return {
-      ok: true,
+    return sucesso({
       warn: existingLink
         ? "Usuário criado, mas o e-mail de aviso não pôde ser enviado. " +
           "A pessoa já usa a plataforma: basta entrar com a senha atual e escolher esta empresa."
         : "Usuário criado, mas o e-mail de convite não pôde ser enviado. " +
           'Peça para a pessoa usar "Esqueci minha senha" na tela de login para definir a senha.',
-    };
+    });
   }
-  return { ok: true };
+  return sucesso();
 }
 
 export async function deleteUser(
@@ -205,24 +207,23 @@ export async function deleteUser(
 ): Promise<UserActionState> {
   // Login + conta em dia (bloqueio por cobrança vale também para actions).
   const acesso = await requirePainelAccess();
-  if (!acesso.ok) return { error: acesso.error };
+  if (!acesso.ok) return erro(acesso.error);
   const admin = acesso.admin;
   if (admin.role !== "ADMIN") {
-    return { error: "Apenas administradores podem excluir usuários." };
+    return erro("Apenas administradores podem excluir usuários.");
   }
 
   const userId = formData.get("userId");
-  if (typeof userId !== "string" || !userId)
-    return { error: "Dados inválidos." };
+  if (typeof userId !== "string" || !userId) return erro("Dados inválidos.");
 
   const target = await prisma.admin.findUnique({ where: { id: userId } });
   if (!target || target.companyId !== admin.companyId) {
-    return { error: "Usuário não encontrado." };
+    return erro("Usuário não encontrado.");
   }
   // Quem exclui não pode se excluir: garante que sempre reste ao menos um
   // administrador na empresa (o próprio autor da exclusão).
   if (target.id === admin.id) {
-    return { error: "Você não pode excluir a própria conta." };
+    return erro("Você não pode excluir a própria conta.");
   }
 
   // Sessões e tokens de senha caem em cascata. Mensagens, notas internas e a
@@ -236,5 +237,5 @@ export async function deleteUser(
   );
 
   revalidatePath("/admin/usuarios");
-  return { ok: true };
+  return sucesso();
 }
