@@ -18,22 +18,11 @@ import { sinaisDeCadastro } from "@/lib/signup-signals";
 import {
   registrarAdesao,
   corrigirAssinatura,
-  suspenderConta,
-  reativarConta,
-  cancelarConta,
+  mudarStatusDaConta,
 } from "./actions";
-import { publicBaseUrl } from "@/lib/public-url";
-import {
-  diaISO,
-  listarEmissoesDaEmpresa,
-  type CodigoErroRelatorio,
-} from "@/lib/relatorio-fiscalizacao";
-import {
-  NoticeEmissao,
-  RelatorioFiscalizacaoCards,
-} from "./RelatorioFiscalizacaoCards";
-import type { ErroFormularioRelatorio } from "./relatorios/actions";
-import { Notice } from "@/components/Notice";
+import { diaISO, listarEmissoesDaEmpresa } from "@/lib/relatorio-fiscalizacao";
+import { RelatorioFiscalizacaoCards } from "./RelatorioFiscalizacaoCards";
+import { FormComAviso } from "@/components/FormComAviso";
 import { fmtBRL, fmtData, fmtDataHora } from "@/lib/formato";
 
 export const metadata = {
@@ -44,45 +33,6 @@ export const metadata = {
 // Mesma razão do /backoffice: sem isso o build pré-renderiza e congela o
 // redirect de login (BACKOFFICE_PASSWORD não existe no build).
 export const dynamic = "force-dynamic";
-
-const MSGS: Record<string, string> = {
-  adesao: "Adesão registrada — conta ativa e vigência calculada.",
-  renovada: "Renovação registrada — nova vigência calculada.",
-  corrigida: "Assinatura corrigida.",
-  suspensa: "Conta suspensa — painel da empresa bloqueado.",
-  reativada: "Conta reativada.",
-  cancelada: "Conta marcada como cancelada.",
-  semmudanca: "Nada a fazer: a conta já estava nesse status.",
-  invalido: "Dados inválidos — confira ciclo e data e tente de novo.",
-  // Relatório de verificação à fiscalização (Termo v9, cl. 8). "rel-emitido"
-  // não entra aqui: vira o aviso com código/links (RelatorioFiscalizacaoCards).
-  "rel-revogado":
-    "Relatório de verificação revogado — /verificar passa a informar a revogação.",
-};
-
-// Erros da emissão/revogação (?msg=rel-erro&erro=<codigo>): a action só
-// devolve o código; o texto pt-BR nasce aqui (whitelist, nada refletido).
-const ERROS_RELATORIO: Record<
-  CodigoErroRelatorio | ErroFormularioRelatorio,
-  string
-> = {
-  TERMO_SEM_CLAUSULA_8:
-    "Emissão recusada: a empresa aceitou um Termo de Adesão anterior ao v9, sem a cláusula 8 (relatório à fiscalização).",
-  PERIODO_INVALIDO:
-    "Período inválido: informe início e fim (AAAA-MM-DD), com início até o fim e fim não futuro (horário de Brasília).",
-  DADOS_INVALIDOS:
-    "Dados inválidos: preencha o tipo de solicitante, a identificação e o destinatário (até 300 caracteres cada).",
-  EMPRESA_NAO_ENCONTRADA: "Empresa não encontrada.",
-  CONTEUDO_NAO_PERMITIDO:
-    "Emissão ABORTADA pela guarda de metadados: o snapshot continha texto fora do vocabulário permitido. Nada foi gravado — trate como bug e não emita até apurar.",
-  RELATORIO_NAO_ENCONTRADO: "Relatório não encontrado para esta empresa.",
-  JA_REVOGADO: "Este relatório já estava revogado.",
-  MOTIVO_OBRIGATORIO: "Informe o motivo da revogação.",
-  CONFIRMACAO_OBRIGATORIA:
-    "Marque a confirmação de amparo na cláusula 8 para emitir.",
-  INESPERADO:
-    "Falha inesperada ao processar o relatório — veja o log do servidor. Nada foi gravado.",
-};
 
 // Ações de assinatura registradas pela trilha de auditoria (para o histórico).
 const BILLING_ACTIONS = [
@@ -104,21 +54,17 @@ function hojeISO(): string {
 // da assinatura e as ações manuais (registrar adesão/renovação, corrigir,
 // suspender/reativar/cancelar) — o "gateway humano" enquanto não há gateway
 // de pagamento.
+//
+// O resultado de cada ação aparece JUNTO DO FORMULÁRIO que a disparou, pelo
+// estado devolvido pela server action (FormComAviso). Antes vinha na URL
+// (`?msg=`/`?erro=`/`?rid=`) e era traduzido por dicionários aqui — Fase 2
+// §6: estado em URL vaza no histórico e no Referer, e a mensagem reaparecia
+// a cada recarga.
 export default async function BackofficeEmpresaPage(props: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireBackoffice();
   const { id } = await props.params;
-  const sp = await props.searchParams;
-  const erroRelatorio =
-    sp.msg === "rel-erro" && typeof sp.erro === "string"
-      ? (ERROS_RELATORIO[sp.erro as keyof typeof ERROS_RELATORIO] ??
-        ERROS_RELATORIO.INESPERADO)
-      : undefined;
-  const msg = typeof sp.msg === "string" ? MSGS[sp.msg] : undefined;
-  const ridEmitido =
-    sp.msg === "rel-emitido" && typeof sp.rid === "string" ? sp.rid : null;
 
   const company = await prisma.company.findUnique({
     where: { id },
@@ -145,21 +91,17 @@ export default async function BackofficeEmpresaPage(props: {
   });
   if (!company) notFound();
 
-  // Relatório de verificação (Termo v9, cl. 8): emissões anteriores, base
-  // pública para o link /verificar e o dia do canal mais antigo (default do
-  // período — dias em horário de Brasília, como o módulo exige).
-  const [emissoes, urlBase, canalMaisAntigo] = await Promise.all([
+  // Relatório de verificação (Termo v9, cl. 8): emissões anteriores e o dia
+  // do canal mais antigo (default do período — dias em horário de Brasília,
+  // como o módulo exige).
+  const [emissoes, canalMaisAntigo] = await Promise.all([
     listarEmissoesDaEmpresa(company.id),
-    publicBaseUrl(),
     prisma.channel.findFirst({
       where: { companyId: company.id },
       orderBy: { createdAt: "asc" },
       select: { createdAt: true },
     }),
   ]);
-  const recemEmitida = ridEmitido
-    ? (emissoes.find((e) => e.id === ridEmitido) ?? null)
-    : null;
 
   const audits = await prisma.auditLog.findMany({
     where: { companyId: company.id, action: { in: BILLING_ACTIONS } },
@@ -179,20 +121,6 @@ export default async function BackofficeEmpresaPage(props: {
         <Link href="/backoffice/empresas">← Empresas</Link>
       </p>
       <h1 style={{ marginTop: 0 }}>{company.name}</h1>
-
-      {msg && <Notice style={{ marginBottom: 16 }}>{msg}</Notice>}
-      {erroRelatorio && (
-        <Notice tipo="warn" role="alert" style={{ marginBottom: 16 }}>
-          {erroRelatorio}
-        </Notice>
-      )}
-      {recemEmitida && (
-        <NoticeEmissao
-          companyId={company.id}
-          emissao={recemEmitida}
-          urlBase={urlBase}
-        />
-      )}
 
       <div className="card">
         <h2 style={{ marginTop: 0 }}>Cadastro e assinatura</h2>
@@ -301,8 +229,8 @@ export default async function BackofficeEmpresaPage(props: {
           conta como <strong>ACTIVE</strong> — também reativa conta suspensa ou
           cancelada que voltou a pagar. Tudo fica na auditoria da empresa.
         </p>
-        <form
-          action={registrarAdesao}
+        <FormComAviso
+          acao={registrarAdesao}
           style={{
             display: "flex",
             flexWrap: "wrap",
@@ -343,7 +271,7 @@ export default async function BackofficeEmpresaPage(props: {
           <button type="submit" className="btn-beacon">
             Registrar e ativar
           </button>
-        </form>
+        </FormComAviso>
       </div>
 
       <div className="card">
@@ -352,8 +280,8 @@ export default async function BackofficeEmpresaPage(props: {
           Ajuste manual de ciclo e/ou validade (erro de registro, acordo
           comercial). Não muda o status da conta.
         </p>
-        <form
-          action={corrigirAssinatura}
+        <FormComAviso
+          acao={corrigirAssinatura}
           style={{
             display: "flex",
             flexWrap: "wrap",
@@ -394,7 +322,7 @@ export default async function BackofficeEmpresaPage(props: {
           <button type="submit" className="btn-secondary">
             Salvar correção
           </button>
-        </form>
+        </FormComAviso>
       </div>
 
       <div className="card">
@@ -404,26 +332,38 @@ export default async function BackofficeEmpresaPage(props: {
           segue no ar, sempre). Cancelar registra o desfecho comercial. Reativar
           volta a conta para ACTIVE sem mexer na vigência.
         </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-          <form action={suspenderConta}>
-            <input type="hidden" name="companyId" value={company.id} />
-            <button type="submit" className="btn-danger">
-              Suspender conta
-            </button>
-          </form>
-          <form action={reativarConta}>
-            <input type="hidden" name="companyId" value={company.id} />
-            <button type="submit" className="btn-secondary">
-              Reativar (ACTIVE)
-            </button>
-          </form>
-          <form action={cancelarConta}>
-            <input type="hidden" name="companyId" value={company.id} />
-            <button type="submit" className="btn-secondary">
-              Cancelar conta
-            </button>
-          </form>
-        </div>
+        {/* Um formulário para as três ações (o botão diz qual pelo
+            name="acao"): assim o aviso na tela é sempre o do último clique. */}
+        <FormComAviso
+          acao={mudarStatusDaConta}
+          style={{ display: "flex", flexWrap: "wrap", gap: 12 }}
+        >
+          <input type="hidden" name="companyId" value={company.id} />
+          <button
+            type="submit"
+            name="acao"
+            value="suspender"
+            className="btn-danger"
+          >
+            Suspender conta
+          </button>
+          <button
+            type="submit"
+            name="acao"
+            value="reativar"
+            className="btn-secondary"
+          >
+            Reativar (ACTIVE)
+          </button>
+          <button
+            type="submit"
+            name="acao"
+            value="cancelar"
+            className="btn-secondary"
+          >
+            Cancelar conta
+          </button>
+        </FormComAviso>
       </div>
 
       <RelatorioFiscalizacaoCards

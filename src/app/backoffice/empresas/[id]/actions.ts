@@ -5,10 +5,17 @@
 // /admin/assinatura — estas ações fecham esse ciclo manual. Todas exigem a
 // sessão do backoffice (mesma auth de /backoffice) e registram na trilha de
 // auditoria da empresa (actorType SYSTEM, rótulo "Backoffice").
+//
+// Feedback em ESTADO (`ActionState`), não na URL: cada action revalida a
+// página e devolve a mensagem pronta em `result` (sucesso) ou `error`
+// (recusa) — o formulário da página a mostra pelo `FormComAviso`. Antes as
+// mensagens viajavam como `?msg=` e eram traduzidas por um dicionário na
+// página (Fase 2 §6: estado em URL vaza no histórico e no Referer).
 
 import { redirect } from "next/navigation";
-import { voltarCom } from "@/lib/redirect-msg";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { erro, sucesso, type ActionState } from "@/lib/action-state";
 import { requireBackoffice } from "@/lib/backoffice";
 import { auditarComoBackoffice } from "@/lib/audit";
 import {
@@ -18,6 +25,19 @@ import {
   type SubscriptionCycle,
 } from "@/lib/billing";
 import { fmtData } from "@/lib/formato";
+
+// Mensagens devolvidas à página (textos idênticos aos do antigo dicionário
+// MSGS de page.tsx, que traduzia o `?msg=`).
+const MSG = {
+  adesao: "Adesão registrada — conta ativa e vigência calculada.",
+  renovada: "Renovação registrada — nova vigência calculada.",
+  corrigida: "Assinatura corrigida.",
+  suspensa: "Conta suspensa — painel da empresa bloqueado.",
+  reativada: "Conta reativada.",
+  cancelada: "Conta marcada como cancelada.",
+  semmudanca: "Nada a fazer: a conta já estava nesse status.",
+  invalido: "Dados inválidos — confira ciclo e data e tente de novo.",
+};
 
 // "YYYY-MM-DD" do <input type="date"> → Date ancorada ao meio-dia local, para
 // a data exibida (toLocaleDateString) não escorregar um dia por fuso/DST.
@@ -43,7 +63,10 @@ async function findCompany(companyId: string) {
 // Registrar adesão OU renovação: define ciclo e início, calcula a validade
 // (início + 1 mês ou + 12 meses) e marca a conta como ACTIVE — também é o
 // caminho para reativar uma conta suspensa/cancelada que voltou a pagar.
-export async function registrarAdesao(formData: FormData): Promise<void> {
+export async function registrarAdesao(
+  _anterior: ActionState<string>,
+  formData: FormData,
+): Promise<ActionState<string>> {
   await requireBackoffice();
 
   const companyId = String(formData.get("companyId") ?? "");
@@ -51,8 +74,7 @@ export async function registrarAdesao(formData: FormData): Promise<void> {
   const inicio = parseDateInput(formData.get("inicio"));
   const company = companyId ? await findCompany(companyId) : null;
   if (!company) redirect("/backoffice/empresas");
-  if (!isSubscriptionCycle(ciclo) || !inicio)
-    voltarCom(`/backoffice/empresas/${company.id}`, { msg: "invalido" });
+  if (!isSubscriptionCycle(ciclo) || !inicio) return erro(MSG.invalido);
 
   const fim = fimDaVigencia(inicio, ciclo as SubscriptionCycle);
   const renovacao = company.subscriptionEndsAt != null;
@@ -71,14 +93,16 @@ export async function registrarAdesao(formData: FormData): Promise<void> {
     renovacao ? "ASSINATURA_RENOVADA" : "ADESAO_REGISTRADA",
     `Ciclo ${cycleLabel(ciclo)} · vigência de ${fmtData(inicio)} até ${fmtData(fim)} · status ACTIVE (antes: ${company.status})`,
   );
-  voltarCom(`/backoffice/empresas/${company.id}`, {
-    msg: renovacao ? "renovada" : "adesao",
-  });
+  revalidatePath(`/backoffice/empresas/${company.id}`);
+  return sucesso(renovacao ? MSG.renovada : MSG.adesao);
 }
 
 // Correção manual (erro de digitação, acordo comercial): muda ciclo e/ou
 // validade diretamente, sem recalcular nem mexer no status.
-export async function corrigirAssinatura(formData: FormData): Promise<void> {
+export async function corrigirAssinatura(
+  _anterior: ActionState<string>,
+  formData: FormData,
+): Promise<ActionState<string>> {
   await requireBackoffice();
 
   const companyId = String(formData.get("companyId") ?? "");
@@ -86,8 +110,7 @@ export async function corrigirAssinatura(formData: FormData): Promise<void> {
   const validade = parseDateInput(formData.get("validade"));
   const company = companyId ? await findCompany(companyId) : null;
   if (!company) redirect("/backoffice/empresas");
-  if (!isSubscriptionCycle(ciclo) || !validade)
-    voltarCom(`/backoffice/empresas/${company.id}`, { msg: "invalido" });
+  if (!isSubscriptionCycle(ciclo) || !validade) return erro(MSG.invalido);
 
   await prisma.company.update({
     where: { id: company.id },
@@ -99,25 +122,54 @@ export async function corrigirAssinatura(formData: FormData): Promise<void> {
     `Ciclo ${cycleLabel(company.billingCycle)} → ${cycleLabel(ciclo)} · validade ` +
       `${company.subscriptionEndsAt ? fmtData(company.subscriptionEndsAt) : "—"} → ${fmtData(validade)}`,
   );
-  voltarCom(`/backoffice/empresas/${company.id}`, { msg: "corrigida" });
+  revalidatePath(`/backoffice/empresas/${company.id}`);
+  return sucesso(MSG.corrigida);
 }
 
 // Mudança manual de status (suspender / reativar / cancelar). Suspender é o
 // que efetivamente bloqueia o painel na hora; cancelar marca o desfecho
 // comercial (o bloqueio pelo vencimento + carência segue valendo).
-async function mudarStatus(
+//
+// As três são UMA action, escolhida pelo botão de envio (`name="acao"`): com
+// o aviso em estado, três formulários separados deixariam na tela a mensagem
+// da ação anterior, agora falsa. Um formulário só = um aviso, sempre o do
+// último clique.
+const ACOES_DE_STATUS = {
+  suspender: {
+    status: "SUSPENDED",
+    action: "CONTA_SUSPENSA",
+    mensagem: MSG.suspensa,
+  },
+  reativar: {
+    status: "ACTIVE",
+    action: "CONTA_REATIVADA",
+    mensagem: MSG.reativada,
+  },
+  cancelar: {
+    status: "CANCELED",
+    action: "CONTA_CANCELADA",
+    mensagem: MSG.cancelada,
+  },
+} as const;
+
+export async function mudarStatusDaConta(
+  _anterior: ActionState<string>,
   formData: FormData,
-  novoStatus: "SUSPENDED" | "ACTIVE" | "CANCELED",
-  action: string,
-  flag: string,
-): Promise<void> {
+): Promise<ActionState<string>> {
   await requireBackoffice();
 
+  // Formulário adulterado (botão sem `acao` conhecida): mesma saída do
+  // companyId inválido, a lista.
+  const escolha = String(formData.get("acao") ?? "");
+  const alvo =
+    escolha in ACOES_DE_STATUS
+      ? ACOES_DE_STATUS[escolha as keyof typeof ACOES_DE_STATUS]
+      : null;
   const companyId = String(formData.get("companyId") ?? "");
   const company = companyId ? await findCompany(companyId) : null;
-  if (!company) redirect("/backoffice/empresas");
-  if (company.status === novoStatus)
-    voltarCom(`/backoffice/empresas/${company.id}`, { msg: "semmudanca" });
+  if (!alvo || !company) redirect("/backoffice/empresas");
+  const novoStatus = alvo.status;
+  if (company.status === novoStatus) return erro(MSG.semmudanca);
 
   await prisma.company.update({
     where: { id: company.id },
@@ -125,20 +177,9 @@ async function mudarStatus(
   });
   await auditarComoBackoffice(
     company.id,
-    action,
+    alvo.action,
     `Status ${company.status} → ${novoStatus}`,
   );
-  voltarCom(`/backoffice/empresas/${company.id}`, { msg: flag });
-}
-
-export async function suspenderConta(formData: FormData): Promise<void> {
-  await mudarStatus(formData, "SUSPENDED", "CONTA_SUSPENSA", "suspensa");
-}
-
-export async function reativarConta(formData: FormData): Promise<void> {
-  await mudarStatus(formData, "ACTIVE", "CONTA_REATIVADA", "reativada");
-}
-
-export async function cancelarConta(formData: FormData): Promise<void> {
-  await mudarStatus(formData, "CANCELED", "CONTA_CANCELADA", "cancelada");
+  revalidatePath(`/backoffice/empresas/${company.id}`);
+  return sucesso(alvo.mensagem);
 }

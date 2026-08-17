@@ -28,8 +28,11 @@ export type ActionState<T = undefined> = {
   result?: T;
 };
 
-// Recusa: `ok: false` + mensagem. `result` fica de fora.
-export function erro(error: string): ActionState {
+// Recusa: `ok: false` + mensagem. `result` fica de fora — o parâmetro de
+// tipo existe só para a recusa caber no estado da action que a devolve
+// (`ActionState<string>` etc.); sem ele, `ActionState<undefined>` não é
+// atribuível a `ActionState<string>` pela variância do TypeScript.
+export function erro<T = undefined>(error: string): ActionState<T> {
   return { ok: false, error };
 }
 
