@@ -22,7 +22,12 @@ import { montarSnapshot } from "./snapshot";
 
 export const ACTOR_LABEL_BACKOFFICE = "Backoffice — Digital Logic";
 const MAX_TEXTO = 300;
-const VERSAO_MINIMA_TERMO = 9;
+// Versão mínima do Termo que traz a cláusula 8 (relatório à fiscalização).
+// Com a consolidação do Termo na primeira versão (18/08/2026), a cláusula 8
+// está na v1 — e nas versões de desenvolvimento a partir da antiga v9, que
+// ainda constam de empresas de teste. Continua valendo a regra de fundo: sem
+// versão registrada não há emissão.
+const VERSAO_MINIMA_TERMO = 1;
 
 // Cabeçalho do documento: nome e CNPJ da empresa entram no PDF/CSV em campos
 // ROTULADOS (fora do snapshot). É a única leitura de `name` do módulo,
@@ -34,7 +39,7 @@ const SELECAO_CABECALHO = {
   termsVersion: true,
 } as const;
 
-// "v9", "v10", … autorizam; "v8", nulo ou fora do padrão não.
+// "v1", "v2", … autorizam; nulo ou fora do padrão ("9", "v1-beta") não.
 export function termoAutorizaRelatorio(termsVersion: string | null | undefined): boolean {
   const m = /^v(\d{1,3})$/.exec(termsVersion?.trim() ?? "");
   return !!m && Number(m[1]) >= VERSAO_MINIMA_TERMO;
@@ -90,7 +95,7 @@ export async function emitirRelatorio(input: EmissaoInput): Promise<EmissaoResul
   if (!termoAutorizaRelatorio(empresa.termsVersion)) {
     throw new ErroRelatorio(
       "TERMO_SEM_CLAUSULA_8",
-      `A empresa aceitou o Termo de Adesão ${empresa.termsVersion ?? "sem versão registrada"}, que não contém a cláusula 8 (relatório à fiscalização). A emissão exige o termo v9 ou posterior.`,
+      `A empresa não tem versão do Termo de Adesão registrada (${empresa.termsVersion ?? "nenhuma"}), e a emissão depende da cláusula 8 (relatório à fiscalização) aceita pela empresa.`,
     );
   }
 

@@ -61,7 +61,7 @@ const AGORA = new Date("2026-08-16T15:00:00.000Z");
 const PERIODO = { inicioDia: "2026-01-01", fimDia: "2026-08-16" };
 
 let empresaId: string;
-let empresaPreV9Id: string;
+let empresaSemTermoId: string;
 let outraEmpresaId: string;
 const protocolos: Record<string, string> = {};
 
@@ -318,17 +318,18 @@ async function semear() {
     },
   });
 
-  // Empresa pré-v9 (termo v8): a emissão tem de ser recusada.
-  const preV9 = await prisma.company.create({
+  // Empresa sem versão do Termo registrada: a emissão tem de ser recusada
+  // (a cláusula 8 está no Termo desde a v1, mas ninguém aceitou nada aqui).
+  const semTermo = await prisma.company.create({
     data: {
       name: "Empresa Antiga ME",
       slug: "empresa-antiga",
       cnpj: "11.111.111/0001-11",
-      termsVersion: "v8",
-      termsAcceptedAt: AGORA,
+      termsVersion: null,
+      termsAcceptedAt: null,
     },
   });
-  empresaPreV9Id = preV9.id;
+  empresaSemTermoId = semTermo.id;
 }
 
 before(async () => {
@@ -928,14 +929,14 @@ test("emissão: código anonimizado é estável entre emissões (mesmo caso, mes
   assert.equal(new Set(codigosA).size, 5, "códigos distintos por caso");
 });
 
-test("emissão: empresa com termo v8 (sem cláusula 8) é recusada com TERMO_SEM_CLAUSULA_8, sem gravar nada", async () => {
+test("emissão: empresa sem versão do Termo registrada é recusada com TERMO_SEM_CLAUSULA_8, sem gravar nada", async () => {
   const antes = await prisma.relatorioFiscalizacao.count();
   const auditAntes = await prisma.auditLog.count({
     where: { action: "RELATORIO_FISCALIZACAO_EMITIDO" },
   });
   await assert.rejects(
     mod.emitirRelatorio({
-      companyId: empresaPreV9Id,
+      companyId: empresaSemTermoId,
       periodo: PERIODO,
       solicitanteTipo: "ORGAO_FISCALIZADOR",
       solicitante: "AFT",
@@ -946,7 +947,7 @@ test("emissão: empresa com termo v8 (sem cláusula 8) é recusada com TERMO_SEM
     (e: unknown) =>
       e instanceof mod.ErroRelatorio &&
       e.codigo === "TERMO_SEM_CLAUSULA_8" &&
-      /v8/.test(e.message),
+      /nenhuma/.test(e.message),
   );
   assert.equal(await prisma.relatorioFiscalizacao.count(), antes);
   assert.equal(
@@ -955,16 +956,16 @@ test("emissão: empresa com termo v8 (sem cláusula 8) é recusada com TERMO_SEM
     }),
     auditAntes,
   );
-  // Regra da versão: v9 e posteriores autorizam; anteriores, nulo e lixo não.
+  // Regra da versão: a cláusula 8 está no Termo desde a v1 — qualquer versão
+  // registrada autoriza; nulo e lixo não.
   for (const [v, ok] of [
-    ["v9", true],
-    ["v10", true],
+    ["v1", true],
+    ["v2", true],
     ["v12", true],
-    ["v8", false],
-    ["v6", false],
     [null, false],
+    ["", false],
     ["9", false],
-    ["v9-beta", false],
+    ["v1-beta", false],
   ] as const) {
     assert.equal(mod.termoAutorizaRelatorio(v), ok, String(v));
   }

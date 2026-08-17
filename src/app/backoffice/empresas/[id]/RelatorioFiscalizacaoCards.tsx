@@ -68,11 +68,11 @@ export function RelatorioFiscalizacaoCards({
 
         {!autorizado && (
           <Notice tipo="warn" role="status">
-            <strong>Emissão indisponível.</strong> Esta empresa aceitou o Termo
-            de Adesão <strong>{termsVersion ?? "sem versão registrada"}</strong>
-            , que não contém a cláusula 8 (relatório à fiscalização). A emissão
-            exige o termo v9 ou posterior — não há caminho de autorização
-            escrita (decisão de 16/08/2026: as empresas pré-v9 são de teste).
+            <strong>Emissão indisponível.</strong> Esta empresa não tem versão
+            do Termo de Adesão registrada (
+            <strong>{termsVersion ?? "nenhuma"}</strong>), e a emissão depende
+            da cláusula 8 aceita pela empresa — não há caminho de autorização
+            escrita.
           </Notice>
         )}
 
@@ -159,7 +159,7 @@ export function RelatorioFiscalizacaoCards({
               <input type="checkbox" name="confirmo" required />
               <span>
                 Confirmo que a solicitação está amparada na cláusula 8 do Termo
-                de Adesão {termsVersion ?? "v9"} aceito por esta empresa e que o
+                de Adesão {termsVersion ?? "v1"} aceito por esta empresa e que o
                 documento será entregue apenas ao destinatário informado.
               </span>
             </label>
