@@ -9,17 +9,18 @@ import {
   type ReporterView,
 } from "@/lib/reports";
 import { rateLimit } from "@/lib/ratelimit";
+import type { ActionState } from "@/lib/action-state";
 import {
   checarHumano,
   ERRO_TURNSTILE,
   primeiroErro,
 } from "@/lib/action-guards";
 
-export type TrackState = {
-  ok: boolean;
-  error?: string;
+// ActionState estendido (não usa `result`): `view` é a denúncia autenticada e
+// `protocol`/`password` voltam ao cliente para permitir o envio de novas
+// mensagens sem re-login — o TrackClient lê os três direto do estado.
+export type TrackState = ActionState & {
   view?: ReporterView;
-  // Devolvidos ao cliente para permitir o envio de novas mensagens sem re-login.
   protocol?: string;
   password?: string;
 };

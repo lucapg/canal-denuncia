@@ -19,6 +19,7 @@ import {
   ERRO_TURNSTILE,
   primeiroErro,
 } from "@/lib/action-guards";
+import type { ActionState } from "@/lib/action-state";
 
 // O <input type="date"> envia "YYYY-MM-DD"; guardamos em pt-BR (dd/mm/aaaa),
 // que é como o admin e o acompanhamento exibem o texto livre já existente.
@@ -27,11 +28,7 @@ function formatIncidentDate(value: string): string {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : value;
 }
 
-export type SubmitState = {
-  ok: boolean;
-  error?: string;
-  result?: { protocol: string; password: string };
-};
+export type SubmitState = ActionState<{ protocol: string; password: string }>;
 
 export async function submitReport(
   slug: string,

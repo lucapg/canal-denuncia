@@ -32,6 +32,7 @@ import { auditarComoBackoffice } from "@/lib/audit";
 import { sendUserInviteEmail } from "@/lib/email";
 import { BRAND } from "@/lib/brand";
 import { primeiroErro } from "@/lib/action-guards";
+import type { ActionState } from "@/lib/action-state";
 import { fmtData } from "@/lib/formato";
 
 // Mesma duração do trial do self-service (fonte única em src/lib/billing.ts).
@@ -50,10 +51,7 @@ export type NovaEmpresaResult = {
   trialEndsAt: string | null; // já formatada pt-BR
 };
 
-export type NovaEmpresaState = {
-  error?: string;
-  result?: NovaEmpresaResult;
-};
+export type NovaEmpresaState = ActionState<NovaEmpresaResult>;
 
 export async function cadastrarEmpresa(
   _prev: NovaEmpresaState,

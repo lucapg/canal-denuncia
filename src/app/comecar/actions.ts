@@ -10,6 +10,7 @@ import { publicBaseUrl } from "@/lib/public-url";
 import { passwordWithConfirm } from "@/lib/validation";
 import { sendVerificationEmail } from "@/lib/email";
 import { primeiroErro } from "@/lib/action-guards";
+import type { ActionState } from "@/lib/action-state";
 import {
   bloqueioDoCadastro,
   bloqueioDaConfirmacao,
@@ -29,15 +30,13 @@ import {
 
 export type { SignupResult };
 
-export type SignupState = {
-  ok: boolean;
-  error?: string;
-  // Fluxo double opt-in: quando há e-mail configurado, o cadastro fica PENDENTE
-  // e enviamos um link de verificação. pending=false quando provisionamos na
-  // hora (sem BREVO_API_KEY, ex.: dev).
+// ActionState<SignupResult> estendido: `pending`/`email` são o fluxo double
+// opt-in — quando há e-mail configurado, o cadastro fica PENDENTE e enviamos
+// um link de verificação (pending=true, sem `result`); pending=false quando
+// provisionamos na hora (sem BREVO_API_KEY, ex.: dev — `result` preenchido).
+export type SignupState = ActionState<SignupResult> & {
   pending?: boolean;
   email?: string;
-  result?: SignupResult;
 };
 
 const confirmPasswordSchema = passwordWithConfirm({});
@@ -104,11 +103,7 @@ export async function submitSignup(
   return { ok: true, pending: true, email: cadastro.adminEmail };
 }
 
-export type ConfirmState = {
-  ok: boolean;
-  error?: string;
-  result?: SignupResult;
-};
+export type ConfirmState = ActionState<SignupResult>;
 
 // Wrapper para useActionState: o botão "Ativar meu canal" envia o token num campo
 // oculto do formulário. Isso mantém o provisionamento fora de GET/prefetch.

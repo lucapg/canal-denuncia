@@ -26,6 +26,10 @@ import { withCompanyCheckoutLock } from "@/lib/checkout-lock";
 // a action devolve a URL em vez de redirecionar (redirect de server action
 // navegaria a aba atual). url null = assinatura criada mas a fatura ainda não
 // materializou; ela chega por e-mail e o botão avisa.
+//
+// Não é um ActionState (src/lib/action-state.ts) de propósito: não passa por
+// useActionState e o botão precisa distinguir o MOTIVO da recusa — união
+// discriminada é o padrão certo aqui (levantamento §2b).
 export type CheckoutResult =
   | { ok: true; url: string | null }
   | { ok: false; motivo: "indisponivel" | "erro" };
@@ -73,106 +77,107 @@ export async function iniciarCheckout(
       },
     });
 
-  // Guarda-chuvas: sem gateway configurado, sem CNPJ (contas antigas) ou ciclo
-  // fora do esperado — a página segue oferecendo o caminho por e-mail.
-  const cicloValido = cycle === "mensal" || cycle === "anual";
-  if (!company || !company.cnpj || !cicloValido || !asaasConfigured()) {
-    return { ok: false, motivo: "indisponivel" };
-  }
+    // Guarda-chuvas: sem gateway configurado, sem CNPJ (contas antigas) ou ciclo
+    // fora do esperado — a página segue oferecendo o caminho por e-mail.
+    const cicloValido = cycle === "mensal" || cycle === "anual";
+    if (!company || !company.cnpj || !cicloValido || !asaasConfigured()) {
+      return { ok: false, motivo: "indisponivel" };
+    }
 
-  // Enterprise não tem checkout self-service (proposta dedicada) — a página
-  // nem mostra os botões, mas o reforço no servidor fica.
-  const tier = tierForHeadcount(company.headcount);
-  if (tier === "ENTERPRISE") {
-    return { ok: false, motivo: "indisponivel" };
-  }
+    // Enterprise não tem checkout self-service (proposta dedicada) — a página
+    // nem mostra os botões, mas o reforço no servidor fica.
+    const tier = tierForHeadcount(company.headcount);
+    if (tier === "ENTERPRISE") {
+      return { ok: false, motivo: "indisponivel" };
+    }
 
-  const value = cycle === "mensal" ? tier.monthly : annualPriceForTier(tier);
-  const description =
-    `${BRAND.name} — assinatura ${cycle}, faixa ${tier.label} colaboradores`;
+    const value = cycle === "mensal" ? tier.monthly : annualPriceForTier(tier);
+    const description = `${BRAND.name} — assinatura ${cycle}, faixa ${tier.label} colaboradores`;
 
-  let invoiceUrl: string | null = null;
-  try {
-    // ensureCustomer SEMPRE roda (procura por CNPJ e reutiliza): self-heal
-    // caso o cliente tenha sido removido no painel do Asaas.
-    const customerId = await ensureCustomer({
-      companyId: company.id,
-      name: company.name,
-      cnpj: company.cnpj,
-      email: company.billingEmail ?? admin.email,
-    });
-    if (customerId !== company.asaasCustomerId) {
+    let invoiceUrl: string | null = null;
+    try {
+      // ensureCustomer SEMPRE roda (procura por CNPJ e reutiliza): self-heal
+      // caso o cliente tenha sido removido no painel do Asaas.
+      const customerId = await ensureCustomer({
+        companyId: company.id,
+        name: company.name,
+        cnpj: company.cnpj,
+        email: company.billingEmail ?? admin.email,
+      });
+      if (customerId !== company.asaasCustomerId) {
+        await prisma.company.update({
+          where: { id: company.id },
+          data: { asaasCustomerId: customerId },
+        });
+      }
+
+      // A mesma empresa/ciclo no mesmo dia reutiliza a chave por 24h. Ela fica
+      // persistida antes do POST para que um timeout possa ser repetido com a
+      // mesma idempotency-key, sem depender da memória deste processo.
+      const idempotencyKey = createHash("sha256")
+        .update(
+          `${company.id}:${cycle}:${new Date().toISOString().slice(0, 10)}`,
+        )
+        .digest("hex");
+
+      // Retry depois de o POST e a gravação terem terminado: não cancela a
+      // assinatura que já foi criada, nem abre outra.
+      if (
+        company.asaasCheckoutIdempotencyKey === idempotencyKey &&
+        company.asaasSubscriptionId
+      ) {
+        invoiceUrl = await firstPaymentUrl(company.asaasSubscriptionId).catch(
+          () => null,
+        );
+        return { ok: true, url: invoiceUrl };
+      }
+
+      // Clique novo = intenção nova: primeiro cancela apenas cobranças antigas
+      // PENDING/OVERDUE, preservando qualquer pagamento recebido, e então remove
+      // a assinatura recorrente anterior.
+      if (company.asaasSubscriptionId) {
+        await cancelOutstandingPayments(company.asaasSubscriptionId);
+        await deleteSubscription(company.asaasSubscriptionId);
+      }
+
+      // Limpa o id local antes do POST: se houver timeout, o retry sabe que ainda
+      // deve repetir a criação usando a mesma chave, não o id antigo.
       await prisma.company.update({
         where: { id: company.id },
-        data: { asaasCustomerId: customerId },
+        data: {
+          asaasSubscriptionId: null,
+          asaasCheckoutIdempotencyKey: idempotencyKey,
+        },
       });
-    }
 
-    // A mesma empresa/ciclo no mesmo dia reutiliza a chave por 24h. Ela fica
-    // persistida antes do POST para que um timeout possa ser repetido com a
-    // mesma idempotency-key, sem depender da memória deste processo.
-    const idempotencyKey = createHash("sha256")
-      .update(`${company.id}:${cycle}:${new Date().toISOString().slice(0, 10)}`)
-      .digest("hex");
+      const subscriptionId = await createSubscription({
+        customerId,
+        companyId: company.id,
+        value,
+        cycle: cycle === "mensal" ? "MONTHLY" : "YEARLY",
+        description,
+        idempotencyKey,
+      });
+      await prisma.company.update({
+        where: { id: company.id },
+        data: { asaasSubscriptionId: subscriptionId },
+      });
 
-    // Retry depois de o POST e a gravação terem terminado: não cancela a
-    // assinatura que já foi criada, nem abre outra.
-    if (
-      company.asaasCheckoutIdempotencyKey === idempotencyKey &&
-      company.asaasSubscriptionId
-    ) {
-      invoiceUrl = await firstPaymentUrl(company.asaasSubscriptionId).catch(
-        () => null,
+      // A assinatura já existe daqui em diante: se a busca da fatura falhar,
+      // NÃO é erro de checkout — a cobrança chega por e-mail (fluxo "email").
+      try {
+        invoiceUrl = await firstPaymentUrl(subscriptionId);
+      } catch {
+        invoiceUrl = null;
+      }
+    } catch (e) {
+      // Mensagens de asaas.ts nunca contêm a API key — seguro logar.
+      console.error(
+        "[checkout] falha na API Asaas:",
+        e instanceof Error ? e.message : e,
       );
-      return { ok: true, url: invoiceUrl };
+      return { ok: false, motivo: "erro" };
     }
-
-    // Clique novo = intenção nova: primeiro cancela apenas cobranças antigas
-    // PENDING/OVERDUE, preservando qualquer pagamento recebido, e então remove
-    // a assinatura recorrente anterior.
-    if (company.asaasSubscriptionId) {
-      await cancelOutstandingPayments(company.asaasSubscriptionId);
-      await deleteSubscription(company.asaasSubscriptionId);
-    }
-
-    // Limpa o id local antes do POST: se houver timeout, o retry sabe que ainda
-    // deve repetir a criação usando a mesma chave, não o id antigo.
-    await prisma.company.update({
-      where: { id: company.id },
-      data: {
-        asaasSubscriptionId: null,
-        asaasCheckoutIdempotencyKey: idempotencyKey,
-      },
-    });
-
-    const subscriptionId = await createSubscription({
-      customerId,
-      companyId: company.id,
-      value,
-      cycle: cycle === "mensal" ? "MONTHLY" : "YEARLY",
-      description,
-      idempotencyKey,
-    });
-    await prisma.company.update({
-      where: { id: company.id },
-      data: { asaasSubscriptionId: subscriptionId },
-    });
-
-    // A assinatura já existe daqui em diante: se a busca da fatura falhar,
-    // NÃO é erro de checkout — a cobrança chega por e-mail (fluxo "email").
-    try {
-      invoiceUrl = await firstPaymentUrl(subscriptionId);
-    } catch {
-      invoiceUrl = null;
-    }
-  } catch (e) {
-    // Mensagens de asaas.ts nunca contêm a API key — seguro logar.
-    console.error(
-      "[checkout] falha na API Asaas:",
-      e instanceof Error ? e.message : e,
-    );
-    return { ok: false, motivo: "erro" };
-  }
 
     return { ok: true, url: invoiceUrl };
   });
