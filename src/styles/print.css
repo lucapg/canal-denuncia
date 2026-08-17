@@ -1,8 +1,9 @@
 /* =========================================================================
    Impressão — relatório, cartaz A4, faixa do termo e shell do painel em
    @media print.
-   Parte de src/app/globals.css (importado no root layout, nesta ordem):
-   base → landing → publico → painel → backoffice → demo → print → a11y.
+   Global: entra por src/app/globals.css no root layout, nesta ordem:
+   base → publico → print → a11y.
+   Só o que é global: as regras de impressão do painel moram em painel.css.
    ========================================================================= */
 
 /* =========================================================================
@@ -45,11 +46,6 @@
     break-inside: avoid;
     page-break-inside: avoid;
   }
-  .report-kpi {
-    background: var(--surface);
-    border: 1px solid #ccc;
-    break-inside: avoid;
-  }
   h1,
   h2,
   h3 {
@@ -76,50 +72,5 @@
   a {
     color: #000;
     text-decoration: none;
-  }
-  /* Cartaz: ocupa a folha inteira, sem moldura de preview. O facho âmbar e o
-     check usam cor mesmo na impressão (viram cinza em impressora P&B). */
-  .poster-sheet {
-    width: auto;
-    min-height: auto;
-    margin: 0;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    padding: 0;
-    height: 260mm;
-  }
-  .poster-points li::before {
-    color: var(--beacon-600) !important;
-  }
-}
-
-@media print {
-  .ash-terms {
-    display: none !important;
-  }
-}
-
-/* impressão: o shell some — relatório e cartaz saem limpos no papel */
-@media print {
-  .ash-sidebar,
-  .ash-mobilebar,
-  .ash-head,
-  .settings-nav,
-  .case-tabs,
-  .dash-periods {
-    display: none !important;
-  }
-  .ash-main {
-    margin: 0 !important;
-    background: #fff !important;
-    min-height: 0;
-  }
-  .ash-content {
-    max-width: none;
-    padding: 0;
-  }
-  .settings {
-    display: block;
   }
 }

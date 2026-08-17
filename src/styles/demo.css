@@ -1,7 +1,9 @@
 /* =========================================================================
    Demonstração guiada (/demo) — jornada lado a lado (.demo-*).
-   Parte de src/app/globals.css (importado no root layout, nesta ordem):
-   base → landing → publico → painel → backoffice → demo → print → a11y.
+   Carregado só nas rotas da área, DEPOIS do CSS global (base → publico →
+   print → a11y). Por isso os guards de @media print e de movimento reduzido
+   desta área moram neste arquivo, não em print.css/a11y.css.
+   Importado por src/app/demo/page.tsx (depois do SiteNav: landing antes).
    ========================================================================= */
 
 /* =========================================================================
@@ -370,11 +372,6 @@
   .demo-progress-label {
     white-space: normal;
   }
-  /* Protocolo/senha em mono: reduz para caber sem rolagem interna. */
-  .cred-block .cred-value {
-    font-size: 0.95rem;
-    letter-spacing: 0.02em;
-  }
   /* Tabelas da demo compactas no celular (a rolagem fica no .table-wrap). */
   .demo-card table th,
   .demo-card table td {
@@ -390,5 +387,28 @@
   }
   .demo-cta-actions .btn {
     width: 100%;
+  }
+}
+
+/* Chip de anexo na demonstração guiada — veio de painel.css quando o painel
+   virou layout aninhado; só /demo usa. */
+.demo-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  background: var(--surface);
+}
+
+/* Movimento reduzido — guard da demo (ficava em a11y.css; demo.css é
+   carregado depois do CSS global desde o layout aninhado de /demo). */
+@media (prefers-reduced-motion: reduce) {
+  .demo-side,
+  .demo-dot,
+  .demo-card {
+    transition: none;
   }
 }

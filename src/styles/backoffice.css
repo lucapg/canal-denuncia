@@ -1,8 +1,10 @@
 /* =========================================================================
    Backoffice — emissões do relatório de verificação à fiscalização
    (.bo-*).
-   Parte de src/app/globals.css (importado no root layout, nesta ordem):
-   base → landing → publico → painel → backoffice → demo → print → a11y.
+   Carregado só nas rotas da área, DEPOIS do CSS global (base → publico →
+   print → a11y). Por isso os guards de @media print e de movimento reduzido
+   desta área moram neste arquivo, não em print.css/a11y.css.
+   Importado por src/app/backoffice/layout.tsx.
    ========================================================================= */
 
 /* =========================================================================

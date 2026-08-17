@@ -3,8 +3,10 @@
    relatório (.report-*), cartaz A4 (.poster-*), shell (.ash-*),
    configurações (.settings-*), caso (.case-*), lista (.rep-*), assinatura
    (.sub-*), login (.auth-*) e tour (.tour-*).
-   Parte de src/app/globals.css (importado no root layout, nesta ordem):
-   base → landing → publico → painel → backoffice → demo → print → a11y.
+   Carregado só nas rotas da área, DEPOIS do CSS global (base → publico →
+   print → a11y). Por isso os guards de @media print e de movimento reduzido
+   desta área moram neste arquivo, não em print.css/a11y.css.
+   Importado por src/app/admin/layout.tsx.
    ========================================================================= */
 
 /* =========================================================================
@@ -47,19 +49,6 @@
 
 /* ---- painel admin no celular ---- */
 @media (max-width: 640px) {
-  /* Filtros empilhados, selects na largura toda. */
-  .inline-actions > div {
-    flex: 1 1 100%;
-  }
-  .inline-actions select {
-    width: 100%;
-  }
-  /* Tabelas compactas (a rolagem horizontal fica dentro do .table-wrap). */
-  .container-wide table th,
-  .container-wide table td {
-    padding: 8px 10px;
-    font-size: 0.85rem;
-  }
   .dash-kpi-value {
     font-size: 1.3rem;
   }
@@ -78,54 +67,8 @@
   font-size: 0.88rem;
 }
 
-/* Medidor de força de senha (barrinhas) */
-.pw-meter {
-  margin: 6px 0 4px;
-}
-.pw-bars {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-bottom: 4px;
-}
-.pw-bar {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--line);
-  transition: background 0.2s ease;
-}
-.pw-label {
-  font-size: 0.8rem;
-  color: var(--ink-500);
-}
 
-/* Chip de anexo na demonstração guiada */
-.demo-file {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 8px 12px;
-  font-size: 0.88rem;
-  background: var(--surface);
-}
 
-/* Bloco opcional recolhido do formulário de denúncia */
-.optional-details {
-  margin-top: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-}
-.optional-details summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--ink-700);
-}
-.optional-details[open] summary {
-  margin-bottom: 8px;
-}
 
 /* =========================================================================
    Relatório de conformidade (/admin/relatorio)
@@ -748,17 +691,6 @@
   align-items: flex-start;
   gap: 4px;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
 
 /* ---- detalhe do caso (abas) ---- */
 .case-back {
@@ -1020,21 +952,6 @@
   font-size: 0.9rem;
 }
 
-/* Selo "sua escolha no cadastro" na oferta correspondente ao ciclo pretendido
-   (Company.intendedBillingCycle) — âmbar da marca, com texto (nunca só cor). */
-.choice-badge {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 8px;
-  border: 1px solid var(--beacon);
-  border-radius: 999px;
-  background: rgba(var(--beacon-rgb), 0.12);
-  color: var(--ink);
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-  vertical-align: middle;
-}
 
 /* ---- login / seleção de empresa (split-screen) ---- */
 .auth-split {
@@ -1453,4 +1370,84 @@
   font-weight: 500;
   color: var(--ink-700);
   text-align: left;
+}
+
+/* =========================================================================
+   Impressão — regras do painel (relatório, cartaz A4, faixa do termo e
+   shell). Ficam aqui (e não em print.css) porque painel.css é carregado
+   depois do CSS global e sobrescreveria as regras de lá.
+   ========================================================================= */
+@media print {
+  .report-kpi {
+    background: var(--surface);
+    border: 1px solid #ccc;
+    break-inside: avoid;
+  }
+  /* Cartaz: ocupa a folha inteira, sem moldura de preview. O facho âmbar e o
+     check usam cor mesmo na impressão (viram cinza em impressora P&B). */
+  .poster-sheet {
+    width: auto;
+    min-height: auto;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    height: 260mm;
+  }
+  .poster-points li::before {
+    color: var(--beacon-600) !important;
+  }
+}
+
+@media print {
+  .ash-terms {
+    display: none !important;
+  }
+}
+
+/* impressão: o shell some — relatório e cartaz saem limpos no papel */
+@media print {
+  .ash-sidebar,
+  .ash-mobilebar,
+  .ash-head,
+  .settings-nav,
+  .case-tabs,
+  .dash-periods {
+    display: none !important;
+  }
+  .ash-main {
+    margin: 0 !important;
+    background: #fff !important;
+    min-height: 0;
+  }
+  .ash-content {
+    max-width: none;
+    padding: 0;
+  }
+  .settings {
+    display: block;
+  }
+}
+
+/* =========================================================================
+   Movimento reduzido — guards do painel (ficavam em a11y.css).
+   ========================================================================= */
+/* movimento reduzido: nada anima no shell nem no login */
+@media (prefers-reduced-motion: reduce) {
+  .auth-brand::before {
+    animation: none;
+    transform: rotate(6deg);
+  }
+  .ash-nav-item,
+  .dash-period,
+  .case-file {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-ring {
+    animation: none;
+  }
 }

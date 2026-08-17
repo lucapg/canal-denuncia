@@ -3,8 +3,8 @@
    cartões, formulários, botões, utilitários, avisos, credenciais, badges,
    paginação, tabelas, chat, marca e facho do farol. Carregado em todas as
    rotas.
-   Parte de src/app/globals.css (importado no root layout, nesta ordem):
-   base → landing → publico → painel → backoffice → demo → print → a11y.
+   Global: entra por src/app/globals.css no root layout, nesta ordem:
+   base → publico → print → a11y.
    ========================================================================= */
 
 /* =========================================================================
@@ -737,5 +737,142 @@ tbody tr:hover {
   }
   to {
     transform: rotate(24deg);
+  }
+}
+
+/* =========================================================================
+   Hambúrguer da barra de navegação — mora aqui (e não em landing.css) porque
+   é usado pelo site (SiteNavMenu) E pelo painel (AdminMobileNav, que não
+   carrega o CSS da landing). O `display: inline-flex` de cada contexto fica
+   no arquivo da área: landing.css no breakpoint do site, painel.css em
+   `.ash-mobilebar .lp-nav-burger`.
+   ========================================================================= */
+/* menu retrátil (mobile): botão e painel só aparecem abaixo do breakpoint
+   em que .lp-nav-menu some — ver o bloco Responsivo. Pílula sólida navy no
+   molde do .btn primário: contrasta com a barra clara e com o hero escuro,
+   e o rótulo "Menu" deixa explícito que é um menu. */
+.lp-nav-burger {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: #fff;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.lp-nav-burger-icon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 16px;
+}
+.lp-nav-burger-icon span {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.15s ease;
+}
+/* aberto: as barras viram um "X" (o rótulo "Menu" fica, sem saltos de
+   layout; o estado é anunciado por aria-label/aria-expanded) */
+.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(2) {
+  opacity: 0;
+}
+.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* =========================================================================
+   Utilitários compartilhados entre o site público e o painel — moram aqui
+   porque painel.css deixou de ser global (layout aninhado de /admin):
+   .sr-only (landing e PricingSection), o medidor de força de senha
+   (/comecar/confirmar e /admin/senha) e o selo de escolha do cadastro
+   (/termos/historico e /admin/assinatura).
+   ========================================================================= */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Medidor de força de senha (barrinhas) */
+.pw-meter {
+  margin: 6px 0 4px;
+}
+.pw-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.pw-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background 0.2s ease;
+}
+.pw-label {
+  font-size: 0.8rem;
+  color: var(--ink-500);
+}
+
+/* Selo "sua escolha no cadastro" na oferta correspondente ao ciclo pretendido
+   (Company.intendedBillingCycle) — âmbar da marca, com texto (nunca só cor). */
+.choice-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--beacon);
+  border-radius: 999px;
+  background: rgba(var(--beacon-rgb), 0.12);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* =========================================================================
+   Celular: filtros e tabelas largas. Estava em painel.css, mas não é do
+   painel — vale para toda tela com `.inline-actions` ou tabela dentro de
+   `.container-wide` (/termos/historico, /retencao, /backoffice, /comecar).
+   Com painel.css fora do CSS global, precisava mudar de casa.
+   ========================================================================= */
+@media (max-width: 640px) {
+  /* Protocolo/senha em mono: reduz para caber sem rolagem interna. Estava em
+     demo.css, mas vale para todo bloco de credencial (/demo, /comecar,
+     /c/[slug] e as emissões do backoffice). */
+  .cred-block .cred-value {
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+  }
+  /* Filtros empilhados, selects na largura toda. */
+  .inline-actions > div {
+    flex: 1 1 100%;
+  }
+  .inline-actions select {
+    width: 100%;
+  }
+  /* Tabelas compactas (a rolagem horizontal fica dentro do .table-wrap). */
+  .container-wide table th,
+  .container-wide table td {
+    padding: 8px 10px;
+    font-size: 0.85rem;
   }
 }

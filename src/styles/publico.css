@@ -2,8 +2,8 @@
    Páginas públicas — /base-legal (.bl-*), /diagnostico (.quiz-*), blog
    (.blog-*), páginas do denunciante /c/[slug] (.channel-*, .privacy-seal)
    e /verificar (.vf-*).
-   Parte de src/app/globals.css (importado no root layout, nesta ordem):
-   base → landing → publico → painel → backoffice → demo → print → a11y.
+   Global: entra por src/app/globals.css no root layout, nesta ordem:
+   base → publico → print → a11y.
    ========================================================================= */
 
 /* =========================================================================
@@ -281,7 +281,11 @@
   border-radius: 999px;
   padding: 3px 10px;
 }
-.blog-article {
+/* O artigo é `.lp-section.blog-article`: a largura precisa vencer o
+   `max-width: var(--maxw)` de `.lp-section`. Antes isso vinha da ordem dos
+   arquivos (publico.css depois de landing.css); com landing.css carregado
+   por rota, a ordem inverteu — a intenção passa a estar no seletor. */
+.lp-section.blog-article {
   max-width: 760px;
 }
 .blog-article h1 {
@@ -794,4 +798,21 @@
 }
 .vf-rodape a:hover {
   color: var(--beacon);
+}
+
+/* Bloco opcional recolhido do formulário de denúncia — veio de painel.css
+   quando o painel virou layout aninhado; só /c/[slug] usa. */
+.optional-details {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.optional-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+.optional-details[open] summary {
+  margin-bottom: 8px;
 }

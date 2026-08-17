@@ -2,8 +2,9 @@
    Acessibilidade — todos os guards de prefers-reduced-motion: reduce
    (landing, /diagnostico, /demo, painel, login, tour). Vem por último para
    valer sobre o resto.
-   Parte de src/app/globals.css (importado no root layout, nesta ordem):
-   base → landing → publico → painel → backoffice → demo → print → a11y.
+   Global: entra por src/app/globals.css no root layout, nesta ordem:
+   base → publico → print → a11y.
+   Só o que é global: os guards de cada área moram no CSS da área.
    ========================================================================= */
 
 /* movimento reduzido: o anel fica parado (o texto "processando" já informa) e
@@ -27,54 +28,12 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lp-price-tag:hover .go {
-    transform: none;
-  }
-}
-
-/* =========================================================================
-   Acessibilidade — movimento reduzido
-   ========================================================================= */
+/* movimento reduzido: só o que vale em TODA rota (o `scroll-behavior` do
+   documento). Os guards de cada área moram no CSS da área — landing.css,
+   demo.css e painel.css —, porque esses arquivos passaram a ser carregados
+   DEPOIS deste (layouts aninhados) e sobrescreveriam as regras daqui. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .lp-hero::before {
-    animation: none;
-    transform: rotate(6deg);
-  }
-  .lp-legal-flag .pulse {
-    animation: none;
-  }
-  .billing-opt {
-    transition: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .demo-side,
-  .demo-dot,
-  .demo-card {
-    transition: none;
-  }
-}
-
-/* movimento reduzido: nada anima no shell nem no login */
-@media (prefers-reduced-motion: reduce) {
-  .auth-brand::before {
-    animation: none;
-    transform: rotate(6deg);
-  }
-  .ash-nav-item,
-  .dash-period,
-  .case-file {
-    transition: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tour-ring {
-    animation: none;
   }
 }

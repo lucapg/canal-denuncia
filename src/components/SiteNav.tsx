@@ -1,4 +1,11 @@
 import Link from "next/link";
+// landing.css entra pela barra de navegação: TODA rota que usa as famílias
+// .lp-*/.tier-*/.case-mock-*/.billing-*/.site-footer-* renderiza o SiteNav
+// (landing, /base-legal, /blog, /diagnostico, /comecar, /demo, /reivindicar,
+// /termos e as demais jurídicas via PaginaLegal). Assim o CSS da landing sai
+// do crítico de /admin, /backoffice, /verificar e /c/[slug], que não o usam.
+// A única exceção — o hambúrguer do AdminMobileNav — mora em base.css.
+import "@/styles/landing.css";
 import { BrandMark } from "./BrandLogo";
 import { SiteNavMenu } from "./SiteNavMenu";
 

@@ -2,8 +2,10 @@
    Landing (/) — mockup do painel, microinterações, hero, ficha de caso,
    reveals, seções (diferenciais, fotos, passos, preços .tier-*,
    comparativo, FAQ, rodapé), responsivo e toggle mensal/anual.
-   Parte de src/app/globals.css (importado no root layout, nesta ordem):
-   base → landing → publico → painel → backoffice → demo → print → a11y.
+   Carregado só nas rotas da área, DEPOIS do CSS global (base → publico →
+   print → a11y). Por isso os guards de @media print e de movimento reduzido
+   desta área moram neste arquivo, não em print.css/a11y.css.
+   Importado por src/components/SiteNav.tsx (todas as páginas do site).
    ========================================================================= */
 
 /* =========================================================================
@@ -223,50 +225,6 @@
 }
 .lp-nav-menu {
   display: contents;
-}
-/* menu retrátil (mobile): botão e painel só aparecem abaixo do breakpoint
-   em que .lp-nav-menu some — ver o bloco Responsivo. Pílula sólida navy no
-   molde do .btn primário: contrasta com a barra clara e com o hero escuro,
-   e o rótulo "Menu" deixa explícito que é um menu. */
-.lp-nav-burger {
-  display: none;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 14px;
-  background: var(--ink);
-  color: #fff;
-  border: 1px solid var(--ink);
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-}
-.lp-nav-burger-icon {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  width: 16px;
-}
-.lp-nav-burger-icon span {
-  display: block;
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
-  transition: transform 0.2s ease, opacity 0.15s ease;
-}
-/* aberto: as barras viram um "X" (o rótulo "Menu" fica, sem saltos de
-   layout; o estado é anunciado por aria-label/aria-expanded) */
-.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(1) {
-  transform: translateY(6px) rotate(45deg);
-}
-.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(2) {
-  opacity: 0;
-}
-.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(3) {
-  transform: translateY(-6px) rotate(-45deg);
 }
 .lp-nav-panel {
   display: none;
@@ -1607,4 +1565,24 @@
 .billing-opt:has(input:checked) .billing-save {
   background: var(--beacon);
   color: var(--ink);
+}
+
+/* =========================================================================
+   Movimento reduzido — guards da landing. Ficam aqui (e não em a11y.css)
+   porque landing.css é carregado depois do CSS global.
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .lp-hero::before {
+    animation: none;
+    transform: rotate(6deg);
+  }
+  .lp-legal-flag .pulse {
+    animation: none;
+  }
+  .billing-opt {
+    transition: none;
+  }
+  .lp-price-tag:hover .go {
+    transform: none;
+  }
 }

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
+// depois do SiteNav de propósito: demo.css tem de vir DEPOIS de landing.css
+// (que entra pelo SiteNav), como era na ordem antiga do globals.css.
+import "@/styles/demo.css";
 import { DemoJourney } from "./DemoJourney";
 
 export const metadata: Metadata = {

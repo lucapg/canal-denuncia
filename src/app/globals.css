@@ -1,14 +1,20 @@
 /* =========================================================================
    Farol — sistema visual "aviso público à luz do farol"
-   O CSS global está dividido por área em src/styles/. A ORDEM dos imports é
-   a cascata: base primeiro, a11y (movimento reduzido) por último. Não
-   reordenar sem conferir a cascata; regras compartilhadas moram em base.css.
+   O CSS global está dividido por área em src/styles/. Aqui ficam só os
+   arquivos carregados em TODA rota (root layout): base, público, impressão e
+   acessibilidade — nesta ordem, que é a cascata. Não reordenar sem conferir.
+
+   O CSS de área mora em layout aninhado / componente e é carregado DEPOIS
+   deste, só onde é usado:
+     landing.css     → src/components/SiteNav.tsx  (todo o site institucional)
+     painel.css      → src/app/admin/layout.tsx
+     backoffice.css  → src/app/backoffice/layout.tsx
+     demo.css        → src/app/demo/page.tsx
+   Como esses arquivos vêm depois de print.css e a11y.css, os guards de
+   `@media print` e `prefers-reduced-motion` de cada área moram no arquivo da
+   própria área (senão seriam sobrescritos).
    ========================================================================= */
 @import "../styles/base.css";
-@import "../styles/landing.css";
 @import "../styles/publico.css";
-@import "../styles/painel.css";
-@import "../styles/backoffice.css";
-@import "../styles/demo.css";
 @import "../styles/print.css";
 @import "../styles/a11y.css";
