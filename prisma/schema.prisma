@@ -138,8 +138,9 @@ model Admin {
   createdAt    DateTime @default(now())
 
   company     Company              @relation(fields: [companyId], references: [id])
-  sessions    Session[]
-  resetTokens PasswordResetToken[]
+  sessions       Session[]
+  resetTokens    PasswordResetToken[]
+  changeRequests PasswordChangeRequest[]
 
   // E-mail único POR EMPRESA (era único global até o avaliador multi-empresas).
   @@unique([companyId, email])
@@ -288,6 +289,23 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
   expiresAt DateTime
   usedAt    DateTime?
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+}
+
+// Troca de senha pelo PRÓPRIO usuário logado (/admin/senha): a nova senha só
+// entra em vigor depois que a pessoa confirma pelo link enviado ao e-mail
+// (/admin/senha/confirmar). Guarda o hash argon2 da senha pretendida e o
+// SHA-256 do token (como PasswordResetToken); vale 1 h e é de uso único. Um
+// pedido novo invalida os pendentes anteriores do mesmo vínculo.
+model PasswordChangeRequest {
+  id              String    @id @default(cuid())
+  adminId         String
+  token           String    @unique
+  newPasswordHash String
+  createdAt       DateTime  @default(now())
+  expiresAt       DateTime
+  usedAt          DateTime?
 
   admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
 }
