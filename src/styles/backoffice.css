@@ -1,0 +1,101 @@
+/* =========================================================================
+   Backoffice — emissões do relatório de verificação à fiscalização
+   (.bo-*).
+   Parte de src/app/globals.css (importado no root layout, nesta ordem):
+   base → landing → publico → painel → backoffice → demo → print → a11y.
+   ========================================================================= */
+
+/* =========================================================================
+   Relatório de verificação à fiscalização (Termo v9, cl. 8)
+   — backoffice: tabela de emissões (docs/relatorio-fiscalizacao-plano.md §4)
+   ========================================================================= */
+.bo-emissoes-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bo-emissao {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px 16px;
+  background: #fbfcfd;
+}
+.bo-emissao--revogada {
+  background: #f4f6f8;
+}
+/* revogada: dados riscados; o motivo, o código e as ações continuam legíveis */
+.bo-emissao--revogada .bo-emissao-topo > span:not(.badge),
+.bo-emissao--revogada .bo-emissao-dados div:not(:last-child) dd {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.bo-emissao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.bo-emissao-quando {
+  font-weight: 700;
+  color: var(--ink);
+}
+.bo-emissao-dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 20px;
+  margin: 12px 0 0;
+}
+.bo-emissao-dados dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.bo-emissao-dados dd {
+  margin: 2px 0 0;
+  font-size: 0.95rem;
+}
+.bo-emissao-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.bo-emissao-codigo .cred-label {
+  margin-top: 12px;
+}
+.bo-emissao-codigo .cred-block .cred-value {
+  font-size: 1rem;
+  padding: 10px 14px;
+}
+.bo-emissao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bo-emissao-revogar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-left: auto;
+  flex: 1 1 320px;
+  justify-content: flex-end;
+}
+.bo-emissao-revogar label {
+  margin: 0;
+  flex: 1 1 100%;
+  font-size: 0.8rem;
+}
+.bo-emissao-revogar input {
+  flex: 1 1 200px;
+  padding: 8px 10px;
+  font-size: 0.92rem;
+}

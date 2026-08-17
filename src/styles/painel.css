@@ -1,0 +1,1456 @@
+/* =========================================================================
+   Painel do cliente (/admin) — dashboard (.dash-*), ajustes de celular,
+   relatório (.report-*), cartaz A4 (.poster-*), shell (.ash-*),
+   configurações (.settings-*), caso (.case-*), lista (.rep-*), assinatura
+   (.sub-*), login (.auth-*) e tour (.tour-*).
+   Parte de src/app/globals.css (importado no root layout, nesta ordem):
+   base → landing → publico → painel → backoffice → demo → print → a11y.
+   ========================================================================= */
+
+/* =========================================================================
+   Dashboard do painel (/admin) — KPIs
+   ========================================================================= */
+.dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.dash-kpi {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dash-kpi-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.dash-kpi-label {
+  font-size: 0.85rem;
+  color: var(--ink-500);
+}
+.dash-card h3 {
+  font-size: 0.95rem;
+  margin: 0 0 12px;
+}
+@media (max-width: 960px) {
+  .dash-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---- painel admin no celular ---- */
+@media (max-width: 640px) {
+  /* Filtros empilhados, selects na largura toda. */
+  .inline-actions > div {
+    flex: 1 1 100%;
+  }
+  .inline-actions select {
+    width: 100%;
+  }
+  /* Tabelas compactas (a rolagem horizontal fica dentro do .table-wrap). */
+  .container-wide table th,
+  .container-wide table td {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+  .dash-kpi-value {
+    font-size: 1.3rem;
+  }
+}
+
+/* Paginação da lista de denúncias do painel */
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.admin-pagination .muted {
+  font-size: 0.88rem;
+}
+
+/* Medidor de força de senha (barrinhas) */
+.pw-meter {
+  margin: 6px 0 4px;
+}
+.pw-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.pw-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background 0.2s ease;
+}
+.pw-label {
+  font-size: 0.8rem;
+  color: var(--ink-500);
+}
+
+/* Chip de anexo na demonstração guiada */
+.demo-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  background: var(--surface);
+}
+
+/* Bloco opcional recolhido do formulário de denúncia */
+.optional-details {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.optional-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+.optional-details[open] summary {
+  margin-bottom: 8px;
+}
+
+/* =========================================================================
+   Relatório de conformidade (/admin/relatorio)
+   ========================================================================= */
+.report-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.report-actions > div {
+  flex: 1;
+  min-width: 240px;
+}
+
+.report-header .report-brand {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--beacon-text);
+  margin-bottom: 8px;
+}
+.report-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 4px;
+}
+.report-meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.report-meta-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+/* KPIs do resumo executivo */
+.report-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 6px 0 22px;
+}
+.report-kpi {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.report-kpi-num {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1;
+}
+.report-kpi-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.report-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+.report-split h3 {
+  margin-bottom: 8px;
+}
+.report-split table td {
+  padding: 8px 10px;
+}
+
+.report-compliance ul {
+  margin: 8px 0 16px;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.report-compliance li {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 860px) {
+  .report-meta,
+  .report-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .report-split {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* =========================================================================
+   Cartaz A4 (/admin/divulgacao/cartaz) — preview em tela nas proporções do
+   papel; a impressão usa as regras do @media print abaixo. Contraste vem de
+   tipografia e bordas: fundos coloridos são omitidos por padrão na impressão.
+   ========================================================================= */
+.poster-sheet {
+  width: 178mm;
+  min-height: 265mm;
+  max-width: 100%;
+  margin: 0 auto 32px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  padding: 14mm 14mm 10mm;
+  display: flex;
+  flex-direction: column;
+  gap: 9mm;
+  color: #0a1e30;
+}
+.poster-head {
+  text-align: center;
+  border-bottom: 1.2mm solid var(--beacon);
+  padding-bottom: 7mm;
+}
+.poster-eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border: 1px solid #0a1e30;
+  border-radius: 999px;
+  padding: 4px 14px;
+  margin-bottom: 6mm;
+}
+.poster-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.1rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 4mm;
+  color: #0a1e30;
+}
+.poster-company {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  color: #13202d;
+}
+.poster-qr-block {
+  text-align: center;
+}
+.poster-qr {
+  width: 88mm;
+  height: 88mm;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 4mm;
+  background: var(--surface);
+}
+.poster-scan {
+  margin: 5mm 0 2mm;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: #13202d;
+}
+.poster-url {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 1.15rem;
+  margin: 0;
+  word-break: break-all;
+}
+.poster-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+}
+.poster-points li {
+  position: relative;
+  padding-left: 8mm;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.poster-points li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 800;
+  color: var(--beacon-600);
+}
+.poster-foot {
+  margin-top: auto;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 4mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.poster-foot-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+}
+.poster-foot-note {
+  font-size: 0.85rem;
+  color: #56636f;
+}
+
+@media (max-width: 760px) {
+  .poster-sheet {
+    width: 100%;
+    min-height: auto;
+    padding: 24px 20px;
+    gap: 24px;
+  }
+  .poster-qr {
+    width: 70vw;
+    height: 70vw;
+    max-width: 320px;
+    max-height: 320px;
+  }
+}
+
+/* =========================================================================
+   Área do cliente (/admin) — shell com sidebar (.ash*), hub de configurações
+   (.settings*), caso em abas (.case*), lista (.rep*) e login split (.auth*).
+   Identidade: navy profundo + âmbar como único acento; a linha do horizonte
+   âmbar assina o topo da sidebar e o painel de marca do login.
+   ========================================================================= */
+.ash {
+  min-height: 100dvh;
+}
+.ash-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 236px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
+  color: #eaf1f6;
+  padding: 18px 12px 16px;
+  overflow-y: auto;
+  z-index: 30;
+}
+.ash-brand {
+  padding: 4px 10px 0;
+}
+.ash-brand .brand-mark {
+  color: #fff;
+}
+/* assinatura da casa: a linha do horizonte âmbar, com o reflexo na água */
+.ash-horizon {
+  display: block;
+  height: 1px;
+  margin-top: 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--beacon-rgb), 0.75),
+    rgba(var(--beacon-rgb), 0)
+  );
+  box-shadow: 0 1px 8px rgba(var(--beacon-rgb), 0.35);
+}
+.ash-nav {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0 0;
+}
+.ash-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--on-ink);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: background 0.15s, color 0.15s;
+}
+.ash-nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.ash-nav-item.is-active {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--beacon);
+}
+.ash-nav-ico {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: #8fa5b6;
+}
+.ash-nav-item.is-active .ash-nav-ico {
+  color: var(--beacon);
+}
+
+/* seletor multi-empresas (details/summary — sem JS) */
+.ash-company {
+  position: relative;
+  margin: 14px 2px 0;
+}
+.ash-company summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+}
+.ash-company summary::-webkit-details-marker {
+  display: none;
+}
+.ash-company summary:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.ash-company-label {
+  grid-column: 1 / -1;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--on-ink-muted);
+}
+.ash-company-name {
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ash-company-caret {
+  color: var(--beacon);
+  font-size: 0.8rem;
+}
+.ash-company-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  z-index: 60;
+}
+.ash-company-menu button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 9px 10px;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ash-company-menu button:hover {
+  background: var(--paper);
+  color: inherit;
+}
+.ash-company-menu button:disabled {
+  font-weight: 700;
+  cursor: default;
+  opacity: 1;
+}
+
+.ash-user {
+  margin-top: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 14px 10px 0;
+}
+.ash-user-name {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ash-user-role {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--on-ink-muted);
+  margin-bottom: 10px;
+}
+.ash-sidebar .btn-secondary {
+  background: transparent;
+  color: #eaf1f6;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.ash-sidebar .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #fff;
+  color: #fff;
+}
+.ash-logout {
+  width: 100%;
+  padding: 9px 14px;
+}
+
+/* canvas à direita */
+.ash-main {
+  margin-left: 236px;
+  min-height: 100dvh;
+  background: var(--paper);
+}
+.ash-content {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 30px 28px 72px;
+}
+.ash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.ash-head h1 {
+  margin: 0;
+}
+.ash-lede {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+/* faixa do Termo de Adesão no topo do painel (cláusula 12): âmbar contido,
+   texto navy, ações à direita; no mobile empilha. Não é modal nem bloqueia. */
+.ash-terms {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  padding: 12px 28px;
+  background: linear-gradient(90deg, var(--beacon-tint) 0%, #fdf6e7 100%);
+  border-bottom: 1px solid #f0d9a5;
+  border-left: 4px solid var(--beacon-600);
+  color: var(--ink);
+}
+.ash-terms-text {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.45;
+  flex: 1 1 420px;
+}
+.ash-terms-text a {
+  color: var(--ink-700);
+  font-weight: 600;
+}
+.ash-terms-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ash-terms-actions .btn {
+  min-height: 44px;
+}
+.ash-terms-dismiss {
+  min-height: 44px;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink-700);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.ash-terms-dismiss:hover {
+  background: rgba(10, 30, 48, 0.06);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.ash-terms-gestor {
+  background: var(--tide-tint);
+  border-bottom-color: #c4dfe5;
+  border-left-color: var(--tide);
+}
+@media (max-width: 900px) {
+  .ash-terms {
+    padding: 12px 16px;
+  }
+}
+
+/* barra + drawer do mobile (a pílula navy vem de .lp-nav-burger) */
+.ash-mobilebar {
+  display: none;
+}
+
+/* ---- dashboard ---- */
+.dash-periods {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+.dash-period {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  color: var(--ink-700);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background 0.15s, color 0.15s;
+}
+.dash-period:hover {
+  color: var(--ink);
+}
+.dash-period.is-active {
+  background: var(--ink);
+  color: #fff;
+}
+.dash-kpi-hint {
+  font-size: 0.78rem;
+  color: var(--ink-500);
+  margin-top: 2px;
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.dash-recent-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.dash-recent-head h3 {
+  margin: 0;
+}
+
+/* ---- lista de denúncias ---- */
+.rep-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.rep-toolbar input {
+  flex: 1;
+  min-width: 0;
+}
+.rep-toolbar .muted {
+  white-space: nowrap;
+}
+.rep-id {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.rep-id code {
+  font-size: 0.88rem;
+}
+.rep-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.rep-tag-anon {
+  background: var(--tide-tint);
+  color: #0f5566;
+  border-color: #c4dfe5;
+}
+.rep-tag-ident {
+  background: var(--beacon-tint);
+  color: #8a5a06;
+  border-color: var(--warn-line);
+}
+.rep-badges {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- detalhe do caso (abas) ---- */
+.case-back {
+  margin: 0 0 14px;
+}
+.case-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+.case-head h1 {
+  font-size: clamp(1.3rem, 1.05rem + 1vw, 1.7rem);
+  margin: 0 0 8px;
+}
+.case-head-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.case-head-id code {
+  font-size: 0.95rem;
+  color: var(--ink-700);
+}
+.case-head-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.case-head-meta {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.case-head-meta dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.case-head-meta dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink-700);
+  font-size: 0.92rem;
+}
+.case-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--line-strong);
+  margin: 0 0 18px;
+  overflow-x: auto;
+}
+.case-tab {
+  position: relative;
+  top: 1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.93rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.case-tab:hover {
+  color: var(--ink);
+}
+.case-tab.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: inset 0 3px 0 var(--beacon);
+}
+.case-tab-count {
+  background: #e6ebf0;
+  color: var(--ink-700);
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 1px 8px;
+}
+.case-tab.is-active .case-tab-count {
+  background: var(--beacon-tint);
+  color: var(--beacon-text);
+}
+.case-files {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.case-file {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.case-file:hover {
+  border-color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+}
+.case-file-kind {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #eef1f4;
+  color: var(--ink-700);
+  border-radius: 6px;
+  padding: 8px 9px;
+}
+.case-file-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-word;
+}
+.case-file-meta {
+  flex: 0 0 auto;
+  font-size: 0.84rem;
+}
+
+/* ---- hub de configurações ---- */
+.settings {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  gap: 26px;
+  align-items: start;
+}
+.settings-nav {
+  display: grid;
+  gap: 4px;
+  position: sticky;
+  top: 24px;
+}
+.settings-nav-item {
+  display: block;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  text-decoration: none;
+}
+.settings-nav-item:hover {
+  background: rgba(10, 30, 48, 0.05);
+}
+.settings-nav-item.is-active {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: inset 3px 0 0 var(--beacon), var(--shadow-sm);
+}
+.settings-nav-label {
+  display: block;
+  font-weight: 600;
+  color: var(--ink-700);
+  font-size: 0.94rem;
+}
+.settings-nav-item.is-active .settings-nav-label {
+  color: var(--ink);
+}
+.settings-nav-hint {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.settings-body {
+  min-width: 0;
+}
+.settings-title {
+  margin: 0 0 6px;
+}
+
+/* ---- card de situação da assinatura (tempo restante em destaque) ----
+   Padrão do redesign: número grande + barra de progresso do período, como a
+   TrialBar do backoffice. A cor da barra é reforço do nível (ok/atenção/
+   crítico) — a informação está sempre no texto, nunca só na cor (AA). */
+.sub-status {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.sub-status-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sub-status-label {
+  font-weight: 700;
+  color: var(--ink-700);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.sub-status-when {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.sub-status-days {
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+  margin: 6px 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.sub-status-unit {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-700);
+  margin-left: 8px;
+}
+.sub-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #e7e4da;
+  overflow: hidden;
+}
+.sub-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--beacon);
+}
+.sub-status.is-ok .sub-bar-fill {
+  background: #0ca30c;
+}
+.sub-status.is-atencao .sub-bar-fill {
+  background: #fab219;
+}
+.sub-status.is-critico .sub-bar-fill {
+  background: #d03b3b;
+}
+.sub-status-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Selo "sua escolha no cadastro" na oferta correspondente ao ciclo pretendido
+   (Company.intendedBillingCycle) — âmbar da marca, com texto (nunca só cor). */
+.choice-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--beacon);
+  border-radius: 999px;
+  background: rgba(var(--beacon-rgb), 0.12);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* ---- login / seleção de empresa (split-screen) ---- */
+.auth-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  min-height: 100dvh;
+}
+.auth-brand {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  color: #eaf1f6;
+  background:
+    /* horizonte: linha âmbar fina no pé do painel */
+    linear-gradient(90deg, transparent 4%, rgba(var(--beacon-rgb), 0.65) 50%, transparent 96%)
+      bottom / 100% 1px no-repeat,
+    /* reflexo suave da luz sobre a água */
+    radial-gradient(46% 34px at 50% 100%, rgba(var(--beacon-rgb), 0.22), transparent 75%),
+    /* claridade da lanterna no topo direito */
+    radial-gradient(120% 90% at 88% -10%, rgba(var(--beacon-rgb), 0.16) 0%, transparent 45%),
+    linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
+}
+/* facho do farol — a mesma varredura do hero da landing (regra única "facho"
+   no bloco Marca), um pouco mais discreta */
+.auth-brand::before {
+  --beam-op: 0.2;
+  animation: beam 11s ease-in-out infinite alternate;
+}
+.auth-brand-inner {
+  margin: auto;
+  max-width: 520px;
+  padding: 56px 48px;
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.auth-brand .brand-mark {
+  color: #fff;
+  font-size: 1.3rem;
+}
+.auth-brand h1 {
+  color: #fff;
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.2rem);
+  line-height: 1.16;
+  margin: 6px 0 0;
+}
+.auth-brand h1 .hl {
+  color: var(--beacon);
+  font-style: italic;
+}
+.auth-brand-lede {
+  color: var(--on-ink);
+  font-size: 1.02rem;
+  max-width: 44ch;
+  margin: 0;
+}
+.auth-trust {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  display: grid;
+  gap: 9px;
+}
+.auth-trust li {
+  font-size: 0.92rem;
+  color: var(--on-ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.auth-trust li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--beacon);
+  flex: 0 0 auto;
+}
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  padding: 40px 20px;
+}
+.auth-panel-inner {
+  width: 100%;
+  max-width: 430px;
+}
+.auth-head h2 {
+  font-size: 1.5rem;
+  margin: 0 0 4px;
+}
+.auth-head {
+  margin-bottom: 18px;
+}
+.auth-form {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 26px;
+  box-shadow: var(--shadow-sm);
+}
+.auth-form label:first-of-type {
+  margin-top: 0;
+}
+.auth-foot {
+  margin-top: 16px;
+  font-size: 0.9rem;
+}
+
+/* ---- responsivo do shell ---- */
+@media (max-width: 1160px) {
+  .ash-content {
+    padding: 26px 20px 64px;
+  }
+}
+@media (max-width: 900px) {
+  .ash-sidebar {
+    display: none;
+  }
+  .ash-main {
+    margin-left: 0;
+  }
+  .ash-mobilebar {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(238, 242, 245, 0.96);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .ash-mobilebar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+  }
+  .ash-mobilebar .brand-mark {
+    color: var(--ink);
+  }
+  /* a pílula navy do site fica visível no contexto do painel */
+  .ash-mobilebar .lp-nav-burger {
+    display: inline-flex;
+  }
+  .ash-mobile-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 20px 16px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-md);
+  }
+  .ash-mobile-panel > a {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1rem;
+    color: var(--ink-700);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .ash-mobile-panel > a.is-active {
+    color: var(--beacon-text);
+    font-weight: 700;
+  }
+  .ash-mobile-panel-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+  }
+  .settings {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .settings-nav {
+    position: static;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .settings-nav-item {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .settings-nav-item.is-active {
+    box-shadow: inset 0 -3px 0 var(--beacon), var(--shadow-sm);
+    border-color: var(--line-strong);
+  }
+  .settings-nav-hint {
+    display: none;
+  }
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
+  .case-head-meta {
+    grid-auto-flow: column;
+    gap: 24px;
+  }
+}
+@media (max-width: 860px) {
+  .auth-split {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .auth-brand-inner {
+    padding: 30px 20px 34px;
+    gap: 12px;
+    max-width: none;
+  }
+  .auth-panel {
+    padding: 28px 20px 48px;
+  }
+}
+@media (max-width: 640px) {
+  .auth-trust {
+    display: none;
+  }
+  .dash-periods {
+    display: flex;
+    width: 100%;
+  }
+  .dash-period {
+    flex: 1;
+    justify-content: center;
+    padding: 6px 10px;
+  }
+  .rep-toolbar {
+    flex-wrap: wrap;
+  }
+  .case-head-meta {
+    grid-auto-flow: row;
+    gap: 10px;
+  }
+}
+
+
+
+/* =========================================================================
+   Tour guiado do painel (.tour*) — primeiro acesso ao /admin.
+   O anel âmbar recorta o alvo real; o box-shadow gigante escurece o resto do
+   painel sem capturar cliques (pointer-events: none — nada fica bloqueado).
+   O balão segue a identidade: superfície branca, título em Besley
+   (--font-display), linha do horizonte âmbar no topo.
+   ========================================================================= */
+.tour-ring {
+  position: fixed;
+  z-index: 70; /* acima da sidebar (30) e da barra mobile (40) */
+  pointer-events: none;
+  border: 2px solid var(--beacon);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 200vmax rgba(var(--ink-rgb), 0.55),
+    0 0 0 4px rgba(var(--beacon-rgb), 0.25);
+  animation: tour-pulse 2.4s ease-in-out infinite;
+}
+@keyframes tour-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 200vmax rgba(var(--ink-rgb), 0.55),
+      0 0 0 3px rgba(var(--beacon-rgb), 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 0 200vmax rgba(var(--ink-rgb), 0.55),
+      0 0 0 8px rgba(var(--beacon-rgb), 0.42);
+  }
+}
+/* passos sem alvo visível (boas-vindas, fim, drawer fechado no mobile) */
+.tour-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(var(--ink-rgb), 0.55);
+  pointer-events: none;
+}
+.tour-balloon {
+  position: fixed;
+  z-index: 80;
+  width: min(360px, calc(100vw - 24px));
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 18px 20px 16px;
+  outline: none;
+}
+/* a assinatura da casa fecha o topo do balão */
+.tour-balloon::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(
+    90deg,
+    var(--beacon),
+    rgba(var(--beacon-rgb), 0.15)
+  );
+}
+.tour-balloon:focus-visible {
+  box-shadow: var(--shadow-md), 0 0 0 3px rgba(var(--beacon-rgb), 0.45);
+}
+.tour-balloon.is-centered {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.tour-kicker {
+  margin: 0 0 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--beacon-text);
+}
+.tour-balloon h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.tour-body {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tour-skip {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tour-skip:hover {
+  color: var(--ink-700);
+}
+
+/* botão "Rever tour" no rodapé da sidebar (fundo navy) */
+.ash-tour-replay {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 6px;
+  padding: 6px 2px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--on-ink-muted);
+  text-align: left;
+}
+.ash-tour-replay:hover {
+  color: #fff;
+}
+.ash-tour-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.ash-tour-replay:hover .ash-tour-ico {
+  border-color: var(--beacon);
+  color: var(--beacon);
+}
+
+/* entrada equivalente no drawer mobile (fundo claro) */
+.ash-mobile-tour {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 13px 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink-700);
+  text-align: left;
+}

@@ -1,0 +1,1610 @@
+/* =========================================================================
+   Landing (/) — mockup do painel, microinterações, hero, ficha de caso,
+   reveals, seções (diferenciais, fotos, passos, preços .tier-*,
+   comparativo, FAQ, rodapé), responsivo e toggle mensal/anual.
+   Parte de src/app/globals.css (importado no root layout, nesta ordem):
+   base → landing → publico → painel → backoffice → demo → print → a11y.
+   ========================================================================= */
+
+/* =========================================================================
+   Mockup do painel na landing (#painel) — CSS puro, sem imagem
+   ========================================================================= */
+.mock-wrap {
+  perspective: 1400px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.mock-frame {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 30px 60px -24px rgba(10, 30, 48, 0.35),
+    0 8px 20px -10px rgba(10, 30, 48, 0.18);
+  transform: rotateX(4deg);
+  transform-origin: center top;
+  transition: transform 0.45s ease, box-shadow 0.45s ease;
+  overflow: hidden;
+}
+.mock-wrap:hover .mock-frame {
+  transform: rotateX(0deg);
+}
+.mock-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ink);
+  padding: 10px 14px;
+}
+.mock-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+.mock-url {
+  margin-left: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--on-ink);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+.mock-body {
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+.mock-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.mock-kpi {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.mock-kpi strong {
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+.mock-kpi span {
+  font-size: 0.72rem;
+  color: var(--ink-500);
+}
+.mock-cols {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 14px;
+}
+.mock-chart {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+.mock-chart-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-700);
+  margin-bottom: 10px;
+}
+.mock-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 90px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1px;
+}
+.mock-bars span {
+  flex: 1;
+  background: #1d4361;
+  border-radius: 4px 4px 0 0;
+}
+.mock-list {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.mock-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  flex-wrap: wrap;
+}
+.mock-row code {
+  font-size: 0.75rem;
+}
+.mock-row .badge {
+  font-size: 0.68rem;
+  padding: 2px 8px;
+}
+.mock-chip {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 7px 14px;
+  box-shadow: var(--shadow-md);
+}
+@media (max-width: 960px) {
+  .mock-cols,
+  .mock-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mock-chip {
+    position: static;
+    display: inline-block;
+    margin: 0 18px 14px;
+  }
+  .mock-frame {
+    transform: none;
+  }
+}
+
+/* Microinterações da landing (o hover de .feat/.law/.tier-card fica junto de
+   cada definição; o de .btn, no bloco de botões) */
+.lp-nav-menu a {
+  position: relative;
+}
+.lp-nav-menu a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: -4px;
+  height: 2px;
+  background: var(--beacon);
+  transition: right 0.2s ease;
+}
+.lp-nav-menu a:hover::after {
+  right: 0;
+}
+
+/* =========================================================================
+   LANDING (.lp*)
+   ========================================================================= */
+.lp {
+  color: var(--text);
+}
+
+/* nav */
+.lp-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(238, 242, 245, 0.86);
+  backdrop-filter: saturate(1.4) blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.lp-nav-inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lp-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.lp-nav-links a {
+  color: var(--ink-700);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.lp-nav-links a:hover {
+  color: var(--beacon-text);
+}
+.lp-nav-links .btn {
+  padding: 8px 16px;
+  font-size: 0.9rem;
+}
+/* .lp-nav-links a tem especificidade maior que .btn e escureceria o texto */
+.lp-nav-links a.btn,
+.lp-nav-links a.btn:hover {
+  color: #fff;
+}
+.lp-nav-menu {
+  display: contents;
+}
+/* menu retrátil (mobile): botão e painel só aparecem abaixo do breakpoint
+   em que .lp-nav-menu some — ver o bloco Responsivo. Pílula sólida navy no
+   molde do .btn primário: contrasta com a barra clara e com o hero escuro,
+   e o rótulo "Menu" deixa explícito que é um menu. */
+.lp-nav-burger {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: #fff;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.lp-nav-burger-icon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 16px;
+}
+.lp-nav-burger-icon span {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.15s ease;
+}
+/* aberto: as barras viram um "X" (o rótulo "Menu" fica, sem saltos de
+   layout; o estado é anunciado por aria-label/aria-expanded) */
+.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(2) {
+  opacity: 0;
+}
+.lp-nav-burger[aria-expanded="true"] .lp-nav-burger-icon span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+.lp-nav-panel {
+  display: none;
+}
+
+/* hero — porto ao anoitecer: lâmpada no alto, facho varrendo, e a assinatura
+   da casa no pé: a linha do horizonte âmbar, a luz refletida na água */
+.lp-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    /* horizonte: linha âmbar fina no pé do hero */
+    linear-gradient(90deg, transparent 4%, rgba(var(--beacon-rgb), 0.65) 50%, transparent 96%)
+      bottom / 100% 1px no-repeat,
+    /* reflexo suave da luz sobre a água, logo acima do horizonte */
+    radial-gradient(46% 34px at 50% 100%, rgba(var(--beacon-rgb), 0.22), transparent 75%),
+    /* claridade da lanterna no topo direito */
+    radial-gradient(120% 90% at 88% -10%, rgba(var(--beacon-rgb), 0.16) 0%, transparent 45%),
+    /* céu: navy profundo escurecendo para o mar */
+    linear-gradient(180deg, var(--ink) 0%, var(--ink-800) 100%);
+  color: #eaf1f6;
+  isolation: isolate;
+}
+/* facho do farol — varredura sutil (geometria e gradiente: regra única
+   "facho" no bloco Marca; aqui só a animação) */
+.lp-hero::before {
+  animation: beam 11s ease-in-out infinite alternate;
+}
+/* lâmpada do farol */
+.lp-hero::after {
+  content: "";
+  position: absolute;
+  top: -70px;
+  right: 8%;
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(var(--beacon-rgb), 0.5) 0%, transparent 62%);
+  filter: blur(6px);
+  z-index: -1;
+  pointer-events: none;
+}
+.lp-hero-inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 30px 20px 76px;
+}
+.lp-hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 40px;
+  align-items: center;
+  margin-top: 40px;
+}
+.lp-hero h1 {
+  color: #fff;
+  font-size: clamp(2rem, 1.3rem + 3.4vw, 3.3rem);
+  font-weight: 700;
+  line-height: 1.08;
+  margin: 0 0 18px;
+}
+/* o trecho "sob a luz": âmbar em itálico de Clarendon — a ênfase da casa */
+.lp-hero h1 .hl {
+  color: var(--beacon);
+  font-style: italic;
+}
+.lp-lede {
+  font-size: clamp(1.02rem, 0.98rem + 0.3vw, 1.18rem);
+  color: var(--on-ink);
+  max-width: 34ch;
+  margin: 0 0 26px;
+}
+.lp-hero-cta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+/* .lp-hero-cta .btn-secondary: coberto pela regra sistemática de contexto
+   escuro (.lp-hero .btn-secondary, ver bloco acima). */
+
+/* três números-âncora do hero */
+.lp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.lp-stats li + li {
+  padding-left: 22px;
+  border-left: 1px solid rgba(var(--beacon-rgb), 0.25);
+}
+.lp-stats-value {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--beacon);
+  white-space: nowrap;
+}
+.lp-stats-label {
+  font-size: 0.78rem;
+  color: var(--on-ink-muted);
+  line-height: 1.32;
+  max-width: 15ch;
+}
+@media (max-width: 480px) {
+  .lp-stats {
+    gap: 14px 16px;
+  }
+  .lp-stats li + li {
+    padding-left: 14px;
+  }
+  .lp-stats-value {
+    font-size: 1.3rem;
+  }
+  .lp-stats-label {
+    font-size: 0.72rem;
+    max-width: 11ch;
+  }
+}
+
+/* etiqueta de preço no hero — o "preço público" pendurado sob os CTAs como
+   uma etiqueta de loja: furo à esquerda, picote separando valor e legenda,
+   valor em Besley âmbar sobre o navy. É informação-âncora (leva a #precos),
+   não um terceiro botão — por isso outline tingido, nunca sólido como o
+   btn-beacon. */
+.lp-price-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  margin-top: 20px;
+  padding: 10px 18px 10px 14px;
+  min-height: 48px;
+  background: rgba(var(--beacon-rgb), 0.08);
+  border: 1px solid rgba(var(--beacon-rgb), 0.45);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+.lp-price-tag::before {
+  /* o furo da etiqueta */
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--beacon-rgb), 0.65);
+  flex: 0 0 auto;
+}
+.lp-price-tag:hover {
+  background: rgba(var(--beacon-rgb), 0.14);
+  border-color: var(--beacon);
+}
+.lp-price-tag:focus-visible {
+  outline: 2px solid var(--beacon);
+  outline-offset: 3px;
+}
+.lp-price-tag-value {
+  display: flex;
+  flex-direction: column;
+}
+.lp-price-tag-value small {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--on-ink);
+}
+.lp-price-tag-value strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--beacon);
+  white-space: nowrap;
+}
+.lp-price-tag-value strong .per {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--on-ink);
+}
+.lp-price-tag-note {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: var(--on-ink);
+  max-width: 22ch;
+  padding-left: 14px;
+  border-left: 1px dashed rgba(var(--beacon-rgb), 0.5);
+}
+.lp-price-tag-note .go {
+  display: inline-block;
+  margin-left: 5px;
+  color: var(--beacon);
+  font-weight: 700;
+  transition: transform 0.15s;
+}
+.lp-price-tag:hover .go {
+  transform: translateX(3px);
+}
+/* celular estreito: legenda desce para baixo do valor e o picote vira
+   horizontal — a etiqueta empilha sem estourar os 390px */
+@media (max-width: 480px) {
+  .lp-price-tag {
+    align-items: flex-start;
+  }
+  .lp-price-tag-note {
+    flex-basis: 100%;
+    max-width: none;
+    padding: 10px 0 0;
+    border-left: 0;
+    border-top: 1px dashed rgba(var(--beacon-rgb), 0.5);
+  }
+}
+
+/* selo de urgência legal (eyebrow do hero) */
+.lp-legal-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(var(--beacon-rgb), 0.12);
+  border: 1px solid rgba(var(--beacon-rgb), 0.4);
+  color: #f6d79a;
+  padding: 7px 14px 7px 12px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.lp-legal-flag .pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--beacon);
+  box-shadow: 0 0 0 0 rgba(var(--beacon-rgb), 0.7);
+  animation: pulse 2.4s ease-out infinite;
+  flex: 0 0 auto;
+}
+.lp-legal-flag strong {
+  color: #fff;
+  font-weight: 700;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--beacon-rgb), 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(var(--beacon-rgb), 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--beacon-rgb), 0);
+  }
+}
+
+/* =========================================================================
+   Ficha de caso no hero — a janela do painel sob o facho. Mockup decorativo
+   (aria-hidden): mesma linguagem do mock-frame de #painel — papel branco,
+   barra ink, fio âmbar na aresta superior — para que quem chega entenda o
+   produto em segundos vendo um caso como ele existe de verdade.
+   ========================================================================= */
+.case-mock {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  /* fio de luz na aresta superior + sombra do cartão sobre a água escura */
+  box-shadow:
+    inset 0 1px 0 rgba(var(--beacon-rgb), 0.45),
+    0 30px 60px -24px rgba(0, 0, 0, 0.55),
+    0 8px 20px -10px rgba(10, 30, 48, 0.3);
+}
+.case-mock-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ink);
+  padding: 10px 14px;
+}
+.case-mock-secure {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--on-ink);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+.case-mock-body {
+  padding: 20px;
+  display: grid;
+  gap: 13px;
+}
+.case-mock-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.case-mock-cat {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.06rem;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.case-mock-proto {
+  margin: 6px 0 0;
+}
+.case-mock-proto code,
+.case-mock-access code {
+  background: #eef1f4;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 8px;
+  color: var(--ink-700);
+}
+.case-mock-proto code {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+.case-mock-meta {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 0.82rem;
+  color: #56636f;
+}
+.case-mock-meta strong {
+  color: var(--ink-700);
+}
+.case-mock-meta li + li::before {
+  content: "·";
+  margin-right: 8px;
+  color: #a5b1bc;
+}
+.case-mock-excerpt {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-700);
+  border-left: 3px solid var(--beacon);
+  padding: 2px 0 2px 12px;
+}
+.case-mock-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.12em;
+  background: var(--ink-700);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case-mock-caret {
+    animation: case-caret 1.1s steps(1) infinite;
+  }
+}
+@keyframes case-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.case-mock-access {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.82rem;
+  color: #56636f;
+}
+.case-mock-access-label {
+  font-weight: 600;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-700);
+}
+.case-mock-access code {
+  font-size: 0.8rem;
+}
+.case-mock-note {
+  /* Dentro da moldura por regra de copy: em captura ou recorte, a marcação
+     "prévia ilustrativa" não pode se separar do cartão. */
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(var(--ink-rgb), 0.12);
+  font-size: 0.78rem;
+  color: #5d7183; /* meio-tom entre --ink-500 e --ink-600, próprio da ficha */
+}
+
+/* =========================================================================
+   Reveals — "o feixe varre a página"
+   Carga do hero: os elementos acendem em sequência (animation-delay
+   escalonado), como se o facho passasse por eles. Tudo dentro de
+   prefers-reduced-motion: no-preference — com movimento reduzido nada anima.
+   ========================================================================= */
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-hero-grid > div:first-child > *,
+  .lp-hero-mock {
+    animation: lp-rise 0.65s cubic-bezier(0.22, 0.75, 0.25, 1) both;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(1) {
+    animation-delay: 0.05s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(2) {
+    animation-delay: 0.13s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(3) {
+    animation-delay: 0.21s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(4) {
+    animation-delay: 0.29s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(5) {
+    animation-delay: 0.37s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(6) {
+    animation-delay: 0.45s;
+  }
+  .lp-hero-grid > div:first-child > *:nth-child(7) {
+    animation-delay: 0.53s;
+  }
+  .lp-hero-mock {
+    animation-delay: 0.5s;
+  }
+
+  /* Rolagem: as seções emergem da névoa ao entrar na viewport. Progressivo
+     (Chromium); onde view() não existe, tudo fica simplesmente visível.
+     Só contêineres — os cards mantêm o hover com transform livre. */
+  @supports (animation-timeline: view()) {
+    .lp-section-head,
+    .lp-grid,
+    .lp-steps,
+    .lp-laws,
+    .mock-wrap,
+    .lp-photo-band,
+    .lp-prices-wrap,
+    .lp-compare,
+    .lp-faq,
+    .lp-cta-grid {
+      animation: lp-rise 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 40%;
+    }
+  }
+}
+
+/* Âncoras da landing sob o nav sticky: sem isto, clicar num link de âncora
+   encosta o topo da seção no topo do viewport e o nav (65px no desktop, 69px
+   no celular) cobre o eyebrow e parte do título. Vale para todas as âncoras da
+   home — inclusive #precos, destino da etiqueta de preço do hero e do link
+   "Preços" do menu. */
+.lp [id] {
+  scroll-margin-top: 84px;
+}
+
+/* estrutura de seções */
+.lp-section {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 76px 20px;
+}
+.lp-section-tight {
+  padding: 56px 20px;
+}
+.lp-band {
+  background: var(--ink);
+  color: #dfe8ef;
+}
+.lp-band h2,
+.lp-band h3 {
+  color: #fff;
+}
+.lp-band-paper {
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--beacon-text);
+  margin-bottom: 12px;
+}
+/* traço de facho: a luz que "aponta" o rótulo da seção */
+.eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  flex: 0 0 auto;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--beacon), rgba(var(--beacon-rgb), 0));
+}
+.lp-band .eyebrow,
+.lp-hero .eyebrow {
+  color: var(--beacon);
+}
+.lp-section-head {
+  max-width: 60ch;
+  margin-bottom: 40px;
+}
+.lp-section-head h2 {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
+  font-weight: 800;
+}
+.lp-section-head p {
+  color: var(--muted);
+  font-size: 1.05rem;
+  margin: 6px 0 0;
+}
+.lp-band .lp-section-head p {
+  color: #adbecc;
+}
+
+/* grade de diferenciais */
+.lp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.lp-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+/* Com 7 cards (3+3+1), centraliza o último órfão na coluna do meio. */
+.lp-grid > .feat:last-child:nth-child(3n + 1) {
+  grid-column: 2;
+}
+@media (max-width: 960px) {
+  .lp-grid > .feat:last-child:nth-child(3n + 1) {
+    grid-column: auto;
+  }
+}
+
+/* seção "anonimato verificável" — duas colunas comparando o que nunca é
+   coletado com o que fica registrado. O gap de 1px sobre fundo --line faz de
+   divisor entre as colunas (evita duas regras de borda concorrendo entre
+   desktop e mobile). Colunas diferenciadas por cor E por símbolo (✕ / ✓,
+   aria-hidden) — não só por cor, para não depender de percepção de cor. */
+.anon-table {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.anon-col {
+  background: var(--surface);
+  padding: 28px 26px;
+}
+.anon-col-no {
+  border-left: 4px solid var(--tide);
+}
+.anon-col-yes {
+  border-left: 4px solid var(--beacon-600);
+}
+.anon-col h3 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  margin: 0 0 16px;
+}
+.anon-col-no h3 {
+  color: var(--tide);
+}
+.anon-col-yes h3 {
+  color: var(--beacon-text);
+}
+.anon-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.anon-col li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.95rem;
+  color: var(--text);
+  line-height: 1.42;
+}
+.anon-col .mark {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.anon-col-no .mark {
+  background: var(--tide-tint);
+  color: var(--tide);
+}
+.anon-col-yes .mark {
+  background: var(--beacon-tint);
+  color: var(--beacon-text);
+}
+.anon-close {
+  max-width: 68ch;
+  margin: 22px auto 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+  text-align: center;
+}
+@media (max-width: 860px) {
+  .anon-table {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .anon-col {
+    padding: 22px 18px;
+  }
+}
+/* Link do teste de obrigatoriedade no hero */
+.lp-hero-testlink {
+  margin: 14px 0 0;
+  color: var(--on-ink);
+  font-size: 0.95rem;
+}
+.lp-hero-testlink a {
+  color: var(--beacon);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Fotos da landing (credibilidade) */
+.lp-photo {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  display: block;
+}
+.lp-photo-band {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 44px;
+  align-items: center;
+}
+.lp-photo-band h2 {
+  margin-top: 10px;
+}
+.lp-cta-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 44px;
+  align-items: center;
+}
+@media (max-width: 960px) {
+  .lp-photo-band,
+  .lp-cta-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .lp-cta-grid .lp-photo {
+    order: -1;
+  }
+}
+.feat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+}
+.feat:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--line-strong);
+}
+.feat-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--beacon-tint);
+  color: var(--beacon-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  margin-bottom: 14px;
+}
+.feat h3 {
+  margin-bottom: 6px;
+}
+.feat p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* passos numerados (sequência real) */
+.lp-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  counter-reset: step;
+}
+.step {
+  position: relative;
+  padding: 26px 22px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.04);
+}
+.step .step-n {
+  font-family: var(--font-display);
+  font-style: italic; /* numeral gravado, em itálico de Clarendon */
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--beacon);
+  line-height: 1;
+  display: block;
+  margin-bottom: 12px;
+}
+.step h3 {
+  color: #fff;
+  margin-bottom: 6px;
+}
+.step p {
+  color: #adbecc;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* conformidade legal */
+.lp-laws {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.law {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.law:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.law-tag {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--tide);
+  background: var(--tide-tint);
+  padding: 3px 9px;
+  border-radius: 6px;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+.law h3 {
+  margin-bottom: 6px;
+}
+.law p {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin: 0;
+}
+
+/* preços */
+/* Nota sob o título de Preços: reforça que os recursos são iguais em todos os
+   planos e a diferença é o tamanho da empresa. */
+.lp-plans-note {
+  max-width: 640px;
+  margin: 10px auto 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+/* Cards de preço por faixa de colaboradores (seção Preços). Um card vertical
+   por faixa, todos com o MESMO checklist — tudo incluído é o argumento. */
+.lp-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: 100%;
+  align-items: stretch;
+}
+.tier-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 26px 20px 24px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.tier-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+/* Círculo pastel do ícone: variações suaves de âmbar e navy, alternadas */
+.tier-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  margin-bottom: 14px;
+  flex: 0 0 auto;
+}
+.tier-ico svg {
+  width: 28px;
+  height: 28px;
+}
+.tier-ico-amber {
+  background: var(--beacon-tint);
+  color: var(--beacon-text);
+}
+.tier-ico-navy {
+  background: #e3ebf3;
+  color: var(--ink-700);
+}
+.tier-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--beacon-text);
+  margin: 0;
+}
+.tier-for {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 2px 0 16px;
+}
+/* Preço: mensal OU anual, controlado pelo toggle (CSS puro, mais abaixo).
+   min-height segura a altura quando o anual acrescenta a linha "equivale a" */
+.tier-price {
+  margin: 0 0 16px;
+  min-height: 58px;
+}
+.tier-amount {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.05;
+}
+.tier-amount .cur,
+.tier-per {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tier-eq {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.tier-price-anual {
+  display: none;
+}
+.lp-prices-wrap:has(.billing-toggle input[value="anual"]:checked)
+  .tier-price-anual {
+  display: block;
+}
+.lp-prices-wrap:has(.billing-toggle input[value="anual"]:checked)
+  .tier-price-mensal {
+  display: none;
+}
+.tier-cta {
+  width: 100%;
+  font-size: 0.92rem;
+  padding-inline: 12px;
+}
+/* CTA por ciclo: mesma mecânica dos preços — só o link do estado ativo fica
+   no DOM visível; display:none tira o outro da acessibilidade e do tab. */
+.tier-cta-anual {
+  display: none;
+}
+.lp-prices-wrap:has(.billing-toggle input[value="anual"]:checked)
+  .tier-cta-anual {
+  display: inline-flex;
+}
+.lp-prices-wrap:has(.billing-toggle input[value="anual"]:checked)
+  .tier-cta-mensal {
+  display: none;
+}
+.tier-incl-title {
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 20px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.tier-incl {
+  list-style: none;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+.tier-incl li {
+  font-size: 0.87rem;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--text);
+}
+.tier-incl li::before {
+  content: "✓";
+  color: var(--beacon-600);
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+/* Nota da mecânica do anual, entre os cards e o card 2000+ */
+.lp-annual-note {
+  margin: 18px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-align: center;
+}
+/* Card 2000+: fundo distinto (navy de porto), largura total sob o grid */
+.tier-enterprise {
+  width: 100%;
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(120deg, var(--ink-800), var(--ink-700));
+  color: #dfe8ef;
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-md);
+}
+.tier-enterprise .tier-ico {
+  margin: 0;
+  background: rgba(var(--beacon-rgb), 0.16);
+  color: var(--beacon);
+}
+.tier-enterprise-copy {
+  flex: 1;
+}
+.tier-enterprise h3 {
+  color: #fff;
+  font-size: 1.15rem;
+  margin: 0 0 4px;
+}
+.tier-enterprise p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--on-ink);
+}
+.tier-enterprise .btn {
+  flex: 0 0 auto;
+}
+
+/* comparação honesta */
+.lp-compare {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.lp-compare table {
+  min-width: 560px;
+}
+.lp-compare th,
+.lp-compare td {
+  padding: 14px 18px;
+}
+.lp-compare thead th {
+  font-family: var(--font-display);
+  text-transform: none;
+  letter-spacing: -0.01em;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.lp-compare .col-us {
+  /* coluna sob a luz do farol: lavagem âmbar suave */
+  background: #fdf5e3;
+  color: var(--ink);
+  font-weight: 600;
+}
+.lp-compare tbody th {
+  font-weight: 600;
+  color: var(--ink-700);
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.95rem;
+}
+.lp-compare .mark-yes {
+  color: var(--ok);
+  font-weight: 700;
+}
+.lp-compare .mark-no {
+  color: var(--muted);
+}
+
+/* FAQ */
+.lp-faq {
+  max-width: 780px;
+}
+.faq-item {
+  border-bottom: 1px solid var(--line);
+}
+.faq-item summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 20px 40px 20px 0;
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary:hover {
+  color: var(--beacon-text);
+}
+.faq-item[open] summary {
+  color: var(--beacon-text);
+}
+.faq-item summary::after {
+  content: "+";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--beacon-600);
+  transition: transform 0.2s;
+}
+.faq-item[open] summary::after {
+  content: "–";
+}
+.faq-item p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  max-width: 68ch;
+}
+
+/* CTA final */
+.lp-cta {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.lp-cta h2 {
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem);
+  color: #fff;
+  font-weight: 800;
+}
+.lp-cta p {
+  color: var(--on-ink);
+  font-size: 1.08rem;
+  margin: 8px 0 26px;
+}
+.lp-cta-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* rodapé — reabre a linha do horizonte do hero: a luz volta no fim da página */
+.site-footer {
+  border-top: 1px solid rgba(var(--beacon-rgb), 0.45);
+  background:
+    radial-gradient(46% 30px at 50% 0%, rgba(var(--beacon-rgb), 0.14), transparent 75%),
+    var(--ink-800);
+  color: #9fb2c1;
+  padding: 44px 20px 40px;
+}
+.site-footer-inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.site-footer .brand-mark {
+  color: #fff;
+}
+.site-footer p {
+  font-size: 0.9rem;
+  margin: 10px 0 0;
+  max-width: 42ch;
+}
+.site-footer a {
+  color: #cdd9e3;
+}
+.site-footer-legal {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 30px;
+  padding-top: 18px;
+  font-size: 0.82rem;
+  color: #7f93a4;
+  max-width: var(--maxw);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* =========================================================================
+   Responsivo
+   ========================================================================= */
+@media (max-width: 860px) {
+  .lp-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .lp-grid,
+  .lp-steps,
+  .lp-laws {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cards de preço: 4 colunas no desktop, 2x2 no tablet, carrossel horizontal
+   com scroll-snap no celular (os cards são altos por causa do checklist). */
+@media (max-width: 1023px) {
+  .lp-tier-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-tier-grid {
+    display: flex;
+    width: calc(100% + 40px);
+    margin: 0 -20px;
+    padding: 4px 20px 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 20px;
+    gap: 12px;
+  }
+  .lp-tier-grid .tier-card {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+  .tier-enterprise {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    padding: 24px 20px;
+  }
+  .tier-enterprise .btn {
+    width: 100%;
+  }
+  /* barra mais opaca no mobile: sobre o hero escuro, a versão translúcida
+     deixava marca e botão se perderem na imagem de fundo */
+  .lp-nav {
+    background: rgba(238, 242, 245, 0.96);
+    box-shadow: var(--shadow-sm);
+  }
+  .lp-nav-menu {
+    display: none;
+  }
+  /* barra enxuta: marca + hambúrguer; menu e ações vão para o painel */
+  .lp-nav-links > .btn {
+    display: none;
+  }
+  .lp-nav-burger {
+    display: inline-flex;
+  }
+  /* dropdown de largura total ancorado no .lp-nav (sticky) */
+  .lp-nav-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 20px 16px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-md);
+  }
+  .lp-nav-panel > a {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1rem;
+  }
+  .lp-nav-panel-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 14px;
+  }
+  .lp-nav-panel-actions .btn {
+    text-align: center;
+  }
+  .lp-section {
+    padding: 52px 20px;
+  }
+  .lp-hero-inner {
+    padding: 24px 20px 56px;
+  }
+  .lp-hero-cta .btn,
+  .lp-cta-actions .btn {
+    width: 100%;
+  }
+}
+
+/* =========================================================================
+   Toggle de cobrança (mensal / anual) — seção de preços
+   ========================================================================= */
+.lp-prices-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* Pílula com dois radios estilizados (Mensal/Anual). Sem JS: o estado é o
+   próprio :checked e a troca dos preços é feita por :has() no wrapper (regra
+   junto de .tier-price). Sem :has(), fica o padrão Mensal — e o anual segue
+   descrito na nota, no FAQ e no comparativo. */
+.billing-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+}
+/* Nota dos 30 dias grátis — entre o toggle de cobrança e os cards de plano */
+.lp-trial-note {
+  margin: 0 0 26px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.lp-trial-note strong {
+  color: var(--ink);
+}
+.billing-opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px; /* alvo de toque */
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-700);
+  padding: 8px 20px;
+  border-radius: 999px;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+/* o radio real cobre o rótulo inteiro: focável e clicável, sem aparecer */
+.billing-opt input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.billing-opt:hover {
+  color: var(--ink);
+}
+.billing-opt:has(input:checked) {
+  background: var(--ink);
+  color: #fff;
+}
+.billing-opt:has(input:focus-visible) {
+  outline: 2px solid var(--beacon-600);
+  outline-offset: 2px;
+}
+.billing-save {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--beacon);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.billing-opt:has(input:checked) .billing-save {
+  background: var(--beacon);
+  color: var(--ink);
+}

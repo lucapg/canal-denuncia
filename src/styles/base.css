@@ -1,0 +1,741 @@
+/* =========================================================================
+   Base — sistema visual: tokens (:root), reset, tipografia, containers,
+   cartões, formulários, botões, utilitários, avisos, credenciais, badges,
+   paginação, tabelas, chat, marca e facho do farol. Carregado em todas as
+   rotas.
+   Parte de src/app/globals.css (importado no root layout, nesta ordem):
+   base → landing → publico → painel → backoffice → demo → print → a11y.
+   ========================================================================= */
+
+/* =========================================================================
+   Farol — sistema visual "aviso público à luz do farol"
+   Metáfora: um farol no porto ao anoitecer, sob névoa. Azul-marinho de
+   confiança (segurança/jurídico) + âmbar do facho de luz (urgência/
+   acolhimento) sobre um fundo de névoa fria — o porto, não o papel creme.
+   Um único acento ousado (âmbar); o teal é de apoio, reservado ao selo de
+   anonimato. Assinatura: a linha do horizonte âmbar (a luz refletida na
+   água) fecha o hero e reabre no rodapé.
+   Tipografia: Besley (títulos — Clarendon de edital gravado) + Archivo
+   (texto/UI). Mono de sistema só para protocolo/dados.
+   ========================================================================= */
+
+:root {
+  /* núcleo — navy de porto ao anoitecer */
+  --ink: #0a1b2c;
+  --ink-rgb: 10, 27, 44; /* para rgba(var(--ink-rgb), α) */
+  --ink-800: #0f2841;
+  --ink-700: #173a58;
+  --ink-600: #1f4a70;
+  /* texto sobre o navy (heros, sidebar, bandas): claro e claro-apagado */
+  --on-ink: #c3d2de;
+  --on-ink-muted: #a9bccb;
+
+  --beacon: #f6a821;
+  --beacon-rgb: 246, 168, 33; /* para rgba(var(--beacon-rgb), α) */
+  --beacon-600: #dd8104;
+  /* âmbar para TEXTO pequeno em fundo claro (AA ≥ 4.5:1 sobre --paper) */
+  --beacon-text: #94600a;
+  --beacon-tint: #fdeecb;
+  /* aviso âmbar (badge "em análise", prioridade média, SLA, notice-warn) */
+  --warn: #9a6206;
+  --warn-tint: #fef6e6;
+  --warn-line: #f4dca6;
+
+  --tide: #17697f;
+  --tide-tint: #e2eff2;
+
+  /* névoa do porto: base fria, superfícies brancas */
+  --paper: #eef2f5;
+  --surface: #ffffff;
+  --line: #d8e0e7;
+  --line-strong: #b9c8d3;
+
+  --text: #16232f;
+  --muted: #4e6070;
+  /* cinza-azulado de apoio (legendas, âncoras, rótulos secundários) */
+  --ink-500: #6b7683;
+  --danger: #b3261e;
+  --danger-tint: #fbeceb;
+  --ok: #1f7a4d;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+
+  --shadow-sm: 0 1px 2px rgba(var(--ink-rgb), 0.07);
+  --shadow-md: 0 12px 30px -12px rgba(var(--ink-rgb), 0.25);
+  --shadow-beacon: 0 14px 40px -16px rgba(221, 129, 4, 0.55);
+
+  /* --font-display / --font-body chegam pelo next/font (self-hosted).
+     Mono: stack de sistema, só para protocolo, credencial e dados. */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+
+  --maxw: 1120px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--tide);
+  text-underline-offset: 2px;
+}
+a:hover {
+  color: var(--ink-700);
+}
+
+::selection {
+  background: var(--beacon-tint);
+  color: var(--ink);
+}
+
+/* ---- tipografia ---- */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  /* Clarendon não pede tracking apertado: quase neutro, só tira o excesso */
+  letter-spacing: -0.008em;
+  line-height: 1.14;
+}
+
+/* Destaque de título fora do hero escuro (ex.: /comecar): âmbar legível AA */
+h1 .hl {
+  color: var(--beacon-text);
+  font-style: italic;
+}
+h1 {
+  font-size: clamp(1.55rem, 1.1rem + 2vw, 2.1rem);
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+code {
+  font-family: var(--font-mono);
+}
+
+/* ---- containers (páginas de app) ---- */
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 20px 72px;
+}
+.container-wide {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 20px 72px;
+}
+
+/* ---- cartões ---- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---- formulários ---- */
+label {
+  display: block;
+  font-weight: 600;
+  margin: 18px 0 6px;
+  font-size: 0.92rem;
+  color: var(--ink-700);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #97a1aa;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--beacon-600);
+  box-shadow: 0 0 0 3px rgba(var(--beacon-rgb), 0.28);
+}
+textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+/* Campo de data: iOS/Safari aplica aparência própria e encolhe a altura;
+   normaliza para ficar igual aos demais inputs. Cursor de ponteiro reforça
+   que clicar em qualquer parte abre o calendário. */
+input[type="date"] {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 46px;
+  cursor: pointer;
+}
+
+/* ---- botões ---- */
+button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--ink);
+  color: #fff;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 11px 20px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s, transform 0.05s, box-shadow 0.15s;
+}
+button:hover,
+.btn:hover {
+  background: var(--ink-700);
+  border-color: var(--ink-700);
+  color: #fff;
+}
+button:active,
+.btn:active {
+  transform: translateY(1px);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+/* .btn (link ou botão com a classe): transição com easing e leve elevação no
+   hover. Vem depois de :active de propósito — hover + active mantém o -1px. */
+.btn {
+  transition: transform 0.15s ease, background 0.15s ease,
+    border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-beacon {
+  /* leve volume de lente: mais claro no topo, âmbar pleno embaixo */
+  background: linear-gradient(180deg, #f9b53f 0%, var(--beacon) 55%, #ef9d13 100%);
+  border-color: var(--beacon);
+  color: var(--ink);
+  box-shadow: var(--shadow-beacon);
+}
+.btn-beacon:hover {
+  background: var(--beacon-600);
+  border-color: var(--beacon-600);
+  color: var(--ink);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.btn-secondary:hover {
+  background: rgba(10, 30, 48, 0.05);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* .btn-secondary sobre superfícies escuras (bandas ink, hero da landing,
+   hero do canal): o texto var(--ink) some no fundo escuro.
+   Inverte para texto claro + borda clara translúcida, mantendo o mesmo
+   estilo "outline" em qualquer contexto escuro — solução sistemática. */
+.lp-hero .btn-secondary,
+.lp-band .btn-secondary,
+.channel-hero .btn-secondary {
+  background: transparent;
+  color: #eaf1f6;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.lp-hero .btn-secondary:hover,
+.lp-band .btn-secondary:hover,
+.channel-hero .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #fff;
+  color: #fff;
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.btn-danger:hover {
+  background: #911d17;
+  border-color: #911d17;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* Botão reduzido para caber em células de tabela (ex.: ofertas da página de
+   assinatura). Rótulo nunca quebra linha e a altura fica idêntica entre
+   variantes (outline × sólido), pois todo .btn compartilha borda de 1px e o
+   padding vem daqui — os CTAs lado a lado ficam sempre do mesmo tamanho.
+   O nowrap é local de propósito: no .btn global ele estouraria CTAs longos
+   da landing em telas estreitas. */
+.btn-compact {
+  padding: 8px 16px;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(var(--beacon-rgb), 0.6);
+  outline-offset: 2px;
+}
+
+/* ---- utilitários ---- */
+.muted {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.error {
+  color: var(--danger);
+  font-weight: 600;
+  margin: 12px 0;
+  background: var(--danger-tint);
+  border: 1px solid #f0c9c6;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.stack > * + * {
+  margin-top: 10px;
+}
+.row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.row > * {
+  flex: 1;
+  min-width: 200px;
+}
+.inline-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+/* ---- avisos ---- */
+.notice {
+  background: var(--tide-tint);
+  border: 1px solid #c4dfe5;
+  border-left: 4px solid var(--tide);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin: 16px 0;
+}
+.notice-warn {
+  background: var(--warn-tint);
+  border-color: var(--warn-line);
+  border-left-color: var(--beacon-600);
+}
+
+/* ---- credenciais (protocolo / senha) ---- */
+.credential {
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  letter-spacing: 1px;
+  background: #f2f5f8;
+  border: 1px dashed var(--line-strong);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  display: inline-block;
+  margin: 4px 0;
+}
+
+/* diálogo de declaração de representante legal (cadastro) */
+.rep-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 24, 38, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 60;
+}
+.rep-dialog {
+  background: var(--surface);
+  border-radius: var(--radius-sm, 10px);
+  max-width: 460px;
+  width: 100%;
+  padding: 22px 24px;
+  box-shadow: 0 18px 50px rgba(10, 20, 32, 0.35);
+}
+.rep-dialog h3 {
+  margin: 0 0 8px;
+}
+.rep-dialog p {
+  margin: 0 0 10px;
+}
+.rep-dialog-note {
+  font-size: 0.88rem;
+}
+.rep-dialog-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+/* confirmação de guarda das credenciais (pós-envio) */
+.confirm-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.confirm-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: 0 0 auto;
+  accent-color: var(--beacon-600, #b97e14);
+}
+.btn-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* bloco copiável de credencial (pós-envio) */
+.cred-block {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface);
+  margin: 6px 0 2px;
+}
+.cred-block .cred-value {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--ink);
+  padding: 13px 16px;
+  background: #f7f9fb;
+  overflow-x: auto;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  /* um toque seleciona o valor inteiro — rede de segurança p/ cópia manual */
+  user-select: all;
+  -webkit-user-select: all;
+}
+.cred-block .cred-copy {
+  border: none;
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+.cred-block .cred-copy:hover {
+  background: var(--beacon-tint);
+}
+.cred-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 14px 0 0;
+}
+
+/* ---- badges de status ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #eef1f4;
+  color: var(--ink-700);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+.badge-recebida {
+  background: var(--tide-tint);
+  color: #0f5566;
+  border-color: #c4dfe5;
+}
+.badge-analise,
+.badge-prio-media {
+  background: var(--warn-tint);
+  color: var(--warn);
+  border-color: var(--warn-line);
+}
+.badge-investigacao {
+  background: #ede8fb;
+  color: #5b3ca6;
+  border-color: #d6cbf3;
+}
+.badge-concluida {
+  background: #e6f4ec;
+  color: var(--ok);
+  border-color: #bfe3cd;
+}
+.badge-arquivada,
+.badge-prio-baixa {
+  background: #eef1f4;
+  color: #56636f;
+  border-color: #dbe0e6;
+}
+
+/* Prioridade de tratamento (classificação manual do comitê); média e baixa
+   compartilham o visual de "em análise" e "arquivada" (agrupadas acima). */
+.badge-prio-alta {
+  background: #fdeaea;
+  color: #a12a2a;
+  border-color: #f2c4c4;
+}
+
+/* Alerta automático de prazo de resposta (SLA de boas práticas) */
+.badge-sla-danger {
+  background: #a12a2a;
+  color: #fff;
+  border-color: #a12a2a;
+}
+.badge-sla-warn {
+  background: var(--warn-tint);
+  color: var(--warn);
+  border-color: #e8b95c;
+}
+
+/* ---- paginação de tabelas (relatório) ----
+   Na tela só a página atual aparece (.print-hide); o tbody completo
+   (.print-only) fica oculto e é o único exibido na impressão/PDF. */
+.print-only {
+  display: none;
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.pagination .btn-secondary {
+  padding: 7px 14px;
+}
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.audit-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 10px;
+}
+.audit-filter-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400;
+  margin: 0;
+  white-space: nowrap;
+}
+.audit-filter-item input {
+  width: auto;
+  margin: 0;
+}
+
+/* Cards .feat dentro de banda escura: o título volta à cor de tinta
+   (o .lp-band pinta h3 de branco, invisível no card claro). */
+.lp-band .feat h3 {
+  color: var(--ink);
+}
+
+/* Âncora (base legal/fonte) dos cards de benefícios da landing */
+.feat-anchor {
+  font-size: 0.8rem;
+  color: var(--ink-500);
+  margin-top: 10px;
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+
+/* ---- tabelas ---- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+  vertical-align: middle;
+}
+thead th {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--line-strong);
+}
+tbody tr {
+  transition: background 0.12s;
+}
+tbody tr:hover {
+  background: #f4f7f9;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+
+/* ---- chat ---- */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+}
+.msg {
+  padding: 11px 15px;
+  border-radius: 14px;
+  max-width: 82%;
+  font-size: 0.96rem;
+}
+.msg-reporter {
+  background: #eef2f6;
+  border: 1px solid #e0e6ec;
+  border-bottom-left-radius: 4px;
+  align-self: flex-start;
+}
+.msg-admin {
+  background: var(--warn-tint);
+  border: 1px solid var(--warn-line);
+  border-bottom-right-radius: 4px;
+  align-self: flex-end;
+}
+.msg time {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+/* =========================================================================
+   Marca — logo do FarolSeguro (farol com facho âmbar + "Seguro" iluminado)
+   ========================================================================= */
+.brand-mark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 1.15rem;
+}
+.brand-name {
+  display: inline-flex;
+  align-items: center;
+}
+/* "Seguro" no âmbar do facho — como se a palavra estivesse sob a luz do farol */
+.brand-seguro {
+  color: var(--beacon-600);
+}
+
+/* facho do farol — a varredura de luz que assina os fundos navy: hero da
+   landing, painel de marca do login e cais do /verificar. Regra única; cada
+   contexto ajusta só intensidade e ponto da lanterna pelas variáveis, e
+   declara a própria animação (o guard de movimento reduzido fica em cada
+   seção). O contêiner precisa de position: relative + isolation: isolate. */
+.lp-hero::before,
+.auth-brand::before,
+.vf-page::before {
+  --beam-op: 0.22; /* âmbar no coração do facho */
+  --beam-op-edge: 0.05; /* borda do facho */
+  --beam-at: 86% 8%; /* posição da lanterna */
+  content: "";
+  position: absolute;
+  inset: -60% -20% -20% 20%;
+  background: conic-gradient(
+    from 210deg at var(--beam-at),
+    transparent 0deg,
+    rgba(var(--beacon-rgb), var(--beam-op)) 10deg,
+    rgba(var(--beacon-rgb), var(--beam-op-edge)) 20deg,
+    transparent 30deg,
+    transparent 360deg
+  );
+  transform-origin: var(--beam-at);
+  z-index: -1;
+  pointer-events: none;
+}
+@keyframes beam {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
