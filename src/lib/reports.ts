@@ -1,11 +1,18 @@
 import { prisma } from "./db";
 import { encrypt, encryptNullable, decrypt, decryptNullable } from "./crypto";
 import { hashSecret, verifySecret } from "./hash";
-import { generateProtocol, generateAccessPassword, normalizeProtocol } from "./protocol";
+import {
+  generateProtocol,
+  generateAccessPassword,
+  normalizeProtocol,
+} from "./protocol";
 import { recordAudit } from "./audit";
 import { screenMembersDetailed, parseBlockedIds } from "./screening";
 import { refineScreeningInBackground } from "./ai-triage";
-import { appendScreeningEvents, type ScreeningInfoEvent } from "./screening-info";
+import {
+  appendScreeningEvents,
+  type ScreeningInfoEvent,
+} from "./screening-info";
 
 export type NewReportInput = {
   companyId: string;
@@ -21,9 +28,15 @@ export type NewReportInput = {
   attachmentNames?: string[]; // nomes de anexos — só para a triagem de conflito
 };
 
-export type NewReportResult = { protocol: string; password: string; reportId: string };
+export type NewReportResult = {
+  protocol: string;
+  password: string;
+  reportId: string;
+};
 
-export async function createReport(input: NewReportInput): Promise<NewReportResult> {
+export async function createReport(
+  input: NewReportInput,
+): Promise<NewReportResult> {
   const password = generateAccessPassword();
   const accessPasswordHash = await hashSecret(password);
 
@@ -92,15 +105,13 @@ export async function createReport(input: NewReportInput): Promise<NewReportResu
     const now = new Date().toISOString();
     await appendScreeningEvents(
       report.id,
-      screened.map(
-        (s): ScreeningInfoEvent => ({
-          tipo: "bloqueio",
-          adminId: s.member.id,
-          origem: "criacao",
-          termos: s.terms,
-          em: now,
-        }),
-      ),
+      screened.map((s): ScreeningInfoEvent => ({
+        tipo: "bloqueio",
+        adminId: s.member.id,
+        origem: "criacao",
+        termos: s.terms,
+        em: now,
+      })),
     );
     // Detalhe propositalmente genérico: não nomeia os impedidos (a própria
     // trilha é visível a quem acessa o caso).
@@ -193,15 +204,13 @@ export async function addReporterMessage(
   const now = new Date().toISOString();
   await appendScreeningEvents(
     reportId,
-    added.map(
-      (s): ScreeningInfoEvent => ({
-        tipo: "bloqueio",
-        adminId: s.member.id,
-        origem: "mensagem",
-        termos: s.terms,
-        em: now,
-      }),
-    ),
+    added.map((s): ScreeningInfoEvent => ({
+      tipo: "bloqueio",
+      adminId: s.member.id,
+      origem: "mensagem",
+      termos: s.terms,
+      em: now,
+    })),
   );
   // Mesmo detalhe genérico da criação: a trilha não nomeia os impedidos.
   await recordAudit({
@@ -237,7 +246,31 @@ export type ReporterView = {
   messages: { id: string; sender: string; body: string; createdAt: Date }[];
 };
 
-export async function buildReporterView(reportId: string): Promise<ReporterView | null> {
+// Textos do denunciante que a triagem de conflito varre num relato JÁ
+// GRAVADO (re-triagem ao entrar avaliador novo — /admin/usuarios): a mesma
+// lista da criação (relato, local, testemunhas, evidências e identidade
+// opcional), descriptografada aqui para o painel não chamar `decrypt`.
+export function textosDoRelatoParaTriagem(r: {
+  descriptionEnc: string;
+  locationEnc: string | null;
+  witnessesEnc: string | null;
+  evidenceEnc: string | null;
+  identityEnc: string | null;
+}): Array<string | null> {
+  return [
+    decrypt(r.descriptionEnc),
+    decryptNullable(r.locationEnc),
+    decryptNullable(r.witnessesEnc),
+    decryptNullable(r.evidenceEnc),
+    // A identidade opcional do denunciante também conta (mesma regra da
+    // triagem feita na criação do relato).
+    decryptNullable(r.identityEnc),
+  ];
+}
+
+export async function buildReporterView(
+  reportId: string,
+): Promise<ReporterView | null> {
   const report = await prisma.report.findUnique({
     where: { id: reportId },
     include: { messages: { orderBy: { createdAt: "asc" } } },

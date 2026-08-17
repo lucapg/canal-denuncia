@@ -11,7 +11,7 @@ import { hashSecret } from "@/lib/hash";
 import { recordAudit, auditarComoAdmin } from "@/lib/audit";
 import { userSchema } from "@/lib/validation";
 import { sendUserInviteEmail, sendUserAccessGrantedEmail } from "@/lib/email";
-import { decrypt, decryptNullable } from "@/lib/crypto";
+import { textosDoRelatoParaTriagem } from "@/lib/reports";
 import { memberMatchedTerms, parseBlockedIds } from "@/lib/screening";
 import { refineScreeningInBackground, type AiTriageJob } from "@/lib/ai-triage";
 import { appendScreeningEvents } from "@/lib/screening-info";
@@ -103,15 +103,7 @@ export async function createUser(
   let rescreened = 0;
   const aiJobs: AiTriageJob[] = [];
   for (const r of openReports) {
-    const texts = [
-      decrypt(r.descriptionEnc),
-      decryptNullable(r.locationEnc),
-      decryptNullable(r.witnessesEnc),
-      decryptNullable(r.evidenceEnc),
-      // A identidade opcional do denunciante também conta (mesma regra da
-      // triagem feita na criação do relato).
-      decryptNullable(r.identityEnc),
-    ];
+    const texts = textosDoRelatoParaTriagem(r);
     const terms = memberMatchedTerms(texts, { id: user.id, name, sector });
     if (terms.length === 0) continue;
     const blocked = parseBlockedIds(r.screeningBlockedIds);
