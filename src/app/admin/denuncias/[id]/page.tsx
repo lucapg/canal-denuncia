@@ -1,12 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/session";
-import { recordAuditDedup } from "@/lib/audit";
-import { decrypt, decryptNullable } from "@/lib/crypto";
+import { carregarCasoParaPainel } from "@/lib/caso/detalhe";
 import { categoryLabel } from "@/lib/constants";
 import { priorityLabel, slaFlag } from "@/lib/priority";
-import { isBlockedForAdmin, parseBlockedIds } from "@/lib/screening";
 import { AdminShell } from "../../AdminShell";
 import {
   StatusForm,
@@ -24,6 +21,10 @@ import { fmtData, fmtDataHora } from "@/lib/formato";
 // tempo · Anexos), como na referência. As abas são links com ?aba= — tudo
 // server-rendered, sem JS novo — e NENHUMA regra mudou: mesmo guard, mesma
 // triagem de conflito, mesmas actions e mesmo acesso a anexos de antes.
+//
+// Carga, autorização, descriptografia e registro de leitura (REPORT_VIEWED)
+// vivem em src/lib/caso/detalhe.ts — esta página recebe o DTO já em claro e
+// só renderiza (nenhum `decrypt` aqui).
 
 const TABS = [
   { key: "visao-geral", label: "Visão geral" },
@@ -32,9 +33,6 @@ const TABS = [
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
-
-// Janela de deduplicação do REPORT_VIEWED (mesmo avaliador, mesmo caso).
-const REPORT_VIEWED_DEDUP_MS = 60 * 60 * 1000;
 
 export default async function CaseDetail(props: {
   params: Promise<{ id: string }>;
@@ -46,35 +44,10 @@ export default async function CaseDetail(props: {
   // trial venceu (o canal público do denunciante nunca é bloqueado).
   const admin = await requireCompanyAccess();
 
-  const report = await prisma.report.findUnique({
-    where: { id: params.id },
-    include: {
-      messages: { orderBy: { createdAt: "asc" } },
-      notes: { orderBy: { createdAt: "desc" } },
-      audits: { orderBy: { createdAt: "desc" } },
-      attachments: { orderBy: { createdAt: "asc" } },
-    },
-  });
-  if (!report || report.companyId !== admin.companyId) notFound();
-  // Conflito de interesse: avaliador citado no relato não acessa o caso —
-  // para ele, é como se não existisse.
-  if (isBlockedForAdmin(report.screeningBlockedIds, admin.id)) notFound();
-
-  // Trilha de LEITURA: abrir o caso expõe relato, identidade e mensagens
-  // decriptados, então fica registrado quem acessou. Deduplicado por ator e
-  // caso em 60 min — troca de aba e recarga não viram linhas novas. (A
-  // linha recém-gravada aparece na trilha do caso na próxima renderização.)
-  await recordAuditDedup(
-    {
-      companyId: admin.companyId,
-      reportId: report.id,
-      actorType: "ADMIN",
-      actorId: admin.id,
-      actorLabel: admin.name,
-      action: "REPORT_VIEWED",
-    },
-    REPORT_VIEWED_DEDUP_MS,
-  );
+  // Caso inexistente, de outra empresa ou vedado pela triagem de conflito
+  // (avaliador citado no relato): para ele, é como se não existisse.
+  const report = await carregarCasoParaPainel(params.id, admin);
+  if (!report) notFound();
 
   const tab: TabKey = TABS.some((t) => t.key === searchParams.aba)
     ? (searchParams.aba as TabKey)
@@ -84,46 +57,19 @@ export default async function CaseDetail(props: {
       ? `/admin/denuncias/${report.id}`
       : `/admin/denuncias/${report.id}?aba=${t}`;
 
-  // Resolve os nomes dos autores (Admin) das mensagens e notas via authorId.
-  const authorIds = Array.from(
-    new Set(
-      [
-        ...report.messages.map((m) => m.authorId),
-        ...report.notes.map((n) => n.authorId),
-      ].filter((id): id is string => Boolean(id)),
-    ),
-  );
-  const authors = authorIds.length
-    ? await prisma.admin.findMany({
-        where: { id: { in: authorIds } },
-        select: { id: true, name: true },
-      })
-    : [];
-  const authorName = new Map(authors.map((a) => [a.id, a.name]));
-
-  // Restrição manual: avaliadores da empresa que AINDA têm acesso ao caso
-  // (quem já foi bloqueado pela triagem ou por restrição anterior fica de
-  // fora do select — e a lista, de propósito, não revela quem são).
-  const members = await prisma.admin.findMany({
-    where: { companyId: admin.companyId },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, name: true, sector: true },
-  });
-  const blockedIds = parseBlockedIds(report.screeningBlockedIds);
-  const evaluatorsWithAccess = members.filter(
-    (m) => !blockedIds.includes(m.id),
-  );
+  // Restrição manual: avaliadores da empresa que AINDA têm acesso ao caso.
+  const evaluatorsWithAccess = report.avaliadoresComAcesso;
   // Vindo da sugestão "você citou fulano": pré-seleciona o alvo e pré-preenche
   // o motivo (editável). Só aceita id que ainda tem acesso ao caso.
   const suggestedTarget = evaluatorsWithAccess.find(
     (m) => m.id === searchParams.restringir,
   );
 
-  const description = decrypt(report.descriptionEnc);
-  const location = decryptNullable(report.locationEnc);
-  const witnesses = decryptNullable(report.witnessesEnc);
-  const evidence = decryptNullable(report.evidenceEnc);
-  const identity = decryptNullable(report.identityEnc);
+  const { descricao, local, testemunhas, evidencias } = report.relato;
+  const contato =
+    report.identidade.formato === "contato" ? report.identidade.contato : null;
+  const identidadeTexto =
+    report.identidade.formato === "texto" ? report.identidade.texto : null;
 
   const RELATION_LABELS: Record<string, string> = {
     COLABORADOR: "Colaborador(a)",
@@ -133,23 +79,10 @@ export default async function CaseDetail(props: {
     OUTRO: "Outro",
   };
 
-  // A identificação é armazenada como JSON estruturado {nome, email?, telefone?}.
-  // Registros antigos podem estar em texto livre — nesse caso, exibe-se cru.
-  type Contato = { nome?: string; email?: string; telefone?: string };
-  let contato: Contato | null = null;
-  if (identity) {
-    try {
-      const p = JSON.parse(identity);
-      if (p && typeof p === "object") contato = p as Contato;
-    } catch {
-      contato = null;
-    }
-  }
-
   const flag = slaFlag({
     status: report.status,
     createdAt: report.createdAt,
-    hasAdminReply: report.messages.some((m) => m.sender === "ADMIN"),
+    hasAdminReply: report.mensagens.some((m) => m.sender === "ADMIN"),
   });
 
   return (
@@ -202,9 +135,9 @@ export default async function CaseDetail(props: {
         {TABS.map((t) => {
           const count =
             t.key === "mensagens"
-              ? report.messages.length
+              ? report.mensagens.length
               : t.key === "anexos"
-                ? report.attachments.length
+                ? report.anexos.length
                 : null;
           return (
             <Link
@@ -231,9 +164,9 @@ export default async function CaseDetail(props: {
                 <strong>Data aproximada:</strong> {report.incidentDate}
               </p>
             )}
-            {location && (
+            {local && (
               <p>
-                <strong>Local aproximado:</strong> {location}
+                <strong>Local aproximado:</strong> {local}
               </p>
             )}
             {report.reporterRelation && (
@@ -270,7 +203,7 @@ export default async function CaseDetail(props: {
               </div>
             ) : (
               <p>
-                <strong>Identificação:</strong> {identity}
+                <strong>Identificação:</strong> {identidadeTexto}
               </p>
             )}
             {/* Recomendação jurídica: denúncia identificada envolve dado pessoal
@@ -286,21 +219,21 @@ export default async function CaseDetail(props: {
             <p>
               <strong>Descrição:</strong>
             </p>
-            <p style={{ whiteSpace: "pre-wrap" }}>{description}</p>
-            {witnesses && (
+            <p style={{ whiteSpace: "pre-wrap" }}>{descricao}</p>
+            {testemunhas && (
               <>
                 <p>
                   <strong>Testemunhas indicadas:</strong>
                 </p>
-                <p style={{ whiteSpace: "pre-wrap" }}>{witnesses}</p>
+                <p style={{ whiteSpace: "pre-wrap" }}>{testemunhas}</p>
               </>
             )}
-            {evidence && (
+            {evidencias && (
               <>
                 <p>
                   <strong>Evidências indicadas:</strong>
                 </p>
-                <p style={{ whiteSpace: "pre-wrap" }}>{evidence}</p>
+                <p style={{ whiteSpace: "pre-wrap" }}>{evidencias}</p>
               </>
             )}
           </div>
@@ -355,22 +288,18 @@ export default async function CaseDetail(props: {
         <>
           <div className="card">
             <h2>Conversa com o denunciante</h2>
-            {report.messages.length === 0 && (
+            {report.mensagens.length === 0 && (
               <p className="muted">Nenhuma mensagem ainda.</p>
             )}
             <div className="chat">
-              {report.messages.map((m) => (
+              {report.mensagens.map((m) => (
                 <div
                   key={m.id}
                   className={`msg ${m.sender === "ADMIN" ? "msg-admin" : "msg-reporter"}`}
                 >
-                  <div>{decrypt(m.bodyEnc)}</div>
+                  <div>{m.texto}</div>
                   <time>
-                    {m.sender === "ADMIN"
-                      ? ((m.authorId && authorName.get(m.authorId)) ??
-                        "Responsável")
-                      : "Denunciante"}{" "}
-                    · {fmtDataHora(m.createdAt)}
+                    {m.autor} · {fmtDataHora(m.createdAt)}
                   </time>
                 </div>
               ))}
@@ -383,17 +312,15 @@ export default async function CaseDetail(props: {
             <p className="muted">
               Visíveis apenas para a equipe. O denunciante não as vê.
             </p>
-            {report.notes.length === 0 && (
+            {report.notas.length === 0 && (
               <p className="muted">Nenhuma nota registrada.</p>
             )}
             <div className="stack">
-              {report.notes.map((n) => (
+              {report.notas.map((n) => (
                 <Notice key={n.id}>
-                  <div style={{ whiteSpace: "pre-wrap" }}>
-                    {decrypt(n.bodyEnc)}
-                  </div>
+                  <div style={{ whiteSpace: "pre-wrap" }}>{n.texto}</div>
                   <time className="muted">
-                    {(authorName.get(n.authorId) ?? "Responsável") + " · "}
+                    {n.autor + " · "}
                     {fmtDataHora(n.createdAt)}
                   </time>
                 </Notice>
@@ -415,10 +342,10 @@ export default async function CaseDetail(props: {
                   </tr>
                 </thead>
                 <tbody>
-                  {report.audits.map((a) => (
+                  {report.trilha.map((a) => (
                     <tr key={a.id}>
                       <td>{fmtDataHora(a.createdAt)}</td>
-                      <td>{a.actorLabel ?? a.actorType}</td>
+                      <td>{a.ator}</td>
                       <td>
                         <code>{a.action}</code>
                       </td>
@@ -435,14 +362,14 @@ export default async function CaseDetail(props: {
       {tab === "anexos" && (
         <div className="card">
           <h2>Anexos do denunciante</h2>
-          {report.attachments.length === 0 ? (
+          {report.anexos.length === 0 ? (
             <p className="muted" style={{ marginBottom: 0 }}>
               Nenhum anexo enviado neste caso.
             </p>
           ) : (
             <>
               <ul className="case-files">
-                {report.attachments.map((a) => (
+                {report.anexos.map((a) => (
                   <li key={a.id}>
                     <a href={`/admin/anexos/${a.id}`} className="case-file">
                       <span className="case-file-kind" aria-hidden="true">
@@ -451,7 +378,7 @@ export default async function CaseDetail(props: {
                       <span className="case-file-name">{a.filename}</span>
                       <span className="case-file-meta muted">
                         {Math.max(1, Math.round(a.size / 1024))} KB · disponível
-                        até {fmtData(new Date(a.expiresAt))}
+                        até {fmtData(a.expiresAt)}
                       </span>
                     </a>
                   </li>

@@ -20,11 +20,8 @@ import {
   restrictSchema,
 } from "@/lib/validation";
 import { priorityLabel } from "@/lib/priority";
-import {
-  isBlockedForAdmin,
-  parseBlockedIds,
-  textMentionsFirstName,
-} from "@/lib/screening";
+import { parseBlockedIds, textMentionsFirstName } from "@/lib/screening";
+import { casoAcessivel } from "@/lib/caso/acesso";
 import { appendScreeningEvents } from "@/lib/screening-info";
 import { primeiroErro } from "@/lib/action-guards";
 
@@ -42,9 +39,10 @@ type AuthorizedCase = { admin: SessionAdmin; report: Report };
 
 // Garante que o admin logado está com a conta em dia (bloqueio por cobrança
 // vale também para actions), só opera em denúncias da própria empresa e não
-// está impedido pela triagem de conflito de interesse. Devolve a mensagem de
-// erro pronta para a action — a de cobrança é distinta para o usuário saber
-// o que regularizar; as demais são o genérico "Não autorizado.".
+// está impedido pela triagem de conflito de interesse (regra compartilhada
+// com a página do caso: src/lib/caso/acesso.ts). Devolve a mensagem de erro
+// pronta para a action — a de cobrança é distinta para o usuário saber o que
+// regularizar; as demais são o genérico "Não autorizado.".
 type AuthorizeResult =
   | { ctx: AuthorizedCase; error?: undefined }
   | { ctx?: undefined; error: string };
@@ -53,13 +51,11 @@ async function authorize(reportId: string): Promise<AuthorizeResult> {
   const acesso = await requirePainelAccess();
   if (!acesso.ok) return { error: acesso.error };
   const admin = acesso.admin;
-  const report = await prisma.report.findUnique({ where: { id: reportId } });
-  if (!report || report.companyId !== admin.companyId) {
-    return { error: NAO_AUTORIZADO_MSG };
-  }
-  if (isBlockedForAdmin(report.screeningBlockedIds, admin.id)) {
-    return { error: NAO_AUTORIZADO_MSG };
-  }
+  const report = casoAcessivel(
+    await prisma.report.findUnique({ where: { id: reportId } }),
+    admin,
+  );
+  if (!report) return { error: NAO_AUTORIZADO_MSG };
   return { ctx: { admin, report } };
 }
 
