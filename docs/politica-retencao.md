@@ -1,6 +1,6 @@
 # Política de Retenção e Descarte de Dados — FarolSeguro
 
-**Versão de 16 de agosto de 2026.** Documento canônico; a página pública
+**Versão de 17 de agosto de 2026.** Documento canônico; a página pública
 `/retencao` (`src/app/retencao/page.tsx`) é a transcrição das seções 1 a 8
 deste texto — ao alterar um, altere o outro. O **Anexo interno** ao final
 (pendências, prazos assumidos e divergências) **não é publicado**.
@@ -10,13 +10,23 @@ deste texto — ao alterar um, altere o outro. O **Anexo interno** ao final
 > Retenção e Descarte passa a ser documento próprio. Até então o conteúdo
 > estava espalhado na seção 6 da Política de Privacidade, na cláusula 3.3 do
 > Termo de Adesão v9 e no A8 do DPA.
+>
+> **Prazos fixados pelo parecer de 17/08/2026**
+> (`docs/revisao-juridica/parecer-2-2026-08-17.md`, §3.3 e seção 4): as
+> fórmulas genéricas ("pelo tempo necessário", "prazos fiscais e contábeis
+> aplicáveis") deram lugar a prazos certos — 5 anos para o registro do aceite
+> e a trilha contratual (art. 206, §5º, I do Código Civil), 5 anos para
+> faturamento e NFS-e (art. 174 do CTN), 90 dias para o trial não convertido,
+> 30 dias para as evidências de incidente após o encerramento do registro
+> perante a ANPD/comitê e 5 anos para o registro de emissão de relatórios à
+> fiscalização.
 
 ---
 
 ## Texto público (seções 1 a 8 — idêntico à página /retencao)
 
-Versão de 16 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do Termo de
-Adesão v9, o A8 do DPA e a seção 6 da Política de Privacidade.
+Versão de 17 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do Termo de
+Adesão v11, o A8 do DPA e a seção 6 da Política de Privacidade.
 
 ### 1. Alcance e princípios
 
@@ -52,22 +62,22 @@ Princípios que orientam os prazos:
 | **Identificação opcional do denunciante** (só existe se ele decidiu se identificar) e **senha de acompanhamento** | Mesmo banco; identificação cifrada; senha apenas como hash argon2 (irrecuperável) | Mesmo prazo do relato | Junto do relato; a pedido do titular que se identificou, mediante contato com o encarregado, em até 30 (trinta) dias | Consentimento (LGPD art. 7º, I) e eliminação a pedido (art. 18, VI); a senha é credencial do próprio caso |
 | **Dados da triagem de conflito de interesse** (lista de gestores impedidos e histórico explicativo, este cifrado; resultado do refino por IA local, quando ativo) | Mesmo banco. A IA executa em rede interna isolada da CONTRATADA e não mantém base própria de relatos | Mesmo prazo do relato | Junto do relato | Segurança do procedimento de apuração; legítimo interesse (art. 7º, IX) |
 | **Anexos de denúncias** (JPG, PNG ou PDF; até 5 arquivos de 5 MB, 15 MB por relato) e seu registro (nome, tipo, tamanho, data de envio e de expiração) | Arquivo cifrado em disco no servidor da CONTRATADA (Brasil) + registro no banco | **12 (doze) meses contados do envio**, prazo informado ao denunciante na tela de envio e exibido, por anexo, no painel da empresa | **Eliminação automática** 12 meses após o envio: a rotina de expurgo apaga arquivo e registro vencidos e roda continuamente durante a operação normal do serviço. Se o contrato terminar antes, os anexos são eliminados junto do relato. Cópias em backup são eliminadas pela rotação em até 14 (quatorze) dias (seção 4) | Necessidade e adequação (LGPD art. 6º, III); Termo 3.3; DPA A8.2 |
-| **Cadastro da empresa contratante** — razão social, CNPJ, e-mail e telefone de faturamento, faixa de colaboradores, porte/capital/situação cadastral obtidos da Receita, plano, ciclo, status da conta, personalização (cor e logo), **registro do aceite do Termo** (data e versão) | Banco da plataforma | Enquanto a conta existir (vigência + prazo de exportação). O registro do aceite do Termo, os dados de faturamento e o histórico de cobrança são conservados após o encerramento pelo tempo necessário ao cumprimento de obrigações fiscais e ao exercício regular de direitos em eventual litígio, e eliminados em seguida | Eliminação executada pela CONTRATADA, mediante procedimento documentado, em até 30 (trinta) dias após o término do prazo de exportação (ressalvados os registros conservados por obrigação legal) | Execução do contrato (art. 7º, V); obrigação legal/regulatória (art. 7º, II); exercício regular de direitos (art. 7º, VI) |
-| **Dados comerciais de cobrança** — cliente, assinatura e pagamentos no gateway de pagamento (Asaas); na plataforma ficam só os identificadores e o registro dos eventos de pagamento (id do pagamento, evento, empresa, data) | Gateway de pagamento (só dados comerciais da contratante; nunca conteúdo de denúncias) e banco da plataforma | Enquanto houver assinatura; registros de pagamento pelos prazos fiscais e contábeis aplicáveis | Identificadores locais: junto dos dados da empresa. No gateway: conforme a política de retenção do provedor | Execução do contrato; obrigação fiscal |
+| **Cadastro da empresa contratante** — razão social, CNPJ, e-mail e telefone de faturamento, faixa de colaboradores, porte/capital/situação cadastral obtidos da Receita, plano, ciclo, status da conta, personalização (cor e logo), **registro do aceite do Termo** (data e versão) | Banco da plataforma | Enquanto a conta existir (vigência + prazo de exportação). Depois do encerramento: o **registro do aceite do Termo e a trilha de auditoria contratual** por **5 (cinco) anos contados do encerramento do contrato**; os **dados de faturamento, o histórico de cobrança e as NFS-e** por **5 (cinco) anos contados da emissão**. Findos esses prazos, são eliminados | Eliminação executada pela CONTRATADA, mediante procedimento documentado, em até 30 (trinta) dias após o término do prazo de exportação (ressalvados os registros acima, eliminados ao fim dos 5 anos) | Execução do contrato (art. 7º, V); obrigação legal/regulatória (art. 7º, II); exercício regular de direitos (art. 7º, VI). Prazos: art. 206, § 5º, I do Código Civil (prescrição de pretensões contratuais) e art. 174 do CTN (prescrição tributária) |
+| **Dados comerciais de cobrança** — cliente, assinatura e pagamentos no gateway de pagamento (Asaas); na plataforma ficam só os identificadores e o registro dos eventos de pagamento (id do pagamento, evento, empresa, data) | Gateway de pagamento (só dados comerciais da contratante; nunca conteúdo de denúncias) e banco da plataforma | Enquanto houver assinatura; os registros de pagamento e as NFS-e por **5 (cinco) anos contados da emissão** | Identificadores locais: junto dos dados da empresa. No gateway: conforme a política de retenção do provedor | Execução do contrato; obrigação fiscal (art. 174 do CTN) |
 | **Usuários do painel** — nome, e-mail corporativo, papel, setor, hash argon2 da senha, marca de conclusão do tour de primeiro acesso | Banco da plataforma | Enquanto o vínculo com a empresa existir e até o fim do contrato | **Imediata pelo painel**: um administrador da empresa pode excluir usuários a qualquer momento (sessões e tokens de senha caem junto). O nome do autor permanece na trilha de auditoria e como autor de mensagens/notas já enviadas. No encerramento do contrato, junto dos dados da empresa | Execução do contrato (art. 7º, V); rastreabilidade (trilha de auditoria) |
 | **Registros transitórios de cadastro e de senha** — cadastro pendente de confirmação de e-mail (dados do formulário) e tokens de redefinição de senha | Banco da plataforma | Cadastro pendente: **24 (vinte e quatro) horas**; token de senha: **1 (uma) hora**, uso único | Tornam-se inválidos no vencimento; registros anteriores do mesmo e-mail são substituídos a cada novo pedido; os registros vencidos ou já utilizados são removidos periodicamente pela CONTRATADA | Procedimentos preliminares ao contrato (art. 7º, V); segurança |
 | **Sessões e cookies** — cookie de sessão do painel (httpOnly, essencial) com registro no servidor; cookie de sessão da área interna de administração da CONTRATADA. Nenhum outro cookie: sem analytics nem rastreadores; o widget anti-bot (Cloudflare Turnstile), quando ativo nos formulários de relato e cadastro, é executado pela Cloudflare e a plataforma não guarda o token de validação | Navegador do usuário; banco da plataforma (só a sessão do painel) | Painel: **8 (oito) horas** ou até sair; área interna da CONTRATADA: **24 (vinte e quatro) horas** | Ao sair, cookie e registro são apagados; na troca de senha, as sessões dos outros dispositivos são encerradas; em incidente, revogação em massa (plano de resposta a incidentes). Sessões vencidas tornam-se inválidas no vencimento e os registros são removidos periodicamente pela CONTRATADA | Execução do contrato; segurança |
-| **Trilha de auditoria** — ação, tipo e nome do autor, data/hora, detalhe e caso relacionado (nunca o conteúdo do relato) | Banco da plataforma | Enquanto a conta existir (vigência + prazo de exportação); sobrevive à exclusão de usuários e ao expurgo de anexos; não é editável pelo painel | Junto dos dados da empresa, no encerramento (em até 30 dias após o término do prazo de exportação) | Registro das operações de tratamento (LGPD art. 37); evidência de diligência da controladora; DPA A3.5 |
+| **Trilha de auditoria** — ação, tipo e nome do autor, data/hora, detalhe e caso relacionado (nunca o conteúdo do relato) | Banco da plataforma | Enquanto a conta existir (vigência + prazo de exportação); sobrevive à exclusão de usuários e ao expurgo de anexos; não é editável pelo painel. Os **eventos contratuais** (aceite e notificação de versão do Termo) seguem o registro do aceite: **5 (cinco) anos contados do encerramento do contrato** | Junto dos dados da empresa, no encerramento (em até 30 dias após o término do prazo de exportação), ressalvados os eventos contratuais, eliminados ao fim dos 5 anos | Registro das operações de tratamento (LGPD art. 37); evidência de diligência da controladora; DPA A3.5; art. 206, § 5º, I do Código Civil |
 | **Relatório de conformidade e exportação CSV** (só metadados: protocolo, categoria, status, datas, contagens) | Gerados sob demanda no painel; a plataforma não guarda cópia | Não retidos | Não se aplica (cabe à empresa arquivar o que baixar) | Prestação de contas da controladora |
-| **Registro de emissão de relatório de verificação à fiscalização** (Termo, cláusula 8) — código público de verificação, período coberto, data da emissão, tipo e identificação do solicitante e do destinatário, total de casos, resumos SHA-256 e o PDF/CSV exatamente como entregues. Contém **só metadados e indicadores** (contagens, datas por dia, protocolos anonimizados) mais o nome e o CNPJ da empresa; nunca conteúdo de relatos, mensagens, anexos ou identidade de denunciante | Banco da plataforma | **5 (cinco) anos contados da emissão, mesmo após o encerramento do contrato** | Eliminação executada pela CONTRATADA, mediante procedimento documentado, ao fim do prazo. A revogação de uma emissão não apaga o registro: marca-o como revogado, com o motivo, e a página pública de verificação passa a informar a revogação | Evidência do que a operadora entregou à fiscalização ou à empresa (exercício regular de direitos, art. 7º, VI; cumprimento de obrigação legal/regulatória, art. 7º, II); Termo 8; DPA A8.6 |
+| **Registro de emissão de relatório de verificação à fiscalização** (Termo, cláusula 8) — código público de verificação, período coberto, data da emissão, tipo e identificação do solicitante e do destinatário, total de casos, resumos SHA-256 e o PDF/CSV exatamente como entregues. Contém **só metadados e indicadores** (contagens, datas por dia, protocolos anonimizados) mais o nome e o CNPJ da empresa; nunca conteúdo de relatos, mensagens, anexos ou identidade de denunciante | Banco da plataforma | **5 (cinco) anos contados da emissão, mesmo após o encerramento do contrato** | Eliminação executada pela CONTRATADA, mediante procedimento documentado, ao fim do prazo. A revogação de uma emissão não apaga o registro: marca-o como revogado, com o motivo, e a página pública de verificação passa a informar a revogação | Evidência do que a operadora entregou à fiscalização ou à empresa (exercício regular de direitos, art. 7º, VI; conservação para cumprimento de obrigação legal/regulatória, art. 16, I); art. 11 da CLT e art. 174 do CTN; Termo 8.2; DPA A8.6. Prazo chancelado no parecer jurídico de 17/08/2026 |
 | **Cópias de segurança locais** — instantâneo do banco e arquivo dos anexos, a cada 6 (seis) horas | Disco do servidor da CONTRATADA (Brasil), em diretório de acesso restrito ao operador. Contêm os campos cifrados (a chave de cifra não acompanha a cópia); não contêm IP nem cadastro do denunciante | **14 (quatorze) dias** | **Eliminação automática pela rotação**: cópias com mais de 14 dias são removidas a cada nova execução do backup | Continuidade do serviço e integridade da evidência (plano de resposta a incidentes; runbook de restauração) |
 | **Espelho externo das cópias de segurança** (Backblaze B2, EUA) | Repositório privado; as cópias são cifradas integralmente no servidor da CONTRATADA (conteúdo e nomes de arquivo) antes do envio — o provedor recebe apenas blocos opacos | Mesmos **14 (quatorze) dias**: o espelhamento replica a rotação local, e o que sai do disco sai do repositório externo na sincronização seguinte (até 6 horas depois) | **Eliminação automática pela sincronização**, que espelha as exclusões da rotação local | Continuidade (cópia geográfica); transferência internacional com salvaguarda de cifra (LGPD arts. 33 e ss.); DPA A4.1-d e A9 |
-| **Registros técnicos da aplicação** (logs de execução) | Servidor da CONTRATADA; não contêm dados pessoais — a aplicação não registra IP, user-agent, e-mail, protocolo, senha ou token | Vida útil operacional curta: substituídos a cada nova versão publicada do serviço e limitados por rotação | Rotação/substituição na atualização do serviço; em incidente, cópia preservada como evidência e descartada com o encerramento do registro do incidente, em até 30 (trinta) dias | Segurança e operação (art. 7º, IX) |
+| **Registros técnicos da aplicação** (logs de execução) | Servidor da CONTRATADA; não contêm dados pessoais — a aplicação não registra IP, user-agent, e-mail, protocolo, senha ou token | Vida útil operacional curta: substituídos a cada nova versão publicada do serviço e limitados por rotação | Rotação/substituição na atualização do serviço; em incidente, cópia preservada como evidência e descartada em até **30 (trinta) dias após o encerramento do registro perante a ANPD ou o comitê de crise**, permanecendo o **relatório consolidado** do incidente na trilha de governança | Segurança e operação (art. 7º, IX) |
 | **Logs de acesso do servidor web e da camada de rede** | Proxy reverso da CONTRATADA; Cloudflare (proxy/TLS) | Log de acesso do proxy: desativado (Política de Privacidade §2). Cloudflare: dados técnicos transitórios, com retenção própria do provedor, não exportados nem armazenados pela CONTRATADA | Não gerados (proxy) / não controlados pela CONTRATADA (Cloudflare) | Minimização |
 | **Registro das cópias de segurança** (horários, tamanhos, resultado do espelhamento) | Servidor da CONTRATADA, junto das cópias | Registro operacional, sem dados pessoais | Rotação periódica pela CONTRATADA | Operação |
 | **E-mails transacionais** — verificação de cadastro, boas-vindas, convites e liberação de acesso, redefinição de senha, aviso interno de cadastro novo (nome da empresa, CNPJ, nome e e-mail do responsável, faixa de colaboradores) | Enviados pela Brevo (processamento na União Europeia). Trafegam nome, e-mail, nome da empresa e links com token; **nunca** conteúdo de denúncias. A plataforma não guarda cópia dos e-mails enviados | Registro de envio conforme a política de retenção de logs transacionais do provedor | No provedor, conforme a política dele; nada a eliminar localmente | Execução do contrato / comunicações operacionais; DPA A4.1-c |
 | **Dados após o encerramento do contrato** | Banco, disco de anexos e cópias de segurança | Prazo de exportação de **30 (trinta) dias corridos** contados do encerramento (Termo 9.3); depois, eliminação em até 30 (trinta) dias; cópias de segurança são eliminadas pela rotação em até **14 (quatorze) dias** adicionais | Ver seção 5 (procedimento documentado, com termo de recebimento) | Termo 9.3; DPA A8.3/A8.4 |
-| **Dados do período de avaliação não convertido** | Banco, disco de anexos e cópias de segurança | Após o término dos 30 (trinta) dias de avaliação sem contratação, o painel é bloqueado; decorridos **90 (noventa) dias sem contratação**, a conta e os dados são eliminados | Eliminação executada pela CONTRATADA, mediante procedimento documentado; a qualquer tempo antes disso, a pedido da empresa (e-mail de contato ou encarregado), em até 30 (trinta) dias | Procedimentos preliminares/execução do contrato (art. 7º, V) |
+| **Dados do período de avaliação não convertido** | Banco, disco de anexos e cópias de segurança | Após o término dos 30 (trinta) dias de avaliação sem contratação, o painel é bloqueado; decorridos **90 (noventa) dias sem contratação**, a conta e os dados são eliminados (prazo validado no parecer jurídico de 17/08/2026) | Eliminação executada pela CONTRATADA, mediante procedimento documentado; a qualquer tempo antes disso, a pedido da empresa (e-mail de contato ou encarregado), em até 30 (trinta) dias | Procedimentos preliminares/execução do contrato (art. 7º, V) |
 
 ### 3. Como o descarte acontece
 
@@ -94,7 +104,9 @@ Princípios que orientam os prazos:
 - remoção periódica dos registros já vencidos de sessões, cadastros pendentes
   e tokens de senha;
 - descarte de registros técnicos e evidências copiados durante um incidente,
-  em até 30 (trinta) dias após o encerramento do registro do incidente.
+  em até 30 (trinta) dias após o encerramento do registro perante a ANPD ou o
+  comitê de crise; o **relatório consolidado** do incidente permanece na
+  trilha de governança.
 
 **Executado pela empresa contratante, no painel:**
 
@@ -130,10 +142,11 @@ de uma eliminação a pedido exige repetir a eliminação sobre a cópia restaur
 4. **Eliminação definitiva** — formalizado o recebimento, ou transcorridos os
    30 dias sem manifestação: a CONTRATADA elimina, mediante procedimento
    documentado e em até 30 (trinta) dias, relatos, mensagens, notas, anexos,
-   usuários, trilha de auditoria e cadastro da empresa (ressalvados o registro
-   do aceite, os dados de faturamento conservados por obrigação legal e o
-   registro de emissão de relatórios de verificação à fiscalização, mantido
-   por 5 anos da emissão — seção 2).
+   usuários, trilha de auditoria e cadastro da empresa. Ressalvados, na forma
+   da seção 2: o registro do aceite do Termo e a trilha de auditoria
+   contratual (5 anos do encerramento), os dados de faturamento e as NFS-e
+   (5 anos da emissão) e o registro de emissão de relatórios de verificação à
+   fiscalização (5 anos da emissão).
 5. **Rotação das cópias de segurança** — até 14 (quatorze) dias depois da
    eliminação, as cópias que ainda continham os dados são removidas pela
    rotação (local e espelho externo).
@@ -149,7 +162,7 @@ as obrigações legais de guarda da controladora e as ressalvas da seção 4.
 
 ### 7. Relação com os demais documentos
 
-- **Termo de Adesão v9** (`/termos`, `docs/termo-de-adesao.md`) — cláusula 3.3
+- **Termo de Adesão v11** (`/termos`, `docs/termo-de-adesao.md`) — cláusula 3.3
   (retenção de anexos por 12 meses e dever da contratante de baixar as provas)
   e cláusula 9.3 (30 dias de exportação e eliminação): esta política detalha
   como esses prazos são cumpridos.
@@ -184,18 +197,18 @@ Levantado em 16/08/2026 a partir de `src/lib/caso/anexos.ts`,
 o backlog que sustenta as promessas do texto público; **não vai para a
 página**.
 
-### A. Prazos do texto público — CONFIRMADOS pelo Lucas em 16/08/2026 (passam a ser compromisso; a coluna "estado real" é o backlog para honrá-los)
+### A. Prazos do texto público — CONFIRMADOS pelo Lucas em 16/08/2026 e pelo advogado em 17/08/2026 (passam a ser compromisso; a coluna "estado real" é o backlog para honrá-los)
 
 | Promessa publicada | Fonte | Situação |
 |---|---|---|
 | Eliminação de relatos, trilha e cadastro da empresa "em até 30 dias após o término do prazo de exportação" | confirmado 16/08 | Não há rotina nem procedimento escrito; hoje seria DELETE manual no banco + `data/anexos` |
 | Eliminação a pedido (caso específico, identificação opcional, trial a pedido) "em até 30 dias" | confirmado 16/08 | Manual; sem procedimento escrito |
-| Trial não convertido: "decorridos 90 dias sem contratação, a conta e os dados são eliminados" | confirmado 16/08 | Nada é apagado hoje; `painelBloqueado` só bloqueia o painel e o canal `/c/[slug]` segue recebendo relatos que ninguém lê |
+| Trial não convertido: "decorridos 90 dias sem contratação, a conta e os dados são eliminados" | confirmado 16/08; **validado pelo advogado em 17/08** (parecer 2, §3.3) | Nada é apagado hoje; `painelBloqueado` só bloqueia o painel e o canal `/c/[slug]` segue recebendo relatos que ninguém lê |
 | Sessões, cadastros pendentes e tokens vencidos "removidos periodicamente pela CONTRATADA" | confirmado 16/08 | Não existe rotina; as linhas ficam no banco (inertes) |
-| Evidências de incidente descartadas "em até 30 dias após o encerramento do registro do incidente" | confirmado 16/08 | O plano de incidentes (§4) manda preservar, não diz quando apagar |
-| Registro do aceite/dados de faturamento conservados "pelo tempo necessário" a obrigações fiscais/litígio | redação genérica | Prazo concreto a definir com o advogado (prescrição contratual/fiscal) |
+| Evidências de incidente descartadas "em até 30 dias após o encerramento do registro perante a ANPD/comitê", mantido o relatório consolidado na trilha | confirmado 16/08; **fixado pelo advogado em 17/08** (parecer 2, §3.3) | O plano de incidentes (§4) manda preservar, não diz quando apagar — falta escrever o gatilho (encerramento do registro na ANPD/comitê) e a guarda do relatório consolidado |
+| Registro do aceite + trilha contratual: **5 anos do encerramento do contrato** (art. 206, § 5º, I do Código Civil); faturamento e NFS-e: **5 anos da emissão** (art. 174 do CTN) | **fixado pelo advogado em 17/08** (parecer 2, §3.3 e seção 4) — substitui a redação genérica anterior | Não há rotina de expurgo seletivo: hoje a eliminação da empresa levaria tudo junto. Backlog: separar o que sobrevive 5 anos (aceite, eventos TERMO_*, faturamento) do que é eliminado em 30 dias |
 | Registros técnicos "limitados por rotação"; log do backup com "rotação periódica" | confirmado 16/08 | Docker sem `max-size/max-file` (auditoria B12); `backup.log` é append infinito |
-| Registro de emissão de relatório de verificação (`RelatorioFiscalizacao`) eliminado "ao fim do prazo" de 5 anos | decisão 5 do plano (`docs/relatorio-fiscalizacao-plano.md` §6), 16/08/2026 | Não há rotina; primeiro vencimento só em 2031. A tabela não tem `onDelete: Cascade` — uma futura exclusão de empresa precisa preservá-la (ou o registro perde a relação) |
+| Registro de emissão de relatório de verificação (`RelatorioFiscalizacao`) eliminado "ao fim do prazo" de 5 anos | decisão 5 do plano (`docs/relatorio-fiscalizacao-plano.md` §6), 16/08/2026; **chancelado pelo advogado em 17/08** (parecer 2, §3.2: art. 16, I da LGPD + art. 11 da CLT + art. 174 do CTN) | Não há rotina; primeiro vencimento só em 2031. A tabela não tem `onDelete: Cascade` — uma futura exclusão de empresa precisa preservá-la (ou o registro perde a relação) |
 
 ### B. Fatos do código que a redação pública suaviza (mas não contradiz)
 
@@ -266,6 +279,12 @@ página**.
 - [ ] Rotação de logs do Docker (`max-size`/`max-file`) e do `backup.log`.
 - [ ] Verificar/registrar: access log do NPM desligado; lifecycle do bucket
       B2; políticas de retenção Brevo e Asaas.
-- [ ] Definir no plano de incidentes o prazo de descarte das evidências.
+- [ ] Definir no plano de incidentes o prazo de descarte das evidências (30
+      dias após o encerramento do registro perante a ANPD/comitê) e a guarda
+      do relatório consolidado na trilha de governança — parecer 2, §3.3.
+- [ ] Expurgo seletivo no encerramento: preservar por 5 anos o registro do
+      aceite, os eventos contratuais da trilha (`TERMO_ACEITO`,
+      `TERMO_NOTIFICADO`) e os dados de faturamento/NFS-e, eliminando o resto
+      em 30 dias.
 - [ ] Escrever o procedimento documentado de eliminação (runbook), citado no
       texto público.

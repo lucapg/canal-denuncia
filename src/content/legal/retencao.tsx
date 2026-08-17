@@ -10,10 +10,12 @@ import { RodapeVersao } from "@/components/PaginaLegal";
 // mecanismos em linguagem de operação, sem detalhe de implementação. Os
 // prazos vêm de src/lib/caso/anexos.ts (RETENCAO_DIAS), src/lib/auth/session.ts,
 // src/lib/billing/assinatura.ts (CARENCIA_DIAS) e scripts/backup-farolseguro.sh
-// (RETENTION_DAYS=14); os prazos dos procedimentos manuais e a eliminação de
-// trials aos 90 dias estão listados como ASSUMIDOS no anexo interno do doc —
-// confirmar com o dono antes de mudar. Se um mecanismo mudar no código, esta
-// página e o doc mudam juntos.
+// (RETENTION_DAYS=14). Os prazos JURÍDICOS (5 anos do aceite/trilha
+// contratual e do faturamento/NFS-e, 90 dias do trial, 30 dias das evidências
+// de incidente, 5 anos do registro de emissão) foram fixados pelo parecer de
+// 17/08/2026 (docs/revisao-juridica/parecer-2-2026-08-17.md, §3.3) — não
+// mexer sem nova revisão. Se um mecanismo mudar no código, esta página e o
+// doc mudam juntos.
 
 export const RETENCAO_META = {
   title: `Política de Retenção e Descarte de Dados — ${BRAND.name}`,
@@ -27,7 +29,7 @@ export const RETENCAO_TITULO = (
 
 export const RETENCAO_SUBTITULO = (
   <>
-    Versão de 16 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do{" "}
+    Versão de 17 de agosto de 2026 · detalha as cláusulas 3.3 e 9.3 do{" "}
     <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link>, o A8 do{" "}
     <Link href="/dpa">DPA</Link> e a seção 6 da{" "}
     <Link href="/privacidade">Política de Privacidade</Link>
@@ -199,24 +201,33 @@ const ROWS: Row[] = [
     onde: <>Banco da plataforma</>,
     prazo: (
       <>
-        Enquanto a conta existir (vigência + prazo de exportação). O registro do
-        aceite do Termo, os dados de faturamento e o histórico de cobrança são
-        conservados após o encerramento pelo tempo necessário ao cumprimento de
-        obrigações fiscais e ao exercício regular de direitos em eventual
-        litígio, e eliminados em seguida
+        Enquanto a conta existir (vigência + prazo de exportação). Depois do
+        encerramento: o{" "}
+        <strong>
+          registro do aceite do Termo e a trilha de auditoria contratual
+        </strong>{" "}
+        por <strong>5 (cinco) anos contados do encerramento do contrato</strong>
+        ; os{" "}
+        <strong>
+          dados de faturamento, o histórico de cobrança e as NFS-e
+        </strong>{" "}
+        por <strong>5 (cinco) anos contados da emissão</strong>. Findos esses
+        prazos, são eliminados
       </>
     ),
     descarte: (
       <>
         Eliminação executada pela CONTRATADA, mediante procedimento documentado,
         em até 30 (trinta) dias após o término do prazo de exportação
-        (ressalvados os registros conservados por obrigação legal)
+        (ressalvados os registros acima, eliminados ao fim dos 5 anos)
       </>
     ),
     base: (
       <>
         Execução do contrato (art. 7º, V); obrigação legal/regulatória (art. 7º,
-        II); exercício regular de direitos (art. 7º, VI)
+        II); exercício regular de direitos (art. 7º, VI). Prazos: art. 206, §
+        5º, I do Código Civil (prescrição de pretensões contratuais) e art. 174
+        do CTN (prescrição tributária)
       </>
     ),
   },
@@ -237,8 +248,8 @@ const ROWS: Row[] = [
     ),
     prazo: (
       <>
-        Enquanto houver assinatura; registros de pagamento pelos prazos fiscais
-        e contábeis aplicáveis
+        Enquanto houver assinatura; os registros de pagamento e as NFS-e por{" "}
+        <strong>5 (cinco) anos contados da emissão</strong>
       </>
     ),
     descarte: (
@@ -247,7 +258,7 @@ const ROWS: Row[] = [
         a política de retenção do provedor
       </>
     ),
-    base: <>Execução do contrato; obrigação fiscal</>,
+    base: <>Execução do contrato; obrigação fiscal (art. 174 do CTN)</>,
   },
   {
     tipo: (
@@ -342,19 +353,23 @@ const ROWS: Row[] = [
     prazo: (
       <>
         Enquanto a conta existir (vigência + prazo de exportação); sobrevive à
-        exclusão de usuários e ao expurgo de anexos; não é editável pelo painel
+        exclusão de usuários e ao expurgo de anexos; não é editável pelo painel.
+        Os <strong>eventos contratuais</strong> (aceite e notificação de versão
+        do Termo) seguem o registro do aceite:{" "}
+        <strong>5 (cinco) anos contados do encerramento do contrato</strong>
       </>
     ),
     descarte: (
       <>
         Junto dos dados da empresa, no encerramento (em até 30 dias após o
-        término do prazo de exportação)
+        término do prazo de exportação), ressalvados os eventos contratuais,
+        eliminados ao fim dos 5 anos
       </>
     ),
     base: (
       <>
         Registro das operações de tratamento (LGPD art. 37); evidência de
-        diligência da controladora; DPA A3.5
+        diligência da controladora; DPA A3.5; art. 206, § 5º, I do Código Civil
       </>
     ),
   },
@@ -404,8 +419,9 @@ const ROWS: Row[] = [
     base: (
       <>
         Evidência do que a operadora entregou à fiscalização ou à empresa
-        (exercício regular de direitos, art. 7º, VI; cumprimento de obrigação
-        legal/regulatória, art. 7º, II); Termo 8; DPA A8.6
+        (exercício regular de direitos, art. 7º, VI; conservação para
+        cumprimento de obrigação legal/regulatória, art. 16, I); art. 11 da CLT
+        e art. 174 do CTN; Termo 8.2; DPA A8.6
       </>
     ),
   },
@@ -496,8 +512,13 @@ const ROWS: Row[] = [
     descarte: (
       <>
         Rotação/substituição na atualização do serviço; em incidente, cópia
-        preservada como evidência e descartada com o encerramento do registro do
-        incidente, em até 30 (trinta) dias
+        preservada como evidência e descartada em até{" "}
+        <strong>
+          30 (trinta) dias após o encerramento do registro perante a ANPD ou o
+          comitê de crise
+        </strong>
+        , permanecendo o <strong>relatório consolidado</strong> do incidente na
+        trilha de governança
       </>
     ),
     base: <>Segurança e operação (art. 7º, IX)</>,
@@ -593,7 +614,7 @@ const ROWS: Row[] = [
         Após o término dos 30 (trinta) dias de avaliação sem contratação, o
         painel é bloqueado; decorridos{" "}
         <strong>90 (noventa) dias sem contratação</strong>, a conta e os dados
-        são eliminados
+        são eliminados (prazo validado no parecer jurídico de 17/08/2026)
       </>
     ),
     descarte: (
@@ -729,7 +750,9 @@ export function TextoRetencao() {
           <li>
             descarte de registros técnicos e evidências copiados durante um
             incidente, em até 30 (trinta) dias após o encerramento do registro
-            do incidente.
+            perante a ANPD ou o comitê de crise; o{" "}
+            <strong>relatório consolidado</strong> do incidente permanece na
+            trilha de governança.
           </li>
         </ul>
         <p>
@@ -793,10 +816,11 @@ export function TextoRetencao() {
             ou transcorridos os 30 dias sem manifestação: a CONTRATADA elimina,
             mediante procedimento documentado e em até 30 (trinta) dias,
             relatos, mensagens, notas, anexos, usuários, trilha de auditoria e
-            cadastro da empresa (ressalvados o registro do aceite, os dados de
-            faturamento conservados por obrigação legal e o registro de emissão
-            de relatórios de verificação à fiscalização, mantido por 5 anos da
-            emissão — seção 2).
+            cadastro da empresa. Ressalvados, na forma da seção 2: o registro do
+            aceite do Termo e a trilha de auditoria contratual (5 anos do
+            encerramento), os dados de faturamento e as NFS-e (5 anos da
+            emissão) e o registro de emissão de relatórios de verificação à
+            fiscalização (5 anos da emissão).
           </li>
           <li>
             <strong>Rotação das cópias de segurança</strong> — até 14 (quatorze)
@@ -860,7 +884,7 @@ export function TextoRetencao() {
           conferidos.
         </p>
         <RodapeVersao>
-          Versão de 16 de agosto de 2026. Leia também o{" "}
+          Versão de 17 de agosto de 2026. Leia também o{" "}
           <Link href="/termos">Termo de Adesão {CURRENT_TERMS_VERSION}</Link>, o{" "}
           <Link href="/dpa">DPA</Link> e a{" "}
           <Link href="/privacidade">Política de Privacidade</Link>.
