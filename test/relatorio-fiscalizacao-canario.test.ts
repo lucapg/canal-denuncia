@@ -63,7 +63,7 @@ const PERIODO = { inicioDia: "2026-01-01", fimDia: "2026-08-16" };
 let empresaId: string;
 let empresaPreV9Id: string;
 let outraEmpresaId: string;
-let protocolos: Record<string, string> = {};
+const protocolos: Record<string, string> = {};
 
 async function semear() {
   const enc = cripto.encrypt;
@@ -159,7 +159,12 @@ async function semear() {
     });
     return r;
   }
-  const msg = (reportId: string, sender: "REPORTER" | "ADMIN", em: string, authorId?: string) =>
+  const msg = (
+    reportId: string,
+    sender: "REPORTER" | "ADMIN",
+    em: string,
+    authorId?: string,
+  ) =>
     prisma.message.create({
       data: {
         reportId,
@@ -280,7 +285,12 @@ async function semear() {
     createdAt: "2026-06-30T12:00:00.000Z",
   });
   await msg(c6.id, "ADMIN", "2026-06-30T13:00:00.000Z", admin1.id);
-  await transicao(c6.id, "Recebida", "Em investigação", "2026-07-01T12:00:00.000Z");
+  await transicao(
+    c6.id,
+    "Recebida",
+    "Em investigação",
+    "2026-07-01T12:00:00.000Z",
+  );
 
   // Outra empresa (v9) com um caso no mesmo período — isolamento por empresa.
   const outra = await prisma.company.create({
@@ -350,7 +360,10 @@ function semSentinelas(texto: string, onde: string) {
     assert.ok(!texto.includes(s), `${onde} contém a sentinela "${s}"`);
   }
   for (const [chave, p] of Object.entries(protocolos)) {
-    assert.ok(!texto.includes(p), `${onde} contém o protocolo real de ${chave} (${p})`);
+    assert.ok(
+      !texto.includes(p),
+      `${onde} contém o protocolo real de ${chave} (${p})`,
+    );
   }
 }
 
@@ -361,18 +374,38 @@ test("snapshot: 100% dos casos do período (inclusive stand-by), sem sentinelas 
   const snap = await snapshotMod.montarSnapshot(empresaId, periodo, AGORA);
   const json = JSON.stringify(snap);
   semSentinelas(json, "snapshot");
-  assert.ok(!json.includes("Empresa Canário"), "snapshot não leva o nome da empresa");
-  assert.ok(!json.includes("Recursos Humanos"), "snapshot não leva setor de avaliador");
+  assert.ok(
+    !json.includes("Empresa Canário"),
+    "snapshot não leva o nome da empresa",
+  );
+  assert.ok(
+    !json.includes("Recursos Humanos"),
+    "snapshot não leva setor de avaliador",
+  );
 
   // c1, c2, c3 (stand-by), c4, c6 — c5 está fora do período; a outra empresa não entra.
   assert.equal(snap.totais.casos, 5);
   assert.equal(snap.casos.length, 5);
   assert.deepEqual(
     snap.casos.map((c) => c.categoria),
-    ["ASSEDIO_MORAL", "FRAUDE", "DISCRIMINACAO", "CORRUPCAO", "SEGURANCA_TRABALHO"],
+    [
+      "ASSEDIO_MORAL",
+      "FRAUDE",
+      "DISCRIMINACAO",
+      "CORRUPCAO",
+      "SEGURANCA_TRABALHO",
+    ],
   );
-  assert.equal(snap.totais.porCategoria.DISCRIMINACAO, 1, "caso em stand-by conta");
-  assert.equal(snap.totais.porCategoria.OUTROS, 0, "caso fora do período não conta");
+  assert.equal(
+    snap.totais.porCategoria.DISCRIMINACAO,
+    1,
+    "caso em stand-by conta",
+  );
+  assert.equal(
+    snap.totais.porCategoria.OUTROS,
+    0,
+    "caso fora do período não conta",
+  );
   assert.deepEqual(snap.totais.porStatus, {
     RECEBIDA: 1,
     EM_ANALISE: 1,
@@ -380,7 +413,10 @@ test("snapshot: 100% dos casos do período (inclusive stand-by), sem sentinelas 
     CONCLUIDA: 1,
     ARQUIVADA: 1,
   });
-  assert.deepEqual(snap.totais.porUnidade, { "empresa-canario": 4, "empresa-canario-filial": 1 });
+  assert.deepEqual(snap.totais.porUnidade, {
+    "empresa-canario": 4,
+    "empresa-canario-filial": 1,
+  });
   assert.equal(snap.totais.anonimos, 4);
   assert.equal(snap.totais.identificados, 1);
   assert.equal(snap.empresa.avaliadores, 2);
@@ -412,7 +448,8 @@ test("snapshot: 1ª resposta, encerramento, contagens de mensagens/anexos e data
   assert.match(c1.codigo, /^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{2}$/);
   // Nada de hora no snapshot por caso: só dias e inteiros.
   for (const [k, v] of Object.entries(c1)) {
-    if (typeof v === "string") assert.ok(!/T\d{2}:\d{2}/.test(v), `${k} não deve ter hora`);
+    if (typeof v === "string")
+      assert.ok(!/T\d{2}:\d{2}/.test(v), `${k} não deve ter hora`);
   }
 
   assert.equal(c2.anonimo, false);
@@ -454,7 +491,11 @@ test("snapshot: período recorta por dia; período só com o stand-by continua a
   assert.equal(snap2.totais.casos, 2);
   const c4 = snap2.casos.find((c) => c.categoria === "CORRUPCAO")!;
   assert.equal(c4.abertoNoFimDoPeriodo, true);
-  assert.equal(c4.encerradoComo, "ARQUIVADA", "encerramento posterior ao período ainda é informado");
+  assert.equal(
+    c4.encerradoComo,
+    "ARQUIVADA",
+    "encerramento posterior ao período ainda é informado",
+  );
   assert.equal(snap2.totais.encerradosNoPeriodo, 0);
 });
 
@@ -472,7 +513,8 @@ test("snapshot: período vazio é válido (zero casos) e período inválido lan�
   ]) {
     assert.throws(
       () => datas.periodoDeDias(i, f, AGORA),
-      (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "PERIODO_INVALIDO",
+      (e: unknown) =>
+        e instanceof mod.ErroRelatorio && e.codigo === "PERIODO_INVALIDO",
       `${i}..${f}`,
     );
   }
@@ -480,7 +522,11 @@ test("snapshot: período vazio é válido (zero casos) e período inválido lan�
 
 test("protocolo anonimizado: estável, independente da empresa, irreversível por forma", () => {
   const a = anon.protocoloAnonimizado("AAAA-BBBB-CCCC");
-  assert.equal(a, anon.protocoloAnonimizado("aaaa-bbbb-cccc "), "normaliza caixa/espaço");
+  assert.equal(
+    a,
+    anon.protocoloAnonimizado("aaaa-bbbb-cccc "),
+    "normaliza caixa/espaço",
+  );
   assert.match(a, /^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{2}$/);
   assert.notEqual(a, anon.protocoloAnonimizado("AAAA-BBBB-CCCD"));
   assert.ok(!a.includes("AAAA"));
@@ -502,8 +548,10 @@ type CsvMod = typeof import("../src/lib/relatorio-fiscalizacao/csv");
 type CanMod = typeof import("../src/lib/relatorio-fiscalizacao/canonico");
 
 async function documentoDeTeste() {
-  const docMod: DocMod = await import("../src/lib/relatorio-fiscalizacao/documento");
-  const canMod: CanMod = await import("../src/lib/relatorio-fiscalizacao/canonico");
+  const docMod: DocMod =
+    await import("../src/lib/relatorio-fiscalizacao/documento");
+  const canMod: CanMod =
+    await import("../src/lib/relatorio-fiscalizacao/canonico");
   const periodo = datas.periodoDeDias(PERIODO.inicioDia, PERIODO.fimDia, AGORA);
   const snap = await snapshotMod.montarSnapshot(empresaId, periodo, AGORA);
   const conteudoHash = canMod.sha256Hex(canMod.jsonCanonico(snap));
@@ -526,13 +574,22 @@ test("documento: sem sentinelas/protocolo real; traz cabeçalho rotulado, textos
   const json = JSON.stringify(doc);
   semSentinelas(json, "documento");
   assert.equal(doc.titulo, "Relatório de verificação do canal de denúncias");
-  assert.ok(json.includes("Empresa Canário Ltda"), "nome da empresa só no cabeçalho rotulado");
+  assert.ok(
+    json.includes("Empresa Canário Ltda"),
+    "nome da empresa só no cabeçalho rotulado",
+  );
   assert.ok(json.includes("12.345.678/0001-90"));
   assert.ok(json.includes("AFT — SRTb/PR, ofício nº 123/2026"));
   assert.ok(json.includes(conteudoHash));
   assert.ok(json.includes("FS-ABCDE-FGHJK-LMNPQ-RSTUV"));
-  assert.equal(doc.urlVerificacao, "https://farolseguro.test/verificar/FS-ABCDE-FGHJK-LMNPQ-RSTUV");
-  assert.ok(json.includes("https://farolseguro.test/c/empresa-canario"), "URL do canal");
+  assert.equal(
+    doc.urlVerificacao,
+    "https://farolseguro.test/verificar/FS-ABCDE-FGHJK-LMNPQ-RSTUV",
+  );
+  assert.ok(
+    json.includes("https://farolseguro.test/c/empresa-canario"),
+    "URL do canal",
+  );
   assert.ok(
     doc.secoes[0].paragrafos.some((p) => p.includes(docMod.BASE_LEGAL)),
     "base legal fixa na seção 1",
@@ -547,8 +604,10 @@ test("documento: sem sentinelas/protocolo real; traz cabeçalho rotulado, textos
   assert.ok(titulos.some((t) => t.includes("anonimização")));
   assert.ok(titulos.some((t) => t.includes("autenticidade")));
   // Todos os códigos anonimizados aparecem; nada de horas nas datas por caso.
-  for (const c of snap.casos) assert.ok(json.includes(c.codigo), `código ${c.codigo} no documento`);
-  const tabelaCasos = doc.secoes.find((s) => s.titulo.includes("Casos"))!.tabelas![0];
+  for (const c of snap.casos)
+    assert.ok(json.includes(c.codigo), `código ${c.codigo} no documento`);
+  const tabelaCasos = doc.secoes.find((s) => s.titulo.includes("Casos"))!
+    .tabelas![0];
   assert.equal(tabelaCasos.linhas.length, 5);
   assert.deepEqual(tabelaCasos.linhas[0].slice(0, 5), [
     snap.casos[0].codigo,
@@ -557,7 +616,10 @@ test("documento: sem sentinelas/protocolo real; traz cabeçalho rotulado, textos
     "02/03/2026",
     "5 h",
   ]);
-  assert.ok(!/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/.test(JSON.stringify(tabelaCasos)), "tabela de casos sem hora");
+  assert.ok(
+    !/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/.test(JSON.stringify(tabelaCasos)),
+    "tabela de casos sem hora",
+  );
 });
 
 test("csv: BOM + ';' + CRLF, sem sentinelas, com código, hash e URL de verificação", async () => {
@@ -567,12 +629,18 @@ test("csv: BOM + ';' + CRLF, sem sentinelas, com código, hash e URL de verifica
   const texto = Buffer.from(bytes).toString("utf8");
   assert.ok(texto.startsWith("﻿"), "BOM UTF-8");
   assert.ok(texto.includes("\r\n"), "CRLF");
-  assert.ok(texto.includes("Código de verificação;FS-ABCDE-FGHJK-LMNPQ-RSTUV\r\n"));
+  assert.ok(
+    texto.includes("Código de verificação;FS-ABCDE-FGHJK-LMNPQ-RSTUV\r\n"),
+  );
   assert.ok(texto.includes(`SHA-256 do conteúdo;${conteudoHash}\r\n`));
-  assert.ok(texto.includes("Verificação;https://farolseguro.test/verificar/FS-ABCDE-FGHJK-LMNPQ-RSTUV"));
+  assert.ok(
+    texto.includes(
+      "Verificação;https://farolseguro.test/verificar/FS-ABCDE-FGHJK-LMNPQ-RSTUV",
+    ),
+  );
   semSentinelas(texto, "csv");
   // Campo com ";" ou aspas vai entre aspas duplas (dialeto do painel).
-  assert.equal(csvMod.csvField('a;b'), '"a;b"');
+  assert.equal(csvMod.csvField("a;b"), '"a;b"');
   assert.equal(csvMod.csvField('diz "oi"'), '"diz ""oi"""');
   assert.equal(csvMod.csvField("simples"), "simples");
 });
@@ -601,7 +669,11 @@ function decodificarHex(texto: string): string {
   return saida;
 }
 
-function textoDoPdf(pdf: Uint8Array): { inflado: string; bruto: string; streams: number } {
+function textoDoPdf(pdf: Uint8Array): {
+  inflado: string;
+  bruto: string;
+  streams: number;
+} {
   const buf = Buffer.from(pdf);
   const brutoLatin1 = buf.toString("latin1");
   const bruto = brutoLatin1 + "\n" + decodificarHex(brutoLatin1);
@@ -614,7 +686,12 @@ function textoDoPdf(pdf: Uint8Array): { inflado: string; bruto: string; streams:
     const inicio = m.index + m[0].length;
     const fim = brutoLatin1.indexOf("endstream", inicio);
     if (fim < 0) break;
-    const dadosFim = brutoLatin1[fim - 1] === "\n" ? (brutoLatin1[fim - 2] === "\r" ? fim - 2 : fim - 1) : fim;
+    const dadosFim =
+      brutoLatin1[fim - 1] === "\n"
+        ? brutoLatin1[fim - 2] === "\r"
+          ? fim - 2
+          : fim - 1
+        : fim;
     const dados = buf.subarray(inicio, dadosFim);
     try {
       inflado += zlib.inflateSync(dados).toString("latin1") + "\n";
@@ -638,33 +715,70 @@ test("pdf: %PDF, streams inflados sem sentinelas/protocolo real, código e hash 
   assert.ok(streams > 0, "há streams FlateDecode inflados");
   // Controle positivo: o texto desenhado é legível depois de inflar
   // (Helvetica/WinAnsi: ASCII entra literal nos operadores Tj).
-  assert.ok(inflado.includes("FS-ABCDE-FGHJK-LMNPQ-RSTUV"), "código nos streams inflados");
-  assert.ok(inflado.includes(conteudoHash), "hash do conteúdo nos streams inflados");
-  assert.ok(inflado.includes("Empresa Can"), "nome da empresa (cabeçalho rotulado)");
+  assert.ok(
+    inflado.includes("FS-ABCDE-FGHJK-LMNPQ-RSTUV"),
+    "código nos streams inflados",
+  );
+  assert.ok(
+    inflado.includes(conteudoHash),
+    "hash do conteúdo nos streams inflados",
+  );
+  assert.ok(
+    inflado.includes("Empresa Can"),
+    "nome da empresa (cabeçalho rotulado)",
+  );
   const paginas = (bruto.match(/\/Type \/Page[^s]/g) ?? []).length;
   assert.ok(paginas >= 2, `mais de uma página (${paginas})`);
   for (let i = 1; i <= paginas; i++) {
-    assert.ok(inflado.includes(`gina ${i} de ${paginas}`), `rodapé "página ${i} de ${paginas}"`);
+    assert.ok(
+      inflado.includes(`gina ${i} de ${paginas}`),
+      `rodapé "página ${i} de ${paginas}"`,
+    );
   }
-  assert.equal((inflado.match(new RegExp(conteudoHash, "g")) ?? []).length >= paginas, true, "hash em todas as páginas");
+  assert.equal(
+    (inflado.match(new RegExp(conteudoHash, "g")) ?? []).length >= paginas,
+    true,
+    "hash em todas as páginas",
+  );
   semSentinelas(inflado, "pdf (streams inflados)");
   semSentinelas(bruto, "pdf (bytes brutos)");
   // Metadados: datas fixadas em emitidoEm; producer/creator fixos.
-  assert.ok(bruto.includes("/CreationDate (D:20260816150000Z)"), "CreationDate = emitidoEm");
-  assert.ok(bruto.includes("/ModDate (D:20260816150000Z)"), "ModDate = emitidoEm");
-  assert.ok(bruto.includes(pdfMod.PDF_PRODUCER.replace("—", "\\226")) || bruto.includes("relatorio-fiscalizacao"), "producer fixo");
+  assert.ok(
+    bruto.includes("/CreationDate (D:20260816150000Z)"),
+    "CreationDate = emitidoEm",
+  );
+  assert.ok(
+    bruto.includes("/ModDate (D:20260816150000Z)"),
+    "ModDate = emitidoEm",
+  );
+  assert.ok(
+    bruto.includes(pdfMod.PDF_PRODUCER.replace("—", "\\226")) ||
+      bruto.includes("relatorio-fiscalizacao"),
+    "producer fixo",
+  );
   // Sem caractere fora da WinAnsi no que foi desenhado.
   assert.ok(!inflado.includes("→"));
   // Reprodutível: mesmos bytes para as mesmas entradas.
   const bytes2 = await pdfMod.renderPdf(doc, { emitidoEm: AGORA });
-  assert.equal(Buffer.from(bytes2).equals(Buffer.from(bytes)), true, "bytes reprodutíveis");
+  assert.equal(
+    Buffer.from(bytes2).equals(Buffer.from(bytes)),
+    true,
+    "bytes reprodutíveis",
+  );
   fs.writeFileSync(path.join(dir, "amostra.pdf"), bytes);
-  if (process.env.RELATORIO_AMOSTRA) fs.copyFileSync(path.join(dir, "amostra.pdf"), process.env.RELATORIO_AMOSTRA);
+  if (process.env.RELATORIO_AMOSTRA)
+    fs.copyFileSync(
+      path.join(dir, "amostra.pdf"),
+      process.env.RELATORIO_AMOSTRA,
+    );
 });
 
 test("pdf: textoWinAnsi troca setas e remove o que a Helvetica não codifica; acentos ficam", async () => {
   const pdfMod = await import("../src/lib/relatorio-fiscalizacao/pdf");
-  assert.equal(pdfMod.textoWinAnsi("Recebida → Concluída"), "Recebida -> Concluída");
+  assert.equal(
+    pdfMod.textoWinAnsi("Recebida → Concluída"),
+    "Recebida -> Concluída",
+  );
   assert.equal(pdfMod.textoWinAnsi("ção ºª — “ok” • …€"), "ção ºª — “ok” • …€");
   assert.equal(pdfMod.textoWinAnsi("emoji 🙂 e cjk 漢"), "emoji ? e cjk ?");
 });
@@ -677,8 +791,14 @@ test("pdf (controle negativo): uma sentinela injetada no documento É detectada 
   injetado.secoes[0].tabelas = [{ colunas: ["x"], linhas: [[S.nota]] }];
   const bytes = await pdfMod.renderPdf(injetado, { emitidoEm: AGORA });
   const { inflado, bruto } = textoDoPdf(bytes);
-  assert.ok(!bruto.includes(S.descricao), "sem inflar/decodificar, a sentinela não é visível (o extrator é necessário)");
-  assert.ok(inflado.includes(S.descricao), "extrator enxerga a sentinela em parágrafo");
+  assert.ok(
+    !bruto.includes(S.descricao),
+    "sem inflar/decodificar, a sentinela não é visível (o extrator é necessário)",
+  );
+  assert.ok(
+    inflado.includes(S.descricao),
+    "extrator enxerga a sentinela em parágrafo",
+  );
   assert.ok(inflado.includes(S.nota), "extrator enxerga a sentinela em tabela");
   assert.throws(() => semSentinelas(inflado, "pdf injetado"));
 });
@@ -686,7 +806,9 @@ test("pdf (controle negativo): uma sentinela injetada no documento É detectada 
 // --------------------------------------------------------------- emissão
 
 test("emissão: grava registro + auditoria na mesma transação; hashes batem; artefatos sem sentinelas", async () => {
-  const antes = await prisma.auditLog.count({ where: { action: "RELATORIO_FISCALIZACAO_EMITIDO" } });
+  const antes = await prisma.auditLog.count({
+    where: { action: "RELATORIO_FISCALIZACAO_EMITIDO" },
+  });
   const r = await mod.emitirRelatorio({
     companyId: empresaId,
     periodo: PERIODO,
@@ -696,25 +818,37 @@ test("emissão: grava registro + auditoria na mesma transação; hashes batem; a
     urlBase: "https://farolseguro.test",
     agora: AGORA,
   });
-  assert.match(r.codigo, /^FS-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}$/);
+  assert.match(
+    r.codigo,
+    /^FS-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}$/,
+  );
   assert.equal(r.totalCasos, 5);
-  assert.equal(r.urlVerificacao, `https://farolseguro.test/verificar/${r.codigo}`);
+  assert.equal(
+    r.urlVerificacao,
+    `https://farolseguro.test/verificar/${r.codigo}`,
+  );
   assert.equal(r.emitidoEm.getTime(), AGORA.getTime());
 
-  const linha = await prisma.relatorioFiscalizacao.findUniqueOrThrow({ where: { id: r.id } });
+  const linha = await prisma.relatorioFiscalizacao.findUniqueOrThrow({
+    where: { id: r.id },
+  });
   assert.equal(linha.companyId, empresaId);
   assert.equal(linha.codigo, r.codigo);
   assert.equal(linha.autorizacao, "TERMO_V9");
   assert.equal(linha.termosVersao, "v9");
   assert.equal(linha.solicitanteTipo, "ORGAO_FISCALIZADOR");
   assert.equal(linha.totalCasos, 5);
-  assert.ok(linha.baseLegal.includes("cláusula 8") && linha.baseLegal.includes("art. 7º"));
+  assert.ok(
+    linha.baseLegal.includes("cláusula 8") &&
+      linha.baseLegal.includes("art. 7º"),
+  );
   assert.equal(datas.diaISO(linha.periodoInicio), "2026-01-01");
   assert.equal(datas.diaISO(linha.periodoFim), "2026-08-16");
   assert.equal(linha.revogadoEm, null);
 
   // Hashes: conteudoHash = sha256(conteudoJson); pdfHash/csvHash = sha256 dos bytes gravados.
-  const canMod: CanMod = await import("../src/lib/relatorio-fiscalizacao/canonico");
+  const canMod: CanMod =
+    await import("../src/lib/relatorio-fiscalizacao/canonico");
   assert.equal(linha.conteudoHash, canMod.sha256Hex(linha.conteudoJson));
   assert.equal(linha.conteudoHash, r.conteudoHash);
   assert.equal(linha.pdfHash, canMod.sha256Hex(new Uint8Array(linha.pdf)));
@@ -734,7 +868,10 @@ test("emissão: grava registro + auditoria na mesma transação; hashes batem; a
   semSentinelas(csvTexto, "csv gravado");
   assert.ok(csvTexto.includes(r.codigo) && csvTexto.includes(r.conteudoHash));
   const pdfBytes = new Uint8Array(linha.pdf);
-  assert.equal(Buffer.from(pdfBytes.subarray(0, 5)).toString("latin1"), "%PDF-");
+  assert.equal(
+    Buffer.from(pdfBytes.subarray(0, 5)).toString("latin1"),
+    "%PDF-",
+  );
   const { inflado, bruto } = textoDoPdf(pdfBytes);
   semSentinelas(inflado, "pdf gravado (inflado)");
   semSentinelas(bruto, "pdf gravado (bruto)");
@@ -756,38 +893,46 @@ test("emissão: grava registro + auditoria na mesma transação; hashes batem; a
 });
 
 test("emissão: código anonimizado é estável entre emissões (mesmo caso, mesmo código)", async () => {
-  const [a, b] = await prisma.relatorioFiscalizacao.findMany({
-    where: { companyId: empresaId },
-    orderBy: { emitidoEm: "asc" },
-    select: { conteudoJson: true },
-    take: 2,
-  }).then(async (ls) => {
-    if (ls.length >= 2) return ls;
-    await mod.emitirRelatorio({
-      companyId: empresaId,
-      periodo: PERIODO,
-      solicitanteTipo: "EMPRESA",
-      solicitante: "Empresa — DPO",
-      destinatario: "Arquivo da empresa",
-      urlBase: "https://farolseguro.test",
-      agora: new Date(AGORA.getTime() + 60_000),
-    });
-    return prisma.relatorioFiscalizacao.findMany({
+  const [a, b] = await prisma.relatorioFiscalizacao
+    .findMany({
       where: { companyId: empresaId },
       orderBy: { emitidoEm: "asc" },
       select: { conteudoJson: true },
       take: 2,
+    })
+    .then(async (ls) => {
+      if (ls.length >= 2) return ls;
+      await mod.emitirRelatorio({
+        companyId: empresaId,
+        periodo: PERIODO,
+        solicitanteTipo: "EMPRESA",
+        solicitante: "Empresa — DPO",
+        destinatario: "Arquivo da empresa",
+        urlBase: "https://farolseguro.test",
+        agora: new Date(AGORA.getTime() + 60_000),
+      });
+      return prisma.relatorioFiscalizacao.findMany({
+        where: { companyId: empresaId },
+        orderBy: { emitidoEm: "asc" },
+        select: { conteudoJson: true },
+        take: 2,
+      });
     });
-  });
-  const codigosA = JSON.parse(a.conteudoJson).casos.map((c: { codigo: string }) => c.codigo);
-  const codigosB = JSON.parse(b.conteudoJson).casos.map((c: { codigo: string }) => c.codigo);
+  const codigosA = JSON.parse(a.conteudoJson).casos.map(
+    (c: { codigo: string }) => c.codigo,
+  );
+  const codigosB = JSON.parse(b.conteudoJson).casos.map(
+    (c: { codigo: string }) => c.codigo,
+  );
   assert.deepEqual(codigosA, codigosB);
   assert.equal(new Set(codigosA).size, 5, "códigos distintos por caso");
 });
 
 test("emissão: empresa com termo v8 (sem cláusula 8) é recusada com TERMO_SEM_CLAUSULA_8, sem gravar nada", async () => {
   const antes = await prisma.relatorioFiscalizacao.count();
-  const auditAntes = await prisma.auditLog.count({ where: { action: "RELATORIO_FISCALIZACAO_EMITIDO" } });
+  const auditAntes = await prisma.auditLog.count({
+    where: { action: "RELATORIO_FISCALIZACAO_EMITIDO" },
+  });
   await assert.rejects(
     mod.emitirRelatorio({
       companyId: empresaPreV9Id,
@@ -798,12 +943,29 @@ test("emissão: empresa com termo v8 (sem cláusula 8) é recusada com TERMO_SEM
       urlBase: "https://farolseguro.test",
       agora: AGORA,
     }),
-    (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "TERMO_SEM_CLAUSULA_8" && /v8/.test(e.message),
+    (e: unknown) =>
+      e instanceof mod.ErroRelatorio &&
+      e.codigo === "TERMO_SEM_CLAUSULA_8" &&
+      /v8/.test(e.message),
   );
   assert.equal(await prisma.relatorioFiscalizacao.count(), antes);
-  assert.equal(await prisma.auditLog.count({ where: { action: "RELATORIO_FISCALIZACAO_EMITIDO" } }), auditAntes);
+  assert.equal(
+    await prisma.auditLog.count({
+      where: { action: "RELATORIO_FISCALIZACAO_EMITIDO" },
+    }),
+    auditAntes,
+  );
   // Regra da versão: v9 e posteriores autorizam; anteriores, nulo e lixo não.
-  for (const [v, ok] of [["v9", true], ["v10", true], ["v12", true], ["v8", false], ["v6", false], [null, false], ["9", false], ["v9-beta", false]] as const) {
+  for (const [v, ok] of [
+    ["v9", true],
+    ["v10", true],
+    ["v12", true],
+    ["v8", false],
+    ["v6", false],
+    [null, false],
+    ["9", false],
+    ["v9-beta", false],
+  ] as const) {
     assert.equal(mod.termoAutorizaRelatorio(v), ok, String(v));
   }
 });
@@ -819,15 +981,55 @@ test("emissão: dados inválidos, empresa inexistente e período inválido são 
     agora: AGORA,
   };
   const codigoDe = async (p: Promise<unknown>) => {
-    try { await p; return null; } catch (e) { return e instanceof mod.ErroRelatorio ? e.codigo : `outro:${String(e)}`; }
+    try {
+      await p;
+      return null;
+    } catch (e) {
+      return e instanceof mod.ErroRelatorio ? e.codigo : `outro:${String(e)}`;
+    }
   };
-  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, solicitante: "  " })), "DADOS_INVALIDOS");
-  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, destinatario: "" })), "DADOS_INVALIDOS");
-  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, solicitante: "x".repeat(301) })), "DADOS_INVALIDOS");
-  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, solicitanteTipo: "OUTRO" as never })), "DADOS_INVALIDOS");
-  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, periodo: { inicioDia: "2026-08-10", fimDia: "2026-08-01" } })), "PERIODO_INVALIDO");
-  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, periodo: { inicioDia: "2026-01-01", fimDia: "2026-08-17" } })), "PERIODO_INVALIDO");
-  assert.equal(await codigoDe(mod.emitirRelatorio({ ...base, companyId: "nao-existe" })), "EMPRESA_NAO_ENCONTRADA");
+  assert.equal(
+    await codigoDe(mod.emitirRelatorio({ ...base, solicitante: "  " })),
+    "DADOS_INVALIDOS",
+  );
+  assert.equal(
+    await codigoDe(mod.emitirRelatorio({ ...base, destinatario: "" })),
+    "DADOS_INVALIDOS",
+  );
+  assert.equal(
+    await codigoDe(
+      mod.emitirRelatorio({ ...base, solicitante: "x".repeat(301) }),
+    ),
+    "DADOS_INVALIDOS",
+  );
+  assert.equal(
+    await codigoDe(
+      mod.emitirRelatorio({ ...base, solicitanteTipo: "OUTRO" as never }),
+    ),
+    "DADOS_INVALIDOS",
+  );
+  assert.equal(
+    await codigoDe(
+      mod.emitirRelatorio({
+        ...base,
+        periodo: { inicioDia: "2026-08-10", fimDia: "2026-08-01" },
+      }),
+    ),
+    "PERIODO_INVALIDO",
+  );
+  assert.equal(
+    await codigoDe(
+      mod.emitirRelatorio({
+        ...base,
+        periodo: { inicioDia: "2026-01-01", fimDia: "2026-08-17" },
+      }),
+    ),
+    "PERIODO_INVALIDO",
+  );
+  assert.equal(
+    await codigoDe(mod.emitirRelatorio({ ...base, companyId: "nao-existe" })),
+    "EMPRESA_NAO_ENCONTRADA",
+  );
 });
 
 test("emissão: período sem casos emite com totalCasos = 0 (atesta a existência do canal)", async () => {
@@ -842,46 +1044,115 @@ test("emissão: período sem casos emite com totalCasos = 0 (atesta a existênci
   });
   assert.equal(r.totalCasos, 0);
   const arq = await mod.obterArquivo(r.id, "csv", { companyId: empresaId });
-  assert.ok(arq && Buffer.from(arq.bytes).toString("utf8").includes("Nenhum caso foi aberto no período coberto."));
+  assert.ok(
+    arq &&
+      Buffer.from(arq.bytes)
+        .toString("utf8")
+        .includes("Nenhum caso foi aberto no período coberto."),
+  );
 });
 
 test("listar/obterArquivo/revogar: listagem sem bytes; bytes exatos por formato; revogação com motivo e auditoria", async () => {
   const lista = await mod.listarEmissoesDaEmpresa(empresaId);
   assert.ok(lista.length >= 2);
   for (const e of lista) {
-    assert.ok(!("pdf" in e) && !("csv" in e) && !("conteudoJson" in e), "listagem sem bytes/snapshot");
+    assert.ok(
+      !("pdf" in e) && !("csv" in e) && !("conteudoJson" in e),
+      "listagem sem bytes/snapshot",
+    );
     assert.match(e.periodoInicioDia, /^\d{4}-\d{2}-\d{2}$/);
   }
-  assert.deepEqual(await mod.listarEmissoesDaEmpresa(outraEmpresaId), [], "outra empresa não vê");
+  assert.deepEqual(
+    await mod.listarEmissoesDaEmpresa(outraEmpresaId),
+    [],
+    "outra empresa não vê",
+  );
   const alvo = lista.find((e) => e.totalCasos === 5)!;
-  const linha = await prisma.relatorioFiscalizacao.findUniqueOrThrow({ where: { id: alvo.id } });
+  const linha = await prisma.relatorioFiscalizacao.findUniqueOrThrow({
+    where: { id: alvo.id },
+  });
 
   const pdf = await mod.obterArquivo(alvo.id, "pdf", { companyId: empresaId });
   assert.ok(pdf);
   assert.equal(pdf.nomeArquivo, `relatorio-verificacao-${alvo.codigo}.pdf`);
   assert.equal(pdf.contentType, "application/pdf");
   assert.equal(pdf.hash, linha.pdfHash);
-  assert.ok(Buffer.from(pdf.bytes).equals(Buffer.from(linha.pdf)), "bytes exatos do PDF");
+  assert.ok(
+    Buffer.from(pdf.bytes).equals(Buffer.from(linha.pdf)),
+    "bytes exatos do PDF",
+  );
   const csv = await mod.obterArquivo(alvo.id, "csv", { companyId: empresaId });
-  assert.ok(csv && csv.contentType.startsWith("text/csv") && Buffer.from(csv.bytes).equals(Buffer.from(linha.csv)));
-  assert.equal(await mod.obterArquivo(alvo.id, "pdf", { companyId: outraEmpresaId }), null, "empresa errada => null");
-  assert.equal(await mod.obterArquivo(alvo.id, "xml" as never, { companyId: empresaId }), null);
-  assert.equal(await mod.obterArquivo("nao-existe", "pdf", { companyId: empresaId }), null);
-  assert.equal(await mod.obterArquivo(alvo.id, "pdf", { companyId: "" }), null, "sem companyId => null (anti-IDOR)");
+  assert.ok(
+    csv &&
+      csv.contentType.startsWith("text/csv") &&
+      Buffer.from(csv.bytes).equals(Buffer.from(linha.csv)),
+  );
+  assert.equal(
+    await mod.obterArquivo(alvo.id, "pdf", { companyId: outraEmpresaId }),
+    null,
+    "empresa errada => null",
+  );
+  assert.equal(
+    await mod.obterArquivo(alvo.id, "xml" as never, { companyId: empresaId }),
+    null,
+  );
+  assert.equal(
+    await mod.obterArquivo("nao-existe", "pdf", { companyId: empresaId }),
+    null,
+  );
+  assert.equal(
+    await mod.obterArquivo(alvo.id, "pdf", { companyId: "" }),
+    null,
+    "sem companyId => null (anti-IDOR)",
+  );
 
   // Revogação.
-  await assert.rejects(mod.revogarRelatorio({ id: alvo.id, motivo: "  ", companyId: empresaId }), (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "MOTIVO_OBRIGATORIO");
-  await assert.rejects(mod.revogarRelatorio({ id: alvo.id, motivo: "x", companyId: outraEmpresaId }), (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "RELATORIO_NAO_ENCONTRADO");
-  const rev = await mod.revogarRelatorio({ id: alvo.id, motivo: "Período informado errado", companyId: empresaId, agora: AGORA });
+  await assert.rejects(
+    mod.revogarRelatorio({ id: alvo.id, motivo: "  ", companyId: empresaId }),
+    (e: unknown) =>
+      e instanceof mod.ErroRelatorio && e.codigo === "MOTIVO_OBRIGATORIO",
+  );
+  await assert.rejects(
+    mod.revogarRelatorio({
+      id: alvo.id,
+      motivo: "x",
+      companyId: outraEmpresaId,
+    }),
+    (e: unknown) =>
+      e instanceof mod.ErroRelatorio && e.codigo === "RELATORIO_NAO_ENCONTRADO",
+  );
+  const rev = await mod.revogarRelatorio({
+    id: alvo.id,
+    motivo: "Período informado errado",
+    companyId: empresaId,
+    agora: AGORA,
+  });
   assert.equal(rev.codigo, alvo.codigo);
-  const depois = await prisma.relatorioFiscalizacao.findUniqueOrThrow({ where: { id: alvo.id } });
+  const depois = await prisma.relatorioFiscalizacao.findUniqueOrThrow({
+    where: { id: alvo.id },
+  });
   assert.equal(depois.revogadoEm?.getTime(), AGORA.getTime());
   assert.equal(depois.revogadoMotivo, "Período informado errado");
-  await assert.rejects(mod.revogarRelatorio({ id: alvo.id, motivo: "de novo", companyId: empresaId }), (e: unknown) => e instanceof mod.ErroRelatorio && e.codigo === "JA_REVOGADO");
-  const ev = await prisma.auditLog.findFirst({ where: { action: "RELATORIO_FISCALIZACAO_REVOGADO", companyId: empresaId } });
-  assert.ok(ev && ev.actorType === "SYSTEM" && ev.detail?.includes(alvo.codigo));
+  await assert.rejects(
+    mod.revogarRelatorio({
+      id: alvo.id,
+      motivo: "de novo",
+      companyId: empresaId,
+    }),
+    (e: unknown) =>
+      e instanceof mod.ErroRelatorio && e.codigo === "JA_REVOGADO",
+  );
+  const ev = await prisma.auditLog.findFirst({
+    where: { action: "RELATORIO_FISCALIZACAO_REVOGADO", companyId: empresaId },
+  });
+  assert.ok(
+    ev && ev.actorType === "SYSTEM" && ev.detail?.includes(alvo.codigo),
+  );
   const publica = await mod.buscarPorCodigoPublico(alvo.codigo);
   assert.equal(publica?.revogadoEm?.getTime(), AGORA.getTime());
   // O arquivo continua disponível (a página avisa "revogado").
-  assert.ok((await mod.obterArquivo(alvo.id, "pdf", { companyId: empresaId }))?.revogadoEm);
+  assert.ok(
+    (await mod.obterArquivo(alvo.id, "pdf", { companyId: empresaId }))
+      ?.revogadoEm,
+  );
 });

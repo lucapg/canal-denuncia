@@ -18,7 +18,10 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "no-referrer" },
-  { key: "Permissions-Policy", value: "geolocation=(), microphone=(), camera=()" },
+  {
+    key: "Permissions-Policy",
+    value: "geolocation=(), microphone=(), camera=()",
+  },
   // HSTS: só faz efeito quando servido via HTTPS (o navegador ignora o header
   // em HTTP puro, então em dev local não muda nada). 1 ano + subdomínios.
   {
@@ -29,6 +32,9 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  // Lint roda em passo separado (`npm run lint`), não no build: manter o
+  // `next build` com o mesmo comportamento de antes do ESLint entrar no repo.
+  eslint: { ignoreDuringBuilds: true },
   // Não anunciar o framework no header x-powered-by.
   poweredByHeader: false,
   // Anexos do relato (até 5 x 5 MB): o limite padrão de 1 MB das server

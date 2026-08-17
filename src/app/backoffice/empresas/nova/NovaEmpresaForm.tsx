@@ -68,8 +68,8 @@ function ResultPanel({ result }: { result: NovaEmpresaResult }) {
           <strong>enviado por e-mail para {result.adminEmail}</strong>
         ) : (
           <strong>
-            NÃO enviado (e-mail indisponível) — copie o link de convite abaixo
-            e envie você mesmo
+            NÃO enviado (e-mail indisponível) — copie o link de convite abaixo e
+            envie você mesmo
           </strong>
         )}
         . O link vale por 48 horas e é de uso único; se expirar, o responsável
@@ -90,7 +90,9 @@ function ResultPanel({ result }: { result: NovaEmpresaResult }) {
         aceite por procuração — mesmo comportamento do onboarding via CLI):
         formalize no contato comercial.
       </p>
-      <p style={{ marginBottom: 0, display: "flex", gap: 10, flexWrap: "wrap" }}>
+      <p
+        style={{ marginBottom: 0, display: "flex", gap: 10, flexWrap: "wrap" }}
+      >
         <Link
           className="btn btn-secondary btn-compact"
           href={`/backoffice/empresas/${result.companyId}`}
@@ -99,7 +101,11 @@ function ResultPanel({ result }: { result: NovaEmpresaResult }) {
         </Link>
         {/* <a> de propósito: força recarregar a rota e zera o formulário
             (Link para a MESMA rota não remonta o estado do useActionState). */}
-        <a className="btn btn-secondary btn-compact" href="/backoffice/empresas/nova">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
+          className="btn btn-secondary btn-compact"
+          href="/backoffice/empresas/nova"
+        >
           Cadastrar outra empresa
         </a>
       </p>
@@ -163,8 +169,8 @@ export function NovaEmpresaForm({
 
       <h2>Primeiro administrador</h2>
       <p className="muted" style={{ marginTop: 0 }}>
-        A pessoa recebe um convite por e-mail para definir a própria senha
-        (link de 48h) — ninguém, nem o backoffice, conhece a senha inicial.
+        A pessoa recebe um convite por e-mail para definir a própria senha (link
+        de 48h) — ninguém, nem o backoffice, conhece a senha inicial.
       </p>
       <label htmlFor="adminName">Nome</label>
       <input id="adminName" name="adminName" required maxLength={200} />

@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+build
+data
+backups
+prisma/dev.db*
+package-lock.json
+next-env.d.ts
+tsconfig.tsbuildinfo
+public
+scripts/bench-results.json
+.maestri
+.claude
+# Documentos: prosa em markdown, não formatar automaticamente.
+docs
+*.md
