@@ -162,6 +162,118 @@ export const POSTS: Post[] = [
       },
     ],
   },
+  {
+    slug: "provar-a-fiscalizacao-que-o-canal-funciona",
+    title: "O auditor pediu evidência: como provar que o canal funciona",
+    description:
+      "Ter o canal e provar que ele funciona são coisas diferentes. O que separar antes da fiscalização chegar — e por que o relatório não deveria ser feito por quem está sendo auditado.",
+    date: "2026-08-17",
+    tags: ["Fiscalização", "NR-1", "Evidência"],
+    blocks: [
+      {
+        type: "p",
+        text: "Contratar um canal de denúncias resolve o primeiro problema: existir. O segundo aparece depois, quando o auditor-fiscal do trabalho pergunta o que a empresa fez com os relatos que recebeu. Aí não adianta mostrar o contrato do fornecedor — o que vale é registro: quando o relato chegou, quem tratou, em quanto tempo, e o que foi decidido.",
+      },
+      {
+        type: "h2",
+        text: "O que separar antes de precisar",
+      },
+      {
+        type: "ul",
+        items: [
+          "Prova de divulgação do canal: onde o link está publicado, o cartaz afixado, o comunicado enviado aos colaboradores.",
+          "O procedimento escrito de recebimento, apuração e desfecho — quem faz o quê, em que prazo.",
+          "Registro das capacitações dos últimos 12 meses, exigidas pelo item 1.4.1.1 da NR-1.",
+          "Números do período: quantos relatos entraram, por categoria, quantos foram concluídos e em quanto tempo.",
+          "A trilha de auditoria: quem acessou cada caso e quando — é ela que mostra tratamento, não intenção.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Os três primeiros itens dependem da empresa. Os dois últimos deveriam sair do sistema em um clique, sem ninguém montar planilha na véspera — planilha montada na véspera é exatamente o que um auditor experiente identifica.",
+      },
+      {
+        type: "h2",
+        text: "O problema de o auditado emitir o próprio boletim",
+      },
+      {
+        type: "p",
+        text: "Relatório gerado pelo painel da empresa tem um limite óbvio: quem gera é quem está sendo avaliado. Some-se a isso um detalhe que quase ninguém percebe — se o canal tem triagem de conflito de interesse, o gestor bloqueado em um caso não vê aquele caso, e o relatório que ele exporta sai incompleto sem avisar que está incompleto.",
+      },
+      {
+        type: "p",
+        text: "Por isso o FarolSeguro passou a emitir, a pedido da fiscalização ou da própria empresa, um relatório de verificação assinado pela operadora — não pela contratante. Ele cobre 100% dos casos, inclusive os que a triagem esconde de algum avaliador, e traz apenas metadados: datas, protocolos anonimizados, status, categoria e tempo de resposta. Conteúdo de relato, depoimento, anexo ou identidade de denunciante não entram — e isso não é promessa de conduta, é bloqueio no código, verificado por teste automatizado a cada alteração.",
+      },
+      {
+        type: "h2",
+        text: "Verificável por quem recebe",
+      },
+      {
+        type: "p",
+        text: "Cada emissão recebe um código público. Quem recebe o documento confere a autenticidade em farolseguro.com.br/verificar, sem login: aparecem a empresa, o período coberto, a data da emissão, o total de casos e os resumos de integridade do arquivo. Se alguém editar o PDF pelo caminho, a conferência acusa. A emissão também fica registrada na trilha da empresa — ela sempre sabe o que foi enviado a quem.",
+      },
+      {
+        type: "p",
+        text: "Um lembrete honesto para fechar: a plataforma fornece a ferramenta e a evidência do funcionamento do canal. A apuração de cada denúncia, o plano de ação e o gerenciamento de riscos continuam sendo da empresa — nenhum software assume isso por você.",
+      },
+    ],
+  },
+  {
+    slug: "denuncia-anonima-apuracao-e-punicao",
+    title: "Chegou uma denúncia anônima. Dá para apurar e punir com base nela?",
+    description:
+      "A dúvida mais comum de quem opera um canal — e o roteiro dos primeiros dias, do recebimento ao desfecho, sem criar passivo no caminho.",
+    date: "2026-08-17",
+    tags: ["Anonimato", "Apuração", "Boas práticas"],
+    blocks: [
+      {
+        type: "p",
+        text: "É a pergunta que mais aparece depois que o canal entra no ar: chegou um relato sem assinatura, com acusação séria e nenhum documento. Ignorar parece arriscado; agir parece arriscado também.",
+      },
+      {
+        type: "p",
+        text: "A distinção que resolve a maior parte dos casos é entre apurar e punir. O relato anônimo é motivo suficiente para a empresa apurar — aliás, arquivar sem apurar é o que costuma pesar contra ela depois. Já a punição precisa se apoiar no que a apuração levantou: documentos, registros de acesso, mensagens, testemunhos colhidos com cuidado. A denúncia é o ponto de partida da investigação, não a prova do fato.",
+      },
+      {
+        type: "h2",
+        text: "Os primeiros dias, na ordem",
+      },
+      {
+        type: "ul",
+        items: [
+          "Registre o recebimento e defina quem conduz — antes de discutir o mérito com qualquer pessoa.",
+          "Cheque conflito de interesse: quem foi citado no relato não pode participar da apuração, nem ter acesso ao caso.",
+          "Preserve o que pode sumir: acessos, câmeras, registros de sistema. Muita prova tem prazo de retenção curto.",
+          "Responda ao denunciante pelo protocolo, mesmo sem novidade. Silêncio é o que faz a pessoa procurar o sindicato ou o Ministério Público do Trabalho.",
+          "Documente cada passo com data. Seis meses depois, ninguém lembra a sequência — e é justamente a sequência que será questionada.",
+        ],
+      },
+      {
+        type: "h2",
+        text: "O que não fazer",
+      },
+      {
+        type: "p",
+        text: "Não tente descobrir quem denunciou. Além de quebrar a promessa que sustenta o canal, a tentativa costuma vazar e produz um efeito devastador: o próximo relato não vem. Também não mude turno, função ou avaliação de quem foi identificado como possível denunciante enquanto o caso corre — mesmo com boa intenção, isso é lido como retaliação.",
+      },
+      {
+        type: "p",
+        text: "E não guarde tudo para sempre achando que é mais seguro. Guardar sem prazo definido é problema de proteção de dados; descartar cedo demais é perder prova. Uma política de retenção escrita, com prazo por tipo de dado, resolve os dois lados — a nossa está publicada em farolseguro.com.br/retencao, e serve de modelo mesmo para quem não é cliente.",
+      },
+      {
+        type: "h2",
+        text: "Quando o relato não dá em nada",
+      },
+      {
+        type: "p",
+        text: "Boa parte das denúncias termina sem punição — por falta de elementos ou porque o fato não se confirmou. Isso não é fracasso do canal: é resultado registrado. O que não pode acontecer é o caso morrer sem desfecho anotado, porque aí a empresa fica sem resposta para a única pergunta que a fiscalização faz depois: e o que vocês fizeram com isso?",
+      },
+      {
+        type: "p",
+        text: "Este texto é orientação prática, não consultoria jurídica: casos com indício de crime, assédio sexual ou conflito com acordo coletivo pedem apoio de advogado desde o início.",
+      },
+    ],
+  },
 ];
 
 export function getPost(slug: string): Post | undefined {

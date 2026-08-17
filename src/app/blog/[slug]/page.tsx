@@ -67,7 +67,7 @@ export default async function BlogPostPage(props: {
 
         <div className="card" style={{ marginTop: 32 }}>
           <h2 style={{ marginTop: 0, fontSize: "1.1rem" }}>
-            Coloque seu canal em conformidade hoje
+            Coloque seu canal no ar hoje
           </h2>
           <p className="muted">
             A partir de R$ {STARTING_MONTHLY_PRICE}/mês, conforme o número de
