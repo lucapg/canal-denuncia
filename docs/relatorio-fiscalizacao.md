@@ -4,8 +4,18 @@ Documentação técnica do relatório que a **Digital Logic** (operadora do
 FarolSeguro) emite, a pedido de órgão fiscalizador ou da própria empresa,
 atestando a existência e o funcionamento do canal — **só metadados**, com
 código público de verificação. Escrita a partir do código; cada afirmação
-tem o arquivo-fonte indicado. Última revisão: 2026-08-16 (passos 13–14 do
-plano `docs/relatorio-fiscalizacao-plano.md`).
+tem o arquivo-fonte indicado. Última revisão: 2026-08-17.
+
+> **CHANCELADO — formato definitivo.** O parecer jurídico de 17/08/2026
+> (`docs/revisao-juridica/parecer-2-2026-08-17.md`, seção 5.B) declarou: "o
+> formato implementado (apenas metadados, contadores, protocolos cifrados e
+> bloqueio estrutural de campos de texto) atende 100% aos requisitos de
+> segurança e conformidade estipulados. Pode ser desmarcado como pendente e
+> chancelado como **definitivo**." Não há mais pendência de validação
+> jurídica sobre o formato; qualquer campo novo no snapshot volta a exigir
+> revisão. O prazo de 5 anos do registro de emissão também foi chancelado
+> (§3.2: art. 16, I da LGPD + art. 11 da CLT + art. 174 do CTN) e a menção
+> sintética passou à cláusula 8.2 do Termo v11.
 
 ## Resumo rápido
 
@@ -29,7 +39,8 @@ plano `docs/relatorio-fiscalizacao-plano.md`).
 
 ## 1. O que é e de onde vem
 
-- **Termo de Adesão v9, cláusula 8** (`docs/termo-de-adesao.md`): a
+- **Termo de Adesão, cláusula 8** (`docs/termo-de-adesao.md`; introduzida na
+  v9, retenção do registro de emissão declarada no 8.2 desde a v11): a
   contratante autoriza a CONTRATADA a disponibilizar "relatórios eletrônicos
   de verificação" à auditoria fiscal do trabalho, a órgãos reguladores ou à
   própria contratante, contendo "única e exclusivamente metadados e
@@ -39,6 +50,10 @@ plano `docs/relatorio-fiscalizacao-plano.md`).
   (`docs/revisao-juridica/parecer-2026-08-16.md`): base legal LGPD art. 7º,
   II e VI, e art. 11, II, "a"; mitigação exigida: "bloquear no código a
   exportação de qualquer campo de texto livre; só contadores e timestamps".
+- **Parecer jurídico de 17/08/2026, §3.2 e seção 5.B**
+  (`docs/revisao-juridica/parecer-2-2026-08-17.md`): formato **chancelado
+  como definitivo** e retenção do registro de emissão por 5 anos fundamentada
+  no art. 16, I da LGPD combinado com o art. 11 da CLT e o art. 174 do CTN.
 - O texto da base legal gravado em cada emissão está em `BASE_LEGAL`
   (`documento.ts`) e vai para `RelatorioFiscalizacao.baseLegal` e para o
   próprio documento.
