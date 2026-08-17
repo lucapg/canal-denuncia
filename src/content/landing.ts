@@ -1,0 +1,256 @@
+// Conteúdo declarativo da landing (/): as listas que as seções de
+// src/app/_sections/ percorrem. Só dados — nenhum JSX —, para que o texto de
+// venda possa ser revisado sem abrir componente. Preços e prazos continuam
+// vindo das fontes únicas (src/lib/plans.ts, src/lib/billing.ts).
+
+import { BRAND } from "@/lib/brand";
+import {
+  PRICE_TIERS,
+  STARTING_MONTHLY_PRICE,
+  ANNUAL_MONTHS_CHARGED,
+} from "@/lib/plans";
+
+// Cadastro self-service com trial de 30 dias grátis — CTA primário do funil.
+export const COMECAR = "/comecar";
+// Jornada guiada, dos dois lados (denunciante x empresa).
+export const DEMO = "/demo";
+export const CONTACT = `mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(
+  `Quero conhecer o ${BRAND.name}`,
+)}`;
+
+export const DIFERENCIAIS = [
+  {
+    ico: "R$",
+    title: "Você aprova internamente esta semana",
+    body: "O preço está publicado aqui, por faixa de colaboradores. Dá para levar o número ao financeiro hoje, sem cotação e sem reunião comercial — enquanto no processo tradicional você ainda estaria marcando a primeira call.",
+  },
+  {
+    ico: "◷",
+    title: "Sem projeto de implantação",
+    body: "Sem as semanas de projeto dos canais tradicionais: o canal é configurado em minutos e fica pronto assim que a contratação é concluída.",
+  },
+  {
+    ico: "⊘",
+    title: "Anonimato verificável",
+    body: "Não registramos IP, navegador nem localização — e mostramos na própria tela do relato o que não é coletado.",
+  },
+  {
+    ico: "#",
+    title: "Protocolo em toda denúncia",
+    body: "Todo relato gera um protocolo e um chat próprio, onde a sua empresa trata e responde. Nenhum relato se perde — a falta de retorno é o principal motivo de descrédito dos canais entre os colaboradores.",
+  },
+  {
+    ico: "⏱",
+    title: "Relato em menos de 2 minutos",
+    body: "Formulário curto e guiado, sem os 17 campos dos canais tradicionais. Mais colaboradores concluem o relato.",
+  },
+  {
+    ico: "▤",
+    title: "Relatório pronto para o auditor",
+    body: "Trilha de auditoria e relatório de conformidade prontos para apresentar à fiscalização, sem retrabalho em planilhas.",
+  },
+  {
+    ico: "⊗",
+    // A copy nomeia o medo real de quem vai relatar, em vez de descrever a
+    // permissão. Descreve só o que a triagem faz de fato (src/lib/screening.ts):
+    // bloqueio por NOME e por SETOR citados. Não prometemos "nunca o gestor
+    // direto" — o denunciante é anônimo, o sistema não sabe quem é o chefe dele.
+    title: "E se a denúncia cair na mão de quem está sendo denunciado?",
+    body: "Aqui ela não chega. Quando o relato menciona o nome ou o setor de alguém do comitê, o caso fica invisível para essa pessoa — antes de aparecer na tela dela. Se o relato é sobre o RH, quem é do RH fica de fora. Na dúvida, o sistema bloqueia.",
+  },
+];
+
+// Resultados de negócio (além da conformidade). Cada card traz a âncora que
+// sustenta a afirmação — sem estatística que não temos como comprovar.
+export const BENEFICIOS = [
+  {
+    ico: "⚖",
+    title: "Menos passivo trabalhista",
+    body: "Cada relato tratado vira evidência datada de diligência. Na Justiça do Trabalho ou na fiscalização, a trilha de auditoria mostra quem fez o quê, e quando.",
+    anchor: "Trilha de auditoria + relatório de conformidade exportável.",
+  },
+  {
+    ico: "◎",
+    title: "Fraudes descobertas mais cedo",
+    body: "Denúncias internas são o principal meio de detecção de fraudes nas empresas — na frente de auditorias e controles. Quanto antes o relato chega, menor a perda.",
+    anchor:
+      "ACFE, Report to the Nations: ~43% das fraudes são descobertas por denúncias.",
+  },
+  {
+    ico: "◈",
+    title: "Pontos em licitações e grandes clientes",
+    body: "Programa de integridade conta na nova Lei de Licitações e é exigido por leis estaduais e por grandes empresas na cadeia de fornecedores. Um canal ativo é a base dele.",
+    anchor:
+      "Lei 14.133/2021 (critério de desempate; obrigatório em contratos de grande vulto).",
+  },
+  {
+    ico: "☀",
+    title: "Clima melhor, gente que fica",
+    body: "Quem tem onde relatar com segurança não precisa sair da empresa para se proteger. O canal previne conflitos e apoia a gestão dos riscos psicossociais.",
+    anchor: "Suporte direto ao gerenciamento exigido pela NR-1.",
+  },
+];
+
+export const PASSOS = [
+  {
+    title: "A pessoa relata",
+    body: "Sem login, em menos de 2 minutos. Pode ficar anônima ou se identificar — a escolha é dela.",
+  },
+  {
+    title: "Recebe protocolo e senha",
+    body: "Exibidos uma única vez. Com eles, acompanha o caso e conversa com o comitê de forma anônima.",
+  },
+  {
+    title: "Sua equipe responde",
+    body: "O painel administrativo organiza status, mensagens, notas internas e a trilha de auditoria de cada caso.",
+  },
+];
+
+export const LEIS = [
+  {
+    tag: "Lei 14.457/2022",
+    title: "Assédio e nova CIPA",
+    body: "Exige canal de recebimento e apuração de denúncias de assédio e violência. Nosso fluxo já nasce com essas categorias.",
+  },
+  {
+    tag: "NR-1",
+    title: "Denúncias e riscos psicossociais",
+    body: "O item 1.4.1.1 exige mecanismos de recebimento e tratamento de denúncias com anonimato garantido — inclusive sobre riscos psicossociais. O canal é exatamente esse mecanismo, com registro e evidência do tratamento de cada relato.",
+  },
+  // Regra 3 de docs/trafego/copy-sem-parecer-juridico.md: a 12.846 trata de
+  // atos contra a administração pública. Citá-la solta, numa home que fala com
+  // PME, é a confusão comum de blog — e num mercado onde autoridade é o
+  // produto, repeti-la nos desqualifica. Só aparece no contexto correto: quem
+  // contrata com o poder público.
+  {
+    tag: "Lei 12.846/2013",
+    title: "Quem contrata com o poder público",
+    body: "A Lei Anticorrupção trata de atos contra a administração pública. Se a sua empresa contrata com órgãos públicos, o canal é um dos componentes do programa de integridade que ela espera. Corrupção e fraude são categorias nativas do relato.",
+  },
+];
+
+export const FAQ = [
+  {
+    q: "O anonimato é mesmo garantido?",
+    a: "Sim, e você pode verificar. Na tela de relato não coletamos IP, navegador nem localização. Quem denuncia recebe um protocolo e uma senha e nunca precisa se identificar para acompanhar o caso.",
+  },
+  {
+    q: "Precisamos de canal de denúncias por lei?",
+    // Reescrita nas versões seguras das frases 1 e 2 de
+    // docs/trafego/copy-sem-parecer-juridico.md: cita o que cada norma diz e
+    // devolve ao leitor a conclusão sobre o que se aplica a ele. Saíram três
+    // coisas: "empresas com CIPA" (interpretação de escopo), a 12.846 fora do
+    // contexto de administração pública (regra 3) e o fecho "um único canal
+    // atende as três", que era conclusão de conformidade em nome do cliente.
+    a: "A Lei 14.457/2022 acrescentou à CLT a obrigação de adotar canal de denúncias e procedimentos de apuração como parte das medidas contra o assédio. O item 1.4.1.1 da NR-1 trata de procedimentos para recebimento e acompanhamento de denúncias, com anonimato garantido, no contexto do gerenciamento de riscos — inclusive os psicossociais. Se a sua empresa também contrata com o poder público, o programa de integridade previsto na Lei 12.846/2013 espera um canal efetivo. Quais dessas obrigações alcançam o seu caso é avaliação jurídica, que depende do porte e da atividade: o FarolSeguro é uma forma de operar esse procedimento, com registro e evidência do tratamento de cada relato.",
+  },
+  {
+    q: "Temos matriz e filiais. Como funciona?",
+    a: "Cada CNPJ — matriz ou filial — contrata o seu próprio canal, pela faixa de colaboradores daquele CNPJ. É como as obrigações legais funcionam (por estabelecimento) e mantém o relatório de conformidade de cada unidade separado. No cadastro, o canal já nasce vinculado ao CNPJ informado, com a razão social conferida na Receita Federal.",
+  },
+  {
+    q: "Quanto tempo leva para colocar no ar?",
+    a: "Muito pouco. Não há projeto de implantação: a configuração do canal leva minutos e o acesso é liberado assim que a contratação é formalizada — sem integração obrigatória com outros sistemas para começar. Você ainda pode testar tudo nos 30 dias grátis antes de pagar.",
+  },
+  {
+    q: "E se quem denuncia quiser uma resposta?",
+    a: "Toda denúncia gera protocolo e um chat próprio do caso. Quem trata e responde por ali é a equipe designada da empresa — o comitê responsável —, sempre pela plataforma e com rastreabilidade completa. Nós entregamos a ferramenta; a resposta é da empresa. É o oposto da falta de retorno que afasta as pessoas dos canais tradicionais.",
+  },
+  {
+    q: "Os valores são finais?",
+    a: `Sim. O preço da página é o preço da assinatura, definido pela faixa de colaboradores e cobrado por CNPJ: ${PRICE_TIERS.map((t) => `R$ ${t.monthly}/mês (${t.label})`).join(", ")}. Na oferta anual, em qualquer faixa, você paga ${ANNUAL_MONTHS_CHARGED} meses e usa 12 — o equivalente a 2 meses grátis. E toda assinatura começa com 30 dias grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com 2000 ou mais colaboradores têm atendimento dedicado: fale conosco.`,
+  },
+  // Resposta deliberadamente conservadora: enquanto o meio de cobrança não
+  // estiver definido e o CNPJ não sair, não prometemos boleto, PIX nem emissão
+  // de nota — anunciar meio de pagamento que ainda não existe é o mesmo erro
+  // que tiramos do resto do site. O que ela resolve hoje é a objeção real de
+  // quem precisa levar a compra ao financeiro e teme que só aceitemos cartão.
+  // QUANDO o gateway for contratado e a emissão de NFS-e estiver ativa, esta
+  // resposta deve ser substituída pela lista explícita de meios aceitos e pela
+  // confirmação de que a nota é emitida — é o que o comprador B2B procura.
+  {
+    q: "Como funciona o pagamento? Precisa de cartão de crédito?",
+    a: "Não para testar. Os 30 dias iniciais não pedem cartão nem qualquer dado de pagamento: você cria o canal, usa em produção e só decide depois. Passado o teste, a cobrança é mensal ou anual, por CNPJ, e a forma de pagamento é combinada com a nossa equipe comercial antes da primeira fatura — nada é debitado automaticamente de você. Se a sua empresa tem um processo interno de cadastro de fornecedor ou de aprovação pelo financeiro, é só nos avisar que acompanhamos o fluxo que vocês já usam.",
+  },
+  {
+    q: "A empresa consegue descobrir quem fez a denúncia?",
+    a: "Não — e isso é proposital. Não existe registro de IP, dispositivo ou horário vinculável a uma pessoa, e o acesso ao caso é feito apenas por protocolo e senha, que só o denunciante possui. Nem a empresa nem o FarolSeguro têm como identificar quem relatou, a menos que a própria pessoa decida se identificar no relato.",
+  },
+  {
+    q: "Onde ficam armazenados os dados? É compatível com a LGPD?",
+    a: "Os relatos, mensagens e qualquer identificação opcional são criptografados em repouso (AES-256-GCM) e não são compartilhados com terceiros. O canal segue o princípio de minimização da LGPD: só coleta o que o denunciante decide escrever — nada de IP, navegador ou localização.",
+  },
+  {
+    q: "Somos uma empresa pequena, sem equipe de compliance. Serve para nós?",
+    a: "É exatamente para você. O painel foi desenhado para quem nunca operou um canal: um único responsável já consegue receber, responder e concluir casos. Se houver comitê, dá para cadastrar mais usuários — cada ação fica registrada em nome de quem a fez.",
+  },
+  {
+    q: "Fornecedores, clientes e terceiros também podem denunciar?",
+    a: "Sim. O canal é uma página pública: qualquer pessoa com o link — colaborador, terceirizado, fornecedor ou cliente — pode registrar um relato, do próprio celular e fora da rede da empresa, se preferir.",
+  },
+  {
+    q: "Como provamos à fiscalização que o canal funciona?",
+    a: "O painel gera um relatório de conformidade pronto para apresentação: números do período, tempos de resposta, quebra por status e categoria e a trilha de auditoria completa — só metadados, sem expor relato ou identidade de ninguém. A própria geração do relatório fica registrada.",
+  },
+  {
+    q: "Como divulgamos o canal para a equipe?",
+    a: "O painel traz o link público pronto para copiar e um QR code para imprimir — refeitório, mural, holerite, intranet. Divulgação recorrente é o que faz canal ser usado, e a página de divulgação orienta onde e quando reforçar.",
+  },
+  {
+    q: "E se alguém usar o canal de má-fé?",
+    a: "O envio tem limite de frequência para conter abusos automatizados, e todo relato chega com categoria e protocolo para triagem do comitê. Casos improcedentes podem ser concluídos ou arquivados com justificativa — tudo rastreável na trilha de auditoria, o que também protege a empresa.",
+  },
+];
+
+// Seção "Anonimato verificável": as duas colunas do quadro. A da esquerda é o
+// que protege quem relata; a da direita é o que a empresa apresenta à
+// fiscalização. Texto puro — o ✕/✓ é decorativo e mora na seção.
+export const ANONIMATO_NAO_COLETADO = [
+  "Endereço IP",
+  "Navegador e dispositivo",
+  "Localização",
+  "Identidade — a menos que a própria pessoa escolha se identificar",
+];
+
+export const ANONIMATO_REGISTRADO = [
+  "O protocolo do caso e a senha de acompanhamento, que só o denunciante possui",
+  "Os fatos, datas e nomes que o denunciante decidiu escrever",
+  "Os anexos que ele enviou, cifrados em repouso",
+  "As mensagens trocadas no chat do caso",
+  "A trilha de auditoria: quem fez o quê, e quando, do lado da empresa",
+];
+
+// Comparativo honesto — uma linha por critério. `nosso` é a coluna do
+// FarolSeguro (mark-yes), `tradicional` a dos canais tradicionais (mark-no).
+export const COMPARATIVO = [
+  {
+    criterio: "Preço",
+    nosso: `Público: a partir de R$ ${STARTING_MONTHLY_PRICE}/mês, direto no site`,
+    tradicional: "Sob cotação, após contato comercial",
+  },
+  {
+    criterio: "Prazo de implantação",
+    nosso: "Imediato — canal ativo em minutos",
+    tradicional: "Semanas, com projeto de implantação",
+  },
+  {
+    criterio: "Porte atendido",
+    nosso: "De PMEs a redes de filiais, com o mesmo produto",
+    tradicional: "Estruturados para grandes contas",
+  },
+  {
+    criterio: "Anonimato do denunciante",
+    nosso: "Verificável: IP e metadados não são coletados",
+    tradicional: "Declarado em contrato, sem verificação pública",
+  },
+  {
+    criterio: "Conflito de interesse",
+    nosso: "Triagem automática: quem é citado no relato não acessa o caso",
+    tradicional: "Permissões manuais por departamento, quando existem",
+  },
+  {
+    criterio: "Retorno ao denunciante",
+    nosso: "Chat por protocolo, com anonimato preservado",
+    tradicional: "Relatos frequentes de demora e ausência de retorno",
+  },
+];
