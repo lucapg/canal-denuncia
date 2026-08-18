@@ -83,10 +83,19 @@ Lucas P. Guimarães — Digital LPG / FarolSeguro
 - [ ] Enviado por e-mail, com o PDF anexo — não colado no corpo de mensagem de
       rede social.
 
-## Pendência técnica conhecida
+## Como registrar no sistema
 
-Não existe mecanismo de desconto ou cupom em `src/lib/billing/`: a assinatura
-cobra pela faixa. Enquanto isso não existir, **o R$ 49 é aplicado manualmente**
-a cada fundador — pelo painel do Asaas, acompanhando mês a mês. Antes do
-terceiro fundador ativo, isso precisa virar campo no banco, ou alguém vai
-esquecer e cobrar R$ 299 de quem tem carta assinada.
+Depois da carta assinada, abra `/backoffice/empresas/<id>` e preencha o card
+**Condição de fundador**: a mensalidade (R$ 49) e a data de fim da proteção
+contra reajuste (24 meses após o término dos 90 dias gratuitos). A partir daí é
+esse valor que o checkout cobra, que a empresa vê na página de assinatura e que
+entra no MRR — sem ninguém digitar preço no painel do Asaas.
+
+Duas coisas que o sistema **não** faz sozinho, de propósito:
+
+- **Não reajusta.** Passada a data, o backoffice passa a mostrar "reajuste
+  liberado desde …" e nada muda no valor. Aplicar o IPCA é ato manual, com
+  aviso de 30 dias ao cliente (Cláusula 6.1).
+- **Não remove a condição quando a empresa cresce.** É justamente o que a
+  cláusula 4 desta carta promete. O botão "Remover condição" existe para o caso
+  de a carta ter sido encerrada — não para atualizar faixa.
