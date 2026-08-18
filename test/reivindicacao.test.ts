@@ -23,15 +23,39 @@ process.env.APP_ENCRYPTION_KEY = "0123456789abcdef".repeat(4);
 type Prisma = typeof import("../src/lib/db").prisma;
 type Mod = typeof import("../src/lib/backoffice/reivindicacao");
 type Screening = typeof import("../src/lib/caso/screening");
+type Cripto = typeof import("../src/lib/caso/crypto");
+type Detalhe = typeof import("../src/lib/caso/detalhe");
 let prisma: Prisma;
 let mod: Mod;
 let screening: Screening;
+let cripto: Cripto;
+let detalhe: Detalhe;
 let seq = 0;
+
+// Abrir o caso pela MESMA função do painel (carregarCasoParaPainel → casoAcessivel
+// → decrypt). É o que o teste anterior não fazia: ele conferia a forma do dado
+// (a lista de ids bloqueados) e teria passado verde com um vazamento real de
+// conteúdo — foi o próprio check de 18/08/2026 que apontou isso.
+async function abrePeloPainel(
+  reportId: string,
+  adminId: string,
+  companyId: string,
+) {
+  return detalhe.carregarCasoParaPainel(reportId, {
+    id: adminId,
+    name: "Quem Abre",
+    companyId,
+  });
+}
 
 async function novaEmpresa(nome: string) {
   seq += 1;
   return prisma.company.create({
-    data: { name: nome, slug: `empresa-${seq}-${Date.now()}`, status: "ACTIVE" },
+    data: {
+      name: nome,
+      slug: `empresa-${seq}-${Date.now()}`,
+      status: "ACTIVE",
+    },
   });
 }
 
@@ -43,7 +67,7 @@ async function novoRelato(companyId: string, bloqueados: string[] = []) {
       protocol: `FS-TEST-${seq}-${Date.now()}`,
       accessPasswordHash: "hash",
       category: "ASSEDIO_MORAL",
-      descriptionEnc: "cifrado",
+      descriptionEnc: cripto.encrypt(`SEGREDO-${seq}: relato anterior`),
       screeningBlockedIds:
         bloqueados.length > 0 ? JSON.stringify(bloqueados) : null,
     },
@@ -71,6 +95,8 @@ before(async () => {
   ({ prisma } = await import("../src/lib/db"));
   mod = await import("../src/lib/backoffice/reivindicacao");
   screening = await import("../src/lib/caso/screening");
+  cripto = await import("../src/lib/caso/crypto");
+  detalhe = await import("../src/lib/caso/detalhe");
 });
 
 after(async () => {
@@ -99,7 +125,7 @@ test("congelarRelatosExistentes: bloqueia todos, preserva bloqueios anteriores e
   assert.deepEqual(await bloqueadosDe(r1.id), ["adm_novo"]);
 });
 
-test("transferirTitularidade: o novo ADMIN não enxerga NENHUM relato anterior", async () => {
+test("transferirTitularidade: o novo ADMIN não LÊ nenhum relato anterior (pelo painel)", async () => {
   const empresa = await novaEmpresa("Transferida Ltda");
   const antigo = await prisma.admin.create({
     data: {
@@ -125,12 +151,31 @@ test("transferirTitularidade: o novo ADMIN não enxerga NENHUM relato anterior",
 
   assert.equal(r.relatosCongelados, 3);
   assert.deepEqual(r.acessosRevogados, ["quem-criou@exemplo.test"]);
+
+  // A garantia de verdade: abrir cada caso pela função do painel devolve null.
   for (const rel of anteriores) {
-    assert.ok(
-      (await bloqueadosDe(rel.id)).includes(r.adminId),
-      "todo relato anterior tem de ficar bloqueado para o novo titular",
+    assert.equal(
+      await abrePeloPainel(rel.id, r.adminId, empresa.id),
+      null,
+      "o novo titular não pode abrir relato anterior à transferência",
     );
+    assert.ok((await bloqueadosDe(rel.id)).includes(r.adminId));
   }
+
+  // E o controle negativo: um avaliador NÃO congelado lê o conteúdo, o que
+  // prova que o null acima é o bloqueio agindo, não um caso quebrado.
+  const outro = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: `controle-${Date.now()}@exemplo.test`,
+      name: "Controle",
+      role: "GESTOR",
+      passwordHash: "hash",
+    },
+  });
+  const aberto = await abrePeloPainel(anteriores[0].id, outro.id, empresa.id);
+  assert.ok(aberto, "avaliador sem bloqueio abre o caso");
+  assert.match(aberto.relato.descricao, /SEGREDO-/);
 
   // O vínculo antigo saiu; o novo é ADMIN da empresa.
   assert.equal(
@@ -170,7 +215,10 @@ test("transferirTitularidade: sem revogar, os acessos atuais continuam", async (
   });
 
   assert.deepEqual(r.acessosRevogados, []);
-  assert.equal(await prisma.admin.count({ where: { companyId: empresa.id } }), 2);
+  assert.equal(
+    await prisma.admin.count({ where: { companyId: empresa.id } }),
+    2,
+  );
   // O congelamento vale de qualquer forma — é a parte inegociável.
   assert.ok((await bloqueadosDe(rel.id)).includes(r.adminId));
 });
@@ -193,7 +241,10 @@ test("transferirTitularidade: sessões do acesso revogado somem junto", async ()
       expiresAt: new Date(Date.now() + 3600_000),
     },
   });
-  assert.equal(await prisma.session.count({ where: { adminId: antigo.id } }), 1);
+  assert.equal(
+    await prisma.session.count({ where: { adminId: antigo.id } }),
+    1,
+  );
 
   await mod.transferirTitularidade({
     companyId: empresa.id,
@@ -203,5 +254,91 @@ test("transferirTitularidade: sessões do acesso revogado somem junto", async ()
   });
 
   // onDelete: Cascade — quem perdeu o vínculo perde a sessão aberta.
-  assert.equal(await prisma.session.count({ where: { adminId: antigo.id } }), 0);
+  assert.equal(
+    await prisma.session.count({ where: { adminId: antigo.id } }),
+    0,
+  );
+});
+
+test("o titular congelado não escapa criando outro usuário (o marco é a data)", async () => {
+  // O furo da primeira versão: o congelamento era por Admin.id, o titular é
+  // ADMIN e pode criar usuários em /admin/usuarios — e a re-triagem de lá só
+  // bloqueia relato que CITE o novo usuário. Bastavam dois cliques.
+  const empresa = await novaEmpresa("Bypass Ltda");
+  const anterior = await novoRelato(empresa.id);
+
+  const r = await mod.transferirTitularidade({
+    companyId: empresa.id,
+    nome: "Titular",
+    email: "titular-bypass@exemplo.test",
+    revogarAtuais: true,
+  });
+  assert.equal(await abrePeloPainel(anterior.id, r.adminId, empresa.id), null);
+
+  // Agora o titular cria um segundo usuário — é o que createUser faz, e ele
+  // passou a chamar congelarRelatosAnterioresAoMarco.
+  const laranja = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: "laranja@exemplo.test",
+      name: "Segundo Usuário",
+      role: "ADMIN",
+      passwordHash: "hash",
+    },
+  });
+  const congelados = await mod.congelarRelatosAnterioresAoMarco(
+    empresa.id,
+    laranja.id,
+  );
+
+  assert.equal(congelados, 1);
+  assert.equal(
+    await abrePeloPainel(anterior.id, laranja.id, empresa.id),
+    null,
+    "usuário criado DEPOIS da reivindicação não pode ler relato anterior a ela",
+  );
+
+  // Excluir-se e recadastrar também não devolve acesso: o id muda, a data não.
+  await prisma.admin.delete({ where: { id: r.adminId } });
+  const recadastrado = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: "titular-bypass@exemplo.test",
+      name: "Titular De Novo",
+      role: "ADMIN",
+      passwordHash: "hash",
+    },
+  });
+  await mod.congelarRelatosAnterioresAoMarco(empresa.id, recadastrado.id);
+  assert.equal(
+    await abrePeloPainel(anterior.id, recadastrado.id, empresa.id),
+    null,
+  );
+
+  // O que chega DEPOIS da reivindicação é da nova gestão e continua visível.
+  const novo = await novoRelato(empresa.id);
+  assert.equal(
+    await mod.congelarRelatosAnterioresAoMarco(empresa.id, laranja.id),
+    0,
+  );
+  assert.ok(await abrePeloPainel(novo.id, laranja.id, empresa.id));
+});
+
+test("sem reivindicação registrada, congelarRelatosAnterioresAoMarco é no-op", async () => {
+  const empresa = await novaEmpresa("Normal Ltda");
+  const rel = await novoRelato(empresa.id);
+  const admin = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: `normal-${Date.now()}@exemplo.test`,
+      name: "Avaliador Normal",
+      role: "ADMIN",
+      passwordHash: "hash",
+    },
+  });
+  assert.equal(
+    await mod.congelarRelatosAnterioresAoMarco(empresa.id, admin.id),
+    0,
+  );
+  assert.ok(await abrePeloPainel(rel.id, admin.id, empresa.id));
 });

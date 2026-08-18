@@ -59,7 +59,10 @@ Esta é a parte que não pode ser feita "no automático". A ordem importa:
    lembrar da ordem certa — ela está no código, com teste.
 2. Emita o **relatório de verificação** da conta (`/backoffice/empresas/<id>` →
    emissão, solicitante EMPRESA). Ele contém contagens, datas, status e
-   transições — **nenhum conteúdo de relato**. É o que a nova gestão recebe.
+   transições — **nenhum conteúdo de relato**. É o que a nova gestão recebe, e é
+   como a cláusula 4.4 cumpre a entrega da "trilha de auditoria e metadados
+   consolidados": pelo documento emitido no backoffice, não pelo painel, onde os
+   casos anteriores permanecem congelados.
 3. Avise o novo representante: a senha se define por "Esqueci minha senha"; os
    relatos anteriores existem, estão preservados sob guarda cifrada, e o acesso
    ao mérito depende de decisão da empresa — normalmente com notificação aos
@@ -80,15 +83,23 @@ denunciante ou denunciado, e quem relatou confiou naquele canal.
 
 `src/lib/backoffice/reivindicacao.ts`, com teste em `test/reivindicacao.test.ts`:
 
-- **`congelarRelatosExistentes(companyId, adminId)`** acrescenta o id do usuário
-  a `Report.screeningBlockedIds` de todos os relatos da empresa. É o mesmo campo
-  da triagem de conflito — o painel já filtra listagem, dashboard, detalhe e
-  anexos por ele —, com um critério diferente: aqui bloqueia tudo, não só o que
-  cita a pessoa. Idempotente e preserva bloqueios anteriores.
-- **`transferirTitularidade(...)`** cria o vínculo, chama o congelamento e só
-  então remove os acessos anteriores. A ordem é o ponto: se o vínculo desse
-  acesso antes do congelamento, haveria uma janela em que o novo titular veria
-  tudo.
+- **O marco é `Company.claimedAt`**, gravado na transferência. Congelar por
+  DATA, e não por identidade, é o que impede o contorno: o titular recebe papel
+  ADMIN, pode criar usuários em `/admin/usuarios`, e um bloqueio por
+  `Admin.id` acabaria em dois cliques — cria outro usuário, lê por ele. Pior:
+  bastaria excluir-se e recadastrar o próprio e-mail para voltar com id novo,
+  fora de qualquer lista. Data de relato não é fabricável pelo painel.
+- **`transferirTitularidade(...)`** faz tudo numa transação: cria o vínculo,
+  grava o marco, congela todos os relatos anteriores a ele e — se pedido —
+  remove os acessos atuais. A transação cobre a ordem e a falha parcial: sem
+  ela, um processo que caísse no meio deixaria um ADMIN com acesso ao que ainda
+  não fora congelado.
+- **`congelarRelatosAnterioresAoMarco(...)`** roda em TODA criação de usuário do
+  painel (`src/app/admin/usuarios/actions.ts`), inclusive quando quem cria é o
+  próprio titular. Sem reivindicação registrada, é no-op.
+- O bloqueio continua sendo gravado em `Report.screeningBlockedIds`, que é por
+  onde o painel já filtra listagem, dashboard, detalhe, anexos, actions do caso
+  e relatório — nenhuma superfície de leitura precisou mudar.
 - Trilha: `TITULARIDADE_TRANSFERIDA` e `CONTA_CONGELADA`, visíveis no histórico
   da empresa no backoffice.
 

@@ -51,6 +51,17 @@ model Company {
   asaasCheckoutIdempotencyKey String?
   asaasLastPaymentId          String?
 
+  // Reivindicação de conta (cláusula 4.4 do Termo; docs/reivindicacao-de-conta.md):
+  // quando a titularidade foi transferida ao representante legal comprovado.
+  // É o MARCO que congela o conteúdo anterior: todo relato criado antes desta
+  // data fica fora do alcance de qualquer usuário criado depois dela.
+  //
+  // Por que uma data, e não uma lista de ids bloqueados: quem recebe a conta é
+  // ADMIN e pode criar outros usuários — bloquear identidades deixa o próprio
+  // beneficiário sair do bloqueio criando um vínculo novo (check de segurança
+  // de 18/08/2026). Data de relato não é fabricável pelo painel.
+  claimedAt DateTime?
+
   // Condição de fundador (Programa Fundador — docs/trafego/carta-fundador.md).
   // founderMonthlyPrice: mensalidade em reais que SUBSTITUI o preço da faixa
   // enquanto existir. A empresa não volta para a tabela nem crescendo de porte

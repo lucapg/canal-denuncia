@@ -9,6 +9,7 @@ import { prisma } from "@/lib/db";
 import { NAO_AUTORIZADO_MSG, requirePainelAccess } from "@/lib/auth/session";
 import { hashSecret } from "@/lib/auth/hash";
 import { recordAudit, auditarComoAdmin } from "@/lib/audit";
+import { congelarRelatosAnterioresAoMarco } from "@/lib/backoffice/reivindicacao";
 import { userSchema } from "@/lib/validation";
 import { sendUserInviteEmail, sendUserAccessGrantedEmail } from "@/lib/email";
 import { textosDoRelatoParaTriagem } from "@/lib/caso/reports";
@@ -90,6 +91,26 @@ export async function createUser(
         : await hashSecret(unusablePassword),
     },
   });
+
+  // Conta reivindicada (cláusula 4.4): tudo o que existia antes da
+  // transferência de titularidade fica fora do alcance de QUALQUER vínculo
+  // criado depois — inclusive dos criados pelo próprio titular que recebeu a
+  // conta, que é o caminho pelo qual o congelamento por identidade era
+  // contornável (check de segurança de 18/08/2026). Roda antes da re-triagem
+  // porque não depende do texto do relato: o critério é a data.
+  const congeladosPelaReivindicacao = await congelarRelatosAnterioresAoMarco(
+    admin.companyId,
+    user.id,
+  );
+  if (congeladosPelaReivindicacao > 0) {
+    await recordAudit({
+      companyId: admin.companyId,
+      actorType: "SYSTEM",
+      actorLabel: "Reivindicação de conta",
+      action: "CONTA_CONGELADA",
+      detail: `Usuário novo (${email}) impedido de acessar ${congeladosPelaReivindicacao} relato(s) anterior(es) à transferência de titularidade (cláusula 4.4).`,
+    });
+  }
 
   // Re-triagem de conflito: o avaliador novo também não pode ver casos já
   // existentes que citem o nome ou o setor dele. (É esta mesma checagem que

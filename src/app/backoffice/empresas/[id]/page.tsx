@@ -488,9 +488,14 @@ export default async function BackofficeEmpresaPage(props: {
 
         <h3 style={{ marginBottom: 4 }}>Transferir titularidade</h3>
         <p className="muted" style={{ marginTop: 0 }}>
-          Cria o acesso do representante legal comprovado, congela todos os
-          relatos anteriores para ele e revoga os acessos atuais. A pessoa
-          define a senha por &ldquo;Esqueci minha senha&rdquo;.
+          Cria o acesso do representante legal comprovado e marca a conta como
+          reivindicada: <strong>todo relato anterior a este momento</strong>{" "}
+          fica fora do alcance dele — e de qualquer usuário que ele venha a
+          criar. A pessoa define a senha por &ldquo;Esqueci minha senha&rdquo;.
+          Revogar os acessos atuais remove <strong>todos</strong> os usuários da
+          conta, inclusive gestores que possam ser legítimos, junto com as
+          sessões abertas — é irreversível, por isso vem desmarcado: confira a
+          lista acima antes.
         </p>
         <FormComAviso
           acao={transferirTitularidadeDaConta}
@@ -516,7 +521,7 @@ export default async function BackofficeEmpresaPage(props: {
             style={{ display: "flex", alignItems: "center", gap: 6 }}
             title="Remove os vínculos atuais e encerra as sessões deles"
           >
-            <input type="checkbox" name="revogarAtuais" defaultChecked />
+            <input type="checkbox" name="revogarAtuais" />
             Revogar acessos atuais
           </label>
           <button type="submit" className="btn-secondary">
