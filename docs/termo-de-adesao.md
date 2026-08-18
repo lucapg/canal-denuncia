@@ -1,7 +1,9 @@
-> **Revisado por assessoria jurídica em 16/08/2026 (cláusulas 1–11) e em
-> 17/08/2026 (cláusula 12 — `docs/revisao-juridica/parecer-2-2026-08-17.md`).**
+> **Revisado por assessoria jurídica em 16/08/2026 (cláusulas 1–11), em
+> 17/08/2026 (cláusula 12 — `docs/revisao-juridica/parecer-2-2026-08-17.md`) e
+> em 18/08/2026 (cláusula 4.4 — `docs/revisao-juridica/parecer-3-2026-08-18.md`).**
 > Termo de Adesão para contratação self-service (trial + assinatura) do
-> FarolSeguro. Versão: **v1**, a primeira.
+> FarolSeguro. Versão: **v2**, publicada em 18/08/2026 e vigente em
+> 17/09/2026 (aviso prévio de 30 dias da cláusula 12.2).
 >
 > **Primeira versão:** em 18/08/2026 o produto ainda não tinha contratante
 > real — as empresas cadastradas eram todas de teste —, então os textos que
@@ -12,7 +14,7 @@
 
 # Termo de Adesão — FarolSeguro
 
-**Versão v1 — 17 de agosto de 2026**
+**Versão v2 — publicada em 18 de agosto de 2026, vigente em 17 de setembro de 2026**
 
 Ao concluir o cadastro e assinalar expressamente o aceite eletrônico, a pessoa jurídica identificada no formulário de contratação ("CONTRATANTE") adere integralmente aos presentes termos e condições, que regem o licenciamento e uso da plataforma FarolSeguro, operada por Digital Logic Desenvolvimento de Software Ltda., inscrita no CNPJ/MF sob o nº 68.375.028/0001-47 ("CONTRATADA").
 
@@ -45,6 +47,8 @@ Ao concluir o cadastro e assinalar expressamente o aceite eletrônico, a pessoa 
 4.2. A CONTRATANTE atesta a veracidade de todas as informações do cadastro, inclusive o número de colaboradores informado, que determina o plano e o preço aplicáveis. Constatada divergência, ou crescimento do quadro que altere a faixa tarifária, a CONTRATADA notificará a CONTRATANTE e procederá ao reenquadramento na faixa correta, com efeito sobre as cobranças a partir do ciclo subsequente, sem prejuízo das demais medidas previstas neste Termo.
 
 4.3. **Contas não autorizadas e reivindicação:** cadastro efetuado por terceiro sem poderes constitui violação deste Termo e autoriza a CONTRATADA, mediante notificação ou denúncia formal, a suspender cautelarmente a conta durante a apuração. A pessoa jurídica titular do CNPJ poderá requerer a titularidade, a suspensão ou o cancelamento da conta mediante comprovação documental de representação legal (Junta Comercial/Receita Federal), conforme o procedimento descrito em farolseguro.com.br/reivindicar.
+
+4.4. **Procedimento de reivindicação e transferência de titularidade:** constatado o cadastro não autorizado de conta em nome de pessoa jurídica, o representante legal da titular do CNPJ poderá instaurar processo de reivindicação perante o suporte (contato@farolseguro.com.br), apresentando: (a) contrato social consolidado ou estatuto social registrado; (b) documento de identificação do administrador legal ou procuração com poderes específicos de representação; e (c) validação por domínio corporativo ou certificado digital ICP-Brasil (e-CNPJ). A CONTRATADA notificará o responsável pelo cadastro originário para prestar esclarecimentos em até 5 (cinco) dias úteis, facultada a suspensão cautelar da conta durante a apuração. Confirmada a legitimidade da reivindicação, a titularidade da conta será transferida ao representante legal; por questões de sigilo, proteção ao denunciante e prevenção de conflito de interesses, os relatos preexistentes terão o acesso de mérito congelado, disponibilizando-se à nova gestão a trilha de auditoria e os metadados consolidados dos atendimentos. O canal público de recebimento de relatos não é suspenso em razão da reivindicação.
 
 ## 5. Faturamento, pagamento e inadimplência
 
@@ -116,4 +120,4 @@ d) a permanência do inadimplemento por prazo superior a 30 (trinta) dias facult
 
 12.6. A versão aceita por cada CONTRATANTE, com data e hora, fica registrada na trilha de auditoria da sua conta e é exibida no painel.
 
-Versão v1 — 17 de agosto de 2026.
+Versão v2 — publicada em 18/08/2026, vigente em 17/09/2026. Até a vigência, aplica-se a v1.

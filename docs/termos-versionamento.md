@@ -15,6 +15,15 @@ material, uso continuado para as demais, rescisão sem ônus até a vigência.
 > teste —, então as versões que circularam durante o desenvolvimento foram
 > iteração e não vincularam ninguém; o registro foi consolidado numa entrada
 > só. As regras de aviso e aceite valem das PRÓXIMAS versões em diante.
+>
+> **v2 (publicada em 18/08/2026, vigente em 17/09/2026).** Primeira versão a
+> passar pelo rito da cláusula 12: acrescenta a 4.4 (procedimento de
+> reivindicação de conta), redigida pelo advogado no parecer de 18/08. É
+> **material** — mexe no que a contratante recebe numa transferência de
+> titularidade —, então publicação e vigência estão separadas pelos 30 dias da
+> 12.2. **`date` é a data em que a versão VALE**, não a da publicação: é ela
+> que `termsAguardandoVigencia()` compara, e é por isso que a v2 aparece como
+> "vigente a partir de" até 17/09.
 
 ## Passo a passo
 

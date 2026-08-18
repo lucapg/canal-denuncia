@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { RodapeVersao } from "@/components/PaginaLegal";
 
-// Termo de Adesão (versão v1) — transcrição de docs/termo-de-adesao.md em JSX
+// Termo de Adesão (versão v2) — transcrição de docs/termo-de-adesao.md em JSX
 // estático. Ao atualizar o texto, suba a versão aqui e registre-a em
 // TERMS_HISTORY / CURRENT_TERMS_VERSION (src/lib/termo/versoes.ts), pois a versão fica
 // gravada no aceite de cada empresa — passo a passo em
@@ -24,7 +24,8 @@ export const TERMOS_TITULO = <>Termo de Adesão — {BRAND.name}</>;
 
 export const TERMOS_SUBTITULO = (
   <>
-    Versão v1 — 17 de agosto de 2026 · {BRAND.name} · {BRAND.domain}
+    Versão v2 — vigente em 17 de setembro de 2026 · {BRAND.name} ·{" "}
+    {BRAND.domain}
   </>
 );
 
@@ -41,7 +42,10 @@ export function TextoTermos() {
     <>
       <div className="card">
         <p>
-          <strong>Versão v1 — 17 de agosto de 2026</strong>
+          <strong>
+            Versão v2 — publicada em 18 de agosto de 2026, vigente em 17 de
+            setembro de 2026
+          </strong>
         </p>
         <p>
           Ao concluir o cadastro e assinalar expressamente o aceite eletrônico,
@@ -153,6 +157,30 @@ export function TextoTermos() {
           legal (Junta Comercial/Receita Federal), conforme o procedimento
           descrito em{" "}
           <Link href="/reivindicar">{BRAND.domain}/reivindicar</Link>.
+        </p>
+
+        <p>
+          4.4.{" "}
+          <strong>
+            Procedimento de reivindicação e transferência de titularidade:
+          </strong>{" "}
+          constatado o cadastro não autorizado de conta em nome de pessoa
+          jurídica, o representante legal da titular do CNPJ poderá instaurar
+          processo de reivindicação perante o suporte ({BRAND.contactEmail}),
+          apresentando: (a) contrato social consolidado ou estatuto social
+          registrado; (b) documento de identificação do administrador legal ou
+          procuração com poderes específicos de representação; e (c) validação
+          por domínio corporativo ou certificado digital ICP-Brasil (e-CNPJ). A
+          CONTRATADA notificará o responsável pelo cadastro originário para
+          prestar esclarecimentos em até 5 (cinco) dias úteis, facultada a
+          suspensão cautelar da conta durante a apuração. Confirmada a
+          legitimidade da reivindicação, a titularidade da conta será
+          transferida ao representante legal; por questões de sigilo, proteção
+          ao denunciante e prevenção de conflito de interesses, os relatos
+          preexistentes terão o acesso de mérito congelado, disponibilizando-se
+          à nova gestão a trilha de auditoria e os metadados consolidados dos
+          atendimentos. O canal público de recebimento de relatos não é suspenso
+          em razão da reivindicação.
         </p>
 
         <h2>5. Faturamento, pagamento e inadimplência</h2>
@@ -352,9 +380,10 @@ export function TextoTermos() {
         </p>
 
         <RodapeVersao>
-          Versão v1 — 17 de agosto de 2026. Cláusulas 1–11 revisadas por
-          assessoria jurídica em 16/08/2026 e cláusula 12 no parecer de
-          17/08/2026.
+          Versão v2 — publicada em 18/08/2026 e vigente em 17/09/2026 (aviso
+          prévio de 30 dias da cláusula 12.2); até lá vale a v1. Cláusulas 1–11
+          revisadas por assessoria jurídica em 16/08/2026, cláusula 12 no
+          parecer de 17/08/2026 e cláusula 4.4 no parecer de 18/08/2026.
         </RodapeVersao>
       </div>
     </>

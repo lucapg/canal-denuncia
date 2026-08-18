@@ -20,11 +20,11 @@ export type TermsVersion = {
   effectiveFrom?: string;
 };
 
-// Ordem CRESCENTE. Uma entrada só: em 18/08/2026 o produto ainda não tinha
-// contratante real (todas as empresas cadastradas eram de teste), então as
-// versões que circularam durante o desenvolvimento não vincularam ninguém e
-// não são histórico contratual — o Termo publicado é a PRIMEIRA versão. As
-// regras de aviso e aceite (cláusula 12) valem das PRÓXIMAS em diante.
+// Ordem CRESCENTE. A v1 é a primeira versão: em 18/08/2026 o produto ainda não
+// tinha contratante real (todas as empresas cadastradas eram de teste), então
+// as versões que circularam durante o desenvolvimento não vincularam ninguém e
+// não são histórico contratual. A v2 é a primeira a passar pelo rito da
+// cláusula 12 — publicada em 18/08 com vigência em 17/09, os 30 dias da 12.2.
 export const TERMS_HISTORY: readonly TermsVersion[] = [
   {
     version: "v1",
@@ -32,9 +32,21 @@ export const TERMS_HISTORY: readonly TermsVersion[] = [
     material: false,
     summary: "Versão inicial do Termo de Adesão.",
   },
+  {
+    // Publicada em 18/08/2026 e vigente em 17/09/2026: `date` é a data em que
+    // a versão passa a VALER, e os 30 dias entre publicar e valer são o aviso
+    // prévio da cláusula 12.2. Enquanto a vigência não chega,
+    // termsAguardandoVigencia() troca "vigente desde" por "vigente a partir de"
+    // e materialChangeInForce() não exige o aceite — só o banner aparece.
+    version: "v2",
+    date: "2026-09-17",
+    material: true,
+    summary:
+      "Cláusula 4.4: procedimento de reivindicação de conta — documentos exigidos, 5 dias úteis para o cadastro originário se manifestar e congelamento dos relatos preexistentes na transferência de titularidade.",
+  },
 ];
 
-export const CURRENT_TERMS_VERSION = "v1";
+export const CURRENT_TERMS_VERSION = "v2";
 
 // "v10" → 10; "v9" → 9; nulo, vazio ou fora do padrão → 0 (nunca aceitou /
 // versão desconhecida conta como a mais antiga possível).
