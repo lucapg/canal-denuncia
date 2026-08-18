@@ -110,14 +110,18 @@ function fonte(path: string): string {
 const ATE3 = String.raw`(?:\S+\s+){0,3}`;
 const ATE4 = String.raw`(?:\S+\s+){0,4}`;
 
-// `exceto` desarma o padrão quando a janela ao redor mostra que o sentido é
-// outro — "regularize a fatura" é português de cobrança, não pressuposição de
-// irregularidade jurídica (src/lib/billing/hero.ts:137 já escreve exatamente
-// isso). Sem essa válvula, a reação a um vermelho injusto é afrouxar o padrão.
+// `permitidoEm` desarma o padrão por CAMINHO DE ARQUIVO, não por vizinhança de
+// palavra. "Regularize a fatura" é português de cobrança, não pressuposição de
+// irregularidade jurídica (src/lib/billing/hero.ts:137 escreve isso hoje) — mas
+// a primeira versão desta válvula olhava a janela de texto em volta e liberava
+// qualquer "regularize" perto de "assinatura" ou "painel". São as duas palavras
+// mais comuns num CTA deste site: "Regularize sua empresa na NR-1 e comece sua
+// assinatura hoje" passava batido. Exceção por caminho vale exatamente onde foi
+// inspecionada e não viaja para a landing junto com o vocabulário comercial.
 const PROHIBITED_COPY: {
   pattern: RegExp;
   familia: string;
-  exceto?: RegExp;
+  permitidoEm?: RegExp;
 }[] = [
   // Família 1 — conclusão sobre a situação jurídica de quem lê.
   {
@@ -144,8 +148,7 @@ const PROHIBITED_COPY: {
   {
     pattern: /\bregulariz(e|a|ar|ada|ado|e-se|ação|acao)\b/i,
     familia: "pressupõe que o leitor está irregular",
-    exceto:
-      /fatura|pagamento|cobran[çc]a|boleto|assinatura|mensalidade|painel|inadimpl|renovaç[ãa]o/i,
+    permitidoEm: /^src\/lib\/billing\//,
   },
   {
     pattern: new RegExp(
@@ -284,27 +287,21 @@ const COPY_LEGITIMA = [
   "Não é aconselhamento jurídico e não determina quais obrigações se aplicam à sua empresa.",
   "Desde 26/05/2026 a fiscalização da NR-1 cobre os riscos psicossociais.",
   "A NR-1 não exige um canal de denúncias: ela trata de procedimentos.",
-  "Há um pagamento pendente — regularize para evitar a suspensão do painel.",
-  "A contratação e a renovação são feitas pelo administrador da conta — fale com ele para regularizar.",
   "O item 1.4.1.1 da NR-1 trata de procedimentos; a Lei 14.457/2022 é que fala em canal de denúncias.",
 ];
 
 type Padrao = (typeof PROHIBITED_COPY)[number];
 
-// Um match só conta como violação se a janela ao redor não cair na exceção.
-function violacoes(texto: string, padrao: Padrao): string[] {
+// Um match só conta como violação se o arquivo não estiver liberado para aquele
+// padrão. `caminho` é o do arquivo varrido; nos corpora abaixo é uma página
+// pública fictícia, porque é o pior caso — nenhuma liberação vale ali.
+function violacoes(texto: string, padrao: Padrao, caminho: string): string[] {
+  if (padrao.permitidoEm?.test(caminho)) return [];
   const global = new RegExp(padrao.pattern.source, padrao.pattern.flags + "g");
-  const achados: string[] = [];
-  for (const m of texto.matchAll(global)) {
-    const janela = texto.slice(
-      Math.max(0, m.index - 80),
-      m.index + m[0].length + 80,
-    );
-    if (padrao.exceto?.test(janela)) continue;
-    achados.push(m[0]);
-  }
-  return achados;
+  return [...texto.matchAll(global)].map((m) => m[0]);
 }
+
+const PAGINA_QUALQUER = "src/app/page.tsx";
 
 function comoNaPagina(frase: string): string {
   return frase
@@ -321,7 +318,9 @@ function comoNaPagina(frase: string): string {
 test("os padrões seguem pegando as frases que já foram publicadas", () => {
   for (const frase of PARAFRASES_PROIBIDAS) {
     assert.ok(
-      PROHIBITED_COPY.some((p) => violacoes(comoNaPagina(frase), p).length > 0),
+      PROHIBITED_COPY.some(
+        (p) => violacoes(comoNaPagina(frase), p, PAGINA_QUALQUER).length > 0,
+      ),
       `nenhum padrão pega "${frase}" — o controle regrediu nessa família`,
     );
   }
@@ -330,7 +329,7 @@ test("os padrões seguem pegando as frases que já foram publicadas", () => {
 test("os padrões não acusam copy correta", () => {
   for (const frase of COPY_LEGITIMA) {
     const acusador = PROHIBITED_COPY.find(
-      (p) => violacoes(comoNaPagina(frase), p).length > 0,
+      (p) => violacoes(comoNaPagina(frase), p, PAGINA_QUALQUER).length > 0,
     );
     assert.equal(
       acusador,
@@ -338,6 +337,18 @@ test("os padrões não acusam copy correta", () => {
       `falso positivo em "${frase}" pelo padrão da família "${acusador?.familia}": ${acusador?.pattern}`,
     );
   }
+});
+
+// A copy de cobrança usa "regularize" no sentido corrente e vive em
+// src/lib/billing, fora da varredura. O teste fixa as duas pontas: a frase é
+// acusada numa página pública e liberada no seu diretório de origem.
+test("copy de cobrança só é liberada no diretório de billing", () => {
+  const frase =
+    "Há um pagamento pendente — regularize para evitar a suspensão do painel.";
+  const padrao = PROHIBITED_COPY.find((p) => p.permitidoEm);
+  assert.ok(padrao, "o padrão de regularizar perdeu a liberação por caminho");
+  assert.equal(violacoes(frase, padrao, "src/lib/billing/hero.ts").length, 0);
+  assert.equal(violacoes(frase, padrao, PAGINA_QUALQUER).length, 1);
 });
 
 test("a varredura cobre as páginas públicas, não uma lista escolhida a dedo", () => {
@@ -367,7 +378,7 @@ test("copy pública não publica vereditos ou promessas jurídicas categóricas"
   for (const path of COPY_FILES) {
     const texto = copyVisivel(path);
     for (const padrao of PROHIBITED_COPY) {
-      const achados = violacoes(texto, padrao);
+      const achados = violacoes(texto, padrao, path);
       assert.deepEqual(
         achados,
         [],
