@@ -133,7 +133,13 @@ Fale o preço sem rodeio, ele é diferencial:
 
 Nunca prometa condição que não esteja na carta. Se a conversa pedir algo
 diferente, a resposta é "deixa eu ver e te mando por escrito" — nunca um acordo
-verbal novo.
+verbal novo. A carta é **aditivo** ao Termo de Adesão e prevalece sobre ele em
+preço e reajuste (parecer de 18/08), então o que estiver escrito lá vale.
+
+Duas condições que fazem parte da oferta e devem ser ditas na hora, não
+descobertas depois: o preço de fundador vale **enquanto a assinatura seguir
+ininterrupta e em dia**, e cancelar encerra o benefício — uma recontratação
+futura segue a tabela pública.
 
 ---
 

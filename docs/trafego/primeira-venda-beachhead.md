@@ -16,7 +16,7 @@ A primeira venda será conduzida por **outreach founder-led**, mas o cliente nã
 - **ICP total:** PME brasileira de 20 a 199 colaboradores CLT.
 - **Beachhead inicial:** 20 a 99 colaboradores CLT.
 - **Faixa pública correspondente:** R$ 99/mês.
-- **Oferta de fundador:** 90 dias sem cobrança; depois R$ 49/mês, qualquer faixa, **sem reajuste por 24 meses**; do 25º mês em diante o próprio R$ 49 é corrigido anualmente pelo IPCA (cláusula 6 do Termo), sem retorno à tabela por faixa. A condição e as contrapartidas devem ser apresentadas por escrito.
+- **Oferta de fundador:** 90 dias sem cobrança; depois R$ 49/mês, qualquer faixa, **irreajustável por 24 meses**; do 25º mês em diante o próprio R$ 49 é corrigido anualmente pelo IPCA (cláusula 6.1 do Termo), sem retorno à tabela por faixa enquanto a assinatura seguir ininterrupta e adimplente. A condição e as contrapartidas são apresentadas por escrito na carta-compromisso (`carta-fundador.md`), que é aditivo ao Termo — nunca acordo verbal.
 - **Setores do primeiro teste:** indústria e logística/facilities. Os demais setores do ICP ficam para a segunda rodada, salvo contato quente.
 - **Sinal de qualificação:** CIPA, SESMT ou rotina formal de SST. Não concluir a existência ou a obrigatoriedade da CIPA apenas pelo número de empregados.
 
@@ -81,9 +81,11 @@ A primeira mensagem deve abrir com o processo atual, não com acusação, multa 
 >
 > Como referência informativa, o art. 23 da Lei 14.457/2022 e o item 1.4.1.1 da NR-1 tratam de medidas e procedimentos para recebimento e acompanhamento de denúncias e anonimato. Não estou afirmando que essas regras se aplicam à [Empresa] nem fazendo uma avaliação jurídica do caso.
 >
-> A tabela pública para 20 a 99 colaboradores é R$ 99/mês. Se fizer sentido, mostro o produto em 15 minutos: [link HTTPS]. Se não for um tema relevante, basta responder “não” e não volto a contactar.
+> A tabela pública para 20 a 99 colaboradores é R$ 99/mês. Se fizer sentido, mostro o produto em 15 minutos: [link HTTPS]. Se não for um tema relevante, basta responder “não” e não volto a contactar — seu endereço entra na nossa lista de supressão e não é usado de novo.
 >
 > Lucas — Digital LPG / FarolSeguro
+> Digital Logic Desenvolvimento de Software Ltda · CNPJ 68.375.028/0001-47
+> Encarregado de dados (DPO): lgpd@farolseguro.com.br
 
 Não anexar o PDF do Programa Fundador na primeira mensagem fria. Usar link HTTPS para a página oficial e enviar o material depois que houver interesse.
 

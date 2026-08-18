@@ -1,9 +1,13 @@
 # Carta-compromisso do Programa Fundador — modelo
 
-> **Rascunho, não revisado por advogado.** Entra na próxima rodada de revisão
-> jurídica (`docs/revisao-juridica/`). Enquanto isso, é o texto que o Lucas
-> assina e envia por e-mail junto do link de adesão — nunca uma promessa verbal
-> improvisada, que é o que cria obrigação sem registro.
+> **Revisado por assessoria jurídica em 18/08/2026**
+> (`docs/revisao-juridica/parecer-3-2026-08-18.md`). As cláusulas 3 a 8 seguem
+> as minutas do parecer: a carta é um **aditivo** ao Termo de Adesão, com
+> prevalência expressa sobre ele em valores, prazos e reajuste.
+>
+> É o texto que o Lucas assina e envia por e-mail junto do link de adesão —
+> nunca uma promessa verbal improvisada, que é o que cria obrigação sem
+> registro.
 
 ## Por que este documento existe
 
@@ -40,31 +44,40 @@ independentemente da faixa de colaboradores em que a empresa se enquadre na
 tabela pública. Para referência, a faixa de **[X]** colaboradores é publicada
 hoje a R$ **[•]**/mês.
 
-**3. Sem reajuste por 24 meses.** O valor de R$ 49,00 não sofrerá reajuste de
-nenhuma natureza durante os 24 (vinte e quatro) meses seguintes ao término do
-período gratuito. Do 25º mês em diante aplica-se exclusivamente o reajuste anual
-previsto na Cláusula 6.1 do Termo de Adesão — variação positiva acumulada do
-IPCA/IBGE, com aviso prévio de 30 dias — **incidente sobre os R$ 49,00**, e não
-sobre o preço de tabela da faixa.
+**3. Sem reajuste por 24 meses.** O valor de R$ 49,00 é irreajustável durante os
+24 (vinte e quatro) meses seguintes ao término do período gratuito,
+independentemente de alteração na faixa de colaboradores da empresa.
 
-**4. A empresa não retorna à tabela por faixa.** Crescer de faixa não altera o
-preço aqui registrado. Se o número de colaboradores aumentar, a condição de
-fundador permanece.
+**4. Do 25º mês em diante.** O valor de R$ 49,00 passa a ser corrigido
+anualmente pela variação positiva acumulada do IPCA/IBGE, nos termos da Cláusula
+6.1 do Termo de Adesão e com o mesmo aviso prévio de 30 dias — a correção incide
+**sobre os R$ 49,00**, nunca sobre o preço de tabela da faixa. O benefício de
+não reenquadramento por porte é mantido **desde que preservadas a continuidade
+ininterrupta da assinatura e a adimplência contratual**.
 
-**5. Contrapartida.** A empresa se compromete a: (a) usar o canal com equipe
+**5. Extinção do benefício.** Em caso de cancelamento voluntário ou de rescisão
+por inadimplemento superior a 30 (trinta) dias, a condição de fundador se
+extingue, e eventual recontratação futura segue a tabela pública vigente.
+
+**6. Contrapartida.** A empresa se compromete a: (a) usar o canal com equipe
 real, não apenas em teste; (b) participar de 3 (três) conversas de feedback de
 até 30 minutos nos primeiros 90 dias; (c) autorizar, se e quando quiser — nunca
 de forma automática —, a menção do seu nome como empresa fundadora. A alínea (c)
-é opcional e sua recusa não afeta as demais condições.
+é opcional e sua recusa não afeta as demais condições. Esta cláusula é
+**obrigação colaborativa, sem penalidade financeira**: descumprida, a única
+consequência é a faculdade de o FarolSeguro não renovar a condição especial ao
+término do ciclo contratual, mediante aviso prévio de 30 (trinta) dias.
 
-**6. Se a empresa cancelar.** O cancelamento é livre a qualquer tempo, sem multa.
-Cancelando, a condição de fundador se encerra; uma nova contratação futura segue
-a tabela pública vigente.
+**7. Cancelamento.** O cancelamento é livre a qualquer tempo, sem multa,
+observado o disposto na cláusula 5.
 
-**7. Relação com o Termo de Adesão.** Em tudo o que não conflitar com este
-documento, aplica-se o Termo de Adesão vigente em farolseguro.com.br/termos
-(versão [•]), aceito no ato do cadastro. Havendo divergência quanto a preço e
-reajuste nos primeiros 24 meses, prevalece o que está escrito aqui.
+**8. Prevalência contratual.** O presente instrumento constitui **aditivo de
+condições comerciais específicas** ao Termo de Adesão vigente em
+farolseguro.com.br/termos (versão [•]), aceito no ato do cadastro. Em tudo o que
+não conflitar com este documento, aplica-se o Termo. Havendo eventual divergência
+entre este instrumento e o Termo de Adesão no tocante a **valores, prazos de
+avaliação e regras de reajuste**, prevalecem de forma absoluta as cláusulas aqui
+estipuladas.
 
 Curitiba, [DATA].
 

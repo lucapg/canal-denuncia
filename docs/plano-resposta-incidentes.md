@@ -143,6 +143,27 @@ Manter registro cronológico (data, classificação, resumo, comunicações
 feitas, lições) em local separado do servidor de produção. O registro é a
 evidência de diligência perante controladoras e ANPD.
 
+### 9.1. Encerramento do caso e descarte das evidências
+
+Fixado no parecer jurídico de 18/08/2026
+(`docs/revisao-juridica/parecer-3-2026-08-18.md`).
+
+**O marco é o relatório interno conclusivo.** O caso se encerra na data de
+emissão do relatório conclusivo do Encarregado — é esse o marco também quando
+não houve comunicação à ANPD (incidente sem risco relevante, tratado
+internamente). Havendo registro perante a ANPD, vale a data do encerramento
+daquele registro, o que for posterior.
+
+| O que | Prazo | Por quê |
+| --- | --- | --- |
+| **Evidências técnicas brutas** — logs efêmeros, dumps de memória, capturas de pacotes, cópias de arquivos coletadas na contenção | Descarte em até **30 dias** do encerramento | São o material mais sensível do incidente e não têm função depois de escrito o relatório |
+| **Relatório interno conclusivo** (o consolidado, sem as evidências brutas) | **5 anos** da conclusão do caso | Prescrição cível (art. 206, § 5º, I do Código Civil) e prova de diligência perante controladoras e ANPD |
+
+Na prática: ao fechar o relatório, apagar as cópias de evidência coletadas na
+contenção (seção 4, item 4) e anotar no registro a data em que isso foi feito.
+O relatório consolidado fica; ele é o que se apresenta se alguém perguntar
+depois.
+
 ## 10. Teste anual
 
 Uma vez por ano, executar um exercício de mesa (tabletop) com um cenário

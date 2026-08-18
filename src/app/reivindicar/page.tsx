@@ -65,61 +65,71 @@ export default function ReivindicarPage() {
             link do canal divulgado indevidamente).
           </p>
 
-          <h2>Provas aceitas</h2>
+          <h2>Documentos exigidos</h2>
           <p>
-            Pelo menos <strong>uma</strong> das comprovações abaixo, sempre em
-            nome da empresa titular do CNPJ:
+            A documentação abaixo é <strong>cumulativa</strong> — a conta em
+            disputa guarda relatos potencialmente sensíveis, e não a entregamos
+            sem certeza da titularidade (redação do parecer jurídico de
+            18/08/2026):
           </p>
           <ul>
             <li>
-              <strong>E-mail no domínio oficial da empresa</strong> — a forma
-              mais simples: escreva (ou responda nossa verificação) a partir de
-              um endereço @dominio-da-empresa correspondente ao site/registro
-              público da empresa;
+              <strong>Contrato social consolidado ou estatuto social</strong>{" "}
+              registrado, com a última alteração;
             </li>
             <li>
-              <strong>Certificado digital e-CNPJ</strong> — documento assinado
-              digitalmente com o e-CNPJ da empresa;
+              <strong>Documento de identificação do administrador legal</strong>{" "}
+              que assina o pedido — ou <strong>procuração</strong> com poderes
+              específicos de representação, quando quem assina não for
+              administrador;
             </li>
             <li>
-              <strong>
-                Contrato social (ou última alteração) + documento com foto do
-                representante legal
-              </strong>{" "}
-              que assina o pedido.
+              <strong>Validação da titularidade</strong>, por e-mail no domínio
+              oficial da empresa (correspondente ao site ou ao registro público)
+              ou por documento assinado com <strong>e-CNPJ (ICP-Brasil)</strong>
+              .
             </li>
           </ul>
           <p className="muted">
-            Podemos pedir comprovação adicional se a documentação deixar dúvida
-            — a conta em disputa guarda relatos potencialmente sensíveis, e não
-            a entregamos sem certeza da titularidade.
+            Podemos pedir comprovação adicional se a documentação deixar dúvida.
           </p>
 
           <h2>Prazos e o que acontece</h2>
           <ul>
             <li>
               <strong>Resposta inicial em até 2 dias úteis</strong> após o
-              recebimento do pedido, e conclusão da análise em até{" "}
-              <strong>5 dias úteis</strong> após recebermos a documentação
-              completa;
+              recebimento do pedido;
             </li>
             <li>
-              Havendo indício suficiente, a conta reivindicada pode ser{" "}
-              <strong>suspensa preventivamente</strong> durante a análise — o
-              acesso ao painel é bloqueado para quem a criou;
+              Notificamos <strong>quem criou a conta</strong> para se manifestar
+              em até <strong>5 dias úteis</strong>. Havendo fundada suspeita de
+              fraude ou risco à segurança das informações, a conta pode ser{" "}
+              <strong>suspensa cautelarmente</strong> durante a apuração — o
+              acesso ao painel é bloqueado, e o canal público de denúncias
+              continua no ar;
             </li>
             <li>
-              Comprovada a titularidade, a empresa escolhe entre{" "}
-              <strong>transferir a conta</strong> (o canal passa ao controle de
-              um responsável indicado pelo representante legal) ou{" "}
-              <strong>encerrá-la</strong>;
+              Concluída a análise e comprovada a titularidade, a conta é{" "}
+              <strong>transferida</strong> ao representante legal ou{" "}
+              <strong>encerrada</strong>, conforme a empresa titular decidir;
             </li>
             <li>
-              Relatos eventualmente recebidos pelo canal são tratados conforme a
-              LGPD e a legislação aplicável: em caso de transferência, passam ao
-              controle da empresa titular (controladora dos dados); em caso de
-              encerramento, são eliminados ou preservados conforme obrigação
-              legal de guarda, avaliado caso a caso.
+              <strong>
+                Os relatos já recebidos não são entregues ao novo administrador.
+              </strong>{" "}
+              Quem criou a conta pode ser tanto denunciante quanto denunciado, e
+              quem relatou confiou naquele canal. Por isso o conteúdo dos
+              relatos anteriores fica <strong>congelado</strong>, sob a mesma
+              guarda cifrada; à nova gestão são disponibilizados a{" "}
+              <strong>trilha de auditoria</strong> e os{" "}
+              <strong>metadados consolidados</strong> dos atendimentos —
+              quantidade, datas, status e movimentações, sem conteúdo. Com isso
+              em mãos, a empresa decide se reabre as apurações, notificando seus
+              colaboradores, ou se recomeça o fluxo a partir da transferência;
+            </li>
+            <li>
+              Em caso de encerramento, os dados seguem a{" "}
+              <Link href="/retencao">Política de Retenção</Link>.
             </li>
           </ul>
 
