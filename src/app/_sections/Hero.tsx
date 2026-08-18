@@ -71,8 +71,10 @@ export function Hero({ nr1 }: { nr1: Nr1Status }) {
             </a>
 
             <p className="lp-hero-testlink">
-              Não sabe se a sua empresa é obrigada?{" "}
-              <Link href="/diagnostico">Faça o teste de 1 minuto →</Link>
+              Quer entender se isso se aplica à sua empresa?{" "}
+              <Link href="/diagnostico">
+                Faça o diagnóstico informativo de 1 minuto →
+              </Link>
             </p>
 
             {/* Três números-âncora substituindo os bullets de frase — número

@@ -47,7 +47,7 @@ ganho de qualidade proporcional nas faixas baixas.
 
 | Perfil | Descrição | Papel no funil |
 |---|---|---|
-| **ICP primário** | PME brasileira de 20 a 199 colaboradores CLT (CIPA obrigatória), mão de obra intensiva: indústria, logística/transporte, varejo multi-loja, facilities/limpeza, call center, saúde, construção, agroindústria. Sem área de compliance própria. | Alvo de 100% da verba paga inicial |
+| **ICP primário** | PME brasileira de 20 a 199 colaboradores CLT (porte em que a CIPA costuma ser exigida — o cálculo depende do grau de risco e do estabelecimento, e é sinal de qualificação, não conclusão), mão de obra intensiva: indústria, logística/transporte, varejo multi-loja, facilities/limpeza, call center, saúde, construção, agroindústria. Sem área de compliance própria. | Alvo de 100% da verba paga inicial |
 | **Persona A — RH/DP** | Analista a gerente de RH/DP. "Vão me cobrar isso e eu não tenho." É quem pesquisa ativamente — maior propensão a clicar em Google Search. | Alta intenção, decisor influenciador |
 | **Persona B — SESMT / Eng. Segurança do Trabalho** | Dono técnico da NR-1, cobrado diretamente no PGR. Entende a exigência com precisão técnica — sensível a overclaim (seção 9). | Alta intenção, decisor técnico |
 | **Persona C — Sócio/Diretor de PME** | Decisor final. Compra por medo de multa e por simplicidade de implantação. Menos tempo de pesquisa, mais sensível a prova e preço. | Decisor financeiro, fecha ou trava |

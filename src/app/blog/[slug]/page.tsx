@@ -71,8 +71,12 @@ export default async function BlogPostPage(props: {
           </h2>
           <p className="muted">
             A partir de R$ {STARTING_MONTHLY_PRICE}/mês, conforme o número de
-            colaboradores, 30 dias grátis, sem cartão. Não sabe se é obrigado?{" "}
-            <Link href="/diagnostico">Faça o teste de 1 minuto</Link>.
+            colaboradores, 30 dias grátis, sem cartão. Quer entender como as
+            normas podem se aplicar ao seu contexto?{" "}
+            <Link href="/diagnostico">
+              Faça o diagnóstico informativo de 1 minuto
+            </Link>
+            .
           </p>
           <Link className="btn btn-beacon" href="/comecar">
             Começar grátis
@@ -80,7 +84,7 @@ export default async function BlogPostPage(props: {
         </div>
       </main>
 
-      <SiteFooter />
+      <SiteFooter note="Este artigo é informativo e não substitui aconselhamento jurídico: a avaliação de quais obrigações se aplicam à sua empresa deve ser feita com apoio de RH/SESMT, contador e apoio jurídico próprio." />
     </div>
   );
 }

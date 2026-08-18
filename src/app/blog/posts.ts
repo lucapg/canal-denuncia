@@ -24,17 +24,17 @@ export const POSTS: Post[] = [
     title:
       "Canal de denúncias é obrigatório? O que dizem a Lei 14.457/2022 e a NR-1",
     description:
-      "Quem é obrigado, desde quando e o que a fiscalização pode cobrar — sem juridiquês e com os artigos para conferir na fonte.",
+      "O que a Lei 14.457/2022 e a NR-1 descrevem sobre canal, procedimentos e fontes — e por que o enquadramento depende do caso concreto.",
     date: "2026-07-27",
     tags: ["Lei 14.457", "NR-1", "Conformidade"],
     blocks: [
       {
         type: "p",
-        text: "A resposta curta: se a sua empresa tem CIPA — em regra, a partir de 20 empregados, conforme o grau de risco (NR-5) —, sim, o canal é obrigatório. A Lei 14.457/2022 (art. 23) exige canal de denúncias e procedimentos de recebimento e acompanhamento para prevenir e combater o assédio sexual e outras formas de violência, com anonimato garantido a quem denuncia.",
+        text: "A Lei 14.457/2022 (art. 23) acrescentou à CLT medidas contra o assédio, incluindo canal de denúncias e procedimentos de recebimento e acompanhamento, com anonimato para quem denuncia. A NR-1, no item 1.4.1.1, trata de procedimentos para recebimento, acompanhamento e apuração. O contexto de cada empresa — inclusive CIPA, estabelecimento e grau de risco — precisa ser confirmado com RH/SESMT, contador ou apoio jurídico.",
       },
       {
         type: "p",
-        text: "O prazo de adequação venceu em março de 2023. Ou seja: não se trata de uma exigência futura — quem se enquadra já deveria ter adotado as medidas, e não há mais prazo correndo a favor.",
+        text: "O prazo de adequação previsto para as medidas da Lei 14.457/2022 venceu em março de 2023. A leitura do que isso representa para cada operação depende do enquadramento concreto e não é determinada por este artigo.",
       },
       { type: "h2", text: "O que a NR-1 acrescenta" },
       {
@@ -48,11 +48,11 @@ export const POSTS: Post[] = [
       { type: "h2", text: "Um detalhe que costuma confundir" },
       {
         type: "p",
-        text: "A dispensa do PGR para MEI e pequenas empresas de baixo risco (NR-1, seção 1.8) não dispensa os procedimentos de denúncia do item 1.4.1.1 — eles valem para qualquer porte com CIPA. Confirme a sua situação com o contador ou o SESMT.",
+        text: "A dispensa do PGR para MEI e pequenas empresas de baixo risco (NR-1, seção 1.8) não resolve, por si só, a pergunta sobre os procedimentos de denúncia do item 1.4.1.1. São temas distintos; confirme a aplicação ao seu estabelecimento com RH/SESMT, contador ou apoio jurídico.",
       },
       {
         type: "p",
-        text: "Quer uma resposta específica para a sua empresa? Nosso diagnóstico de 1 minuto responde com base na lei — inclusive quando a resposta é que você não precisa de canal: farolseguro.com.br/diagnostico.",
+        text: "Quer organizar as perguntas para o seu contexto? Nosso diagnóstico informativo de 1 minuto reúne as referências acima e indica um enquadramento provável, sem substituir a avaliação de RH/SESMT ou apoio jurídico: farolseguro.com.br/diagnostico.",
       },
     ],
   },
@@ -80,16 +80,16 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "É aqui que a maioria das PMEs está descoberta: mesmo quando existe um canal informal (e-mail do RH, urna), não há como demonstrar anonimato nem registro do tratamento. Sem trilha, não há evidência; sem evidência, a diligência da empresa vira palavra contra palavra.",
+        text: "É comum encontrar canais informais (e-mail do RH, urna) sem uma forma clara de demonstrar anonimato ou registrar o tratamento. Sem trilha, fica mais difícil apresentar o que foi feito. A empresa precisa definir seus procedimentos e responsabilidades — o FarolSeguro organiza os registros, mas não substitui essa governança.",
       },
-      { type: "h2", text: "O caminho mínimo para a conformidade" },
+      { type: "h2", text: "Como organizar o registro do tratamento" },
       {
         type: "p",
-        text: "Um canal com anonimato verificável, protocolo para cada relato, chat para acompanhamento e trilha de auditoria exportável cobre o núcleo do que a fiscalização espera — e vira insumo direto do PGR. A capacitação anual da equipe (também exigida pelo 1.4.1.1) segue sendo papel da empresa; o canal fornece a evidência do tratamento.",
+        text: "Um canal com anonimato verificável, protocolo para cada relato, chat para acompanhamento e trilha de auditoria exportável oferece recursos para registrar o tratamento e apoiar o gerenciamento de riscos. A capacitação anual da equipe (também descrita no 1.4.1.1) e o PGR seguem sendo responsabilidade da empresa; confirme o desenho com RH/SESMT ou apoio jurídico.",
       },
       {
         type: "p",
-        text: `O FarolSeguro entrega exatamente esse núcleo, a partir de R$ ${STARTING_MONTHLY_PRICE}/mês conforme o número de colaboradores, com 30 dias grátis: farolseguro.com.br.`,
+        text: `O FarolSeguro oferece esses recursos, a partir de R$ ${STARTING_MONTHLY_PRICE}/mês conforme o número de colaboradores, com 30 dias grátis: farolseguro.com.br.`,
       },
     ],
   },
@@ -125,7 +125,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Anonimato que dá para auditar gera confiança de quem denuncia — e denúncia que chega cedo é a que evita o processo trabalhista, a fraude prolongada e a saída silenciosa de bons profissionais.",
+        text: "Anonimato verificável pode aumentar a confiança de quem denuncia — e um relato que chega cedo permite que a empresa avalie o caso antes que o conflito se agrave.",
       },
     ],
   },

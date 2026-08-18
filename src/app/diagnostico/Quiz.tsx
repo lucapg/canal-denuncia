@@ -38,14 +38,14 @@ function computeVerdict(
   if (employees === "0") {
     return {
       level: "dispensada",
-      title: "Hoje, sua empresa provavelmente NÃO é obrigada",
+      title: "Pelo que você respondeu: nenhum empregado CLT hoje",
       points: [
-        "Sem empregados CLT não há CIPA — e a obrigação do canal (Lei 14.457/2022, art. 23) vale para empresas com CIPA.",
-        "As exigências da NR-1 sobre denúncias e riscos psicossociais também pressupõem empregados.",
+        "Sem empregados CLT não há CIPA. O art. 23 da Lei 14.457/2022 e o item 1.4.1.1 da NR-1 tratam de situações que pressupõem empregados — se a sua operação real for diferente do que você respondeu, confirme com RH/SESMT, contador ou apoio jurídico.",
+        "As referências da NR-1 a denúncias e riscos psicossociais vivem dentro do gerenciamento de riscos do trabalho.",
         publico === "sim"
-          ? "Na relação com órgãos públicos, o programa de integridade é tratado na Lei 12.846/2013 e aparece como critério de desempate na Lei 14.133/2021 — e o canal é um componente dele. Grandes clientes privados costumam exigir o mesmo por política própria de fornecedores. Nos dois casos é escolha de negócio, não obrigação legal sua."
-          : "A obrigação nasce quando você contratar — aí vale voltar aqui.",
-        "Com transparência: hoje não há obrigação legal que exija o FarolSeguro na sua operação.",
+          ? "Na relação com órgãos públicos, a Lei 12.846/2013 trata de programa de integridade e a Lei 14.133/2021 o prevê como critério de desempate em licitações — um canal pode compor esse programa. Aqui é decisão de negócio, e grandes clientes privados costumam pedir o mesmo por política de fornecedores."
+          : "A situação muda quando você contratar — aí vale refazer este diagnóstico.",
+        "Com transparência: pelas suas respostas, nada aqui indica que você precise contratar o FarolSeguro hoje.",
       ],
       ownChannelNote: false,
       cta: "demo",
@@ -55,12 +55,12 @@ function computeVerdict(
   if (channel === "externo") {
     return {
       level: "coberta",
-      title: "Pelo que você respondeu, a exigência parece já atendida",
+      title: "Pelo que você respondeu: já existe um canal externo",
       points: [
         employees === "20+"
-          ? "Com 20 ou mais empregados, sua empresa em regra tem CIPA — e o canal é obrigatório (Lei 14.457/2022 + NR-1 1.4.1.1)."
-          : "Mesmo sem CIPA obrigatória em regra, manter um canal já cobre as boas práticas da NR-1.",
-        "Se o seu canal externo garante anonimato real, protocolo, apuração e registro do tratamento, a exigência está atendida — não importa o fornecedor.",
+          ? "Com 20 ou mais empregados, o seu porte entra no cálculo da CIPA (NR-5), que depende do grau de risco e do estabelecimento — confirme o enquadramento com RH/SESMT, contador ou apoio jurídico."
+          : "Manter um canal apoia as boas práticas da NR-1 e a organização dos relatos, qualquer que seja o porte.",
+        "Um canal externo com anonimato real, protocolo, apuração e registro do tratamento cobre o procedimento que as normas descrevem — não importa o fornecedor. Estas três respostas não confirmam conformidade: isso depende de como o canal está desenhado e operado.",
         `O que vale comparar: preço (o nosso é público: a partir de R$ ${STARTING_MONTHLY_PRICE}/mês, por faixa de colaboradores), anonimato verificável e relatório pronto para a fiscalização.`,
       ],
       ownChannelNote: false,
@@ -70,27 +70,28 @@ function computeVerdict(
 
   if (employees === "20+") {
     const points = [
-      "Com 20 ou mais empregados, sua empresa em regra é obrigada a constituir CIPA (NR-5, conforme o grau de risco) — confirme com seu contador ou SESMT.",
-      "Empresas com CIPA são obrigadas a ter canal de denúncias e procedimentos de recebimento, acompanhamento e apuração, com anonimato garantido (Lei 14.457/2022, art. 23 + NR-1 1.4.1.1). O prazo de adequação venceu em março de 2023.",
+      "Com 20 ou mais empregados, o seu porte entra no cálculo da CIPA (NR-5), que depende do grau de risco e do estabelecimento — confirme com RH/SESMT, contador ou apoio jurídico.",
+      "Para quem se enquadra, o art. 23 da Lei 14.457/2022 e o item 1.4.1.1 da NR-1 tratam de canal de denúncias e de procedimentos de recebimento, acompanhamento e apuração, com anonimato. O prazo de adequação da Lei 14.457/2022 venceu em março de 2023. A capacitação anual e o gerenciamento de riscos seguem sendo da empresa.",
       "Desde 26/05/2026 a fiscalização da NR-1 cobre os riscos psicossociais — o auditor pode pedir evidência de como você recebe e trata relatos.",
     ];
     if (channel === "interno") {
       points.push(
-        "Seu canal interno (RH, e-mail, urna) só atende a lei se garantir anonimato e registro do tratamento — na prática, é difícil demonstrar isso a um auditor.",
+        "Seu canal interno (RH, e-mail, urna) costuma precisar de controles adicionais para demonstrar anonimato e registro do tratamento a um auditor.",
       );
     } else {
       points.push(
-        "Sem nenhum canal hoje, não há como demonstrar a um auditor que os relatos são recebidos e tratados — e essa demonstração é o que a fiscalização procura.",
+        "Sem nenhum canal hoje, não existe registro que mostre como os relatos são recebidos e tratados — e é essa demonstração que a fiscalização procura.",
       );
     }
     if (publico === "sim") {
       points.push(
-        "Se você contrata com órgãos públicos, o canal é componente do programa de integridade — tratado na Lei 12.846/2013 e previsto como critério de desempate na Lei 14.133/2021. Grandes clientes privados costumam exigir o mesmo por política de fornecedores.",
+        "Se você contrata com órgãos públicos, a Lei 12.846/2013 trata de programa de integridade e a Lei 14.133/2021 o prevê como critério de desempate em licitações — confirme os requisitos do edital. Grandes clientes privados costumam pedir o mesmo por política de fornecedores.",
       );
     }
     return {
       level: "obrigada",
-      title: "Sua empresa muito provavelmente É obrigada a ter um canal",
+      title:
+        "Pelo que você respondeu: 20 ou mais empregados, sem canal externo",
       points,
       ownChannelNote: true,
       cta: "comecar",
@@ -99,37 +100,48 @@ function computeVerdict(
 
   // 1–19 empregados
   const points = [
-    "Com menos de 20 empregados, em regra não há CIPA obrigatória (NR-5 — depende do grau de risco; confirme com seu contador ou SESMT). Sem CIPA, o canal da Lei 14.457/2022 não é exigência direta.",
-    "Mas a NR-1 continua valendo para quem tem empregados: os riscos psicossociais entraram no gerenciamento de riscos, sob fiscalização desde 26/05/2026 — e um canal com registro é a forma mais simples de evidenciar esse cuidado.",
+    "Com menos de 20 empregados, o cálculo da CIPA depende do grau de risco e do estabelecimento — confirme com RH/SESMT, contador ou apoio jurídico. Este diagnóstico não conclui se a Lei 14.457/2022 alcança a sua empresa.",
+    "A NR-1 trata do gerenciamento de riscos psicossociais para quem tem empregados, sob fiscalização desde 26/05/2026 — um canal com registro é uma forma simples de evidenciar esse cuidado, sem substituir o PGR.",
     channel === "interno"
-      ? "O canal interno que você já tem (RH, e-mail, urna) dificilmente garante anonimato demonstrável — e 48,5% de quem sofreu assédio moral não denuncia por medo de retaliação ou demissão (Exame)."
-      : "Sem nenhum canal, relatos de assédio ou fraude não têm para onde ir — e costumam virar processo, pedido de demissão ou fiscalização.",
+      ? "O canal interno que você já tem (RH, e-mail, urna) dificilmente demonstra anonimato — e, segundo levantamento publicado pela Exame, 48,5% de quem sofreu assédio moral não denuncia por medo de retaliação ou demissão."
+      : "Sem nenhum canal, relatos de assédio ou fraude não têm fluxo definido nem registro do que foi feito.",
   ];
   if (publico === "sim") {
     points.push(
-      "Se você contrata com órgãos públicos, o canal é componente do programa de integridade — tratado na Lei 12.846/2013 e previsto como critério de desempate na Lei 14.133/2021. Grandes clientes privados costumam exigir o mesmo por política de fornecedores — um motivo de negócio, além da prevenção.",
+      "Se você contrata com órgãos públicos, a Lei 12.846/2013 trata de programa de integridade e a Lei 14.133/2021 o prevê como critério de desempate em licitações — confirme os requisitos do edital. Grandes clientes privados costumam pedir o mesmo por política de fornecedores.",
     );
   }
   return {
     level: "recomendada",
-    title: "Obrigação direta improvável — mas o canal é recomendado",
+    title: "Pelo que você respondeu: menos de 20 empregados, sem canal externo",
     points,
     ownChannelNote: true,
     cta: "comecar",
   };
 }
 
-// Os rótulos são deliberadamente probabilísticos ("provável", "aparente"). O
+// Os rótulos são deliberadamente probabilísticos ("possível", "aparente"). O
 // texto dos veredictos sempre foi hedgeado, mas o badge era categórico e
 // contradizia o próprio texto: um selo "Em conformidade" afirma a situação
 // jurídica de uma empresa a partir de três perguntas. Enquadramento provável é
-// o que o quiz de fato entrega — e é o que ele deve dizer.
+// o que o quiz de fato entrega — e é o que ele deve dizer. Os títulos descrevem
+// o cenário respondido ("pelo que você respondeu: …") em vez de anunciar um
+// veredito sobre o leitor.
 const LEVEL_META: Record<Verdict["level"], { badge: string; cls: string }> = {
-  obrigada: { badge: "Provável obrigação", cls: "quiz-verdict-obrigada" },
-  recomendada: { badge: "Recomendado", cls: "quiz-verdict-recomendada" },
-  coberta: { badge: "Provavelmente coberto", cls: "quiz-verdict-coberta" },
+  obrigada: {
+    badge: "Possível obrigação — confirme",
+    cls: "quiz-verdict-obrigada",
+  },
+  recomendada: {
+    badge: "Boa prática recomendada",
+    cls: "quiz-verdict-recomendada",
+  },
+  coberta: {
+    badge: "Cobertura aparente — confirme",
+    cls: "quiz-verdict-coberta",
+  },
   dispensada: {
-    badge: "Sem obrigação aparente",
+    badge: "Sem indício de obrigação",
     cls: "quiz-verdict-dispensada",
   },
 };
@@ -190,8 +202,9 @@ export function Quiz() {
         {verdict.ownChannelNote && (
           <Notice style={{ marginTop: 16 }}>
             <strong>Você pode montar um canal próprio, no seu domínio</strong> —
-            a lei não obriga a contratar uma plataforma, desde que você garanta
-            anonimato, apuração e registro. Mas considere: um canal em{" "}
+            nenhuma norma manda contratar uma plataforma; o desenho do
+            anonimato, da apuração e do registro é que precisa se sustentar. Mas
+            considere: um canal em{" "}
             <strong>domínio externo e independente</strong> é o que transmite
             mais credibilidade e sensação de anonimato a quem denuncia. 48,5% de
             quem sofreu assédio moral não denuncia por medo de retaliação ou
@@ -206,7 +219,7 @@ export function Quiz() {
               {/* Era "Regularizar agora": pressupõe que quem leu está
                   irregular — a mesma pressuposição que saiu do "Regularize
                   hoje" da /base-legal. O quiz entrega enquadramento provável,
-                  não veredito de irregularidade. */}
+                  não veredito de irregularidade; o CTA convida à operação. */}
               <Link className="btn btn-beacon" href="/comecar">
                 Começar agora — 30 dias grátis
               </Link>
@@ -245,8 +258,9 @@ export function Quiz() {
           Este é um diagnóstico informativo baseado em três perguntas, com
           referência à Lei 14.457/2022, à NR-1 e à NR-5. Ele indica um
           enquadramento provável — não é aconselhamento jurídico e não determina
-          quais obrigações se aplicam à sua empresa, o que depende de análise do
-          seu caso concreto. Suas respostas não saem do seu navegador.
+          quais obrigações se aplicam à sua empresa, o que depende da análise do
+          seu caso concreto por RH/SESMT, contador e apoio jurídico próprio.
+          Suas respostas não saem do seu navegador.
         </p>
       </div>
     );

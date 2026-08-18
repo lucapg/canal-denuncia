@@ -298,7 +298,8 @@ export default function BaseLegalPage() {
                 mesma família da frase 4. E "a conformidade vira um entregável"
                 é o claim que já saiu da home: prometia o resultado jurídico,
                 que nem o produto entrega por inteiro (a alínea "c" do 1.4.1.1,
-                capacitação anual, é da empresa). */}
+                capacitação anual, é da empresa). O CTA atual é descritivo e não
+                infere o enquadramento jurídico do leitor. */}
             <span className="eyebrow">Comece hoje</span>
             <h2>Seu canal no ar em minutos, com 30 dias grátis</h2>
             <p>

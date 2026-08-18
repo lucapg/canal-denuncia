@@ -7,14 +7,16 @@ export function Conformidade({ nr1 }: { nr1: Nr1Status }) {
   return (
     <section className="lp-section" id="conformidade">
       <div className="lp-section-head">
-        <span className="eyebrow">Conformidade legal</span>
-        {/* Sem "entregamos conformidade": a alínea c do item 1.4.1.1
-            (capacitação periódica) não é coberta pelo produto e o canal
-            não substitui o PGR — prometer conformidade integral é falso.
-            A H2 descreve o que a seção realmente mostra. */}
+        <span className="eyebrow">Normas e operação</span>
+        {/* Sem "entregamos conformidade" e sem eyebrow "Conformidade legal": a
+            alínea c do item 1.4.1.1 (capacitação periódica) não é coberta pelo
+            produto e o canal não substitui o PGR — prometer conformidade
+            integral é falso. A H2 descreve o que a seção realmente mostra. */}
         <h2>O que cada norma pede, e o que o canal registra</h2>
         <p>
-          {nr1.detail} Um único canal cobre as três frentes que a lei exige.
+          {nr1.detail} O FarolSeguro organiza o recebimento e o registro dos
+          relatos; confira na fonte o que cada norma descreve e valide a
+          aplicação ao seu caso com RH/SESMT ou apoio jurídico.
         </p>
       </div>
       <div className="lp-laws">
@@ -37,7 +39,7 @@ export function Conformidade({ nr1 }: { nr1: Nr1Status }) {
         }}
       >
         <Link className="btn btn-beacon" href="/diagnostico">
-          Minha empresa é obrigada? Faça o teste →
+          Quero entender o que se aplica à minha empresa →
         </Link>
         <Link className="btn btn-secondary" href="/base-legal">
           Entenda a base legal completa

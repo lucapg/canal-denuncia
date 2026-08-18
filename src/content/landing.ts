@@ -115,7 +115,7 @@ export const LEIS = [
   {
     tag: "NR-1",
     title: "Denúncias e riscos psicossociais",
-    body: "O item 1.4.1.1 exige mecanismos de recebimento e tratamento de denúncias com anonimato garantido — inclusive sobre riscos psicossociais. O canal é exatamente esse mecanismo, com registro e evidência do tratamento de cada relato.",
+    body: "O item 1.4.1.1 trata de mecanismos de recebimento e tratamento de denúncias com anonimato garantido — inclusive sobre riscos psicossociais. O FarolSeguro é uma forma de operar esse procedimento, com registro e evidência do tratamento de cada relato.",
   },
   // Regra 3 de docs/trafego/copy-sem-parecer-juridico.md: a 12.846 trata de
   // atos contra a administração pública. Citá-la solta, numa home que fala com
@@ -125,7 +125,7 @@ export const LEIS = [
   {
     tag: "Lei 12.846/2013",
     title: "Quem contrata com o poder público",
-    body: "A Lei Anticorrupção trata de atos contra a administração pública. Se a sua empresa contrata com órgãos públicos, o canal é um dos componentes do programa de integridade que ela espera. Corrupção e fraude são categorias nativas do relato.",
+    body: "A Lei Anticorrupção trata de atos contra a administração pública. Em contratações com órgãos públicos, um canal pode compor o programa de integridade; confirme os requisitos do edital e do seu caso. Corrupção e fraude são categorias nativas do relato.",
   },
 ];
 
@@ -142,7 +142,8 @@ export const FAQ = [
     // coisas: "empresas com CIPA" (interpretação de escopo), a 12.846 fora do
     // contexto de administração pública (regra 3) e o fecho "um único canal
     // atende as três", que era conclusão de conformidade em nome do cliente.
-    a: "A Lei 14.457/2022 acrescentou à CLT a obrigação de adotar canal de denúncias e procedimentos de apuração como parte das medidas contra o assédio. O item 1.4.1.1 da NR-1 trata de procedimentos para recebimento e acompanhamento de denúncias, com anonimato garantido, no contexto do gerenciamento de riscos — inclusive os psicossociais. Se a sua empresa também contrata com o poder público, o programa de integridade previsto na Lei 12.846/2013 espera um canal efetivo. Quais dessas obrigações alcançam o seu caso é avaliação jurídica, que depende do porte e da atividade: o FarolSeguro é uma forma de operar esse procedimento, com registro e evidência do tratamento de cada relato.",
+    // A resposta descreve as normas e devolve ao leitor a avaliação do caso.
+    a: "A Lei 14.457/2022 acrescentou à CLT a obrigação de adotar canal de denúncias e procedimentos de apuração como parte das medidas contra o assédio. O item 1.4.1.1 da NR-1 trata de procedimentos para recebimento e acompanhamento de denúncias, com anonimato garantido, no contexto do gerenciamento de riscos — inclusive os psicossociais. Se a sua empresa também contrata com o poder público, a Lei 12.846/2013 trata de programa de integridade e a Lei 14.133/2021 prevê programa como critério de desempate em licitações; um canal pode compor esse programa. Quais dessas referências alcançam o seu caso depende do porte, da atividade e do contrato: o FarolSeguro é uma forma de operar o procedimento, com registro e evidência do tratamento de cada relato.",
   },
   {
     q: "Temos matriz e filiais. Como funciona?",
