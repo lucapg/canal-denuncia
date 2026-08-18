@@ -1,10 +1,7 @@
 import Link from "next/link";
 import { requireBackoffice } from "@/lib/auth/backoffice";
-import {
-  monthlyPriceForHeadcount,
-  planLabel,
-  headcountRangeLabel,
-} from "@/lib/billing/plans";
+import { planLabel, headcountRangeLabel } from "@/lib/billing/plans";
+import { mensalidadeParaSoma } from "@/lib/billing/assinatura";
 import {
   fmtGB,
   DISCO_ATENCAO_PCT,
@@ -383,7 +380,12 @@ export default async function BackofficePage() {
                     <Link href={`/backoffice/empresas/${c.id}`}>{c.name}</Link>
                   </td>
                   <td>{headcountRangeLabel(c.headcount)}</td>
-                  <td>{fmtBRL(monthlyPriceForHeadcount(c.headcount))}</td>
+                  <td>
+                    {fmtBRL(mensalidadeParaSoma(c))}
+                    {c.founderMonthlyPrice != null && (
+                      <span className="muted"> · fundador</span>
+                    )}
+                  </td>
                   <td>{fmtDataCurta(c.base)}</td>
                   <td>
                     {fmtDataCurta(c.renovaEm)}

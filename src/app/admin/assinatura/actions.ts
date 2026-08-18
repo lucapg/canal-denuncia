@@ -8,7 +8,8 @@ import { rateLimit } from "@/lib/auth/ratelimit";
 import { BRAND } from "@/lib/brand";
 import {
   faixaPorColaboradores,
-  precoAnualDaFaixa,
+  precosVigentes,
+  ehCondicaoDeFundador,
   type CicloDaOferta,
 } from "@/lib/billing/assinatura";
 import {
@@ -74,6 +75,8 @@ export async function iniciarCheckout(
         asaasCustomerId: true,
         asaasSubscriptionId: true,
         asaasCheckoutIdempotencyKey: true,
+        founderMonthlyPrice: true,
+        founderPriceUntil: true,
       },
     });
 
@@ -84,15 +87,21 @@ export async function iniciarCheckout(
       return { ok: false, motivo: "indisponivel" };
     }
 
-    // Enterprise não tem checkout self-service (proposta dedicada) — a página
-    // nem mostra os botões, mas o reforço no servidor fica.
-    const tier = faixaPorColaboradores(company.headcount);
-    if (tier === "ENTERPRISE") {
+    // O preço cobrado é o VIGENTE: a condição de fundador, quando existe,
+    // substitui a faixa (docs/trafego/carta-fundador.md). Enterprise não tem
+    // checkout self-service (proposta dedicada) — a página nem mostra os
+    // botões, mas o reforço no servidor fica; fundador nunca cai aí, porque o
+    // valor registrado dispensa a faixa.
+    const precos = precosVigentes(company);
+    if (!precos) {
       return { ok: false, motivo: "indisponivel" };
     }
+    const value = cycle === "mensal" ? precos.mensal : precos.anual;
 
-    const value = cycle === "mensal" ? tier.monthly : precoAnualDaFaixa(tier);
-    const description = `${BRAND.name} — assinatura ${cycle}, faixa ${tier.label} colaboradores`;
+    const faixa = faixaPorColaboradores(company.headcount);
+    const description = ehCondicaoDeFundador(company)
+      ? `${BRAND.name} — assinatura ${cycle}, condição de fundador`
+      : `${BRAND.name} — assinatura ${cycle}, faixa ${faixa === "ENTERPRISE" ? "—" : faixa.label} colaboradores`;
 
     let invoiceUrl: string | null = null;
     try {
@@ -114,9 +123,13 @@ export async function iniciarCheckout(
       // A mesma empresa/ciclo no mesmo dia reutiliza a chave por 24h. Ela fica
       // persistida antes do POST para que um timeout possa ser repetido com a
       // mesma idempotency-key, sem depender da memória deste processo.
+      // O VALOR entra na chave: se a condição de fundador for registrada (ou
+      // removida) no mesmo dia de um checkout, a chave muda e a assinatura é
+      // recriada com o preço certo. Sem isso, o ramo de retry devolveria a
+      // assinatura antiga — cobrando o valor velho por mais um ciclo.
       const idempotencyKey = createHash("sha256")
         .update(
-          `${company.id}:${cycle}:${new Date().toISOString().slice(0, 10)}`,
+          `${company.id}:${cycle}:${value}:${new Date().toISOString().slice(0, 10)}`,
         )
         .digest("hex");
 

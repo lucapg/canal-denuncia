@@ -46,10 +46,24 @@ model Company {
   // asaasLastPaymentId: último pagamento processado pelo webhook — idempotência
   // contra reentregas (o Asaas reenvia eventos e CONFIRMED/RECEIVED podem
   // chegar para o mesmo pagamento). Todos nullable: db push sem perda de dados.
-  asaasCustomerId           String?
-  asaasSubscriptionId       String?
+  asaasCustomerId             String?
+  asaasSubscriptionId         String?
   asaasCheckoutIdempotencyKey String?
-  asaasLastPaymentId        String?
+  asaasLastPaymentId          String?
+
+  // Condição de fundador (Programa Fundador — docs/trafego/carta-fundador.md).
+  // founderMonthlyPrice: mensalidade em reais que SUBSTITUI o preço da faixa
+  // enquanto existir. A empresa não volta para a tabela nem crescendo de porte
+  // — é o que a carta-compromisso promete, e por isso o preço mora aqui e não
+  // é derivado de headcount.
+  // founderPriceUntil: fim da proteção contra reajuste (24 meses na carta
+  // atual). NÃO faz o preço expirar: passada a data, o valor continua valendo
+  // e só passa a poder ser corrigido pelo IPCA (Cláusula 6.1 do Termo) — o
+  // backoffice avisa, o reajuste é ato manual, nunca automático.
+  // Ambos nulos em qualquer conta normal, que segue pagando a faixa.
+  // Nullable: db push sem perda de dados.
+  founderMonthlyPrice Int?
+  founderPriceUntil   DateTime?
 
   // Ciclo ESCOLHIDO no cadastro (oferta clicada na landing): "MENSAL" |
   // "ANUAL". NÃO confundir com billingCycle (adesão registrada e paga) — este
@@ -65,7 +79,7 @@ model Company {
   // — SQLite aceita múltiplos NULL, então empresas antigas sem CNPJ convivem.
   // ATENÇÃO: índice único novo dispara o aviso do prisma db push — rodar com
   // --accept-data-loss (produção: o start do container já aplica com a flag).
-  cnpj         String?  @unique
+  cnpj         String? @unique
   billingEmail String?
   billingPhone String?
   headcount    Int?
@@ -91,10 +105,10 @@ model Company {
   logoMime    String?
   logoData    String?
 
-  admins   Admin[]
-  reports  Report[]
-  audits   AuditLog[]
-  channels Channel[]
+  admins                 Admin[]
+  reports                Report[]
+  audits                 AuditLog[]
+  channels               Channel[]
   relatoriosFiscalizacao RelatorioFiscalizacao[]
 }
 
@@ -114,30 +128,30 @@ model Channel {
 }
 
 model Admin {
-  id           String   @id @default(cuid())
-  companyId    String
+  id              String    @id @default(cuid())
+  companyId       String
   // Uma linha de Admin é um VÍNCULO pessoa-empresa: a mesma pessoa (mesmo
   // e-mail) pode atender várias empresas, com papel e setor próprios em cada
   // uma. A credencial é UNIFICADA por e-mail — toda escrita de senha propaga
   // o hash para todos os vínculos do e-mail (ver /admin/senha e /admin/redefinir).
-  email        String
-  name         String
-  passwordHash String
+  email           String
+  name            String
+  passwordHash    String
   // Papel no painel: "ADMIN" gerencia usuários; "GESTOR" só trata denúncias.
   // Default ADMIN preserva os poderes das contas criadas antes dos papéis.
-  role         String   @default("ADMIN")
+  role            String    @default("ADMIN")
   // Setor onde o avaliador trabalha — insumo da triagem de conflito de
   // interesse (denúncia que menciona o setor não chega a ele). Nulo apenas
   // em contas anteriores ao recurso.
-  sector       String?
+  sector          String?
   // Tour guiado do painel: quando ESTE VÍNCULO concluiu (ou pulou) o tour de
   // primeiro acesso. Nulo = ainda não viu → o tour abre no Dashboard. Por
   // vínculo de propósito: em outra empresa o papel pode ser diferente, então
   // o tour volta a aparecer lá. Nullable → db push aplica sem flag.
   tourCompletedAt DateTime?
-  createdAt    DateTime @default(now())
+  createdAt       DateTime  @default(now())
 
-  company     Company              @relation(fields: [companyId], references: [id])
+  company        Company                 @relation(fields: [companyId], references: [id])
   sessions       Session[]
   resetTokens    PasswordResetToken[]
   changeRequests PasswordChangeRequest[]
@@ -158,16 +172,16 @@ model Session {
 }
 
 model Report {
-  id                 String   @id @default(cuid())
-  companyId          String
-  channelId          String? // unidade em que a denúncia foi registrada (nulo apenas em dados antigos, antes do backfill)
-  protocol           String   @unique
-  accessPasswordHash String
-  category           String
-  status             String   @default("RECEBIDA")
+  id                  String   @id @default(cuid())
+  companyId           String
+  channelId           String? // unidade em que a denúncia foi registrada (nulo apenas em dados antigos, antes do backfill)
+  protocol            String   @unique
+  accessPasswordHash  String
+  category            String
+  status              String   @default("RECEBIDA")
   // Prioridade de tratamento definida pelo comitê: ALTA | MEDIA | BAIXA
   // (nulo = ainda não classificada). Ver src/lib/priority.ts.
-  priority           String?
+  priority            String?
   // Triagem de conflito de interesse (src/lib/screening.ts): JSON com os IDs
   // dos avaliadores impedidos de ver este caso por serem citados (nome/setor)
   // no relato. Calculado na criação, em mensagens novas do denunciante e
@@ -179,20 +193,20 @@ model Report {
   // eventos — por avaliador, termos que casaram, origem (criacao | mensagem |
   // novo-avaliador) e veredito do refino por IA, se rodou. Para revisão humana
   // futura; ainda sem UI. Ver src/lib/screening-info.ts.
-  screeningInfoEnc   String?
+  screeningInfoEnc    String?
   // Relação do denunciante com a empresa (opcional, autodeclarada e propositalmente
   // grosseira — colaborador/fornecedor/etc. — para não permitir identificação).
-  reporterRelation   String?
+  reporterRelation    String?
   // Conteúdo sensível criptografado em repouso:
-  descriptionEnc     String
-  locationEnc        String?
-  witnessesEnc       String? // testemunhas indicadas (opcional)
-  evidenceEnc        String? // onde encontrar evidências (opcional)
-  identityEnc        String? // preenchido apenas se o denunciante optou por se identificar
-  isAnonymous        Boolean  @default(true)
-  incidentDate       String? // data aproximada informada pelo denunciante (texto)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  descriptionEnc      String
+  locationEnc         String?
+  witnessesEnc        String? // testemunhas indicadas (opcional)
+  evidenceEnc         String? // onde encontrar evidências (opcional)
+  identityEnc         String? // preenchido apenas se o denunciante optou por se identificar
+  isAnonymous         Boolean  @default(true)
+  incidentDate        String? // data aproximada informada pelo denunciante (texto)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   company     Company        @relation(fields: [companyId], references: [id])
   channel     Channel?       @relation(fields: [channelId], references: [id])
@@ -258,26 +272,26 @@ model AuditLog {
 // cadastro (nada do denunciante) até o provisionamento. Expira em 24h; ao
 // confirmar, marca consumedAt e nunca mais é reutilizável.
 model PendingSignup {
-  id           String    @id @default(cuid())
-  token        String    @unique
-  companyName  String
-  cnpj         String
-  adminName    String
-  adminEmail   String
-  phone        String?
-  headcount    Int
-  plan         String
-  termsVersion String
+  id                   String    @id @default(cuid())
+  token                String    @unique
+  companyName          String
+  cnpj                 String
+  adminName            String
+  adminEmail           String
+  phone                String?
+  headcount            Int
+  plan                 String
+  termsVersion         String
   // Porte/capital/situação da Receita no momento do cadastro (ver Company).
-  cnpjPorte         String?
-  cnpjCapitalSocial Float?
-  cnpjSituacao      String?
+  cnpjPorte            String?
+  cnpjCapitalSocial    Float?
+  cnpjSituacao         String?
   // Ciclo escolhido na landing (ver Company.intendedBillingCycle) — carregado
   // até o provisionamento na confirmação do e-mail.
   intendedBillingCycle String?
-  createdAt    DateTime  @default(now())
-  expiresAt    DateTime
-  consumedAt   DateTime?
+  createdAt            DateTime  @default(now())
+  expiresAt            DateTime
+  consumedAt           DateTime?
 }
 
 // Token de redefinição de senha do painel admin ("esqueci minha senha"). Expira
@@ -347,18 +361,18 @@ model RelatorioFiscalizacao {
   // 23:59:59.999 do dia informado. Casos com createdAt no intervalo entram.
   periodoInicio   DateTime
   periodoFim      DateTime
-  solicitanteTipo String              // "ORGAO_FISCALIZADOR" | "EMPRESA"
-  solicitante     String              // identificação (ex.: "AFT — SRTb/PR, ofício nº …")
-  destinatario    String              // a quem o documento foi entregue
-  baseLegal       String              // texto fixo gravado na emissão (Termo cl. 8; LGPD art. 7º II/VI, art. 11 II "a")
+  solicitanteTipo String // "ORGAO_FISCALIZADOR" | "EMPRESA"
+  solicitante     String // identificação (ex.: "AFT — SRTb/PR, ofício nº …")
+  destinatario    String // a quem o documento foi entregue
+  baseLegal       String // texto fixo gravado na emissão (Termo cl. 8; LGPD art. 7º II/VI, art. 11 II "a")
   // Fixo em "TERMO_CLAUSULA_8": a emissão exige uma versão de Termo aceita
   // (decisão 1 do plano, 16/08/2026 — não há caminho de autorização escrita).
   autorizacao     String
-  termosVersao    String?             // Company.termsVersion no momento
+  termosVersao    String? // Company.termsVersion no momento
   totalCasos      Int
-  conteudoJson    String              // snapshot canônico (só metadados)
-  conteudoHash    String              // sha256(conteudoJson) — impresso no PDF/CSV
-  pdfHash         String              // sha256 dos bytes do PDF — exibido em /verificar
+  conteudoJson    String // snapshot canônico (só metadados)
+  conteudoHash    String // sha256(conteudoJson) — impresso no PDF/CSV
+  pdfHash         String // sha256 dos bytes do PDF — exibido em /verificar
   csvHash         String
   pdf             Bytes
   csv             Bytes

@@ -176,6 +176,105 @@ export function precoAnualDaFaixa(faixa: PriceTier): number {
   return faixa.monthly * ANNUAL_MONTHS_CHARGED;
 }
 
+// ---------------------------------------------------------------------------
+// Condição de fundador
+// ---------------------------------------------------------------------------
+//
+// O Programa Fundador (docs/trafego/programa-fundador.md) troca o preço da
+// faixa por uma mensalidade fixa, registrada por escrito na carta-compromisso
+// (docs/trafego/carta-fundador.md): 90 dias sem cobrança e, depois, R$ 49/mês
+// sem reajuste por 24 meses. Passados os 24, o valor NÃO volta para a tabela —
+// só passa a poder ser corrigido pelo IPCA, como qualquer contrato (Cláusula
+// 6.1 do Termo). Por isso o preço é um campo da empresa, e não algo derivado
+// do headcount: crescer de porte não tira a condição.
+//
+// Antes destes campos, o R$ 49 era aplicado na mão no painel do Asaas a cada
+// mês — o que sobrevive a dois fundadores e falha no terceiro.
+
+export type EmpresaParaPreco = {
+  headcount: number | null;
+  founderMonthlyPrice: number | null;
+  founderPriceUntil: Date | null;
+};
+
+// Limites de sanidade do valor gravado pelo backoffice: R$ 1 a R$ 9.999. Não é
+// regra de negócio, é rede contra dedo escorregado — um zero a mais numa
+// mensalidade de fundador vira cobrança indevida no cartão de um cliente real.
+export const PRECO_FUNDADOR_MIN = 1;
+export const PRECO_FUNDADOR_MAX = 9999;
+
+export function ehPrecoDeFundadorValido(v: unknown): v is number {
+  return (
+    typeof v === "number" &&
+    Number.isInteger(v) &&
+    v >= PRECO_FUNDADOR_MIN &&
+    v <= PRECO_FUNDADOR_MAX
+  );
+}
+
+export function ehCondicaoDeFundador(e: EmpresaParaPreco): boolean {
+  return ehPrecoDeFundadorValido(e.founderMonthlyPrice);
+}
+
+// Preços que a empresa paga de fato: os de fundador quando existem, senão os
+// da faixa. `null` = enterprise (2000+ sem condição de fundador), que não tem
+// preço self-service e vai para proposta dedicada — devolver null em vez de um
+// sentinela de string deixa o narrowing do TypeScript fazer o trabalho de
+// lembrar quem chama de tratar esse caso.
+//
+// O anual mantém a mecânica de sempre (paga ANNUAL_MONTHS_CHARGED, usa 12),
+// inclusive para o fundador.
+export function precosVigentes(
+  e: EmpresaParaPreco,
+): { mensal: number; anual: number } | null {
+  const mensal = ehCondicaoDeFundador(e)
+    ? (e.founderMonthlyPrice as number)
+    : (() => {
+        const faixa = faixaPorColaboradores(e.headcount);
+        return faixa === "ENTERPRISE" ? null : faixa.monthly;
+      })();
+  if (mensal == null) return null;
+  return { mensal, anual: mensal * ANNUAL_MONTHS_CHARGED };
+}
+
+// Mensalidade para SOMAR (MRR e relatórios do backoffice): enterprise entra
+// pela maior faixa, que é o comportamento histórico de monthlyPriceForHeadcount
+// — subestimar é melhor que ignorar a empresa na conta.
+export function mensalidadeParaSoma(e: EmpresaParaPreco): number {
+  const precos = precosVigentes(e);
+  if (precos) return precos.mensal;
+  return PRICE_TIERS[PRICE_TIERS.length - 1].monthly;
+}
+
+// A proteção contra reajuste acabou: passou de founderPriceUntil. O preço
+// segue valendo — isto só habilita o reajuste anual, que é ato manual do
+// backoffice. Sem data registrada, nunca vence (nada a cobrar de quem cuida).
+export function reajusteDeFundadorLiberado(
+  e: EmpresaParaPreco,
+  agora: Date = new Date(),
+): boolean {
+  return (
+    ehCondicaoDeFundador(e) &&
+    e.founderPriceUntil != null &&
+    e.founderPriceUntil.getTime() <= agora.getTime()
+  );
+}
+
+// Linha curta para o backoffice e para a página de assinatura da empresa.
+// Ex.: "Fundador — R$ 49/mês, sem reajuste até 12/09/2028" ·
+//      "Fundador — R$ 49/mês, reajuste liberado desde 12/09/2028".
+export function resumoCondicaoDeFundador(
+  e: EmpresaParaPreco,
+  agora: Date = new Date(),
+): string | null {
+  if (!ehCondicaoDeFundador(e)) return null;
+  const preco = `Fundador — R$ ${e.founderMonthlyPrice}/mês`;
+  if (!e.founderPriceUntil) return `${preco}, sem prazo de reajuste registrado`;
+  return reajusteDeFundadorLiberado(e, agora)
+    ? `${preco}, reajuste liberado desde ${fmtData(e.founderPriceUntil)}`
+    : `${preco}, sem reajuste até ${fmtData(e.founderPriceUntil)}`;
+}
+
 // Rótulo das ofertas mensal/anual no checkout e no mailto comercial. O
 // checkout self-service (Asaas) vive em src/lib/billing/asaas.ts + na action da
 // página /admin/assinatura — regra de lá: a FAIXA vem sempre do headcount

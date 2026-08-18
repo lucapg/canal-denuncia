@@ -49,12 +49,16 @@ function empresa(o: {
   createdAt?: Date;
   cnpjPorte?: string | null;
   name?: string;
+  founderMonthlyPrice?: number | null;
+  founderPriceUntil?: Date | null;
 }) {
   return {
     id: o.name ?? "x",
     name: o.name ?? "Empresa",
     status: o.status ?? "ACTIVE",
     headcount: o.headcount === undefined ? 99 : o.headcount,
+    founderMonthlyPrice: o.founderMonthlyPrice ?? null,
+    founderPriceUntil: o.founderPriceUntil ?? null,
     plan: o.plan ?? "UNICO",
     trialEndsAt: o.trialEndsAt ?? null,
     termsAcceptedAt: o.termsAcceptedAt ?? null,
@@ -120,6 +124,35 @@ test("mrr: soma da mensalidade da FAIXA de cada empresa (headcount nulo = menor 
     ]),
     49 + 99 + 299 + 799 + 49 + 799,
   );
+});
+
+test("mrr: condição de fundador entra pelo preço que a empresa paga, não pela faixa", () => {
+  // Fundadora de 20 a 99 (tabela R$ 99) com carta de R$ 49: somar 99 infla o
+  // MRR e esconde o custo do Programa Fundador.
+  assert.equal(mrr([empresa({ headcount: 99, founderMonthlyPrice: 49 })]), 49);
+  // Crescer de porte não tira a condição — a carta promete isso.
+  assert.equal(mrr([empresa({ headcount: 499, founderMonthlyPrice: 49 })]), 49);
+  // Fim da proteção contra reajuste não muda o preço: o reajuste é ato manual.
+  assert.equal(
+    mrr([
+      empresa({
+        headcount: 99,
+        founderMonthlyPrice: 49,
+        founderPriceUntil: new Date("2020-01-01T12:00:00Z"),
+      }),
+    ]),
+    49,
+  );
+});
+
+test("mrrPorFaixa: fundadora soma na faixa do porte, com o preço que paga", () => {
+  const linhas = mrrPorFaixa([
+    empresa({ headcount: 99 }), // paga 99
+    empresa({ headcount: 99, founderMonthlyPrice: 49 }), // paga 49
+  ]);
+  const faixa20a99 = linhas[1];
+  assert.match(faixa20a99.label, /20 a 99 \(2\)/);
+  assert.equal(faixa20a99.value, 99 + 49);
 });
 
 test("mrrPorFaixa: uma linha por faixa de preço com a contagem no rótulo", () => {

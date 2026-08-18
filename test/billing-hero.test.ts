@@ -11,7 +11,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { statusHero, type HeroCompany } from "../src/lib/billing/hero";
-import { paymentHref } from "../src/lib/billing/contato";
+import { linkDePagamento } from "../src/lib/billing/contato";
 import { PRICE_TIERS } from "../src/lib/billing/plans";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -354,9 +354,17 @@ test("GESTOR (podeOperar=false): a nota vira o encaminhamento ao administrador; 
   );
 });
 
-test("paymentHref: mailto comercial com faixa, ciclo, preço e dados da empresa", () => {
+test("linkDePagamento: mailto comercial com faixa, ciclo, preço e dados da empresa", () => {
   const tier = PRICE_TIERS[1]; // 20 a 99 · R$ 99
-  const href = paymentHref(tier, "mensal", "ACME Ltda", "12.345.678/0001-90");
+  const pedido = {
+    mensal: tier.monthly,
+    anual: tier.monthly * 10,
+    faixaLabel: tier.label,
+    fundador: false,
+    nomeDaEmpresa: "ACME Ltda",
+    cnpj: "12.345.678/0001-90",
+  };
+  const href = linkDePagamento({ ...pedido, ciclo: "mensal" });
   assert.ok(href.startsWith("mailto:"));
   const url = new URL(href);
   assert.equal(
@@ -374,10 +382,38 @@ test("paymentHref: mailto comercial com faixa, ciclo, preço e dados da empresa"
       "Quero contratar. Forma de pagamento preferida (faturamento com NFS-e, Pix ou cartão):",
     ].join("\n"),
   );
-  const anual = new URL(paymentHref(tier, "anual", "ACME Ltda", null));
+  const anual = new URL(
+    linkDePagamento({ ...pedido, ciclo: "anual", cnpj: null }),
+  );
   assert.match(anual.searchParams.get("body") ?? "", /CNPJ: —\n/);
   assert.match(
     anual.searchParams.get("body") ?? "",
     /Oferta: anual \(R\$ 990\/ano\)/,
   );
+});
+
+test("linkDePagamento: fundador pede o preço registrado, não o da faixa", () => {
+  // A empresa é da faixa 20 a 99 (R$ 99) e tem condição de fundador a R$ 49:
+  // o e-mail comercial precisa citar o que ela paga, senão o cliente pede uma
+  // contratação e recebe outra.
+  const url = new URL(
+    linkDePagamento({
+      ciclo: "mensal",
+      mensal: 49,
+      anual: 490,
+      faixaLabel: "20 a 99",
+      fundador: true,
+      nomeDaEmpresa: "ACME Ltda",
+      cnpj: "12.345.678/0001-90",
+    }),
+  );
+  assert.equal(
+    url.searchParams.get("subject"),
+    "Assinatura FarolSeguro — plano mensal — condição de fundador",
+  );
+  const corpo = url.searchParams.get("body") ?? "";
+  assert.match(corpo, /Condição: fundador \(preço registrado em carta\)/);
+  assert.match(corpo, /Oferta: mensal \(R\$ 49\/mês\)/);
+  // A faixa continua no corpo: é o dado de cadastro, útil para o comercial.
+  assert.match(corpo, /Faixa de colaboradores: 20 a 99/);
 });

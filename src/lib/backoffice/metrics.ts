@@ -4,6 +4,7 @@
 // auditoria. A página /backoffice consulta o banco (consulta.ts) e delega as
 // contas para cá.
 
+import { mensalidadeParaSoma } from "../billing/assinatura";
 import {
   monthlyPriceForHeadcount,
   planLabel,
@@ -219,19 +220,25 @@ export function weeklyBuckets(
 // Receita: MRR (preço vem da FAIXA de colaboradores, não do plano, que é único)
 // ---------------------------------------------------------------------------
 
-export type EmpresaComFaixa = { headcount: number | null };
+// A condição de fundador entra aqui porque MRR é dinheiro que entra: somar o
+// preço de tabela de quem paga R$ 49 infla a receita e esconde o custo do
+// programa.
+export type EmpresaComFaixa = {
+  headcount: number | null;
+  founderMonthlyPrice: number | null;
+  founderPriceUntil: Date | null;
+};
 
 // Soma das mensalidades das empresas dadas (ativas → MRR ativo; trials → MRR
 // potencial).
 export function mrr(empresas: EmpresaComFaixa[]): number {
-  return empresas.reduce(
-    (s, c) => s + monthlyPriceForHeadcount(c.headcount),
-    0,
-  );
+  return empresas.reduce((s, c) => s + mensalidadeParaSoma(c), 0);
 }
 
 // MRR por faixa de colaboradores (passar só as pagantes); o rótulo traz
-// quantas empresas caem em cada faixa.
+// quantas empresas caem em cada faixa. A faixa é do PORTE — uma fundadora de
+// 20 a 99 continua contando nessa faixa, com a receita que ela de fato paga,
+// senão o gráfico deixaria de somar as fundadoras em qualquer linha.
 export function mrrPorFaixa(
   ativas: EmpresaComFaixa[],
 ): { label: string; value: number }[] {
@@ -241,7 +248,7 @@ export function mrrPorFaixa(
     );
     return {
       label: `${t.label} (${doTier.length})`,
-      value: doTier.length * t.monthly,
+      value: doTier.reduce((s, c) => s + mensalidadeParaSoma(c), 0),
     };
   });
 }

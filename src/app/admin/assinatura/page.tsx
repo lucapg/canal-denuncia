@@ -9,14 +9,15 @@ import {
   headcountRangeLabel,
 } from "@/lib/billing/plans";
 import {
-  faixaPorColaboradores,
-  precoAnualDaFaixa,
+  precosVigentes,
+  ehCondicaoDeFundador,
+  resumoCondicaoDeFundador,
   trialExpirado,
   assinaturaVencida,
   rotuloDoCiclo,
 } from "@/lib/billing/assinatura";
 import { statusHero } from "@/lib/billing/hero";
-import { paymentHref } from "@/lib/billing/contato";
+import { linkDePagamento } from "@/lib/billing/contato";
 import { asaasConfigured } from "@/lib/billing/asaas";
 import {
   CURRENT_TERMS_VERSION,
@@ -66,6 +67,8 @@ export default async function AssinaturaPage() {
       intendedBillingCycle: true,
       subscriptionStartedAt: true,
       subscriptionEndsAt: true,
+      founderMonthlyPrice: true,
+      founderPriceUntil: true,
       termsVersion: true,
       termsAcceptedAt: true,
     },
@@ -84,15 +87,21 @@ export default async function AssinaturaPage() {
   const temAdesao =
     company.billingCycle != null && company.subscriptionEndsAt != null;
 
-  const tier = faixaPorColaboradores(company.headcount);
   const faixaLabel = headcountRangeLabel(company.headcount);
   const ciclo = rotuloDoCiclo(company.billingCycle);
+
+  // Preço VIGENTE: a condição de fundador, quando existe, substitui a faixa
+  // (docs/trafego/carta-fundador.md). A tabela de ofertas abaixo mostra o que
+  // a empresa paga de fato — nunca o preço de tabela que ela não paga.
+  const precos = precosVigentes(company);
+  const fundador = ehCondicaoDeFundador(company);
+  const avisoFundador = resumoCondicaoDeFundador(company);
 
   // Checkout self-service Asaas: exige a integração configurada e o CNPJ da
   // conta (o gateway cobra por CNPJ). Fora disso — e no enterprise — os
   // botões seguem no caminho por e-mail comercial (paymentHref).
   const gatewayAtivo =
-    asaasConfigured() && company.cnpj != null && tier !== "ENTERPRISE";
+    asaasConfigured() && company.cnpj != null && precos != null;
 
   // Destaque da oferta escolhida no cadastro (landing → ?ciclo=): só faz
   // sentido ANTES da adesão registrada — depois, o que vale é billingCycle.
@@ -232,8 +241,8 @@ export default async function AssinaturaPage() {
             </table>
           </div>
           <p className="muted" style={{ marginBottom: 0 }}>
-            <Link href="/termos">Termo vigente</Link> · o aceite fica na
-            trilha de auditoria da conta (cláusula 12.6).
+            <Link href="/termos">Termo vigente</Link> · o aceite fica na trilha
+            de auditoria da conta (cláusula 12.6).
           </p>
         </div>
 
@@ -247,7 +256,7 @@ export default async function AssinaturaPage() {
               continua no ar e nenhum relato se perde.
             </p>
           </div>
-        ) : tier === "ENTERPRISE" ? (
+        ) : precos == null ? (
           <div className="card">
             <h2 style={{ marginTop: 0 }}>Proposta dedicada</h2>
             <p>
@@ -271,11 +280,20 @@ export default async function AssinaturaPage() {
                 ? "Renovar ou mudar de ciclo"
                 : "Seu plano — tudo incluído"}
             </h2>
-            <p className="muted" style={{ marginTop: 0 }}>
-              O preço corresponde à faixa de colaboradores declarada no
-              cadastro: <strong>{faixaLabel}</strong>. Todos os recursos estão
-              incluídos em todas as faixas.
-            </p>
+            {avisoFundador ? (
+              <p className="muted" style={{ marginTop: 0 }}>
+                Sua conta tem <strong>condição de fundador</strong>:{" "}
+                {avisoFundador.replace("Fundador — ", "")}. O preço vale
+                independentemente da faixa de colaboradores declarada no
+                cadastro ({faixaLabel}), e todos os recursos estão incluídos.
+              </p>
+            ) : (
+              <p className="muted" style={{ marginTop: 0 }}>
+                O preço corresponde à faixa de colaboradores declarada no
+                cadastro: <strong>{faixaLabel}</strong>. Todos os recursos estão
+                incluídos em todas as faixas.
+              </p>
+            )}
 
             <div className="table-wrap">
               <table>
@@ -297,7 +315,7 @@ export default async function AssinaturaPage() {
                       )}
                     </td>
                     <td>
-                      {fmtBRL(tier.monthly)}
+                      {fmtBRL(precos.mensal)}
                       <small>/mês</small>
                     </td>
                     <td>
@@ -311,12 +329,15 @@ export default async function AssinaturaPage() {
                       ) : (
                         <a
                           className="btn btn-secondary btn-compact"
-                          href={paymentHref(
-                            tier,
-                            "mensal",
-                            company.name,
-                            company.cnpj,
-                          )}
+                          href={linkDePagamento({
+                            ciclo: "mensal",
+                            mensal: precos.mensal,
+                            anual: precos.anual,
+                            faixaLabel,
+                            fundador,
+                            nomeDaEmpresa: company.name,
+                            cnpj: company.cnpj,
+                          })}
                         >
                           Assinar mensal
                         </a>
@@ -333,11 +354,11 @@ export default async function AssinaturaPage() {
                       )}
                     </td>
                     <td>
-                      {fmtBRL(precoAnualDaFaixa(tier))}
+                      {fmtBRL(precos.anual)}
                       <small>/ano</small>{" "}
                       <span className="muted">
                         (paga {ANNUAL_MONTHS_CHARGED}, usa 12 — equivale a{" "}
-                        {fmtBRL(precoAnualDaFaixa(tier) / 12)}/mês)
+                        {fmtBRL(precos.anual / 12)}/mês)
                       </span>
                     </td>
                     <td>
@@ -351,12 +372,15 @@ export default async function AssinaturaPage() {
                       ) : (
                         <a
                           className="btn btn-beacon btn-compact"
-                          href={paymentHref(
-                            tier,
-                            "anual",
-                            company.name,
-                            company.cnpj,
-                          )}
+                          href={linkDePagamento({
+                            ciclo: "anual",
+                            mensal: precos.mensal,
+                            anual: precos.anual,
+                            faixaLabel,
+                            fundador,
+                            nomeDaEmpresa: company.name,
+                            cnpj: company.cnpj,
+                          })}
                         >
                           Assinar anual
                         </a>

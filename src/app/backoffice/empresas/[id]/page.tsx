@@ -5,19 +5,25 @@ import { requireBackoffice } from "@/lib/auth/backoffice";
 import {
   ANNUAL_MONTHS_CHARGED,
   headcountRangeLabel,
-  monthlyPriceForHeadcount,
   planLabel,
+  STARTING_MONTHLY_PRICE,
 } from "@/lib/billing/plans";
 import {
   assinaturaVencida,
+  mensalidadeParaSoma,
+  resumoCondicaoDeFundador,
   rotuloDoCiclo,
   CARENCIA_DIAS,
   CICLOS_DE_COBRANCA,
+  PRECO_FUNDADOR_MIN,
+  PRECO_FUNDADOR_MAX,
 } from "@/lib/billing/assinatura";
 import { sinaisDeCadastro } from "@/lib/signup/sinais";
 import {
   registrarAdesao,
   corrigirAssinatura,
+  definirCondicaoDeFundador,
+  removerCondicaoDeFundador,
   mudarStatusDaConta,
 } from "./actions";
 import { diaISO, listarEmissoesDaEmpresa } from "@/lib/relatorio-fiscalizacao";
@@ -36,6 +42,8 @@ export const dynamic = "force-dynamic";
 
 // Ações de assinatura registradas pela trilha de auditoria (para o histórico).
 const BILLING_ACTIONS = [
+  "FUNDADOR_DEFINIDO",
+  "FUNDADOR_REMOVIDO",
   "ADESAO_REGISTRADA",
   "ASSINATURA_RENOVADA",
   "ASSINATURA_CORRIGIDA",
@@ -77,6 +85,8 @@ export default async function BackofficeEmpresaPage(props: {
       plan: true,
       status: true,
       headcount: true,
+      founderMonthlyPrice: true,
+      founderPriceUntil: true,
       billingEmail: true,
       billingPhone: true,
       trialEndsAt: true,
@@ -112,7 +122,9 @@ export default async function BackofficeEmpresaPage(props: {
 
   const now = new Date();
   const vencida = assinaturaVencida(company, now);
-  const mensal = monthlyPriceForHeadcount(company.headcount);
+  // O que a empresa paga de fato: a condição de fundador substitui a faixa.
+  const mensal = mensalidadeParaSoma(company);
+  const condicaoFundador = resumoCondicaoDeFundador(company, now);
   const sinais = sinaisDeCadastro(company);
 
   return (
@@ -323,6 +335,78 @@ export default async function BackofficeEmpresaPage(props: {
             Salvar correção
           </button>
         </FormComAviso>
+      </div>
+
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Condição de fundador</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Mensalidade da carta-compromisso do Programa Fundador. Enquanto
+          existir, é ela que o checkout cobra, que a empresa vê na página de
+          assinatura e que entra no MRR —{" "}
+          <strong>independentemente da faixa de colaboradores</strong>, porque a
+          carta promete que crescer de porte não tira o preço. A data é o fim da
+          proteção contra reajuste (24 meses, na carta atual): passada, nada
+          muda sozinho — o reajuste pelo IPCA continua sendo ato manual.
+        </p>
+        <p style={{ marginTop: 0 }}>
+          <strong>Hoje:</strong>{" "}
+          {condicaoFundador ??
+            `sem condição — paga a faixa (${fmtBRL(mensal)}/mês)`}
+        </p>
+        <FormComAviso
+          acao={definirCondicaoDeFundador}
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 12,
+            alignItems: "flex-end",
+          }}
+        >
+          <input type="hidden" name="companyId" value={company.id} />
+          <label>
+            Mensalidade (R$)
+            <br />
+            <input
+              type="number"
+              name="preco"
+              min={PRECO_FUNDADOR_MIN}
+              max={PRECO_FUNDADOR_MAX}
+              step={1}
+              defaultValue={
+                company.founderMonthlyPrice ?? STARTING_MONTHLY_PRICE
+              }
+              required
+              style={{ width: 120 }}
+            />
+          </label>
+          <label>
+            Sem reajuste até
+            <br />
+            <input
+              type="date"
+              name="semReajusteAte"
+              defaultValue={
+                company.founderPriceUntil
+                  ? company.founderPriceUntil.toISOString().slice(0, 10)
+                  : ""
+              }
+            />
+          </label>
+          <button type="submit" className="btn-secondary">
+            Salvar condição
+          </button>
+        </FormComAviso>
+        {company.founderMonthlyPrice != null && (
+          <FormComAviso
+            acao={removerCondicaoDeFundador}
+            style={{ marginTop: 12 }}
+          >
+            <input type="hidden" name="companyId" value={company.id} />
+            <button type="submit" className="btn-secondary">
+              Remover condição (volta à faixa)
+            </button>
+          </FormComAviso>
+        )}
       </div>
 
       <div className="card">

@@ -21,7 +21,10 @@ import { auditarComoBackoffice } from "@/lib/audit";
 import {
   fimDaVigencia,
   ehCicloDeCobranca,
+  ehPrecoDeFundadorValido,
   rotuloDoCiclo,
+  PRECO_FUNDADOR_MIN,
+  PRECO_FUNDADOR_MAX,
   type CicloDeCobranca,
 } from "@/lib/billing/assinatura";
 import { fmtData } from "@/lib/formato";
@@ -37,6 +40,12 @@ const MSG = {
   cancelada: "Conta marcada como cancelada.",
   semmudanca: "Nada a fazer: a conta já estava nesse status.",
   invalido: "Dados inválidos — confira ciclo e data e tente de novo.",
+  fundadorDefinido:
+    "Condição de fundador registrada — é o preço que passa a ser cobrado.",
+  fundadorRemovido:
+    "Condição de fundador removida — a empresa volta ao preço da faixa.",
+  fundadorSemNada: "Nada a fazer: a conta não tinha condição de fundador.",
+  fundadorInvalido: `Preço inválido — informe um valor inteiro entre R$ ${PRECO_FUNDADOR_MIN} e R$ ${PRECO_FUNDADOR_MAX}.`,
 };
 
 // "YYYY-MM-DD" do <input type="date"> → Date ancorada ao meio-dia local, para
@@ -56,6 +65,8 @@ async function findCompany(companyId: string) {
       billingCycle: true,
       subscriptionStartedAt: true,
       subscriptionEndsAt: true,
+      founderMonthlyPrice: true,
+      founderPriceUntil: true,
     },
   });
 }
@@ -182,4 +193,73 @@ export async function mudarStatusDaConta(
   );
   revalidatePath(`/backoffice/empresas/${company.id}`);
   return sucesso(alvo.mensagem);
+}
+
+// Condição de fundador: grava o preço da carta-compromisso
+// (docs/trafego/carta-fundador.md) e a data em que a proteção contra reajuste
+// termina. A partir daqui é ESTE valor que o checkout manda para o Asaas, que
+// a página de assinatura mostra e que o MRR soma — antes, o R$ 49 era aplicado
+// na mão no painel do gateway a cada fundador, o que sobrevive a dois e falha
+// no terceiro.
+//
+// A data é só um lembrete: passada, o preço continua o mesmo e o reajuste
+// (Cláusula 6.1 do Termo, IPCA) segue sendo ato manual — nada aqui reajusta
+// sozinho, porque cobrar mais de um cliente nunca deve ser efeito colateral.
+export async function definirCondicaoDeFundador(
+  _anterior: ActionState<string>,
+  formData: FormData,
+): Promise<ActionState<string>> {
+  await requireBackoffice();
+
+  const companyId = String(formData.get("companyId") ?? "");
+  const company = companyId ? await findCompany(companyId) : null;
+  if (!company) redirect("/backoffice/empresas");
+
+  const bruto = String(formData.get("preco") ?? "").trim();
+  const preco = /^\d{1,5}$/.test(bruto) ? Number(bruto) : NaN;
+  if (!ehPrecoDeFundadorValido(preco)) return erro(MSG.fundadorInvalido);
+
+  // Sem data é aceito de propósito: registra a condição de quem ainda não tem
+  // carta assinada, e o backoffice mostra "sem prazo de reajuste registrado".
+  const semReajusteAte = parseDateInput(formData.get("semReajusteAte"));
+
+  await prisma.company.update({
+    where: { id: company.id },
+    data: { founderMonthlyPrice: preco, founderPriceUntil: semReajusteAte },
+  });
+  await auditarComoBackoffice(
+    company.id,
+    "FUNDADOR_DEFINIDO",
+    `Mensalidade ${company.founderMonthlyPrice != null ? `R$ ${company.founderMonthlyPrice}` : "faixa"} → R$ ${preco} · ` +
+      `sem reajuste até ${semReajusteAte ? fmtData(semReajusteAte) : "—"}`,
+  );
+  revalidatePath(`/backoffice/empresas/${company.id}`);
+  return sucesso(MSG.fundadorDefinido);
+}
+
+// Remove a condição: a empresa volta ao preço da faixa. Só use quando a carta
+// foi encerrada (cancelamento, por exemplo) — a carta promete que crescer de
+// porte NÃO tira o preço, então isto não é "atualização de faixa".
+export async function removerCondicaoDeFundador(
+  _anterior: ActionState<string>,
+  formData: FormData,
+): Promise<ActionState<string>> {
+  await requireBackoffice();
+
+  const companyId = String(formData.get("companyId") ?? "");
+  const company = companyId ? await findCompany(companyId) : null;
+  if (!company) redirect("/backoffice/empresas");
+  if (company.founderMonthlyPrice == null) return erro(MSG.fundadorSemNada);
+
+  await prisma.company.update({
+    where: { id: company.id },
+    data: { founderMonthlyPrice: null, founderPriceUntil: null },
+  });
+  await auditarComoBackoffice(
+    company.id,
+    "FUNDADOR_REMOVIDO",
+    `Mensalidade R$ ${company.founderMonthlyPrice} → preço da faixa`,
+  );
+  revalidatePath(`/backoffice/empresas/${company.id}`);
+  return sucesso(MSG.fundadorRemovido);
 }

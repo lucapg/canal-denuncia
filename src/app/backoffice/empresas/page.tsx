@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireBackoffice } from "@/lib/auth/backoffice";
+import { headcountRangeLabel } from "@/lib/billing/plans";
 import {
-  headcountRangeLabel,
-  monthlyPriceForHeadcount,
-} from "@/lib/billing/plans";
-import { assinaturaVencida, rotuloDoCiclo } from "@/lib/billing/assinatura";
+  assinaturaVencida,
+  mensalidadeParaSoma,
+  rotuloDoCiclo,
+} from "@/lib/billing/assinatura";
 import {
   currentTerms,
   isTermsOutdated,
@@ -38,6 +39,8 @@ export default async function BackofficeEmpresasPage() {
       cnpj: true,
       status: true,
       headcount: true,
+      founderMonthlyPrice: true,
+      founderPriceUntil: true,
       trialEndsAt: true,
       billingCycle: true,
       subscriptionEndsAt: true,
@@ -145,7 +148,12 @@ export default async function BackofficeEmpresasPage() {
                   </td>
                   <td>{c.cnpj ?? "—"}</td>
                   <td>{headcountRangeLabel(c.headcount)}</td>
-                  <td>{fmtBRL(monthlyPriceForHeadcount(c.headcount))}</td>
+                  <td>
+                    {fmtBRL(mensalidadeParaSoma(c))}
+                    {c.founderMonthlyPrice != null && (
+                      <span className="muted"> · fundador</span>
+                    )}
+                  </td>
                   <td>
                     {c.status}
                     {c.status === "TRIAL" && c.trialEndsAt

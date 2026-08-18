@@ -19,6 +19,8 @@ export async function carregarPainel(now: number) {
           plan: true,
           status: true,
           headcount: true,
+          founderMonthlyPrice: true,
+          founderPriceUntil: true,
           cnpjPorte: true,
           cnpjSituacao: true,
           billingEmail: true,
