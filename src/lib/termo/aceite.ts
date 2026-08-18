@@ -4,6 +4,8 @@ import {
   CURRENT_TERMS_VERSION,
   isTermsOutdated,
   materialChangeInForce,
+  pendingMaterialChange,
+  TERMS_HISTORY,
   type TermsVersion,
 } from "./versoes";
 
@@ -120,4 +122,33 @@ export function estadoTermo(
     desatualizado: isTermsOutdated(termsVersion),
     materialEmVigor: materialChangeInForce(termsVersion, now),
   };
+}
+
+// Regime da versão pendente para uma empresa — o que a tela do Termo precisa
+// DIZER a ela. São três estados, e o do meio é o que faltava: durante o aviso
+// prévio da cláusula 12.2, uma mudança material ainda não exige aceite, mas
+// tampouco é "não agrava obrigações". Tratar os dois como o mesmo `false`
+// fazia /admin/termo prometer que uma alteração material valeria pelo uso
+// continuado — o oposto do que ela faz a partir da vigência (check de
+// segurança de 18/08/2026).
+export type RegimeDaVersao =
+  | { tipo: "em-dia"; material: null }
+  | { tipo: "material-em-vigor"; material: TermsVersion }
+  | { tipo: "material-aguardando"; material: TermsVersion }
+  | { tipo: "nao-material"; material: null };
+
+export function regimeDaVersao(
+  termsVersion: string | null | undefined,
+  now: Date = new Date(),
+  historico: readonly TermsVersion[] = TERMS_HISTORY,
+): RegimeDaVersao {
+  if (!isTermsOutdated(termsVersion)) return { tipo: "em-dia", material: null };
+
+  const emVigor = materialChangeInForce(termsVersion, now, historico);
+  if (emVigor) return { tipo: "material-em-vigor", material: emVigor };
+
+  const pendente = pendingMaterialChange(termsVersion, historico);
+  if (pendente) return { tipo: "material-aguardando", material: pendente };
+
+  return { tipo: "nao-material", material: null };
 }

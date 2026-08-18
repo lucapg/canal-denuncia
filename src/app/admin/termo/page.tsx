@@ -12,7 +12,7 @@ import {
   termsAguardandoVigencia,
   fmtDataBr,
 } from "@/lib/termo/versoes";
-import { estadoTermo } from "@/lib/termo/aceite";
+import { estadoTermo, regimeDaVersao } from "@/lib/termo/aceite";
 import { AdminShell } from "../AdminShell";
 import { aceitarTermo } from "./actions";
 import { FormComAviso } from "@/components/FormComAviso";
@@ -56,7 +56,10 @@ export default async function TermoPage() {
   const estado = estadoTermo(company.termsVersion, company.termsAcceptedAt);
   const cur = currentTerms();
   const podeAceitar = admin.role === "ADMIN";
-  const bloqueante = estado.materialEmVigor != null;
+  // Três regimes, não dois: material em vigor (bloqueia), material dentro do
+  // aviso prévio (avisa que vai bloquear) e não material (uso continuado).
+  const regime = regimeDaVersao(company.termsVersion);
+  const bloqueante = regime.tipo === "material-em-vigor";
 
   // Versões entre a aceita e a vigente: é "o que muda" para esta empresa.
   const aceitaN = termsVersionNumber(company.termsVersion);
@@ -129,12 +132,23 @@ export default async function TermoPage() {
                 Nova versão do Termo de Adesão: {cur.version}, vigente em{" "}
                 {fmtDataBr(termsEffectiveFrom(cur))}.
               </strong>{" "}
-              {bloqueante ? (
+              {regime.tipo === "material-em-vigor" ? (
                 <>
-                  A versão {estado.materialEmVigor?.version} traz mudança
-                  material (cláusula 12.4) e já está em vigor: o acesso do
-                  administrador ao painel depende do aceite expresso abaixo. Até
-                  o aceite, permanece aplicável a versão anteriormente aceita.
+                  A versão {regime.material.version} traz mudança material
+                  (cláusula 12.4) e já está em vigor: o acesso do administrador
+                  ao painel depende do aceite expresso abaixo. Até o aceite,
+                  permanece aplicável a versão anteriormente aceita.
+                </>
+              ) : regime.tipo === "material-aguardando" ? (
+                <>
+                  A versão {regime.material.version} traz mudança material
+                  (cláusula 12.4) e <strong>exigirá aceite expresso</strong> do
+                  administrador a partir de{" "}
+                  {fmtDataBr(termsEffectiveFrom(regime.material))} — este é o
+                  aviso prévio de 30 dias da cláusula 12.2. Até lá permanece
+                  aplicável a versão anteriormente aceita, e você pode registrar
+                  o aceite agora, se preferir. Não concordando, a cláusula 12.5
+                  permite rescindir sem ônus até a data de vigência.
                 </>
               ) : (
                 <>

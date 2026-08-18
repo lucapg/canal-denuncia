@@ -2,7 +2,10 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { RodapeVersao } from "@/components/PaginaLegal";
 
-// Termo de Adesão (versão v2) — transcrição de docs/termo-de-adesao.md em JSX
+// Termo de Adesão (versão v2) — transcrição de docs/termo-de-adesao.md em JSX.
+// A 4.4 (procedimento de reivindicação de conta) veio do parecer de 18/08/2026
+// (docs/revisao-juridica/parecer-3-2026-08-18.md); é mudança material, por isso
+// publicada com os 30 dias de aviso prévio da cláusula 12.2.
 // estático. Ao atualizar o texto, suba a versão aqui e registre-a em
 // TERMS_HISTORY / CURRENT_TERMS_VERSION (src/lib/termo/versoes.ts), pois a versão fica
 // gravada no aceite de cada empresa — passo a passo em
@@ -381,9 +384,12 @@ export function TextoTermos() {
 
         <RodapeVersao>
           Versão v2 — publicada em 18/08/2026 e vigente em 17/09/2026 (aviso
-          prévio de 30 dias da cláusula 12.2); até lá vale a v1. Cláusulas 1–11
-          revisadas por assessoria jurídica em 16/08/2026, cláusula 12 no
-          parecer de 17/08/2026 e cláusula 4.4 no parecer de 18/08/2026.
+          prévio de 30 dias da cláusula 12.2). Quem adere a partir da publicação
+          aceita esta versão, que é a exibida aqui; contratos firmados antes
+          seguem na v1 até a vigência, e o texto da versão aceita é fornecido
+          mediante solicitação (cláusula 12.1). Cláusulas 1–11 revisadas por
+          assessoria jurídica em 16/08/2026, cláusula 12 no parecer de
+          17/08/2026 e cláusula 4.4 no parecer de 18/08/2026.
         </RodapeVersao>
       </div>
     </>

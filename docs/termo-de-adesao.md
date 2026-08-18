@@ -120,4 +120,4 @@ d) a permanência do inadimplemento por prazo superior a 30 (trinta) dias facult
 
 12.6. A versão aceita por cada CONTRATANTE, com data e hora, fica registrada na trilha de auditoria da sua conta e é exibida no painel.
 
-Versão v2 — publicada em 18/08/2026, vigente em 17/09/2026. Até a vigência, aplica-se a v1.
+Versão v2 — publicada em 18/08/2026, vigente em 17/09/2026. Quem adere a partir da publicação aceita esta versão; contratos firmados antes seguem na v1 até a vigência, e o texto da versão aceita é fornecido mediante solicitação (cláusula 12.1).

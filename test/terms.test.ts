@@ -13,6 +13,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { regimeDaVersao } from "../src/lib/termo/aceite";
 import {
   TERMS_HISTORY,
   CURRENT_TERMS_VERSION,
@@ -200,4 +201,46 @@ test("termsAguardandoVigencia: versão publicada antes de valer ainda não vige 
 test("fmtDataBr: AAAA-MM-DD → DD/MM/AAAA", () => {
   assert.equal(fmtDataBr("2026-08-17"), "17/08/2026");
   assert.equal(fmtDataBr(termsEffectiveFrom(currentTerms())), "17/09/2026");
+});
+
+// O que a tela do Termo DIZ à empresa em cada momento. Três regimes, não dois:
+// o do meio (material dentro do aviso prévio) faltava, e /admin/termo afirmava
+// que uma mudança material "não agrava obrigações" e valeria pelo uso
+// continuado — o oposto do que ela faz a partir da vigência.
+test("regimeDaVersao: material dentro do aviso prévio não é 'não material'", () => {
+  const noAviso = new Date("2026-09-01T12:00:00Z");
+  const naVigencia = new Date("2026-09-17T12:00:00Z");
+
+  // Empresa atrás da v2, durante o aviso prévio: avisa, não bloqueia.
+  const durante = regimeDaVersao("v1", noAviso);
+  assert.equal(durante.tipo, "material-aguardando");
+  assert.equal(durante.material?.version, "v2");
+
+  // A partir da vigência: bloqueia até o aceite.
+  const depois = regimeDaVersao("v1", naVigencia);
+  assert.equal(depois.tipo, "material-em-vigor");
+  assert.equal(depois.material?.version, "v2");
+
+  // Quem já está na vigente não vê nada.
+  assert.equal(regimeDaVersao("v2", naVigencia).tipo, "em-dia");
+  // Sem aceite nenhum, o regime é o mesmo de quem está na v1.
+  assert.equal(regimeDaVersao(null, noAviso).tipo, "material-aguardando");
+});
+
+test("regimeDaVersao: sem material pendente, o regime é o de uso continuado", () => {
+  // Histórico simulado em que a versão atual NÃO fosse material: quem está
+  // atrás continua desatualizado, mas pelo regime da 12.3 (uso continuado).
+  const semMaterial: readonly TermsVersion[] = [
+    { version: "v1", date: "2026-08-17", material: false, summary: "Inicial." },
+    {
+      version: "v2",
+      date: "2026-09-17",
+      material: false,
+      summary: "Ajuste de redação, sem agravar obrigações.",
+    },
+  ];
+  assert.equal(
+    regimeDaVersao("v1", new Date("2026-10-02T12:00:00Z"), semMaterial).tipo,
+    "nao-material",
+  );
 });

@@ -36,9 +36,14 @@ material, uso continuado para as demais, rescisão sem ônus até a vigência.
    e:
    - `material: true` se muda preço, obrigações essenciais, papéis no
      tratamento de dados, limitação de responsabilidade ou foro (cl. 12.4).
-     Nesse caso `effectiveFrom = date + 30 dias` (cl. 12.2) — a partir daí o
-     ADMIN é levado a /admin/termo até aceitar (interstitial); antes disso só
-     o banner.
+     Nesse caso **`date` = dia da publicação + 30 dias** (cl. 12.2), e
+     `effectiveFrom` fica **ausente**: `date` é a data em que a versão VALE, e
+     é ela que `termsAguardandoVigencia()` compara para trocar "vigente desde"
+     por "vigente a partir de". Escrever `date` = publicação e
+     `effectiveFrom` = +30 dias faz a versão constar como já vigente em toda
+     página pública — foi o que quase aconteceu com a v2 em 18/08/2026.
+     A partir da vigência o ADMIN é levado a /admin/termo até aceitar
+     (interstitial); antes disso, só o banner e o aviso da 12.2.
    - `material: false` para o resto (cl. 12.3): vale pelo uso continuado; o
      banner oferece o aceite opcional.
 3. **Suba `CURRENT_TERMS_VERSION`.** O cadastro self-service, o backoffice, o

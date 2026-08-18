@@ -9,14 +9,18 @@
 
 export type TermsVersion = {
   version: string; // "v1"
-  date: string; // AAAA-MM-DD — data de vigência (publicação) da versão
+  // AAAA-MM-DD — data em que a versão VALE. Numa mudança material ela é a
+  // publicação + 30 dias (cl. 12.2); é este campo que termsAguardandoVigencia()
+  // compara para dizer "vigente a partir de" durante o aviso prévio.
+  date: string;
   // Mudança MATERIAL (cláusula 12.4: preço, obrigações essenciais, papéis
   // no tratamento de dados, limitação de responsabilidade, foro) exige aceite
   // expresso do ADMIN no painel; não material vale pelo uso continuado.
   material: boolean;
   summary: string; // 1 frase: o que mudou em relação à anterior
-  // AAAA-MM-DD; a partir de quando a versão passa a ser exigida (materiais:
-  // date + 30 dias, cláusula 12.2). Ausente → vale a própria `date`.
+  // AAAA-MM-DD; a partir de quando a versão passa a ser EXIGIDA, quando isso
+  // for diferente de `date`. Ausente → vale a própria `date`, que é o caso
+  // normal: numa material, `date` já é a publicação + 30 dias.
   effectiveFrom?: string;
 };
 

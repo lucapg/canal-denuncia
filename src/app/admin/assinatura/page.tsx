@@ -22,6 +22,7 @@ import { asaasConfigured } from "@/lib/billing/asaas";
 import {
   CURRENT_TERMS_VERSION,
   currentTerms,
+  termsAguardandoVigencia,
   termsEffectiveFrom,
   fmtDataBr,
 } from "@/lib/termo/versoes";
@@ -214,7 +215,13 @@ export default async function AssinaturaPage() {
                 <tr>
                   <th scope="row">Versão vigente</th>
                   <td>
-                    {CURRENT_TERMS_VERSION} (desde{" "}
+                    {/* "desde" só depois de vigorar: durante o aviso prévio
+                        da cláusula 12.2 a data é futura, e /admin/termo já
+                        fazia essa distinção (check de 18/08/2026). */}
+                    {CURRENT_TERMS_VERSION} (
+                    {termsAguardandoVigencia(currentTerms())
+                      ? "vigente a partir de "
+                      : "desde "}
                     {fmtDataBr(termsEffectiveFrom(currentTerms()))})
                     {termo.desatualizado ? (
                       <>
