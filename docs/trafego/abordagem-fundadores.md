@@ -128,8 +128,8 @@ de tribunal, e nunca afirmar que a empresa dele está irregular. O gancho é uma
 > sem se identificar, como faria?
 >
 > Estou escolhendo 6 empresas para usar 90 dias sem pagar nada e me dizer o que
-> está ruim. Depois fica R$ 49/mês travado, qualquer porte. Não estou te
-> vendendo nada — eu preciso de gente usando e reclamando.
+> está ruim. Depois fica R$ 49/mês, qualquer porte, sem reajuste por 2 anos. Não
+> estou te vendendo nada — eu preciso de gente usando e reclamando.
 >
 > Topa 20 minutos essa semana? Eu te mostro pelo celular, é rápido.
 
@@ -152,11 +152,15 @@ de tribunal, e nunca afirmar que a empresa dele está irregular. O gancho é uma
 > movimentação.
 >
 > Estou selecionando seis empresas de Curitiba para entrar como fundadoras: 90
-> dias sem pagar nada e, depois, R$ 49 por mês travado — a faixa da [Empresa]
-> na tabela pública é R$ [X].
+> dias sem pagar nada e, depois, R$ 49 por mês sem reajuste por 24 meses — a
+> faixa da [Empresa] na tabela pública é R$ [X].
 >
 > Em troca peço conversas curtas de feedback nos primeiros meses. Está tudo por
 > escrito no documento em anexo.
+
+*(O anexo é a carta-compromisso de `carta-fundador.md`, preenchida com a razão
+social, o CNPJ e o preço público da faixa da empresa. Nunca prometer condição
+diferente da que está lá sem gerar uma versão nova, com data.)*
 >
 > Vale 20 minutos esta semana?
 >
@@ -196,7 +200,8 @@ Não venda no telefone. O único objetivo é marcar os 20 minutos.
 > minutos, sem implantação.
 >
 > A proposta não é te vender nada. É colocar os seus clientes que fizerem
-> sentido como empresas fundadoras — 90 dias sem custo, R$ 49 travado depois —
+> sentido como empresas fundadoras — 90 dias sem custo e R$ 49 depois, sem
+> reajuste por 24 meses —
 > e você passa a ter uma resposta concreta quando eles perguntarem. Se
 > funcionar, a gente conversa sobre um formato de parceria.
 >
@@ -259,8 +264,10 @@ Todo relato chega com categoria e protocolo, o comitê tria, e caso improcedente
 empresa tanto quanto protege quem relata.
 
 **"Depois de 90 dias vocês aumentam o preço."**
-Está por escrito no documento: R$ 49 travado enquanto a assinatura ficar ativa,
-sem reajuste de tabela.
+Está por escrito no documento: R$ 49/mês pelos 24 meses seguintes, sem nenhum
+reajuste, e sem voltar para o preço da faixa. Depois disso, só a correção anual
+pelo IPCA que vale para qualquer contrato — sobre os R$ 49, nunca sobre a
+tabela.
 
 **"Vocês são novos. E se sumirem?"**
 Somos novos mesmo — é por isso que é R$ 49 e não R$ 299, e é por isso que você

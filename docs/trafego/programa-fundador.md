@@ -39,8 +39,18 @@ combinada enquanto a gratidão está fresca.
 | Perfil | 20 a 100 colaboradores (onde o preço faz mais sentido). |
 | Vaga prioritária | **Um** escritório de contabilidade ou consultoria de SST. Vale mais que os outros cinco juntos: é a porta do canal de parceiros previsto na Fase 3 da `estrategia-aquisicao.md`. |
 | Período grátis | 90 dias (o trial padrão é de 30 — ver `TRIAL_DIAS_TOTAIS`). |
-| Preço depois | R$ 49/mês, **qualquer faixa**, travado enquanto a assinatura ficar continuamente ativa. |
+| Preço depois | R$ 49/mês, **qualquer faixa**, **sem reajuste por 24 meses**. Do 25º mês em diante, o próprio R$ 49 passa a ser corrigido uma vez por ano pelo IPCA, como prevê a cláusula 6 do Termo — a empresa não volta para a tabela por faixa. |
 | Contrapartida | Escrita e assinada na adesão, não implícita. |
+
+**Por que 24 meses e não "para sempre".** A versão anterior prometia o preço
+travado enquanto a assinatura ficasse ativa. Isso conflitava com a cláusula 6 do
+Termo, que prevê reajuste anual pelo IPCA: uma carta-compromisso mais favorável
+ao cliente prevalece sobre o contrato de adesão numa disputa, e o resultado
+seria R$ 49 perpétuo, sem reajuste, sem nenhum mecanismo no billing para
+executar isso (não existe desconto nem cupom em `src/lib/billing/`). Com prazo
+de 24 meses, a promessa é forte para vender, cumprível na unha enquanto o
+mecanismo não existe, e termina dentro do que o Termo já diz — sem precisar de
+aditivo que afaste a cláusula 6.
 
 O R$ 49 é o `STARTING_MONTHLY_PRICE` de `src/lib/billing/plans.ts` — não é um número
 novo, é a faixa de entrada aplicada a qualquer porte. Para uma empresa de 100 a

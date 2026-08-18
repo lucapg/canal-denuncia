@@ -16,7 +16,7 @@ A primeira venda será conduzida por **outreach founder-led**, mas o cliente nã
 - **ICP total:** PME brasileira de 20 a 199 colaboradores CLT.
 - **Beachhead inicial:** 20 a 99 colaboradores CLT.
 - **Faixa pública correspondente:** R$ 99/mês.
-- **Oferta de fundador:** 90 dias sem cobrança; depois R$ 49/mês, qualquer faixa, enquanto a assinatura permanecer continuamente ativa. A condição e as contrapartidas devem ser apresentadas por escrito.
+- **Oferta de fundador:** 90 dias sem cobrança; depois R$ 49/mês, qualquer faixa, **sem reajuste por 24 meses**; do 25º mês em diante o próprio R$ 49 é corrigido anualmente pelo IPCA (cláusula 6 do Termo), sem retorno à tabela por faixa. A condição e as contrapartidas devem ser apresentadas por escrito.
 - **Setores do primeiro teste:** indústria e logística/facilities. Os demais setores do ICP ficam para a segunda rodada, salvo contato quente.
 - **Sinal de qualificação:** CIPA, SESMT ou rotina formal de SST. Não concluir a existência ou a obrigatoriedade da CIPA apenas pelo número de empregados.
 
@@ -63,7 +63,7 @@ A primeira mensagem deve abrir com o processo atual, não com acusação, multa 
 >
 > Hoje, se alguém aí quisesse relatar assédio ou fraude sem se identificar, qual seria o caminho? E vocês conseguiriam demonstrar depois o que foi feito com o relato?
 >
-> Estou conversando com algumas empresas de 20 a 99 colaboradores. A tabela pública dessa faixa é R$ 99/mês; para os primeiros participantes existe uma condição de fundador, com 90 dias sem cobrança e R$ 49/mês depois, nos termos do programa.
+> Estou conversando com algumas empresas de 20 a 99 colaboradores. A tabela pública dessa faixa é R$ 99/mês; para os primeiros participantes existe uma condição de fundador, com 90 dias sem cobrança e R$ 49/mês depois, sem reajuste por 24 meses, nos termos do programa.
 >
 > Posso mostrar o fluxo real em 15 minutos?
 
