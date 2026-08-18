@@ -29,16 +29,23 @@ const body = Archivo({
 // promessa integral, já que o produto não cobre a capacitação da alínea "c" do
 // item 1.4.1.1 nem substitui o PGR; e a 12.846 trata de atos contra a
 // administração pública, fora do caso da maioria das PMEs que veem esta página.
-// "Atende ao que a lei pede" descreve o produto; "deixa você em conformidade"
-// concluiria pelo leitor. Também encurtada de 199 para 156 caracteres — a
-// anterior truncava no resultado de busca, perdendo justamente o fim da frase.
+// Saiu também "Atende ao que a Lei 14.457/2022 e a NR-1 pedem": em 18/08/2026 o
+// check de segurança apontou que ela é da mesma família das frases que a copy
+// acabou de perder — quem julga se a lei foi atendida no caso concreto não é
+// quem vende. "Opera o procedimento descrito na norma" é fato sobre o produto e
+// é a reescrita canônica da regra 2 da régua. Mantida curta (<= 160 caracteres):
+// a anterior a esta, de 199, truncava no resultado de busca.
 export const metadata: Metadata = {
   title: `${BRAND.name} — ${BRAND.descriptor}`,
   description:
-    "Canal de denúncias para empresas: preço público, anonimato verificável e chat por protocolo. Atende ao que a Lei 14.457/2022 e a NR-1 pedem. 30 dias grátis.",
+    "Canal de denúncias para empresas: preço público, anonimato verificável e chat por protocolo. Opera o procedimento da Lei 14.457/2022 e da NR-1. 30 dias grátis.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="pt-BR" className={`${display.variable} ${body.variable}`}>
       <body>{children}</body>
