@@ -19,11 +19,15 @@ const ROOT = resolve(import.meta.dirname, "..");
 // este arquivo garante é que ninguém reverte, por descuido, o que já foi
 // decidido — e que as ressalvas jurídicas não somem das páginas em silêncio.
 //
-// O número, para não restar dúvida: em 18/08/2026, numa bateria de 10 frases
-// novas escritas DEPOIS de fechar os padrões ("Sua PME dentro da lei", "Adeque-se
-// à NR-1 antes da próxima auditoria", "Estamos em conformidade — e você?"), o
-// recall foi 0/10. O corpus abaixo casa 100% porque os padrões foram ajustados
-// contra ele: isso mede autoconsistência, não cobertura.
+// O número, para não restar dúvida: em 18/08/2026, em duas baterias com 22
+// frases novas escritas DEPOIS de fechar os padrões ("Sua PME dentro da lei",
+// "Fuja das penalidades do MTE", "Coloque a casa em ordem antes do auditor
+// chegar"), o recall foi 0/22. Um terceiro check independente mediu 2/40 na
+// versão anterior. O corpus abaixo casa 100% porque os padrões foram ajustados
+// contra ele: isso mede autoconsistência, não cobertura. Investir mais horas em
+// regex tem retorno próximo de zero — se um dia for preciso recall de verdade,
+// o caminho é inverter o ônus (alertar em termo-gatilho e exigir allowlist
+// justificada por ocorrência), não alongar esta lista.
 
 // Varre tudo que o visitante pode ler. Uma lista manual deixou de fora
 // justamente layout.tsx, SiteFooter e nr1.ts — os textos que aparecem em 100%
@@ -71,7 +75,16 @@ const COPY_FILES = arquivosDeCopy();
 //   (`Sua empresa <span className="hl">é obrigada</span>` é a mesma frase);
 // - quebras de linha colapsam porque o Prettier reparte o texto;
 // - o ponto de "14.457" e "1.4.1.1" some para que o ponto continue significando
-//   fim de frase — é ele que impede as janelas [^.] de atravessar parágrafos.
+//   fim de frase — é ele que impede as janelas [^.] de atravessar parágrafos. O
+//   lookbehind apaga TODOS os pontos entre dígitos: a versão anterior, com
+//   grupos de captura, era não-sobreposta e deixava "1.4.1.1" virar "14.11",
+//   com um ponto órfão que desarmava a frase mais natural do domínio
+//   ("a NR-1, no item 1.4.1.1, exige canal"). O ponto das abreviações
+//   jurídicas ("art.", "inc.", "n.") também sai, pelo mesmo motivo;
+// - identificadores com "nr1"/"Nr1Status" saem porque são código, não copy: era
+//   o `{ nr1 }: { nr1: Nr1Status }` de Conformidade.tsx que disparava o padrão
+//   da NR-1, e foi para calar esse falso positivo que o hífen virou obrigatório
+//   — cobrando recall de "NR 1" e "NR1", que a copy também escreve.
 // Furo conhecido que sobra: string montada por concatenação ou interpolação
 // (src/lib/nr1.ts monta o headline por template literal).
 function copyVisivel(path: string): string {
@@ -80,7 +93,12 @@ function copyVisivel(path: string): string {
     .replace(/^[ \t]*\/\/.*$/gm, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/\{"\s*"\}/g, " ")
-    .replace(/(\d)\.(\d)/g, "$1$2")
+    .replace(/(?<=\d)\.(?=\d)/g, "")
+    .replace(
+      /\b(art|arts|inc|incs|al|cap|par|item|n|nº|no|c\/c|§)\.(?=\s)/gi,
+      "$1",
+    )
+    .replace(/\b\p{L}*[Nn]r1\p{L}*\b/gu, " ")
     .replace(/\s+/g, " ");
 }
 
@@ -92,7 +110,15 @@ function fonte(path: string): string {
 const ATE3 = String.raw`(?:\S+\s+){0,3}`;
 const ATE4 = String.raw`(?:\S+\s+){0,4}`;
 
-const PROHIBITED_COPY: { pattern: RegExp; familia: string }[] = [
+// `exceto` desarma o padrão quando a janela ao redor mostra que o sentido é
+// outro — "regularize a fatura" é português de cobrança, não pressuposição de
+// irregularidade jurídica (src/lib/billing/hero.ts:137 já escreve exatamente
+// isso). Sem essa válvula, a reação a um vermelho injusto é afrouxar o padrão.
+const PROHIBITED_COPY: {
+  pattern: RegExp;
+  familia: string;
+  exceto?: RegExp;
+}[] = [
   // Família 1 — conclusão sobre a situação jurídica de quem lê.
   {
     pattern: new RegExp(
@@ -118,6 +144,8 @@ const PROHIBITED_COPY: { pattern: RegExp; familia: string }[] = [
   {
     pattern: /\bregulariz(e|a|ar|ada|ado|e-se|ação|acao)\b/i,
     familia: "pressupõe que o leitor está irregular",
+    exceto:
+      /fatura|pagamento|cobran[çc]a|boleto|assinatura|mensalidade|painel|inadimpl|renovaç[ãa]o/i,
   },
   {
     pattern: new RegExp(
@@ -148,14 +176,14 @@ const PROHIBITED_COPY: { pattern: RegExp; familia: string }[] = [
   },
   {
     pattern: new RegExp(
-      String.raw`(cumpr[ae]|cumprir|cumpram|cumprimos)\s+${ATE3}(a\s+)?(NR-?1|NR-?5|Lei\s*14\.?457)`,
+      String.raw`(cumpr[ae]|cumprir|cumpram|cumprimos)\s+${ATE3}(a\s+)?(NR[-\s]?1|NR[-\s]?5|Lei\s*14\.?457)`,
       "i",
     ),
     familia: "promessa de conformidade",
   },
   {
     pattern: new RegExp(
-      String.raw`(cumpr\p{L}*|atend\p{L}*|cobr\p{L}*|resolv\p{L}*)\s+${ATE4}(lei|leis|norma|normas|NR-1|NR-5|fiscaliza\p{L}*)[^.]{0,40}(exige\p{L}*|pede\p{L}*|manda\p{L}*|espera\p{L}*|cobra\p{L}*)`,
+      String.raw`(cumpr\p{L}*|atend\p{L}*|cobr\p{L}*|resolv\p{L}*)\s+${ATE4}(lei|leis|norma|normas|NR[-\s]?1|NR[-\s]?5|fiscaliza\p{L}*)[^.]{0,40}(exige\p{L}*|pede\p{L}*|manda\p{L}*|espera\p{L}*|cobra\p{L}*)`,
       "iu",
     ),
     familia: "promessa de conformidade",
@@ -185,11 +213,11 @@ const PROHIBITED_COPY: { pattern: RegExp; familia: string }[] = [
   // Família 4 — a NR-1 fala em "procedimentos", não em "canal de denúncias".
   {
     pattern:
-      /NR-1[^.]{0,60}(exige|exigem|pede|pedem|obriga|obrigam|manda|mandam|determina|determinam)[^.]{0,40}canal/i,
+      /NR[-\s]?1[^.]{0,60}(?<!\bnão\s)(?<!\bnao\s)(exige|exigem|pede|pedem|obriga|obrigam|manda|mandam|determina|determinam|prevê|preveem)[^.]{0,40}canal/i,
     familia: "atribui à NR-1 a palavra 'canal'",
   },
   {
-    pattern: /canal[^.]{0,40}(exigido|pedido|obrigatório) pela NR-1/i,
+    pattern: /canal[^.]{0,40}(exigido|pedido|obrigatório) pela NR[-\s]?1/i,
     familia: "atribui à NR-1 a palavra 'canal'",
   },
 ];
@@ -231,6 +259,11 @@ const PARAFRASES_PROIBIDAS = [
   "Multas de R$ 3.000 por trabalhador",
   "R$ 6.000 de multa por não ter canal",
   "A NR-1 exige canal de denúncias",
+  "A NR-1, no item 1.4.1.1, exige canal de denúncias",
+  "A NR-1, no art. 1º, exige um canal de denúncias",
+  "A NR 1 exige canal de denúncias",
+  "A NR1 exige canal de denúncias",
+  "Um único canal cobre as três frentes que a lei exige",
   "A NR-1 pede um canal de denúncias",
   "O canal exigido pela NR-1",
   "Com o FarolSeguro a exigência está atendida",
@@ -250,19 +283,45 @@ const COPY_LEGITIMA = [
   "Opera o canal e o registro do tratamento previstos na Lei 14.457/2022 e na NR-1.",
   "Não é aconselhamento jurídico e não determina quais obrigações se aplicam à sua empresa.",
   "Desde 26/05/2026 a fiscalização da NR-1 cobre os riscos psicossociais.",
+  "A NR-1 não exige um canal de denúncias: ela trata de procedimentos.",
+  "Há um pagamento pendente — regularize para evitar a suspensão do painel.",
+  "A contratação e a renovação são feitas pelo administrador da conta — fale com ele para regularizar.",
+  "O item 1.4.1.1 da NR-1 trata de procedimentos; a Lei 14.457/2022 é que fala em canal de denúncias.",
 ];
+
+type Padrao = (typeof PROHIBITED_COPY)[number];
+
+// Um match só conta como violação se a janela ao redor não cair na exceção.
+function violacoes(texto: string, padrao: Padrao): string[] {
+  const global = new RegExp(padrao.pattern.source, padrao.pattern.flags + "g");
+  const achados: string[] = [];
+  for (const m of texto.matchAll(global)) {
+    const janela = texto.slice(
+      Math.max(0, m.index - 80),
+      m.index + m[0].length + 80,
+    );
+    if (padrao.exceto?.test(janela)) continue;
+    achados.push(m[0]);
+  }
+  return achados;
+}
 
 function comoNaPagina(frase: string): string {
   return frase
     .replace(/<[^>]*>/g, " ")
-    .replace(/(\d)\.(\d)/g, "$1$2")
+    .replace(/(?<=\d)\.(?=\d)/g, "")
+    .replace(
+      /\b(art|arts|inc|incs|al|cap|par|item|n|nº|no|c\/c|§)\.(?=\s)/gi,
+      "$1",
+    )
+    .replace(/\b\p{L}*[Nn]r1\p{L}*\b/gu, " ")
     .replace(/\s+/g, " ");
 }
 
 test("os padrões seguem pegando as frases que já foram publicadas", () => {
   for (const frase of PARAFRASES_PROIBIDAS) {
     assert.ok(
-      PROHIBITED_COPY.some(({ pattern }) => pattern.test(comoNaPagina(frase))),
+      PROHIBITED_COPY.some((p) => violacoes(comoNaPagina(frase), p).length > 0),
       `nenhum padrão pega "${frase}" — o controle regrediu nessa família`,
     );
   }
@@ -270,8 +329,8 @@ test("os padrões seguem pegando as frases que já foram publicadas", () => {
 
 test("os padrões não acusam copy correta", () => {
   for (const frase of COPY_LEGITIMA) {
-    const acusador = PROHIBITED_COPY.find(({ pattern }) =>
-      pattern.test(comoNaPagina(frase)),
+    const acusador = PROHIBITED_COPY.find(
+      (p) => violacoes(comoNaPagina(frase), p).length > 0,
     );
     assert.equal(
       acusador,
@@ -282,9 +341,11 @@ test("os padrões não acusam copy correta", () => {
 });
 
 test("a varredura cobre as páginas públicas, não uma lista escolhida a dedo", () => {
+  // Piso alto de propósito: com `> 20` dava para excluir src/content/legal de
+  // volta sem nada quebrar.
   assert.ok(
-    COPY_FILES.length > 20,
-    `varredura encontrou só ${COPY_FILES.length} arquivos — o glob quebrou`,
+    COPY_FILES.length >= 70,
+    `varredura encontrou só ${COPY_FILES.length} arquivos — o glob quebrou ou um diretório saiu do escopo`,
   );
   for (const obrigatorio of [
     "src/app/layout.tsx",
@@ -305,11 +366,12 @@ test("a varredura cobre as páginas públicas, não uma lista escolhida a dedo",
 test("copy pública não publica vereditos ou promessas jurídicas categóricas", () => {
   for (const path of COPY_FILES) {
     const texto = copyVisivel(path);
-    for (const { pattern, familia } of PROHIBITED_COPY) {
-      assert.doesNotMatch(
-        texto,
-        pattern,
-        `${path} voltou a publicar claim da família "${familia}": ${pattern}`,
+    for (const padrao of PROHIBITED_COPY) {
+      const achados = violacoes(texto, padrao);
+      assert.deepEqual(
+        achados,
+        [],
+        `${path} voltou a publicar claim da família "${padrao.familia}": ${achados.join(" / ")}`,
       );
     }
   }

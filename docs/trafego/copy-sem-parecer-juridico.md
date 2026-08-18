@@ -63,12 +63,19 @@ das frases já removidas voltar, inclusive com outra flexão ou partida por
 `<span>`. Ele também exige que as ressalvas continuem na página — o rodapé do
 blog, a nota do diagnóstico, a prop `note` do `SiteFooter`.
 
-**Ele não substitui a leitura humana.** Numa bateria de 10 frases novas da mesma
-família ("Sua PME dentro da lei", "Adeque-se à NR-1 antes da próxima auditoria"),
-o teste pegou **zero**. Regex reconhece a frase que já foi escrita; não reconhece
-a intenção de concluir pelo leitor. Copy nova passa por esta régua, não pelo
-teste — e quem citar "o teste está verde" como aprovação de uma peça nova está
-usando o controle para o que ele não faz.
+**Ele não substitui a leitura humana.** Em duas baterias com 22 frases novas da
+mesma família ("Sua PME dentro da lei", "Fuja das penalidades do MTE", "Coloque
+a casa em ordem antes do auditor chegar"), o teste pegou **zero**; um check
+independente mediu 2 em 40. Regex reconhece a frase que já foi escrita; não
+reconhece a intenção de concluir pelo leitor. Copy nova passa por esta régua,
+não pelo teste — e quem citar "o teste está verde" como aprovação de uma peça
+nova está usando o controle para o que ele não faz.
+
+Se um dia isso não bastar, o caminho não é alongar a lista de padrões: é
+inverter o ônus — alertar em termo-gatilho (`conformidade`, `obrigad*`, `multa`,
+`penalidade`, `exige`, `NR-1` perto de `canal`) e exigir que cada ocorrência
+permitida seja justificada. Quem escreve passa a defender o que usou, em vez de
+adivinhar o que está proibido.
 
 ---
 
