@@ -71,6 +71,10 @@ reconhece a intenção de concluir pelo leitor. Copy nova passa por esta régua,
 não pelo teste — e quem citar "o teste está verde" como aprovação de uma peça
 nova está usando o controle para o que ele não faz.
 
+**Decisão do Lucas (18/08/2026): parar de investir no teste.** Ele fica como
+trava de reincidência, e ponto. Copy nova se aprova aqui, na leitura da régua,
+não no verde da suíte.
+
 Se um dia isso não bastar, o caminho não é alongar a lista de padrões: é
 inverter o ônus — alertar em termo-gatilho (`conformidade`, `obrigad*`, `multa`,
 `penalidade`, `exige`, `NR-1` perto de `canal`) e exigir que cada ocorrência

@@ -28,6 +28,10 @@ const ROOT = resolve(import.meta.dirname, "..");
 // regex tem retorno próximo de zero — se um dia for preciso recall de verdade,
 // o caminho é inverter o ônus (alertar em termo-gatilho e exigir allowlist
 // justificada por ocorrência), não alongar esta lista.
+//
+// DECISÃO DO LUCAS, 18/08/2026: o controle fica como está. Não alongar padrões,
+// não perseguir recall. Se uma frase nova escapar, o lugar de corrigir é a
+// revisão humana da peça — e, aí sim, congelar a frase no corpus acima.
 
 // Varre tudo que o visitante pode ler. Uma lista manual deixou de fora
 // justamente layout.tsx, SiteFooter e nr1.ts — os textos que aparecem em 100%
