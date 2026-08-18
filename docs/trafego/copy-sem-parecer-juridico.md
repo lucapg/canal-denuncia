@@ -55,6 +55,23 @@ credibilidade: quem conhece a norma percebe o erro na hora.
 
 ---
 
+## O que o teste automatizado cobre — e o que não cobre
+
+`test/public-copy.test.ts` varre todas as páginas públicas (71 arquivos em
+18/08/2026, incluindo os documentos legais e o `layout.tsx`) e falha se alguma
+das frases já removidas voltar, inclusive com outra flexão ou partida por
+`<span>`. Ele também exige que as ressalvas continuem na página — o rodapé do
+blog, a nota do diagnóstico, a prop `note` do `SiteFooter`.
+
+**Ele não substitui a leitura humana.** Numa bateria de 10 frases novas da mesma
+família ("Sua PME dentro da lei", "Adeque-se à NR-1 antes da próxima auditoria"),
+o teste pegou **zero**. Regex reconhece a frase que já foi escrita; não reconhece
+a intenção de concluir pelo leitor. Copy nova passa por esta régua, não pelo
+teste — e quem citar "o teste está verde" como aprovação de uma peça nova está
+usando o controle para o que ele não faz.
+
+---
+
 ## As 12 frases da consulta, em versão que dispensa parecer
 
 Cada linha traz a frase original, o veredito e a reescrita segura.

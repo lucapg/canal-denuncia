@@ -32,13 +32,15 @@ const body = Archivo({
 // Saiu também "Atende ao que a Lei 14.457/2022 e a NR-1 pedem": em 18/08/2026 o
 // check de segurança apontou que ela é da mesma família das frases que a copy
 // acabou de perder — quem julga se a lei foi atendida no caso concreto não é
-// quem vende. "Opera o procedimento descrito na norma" é fato sobre o produto e
-// é a reescrita canônica da regra 2 da régua. Mantida curta (<= 160 caracteres):
-// a anterior a esta, de 199, truncava no resultado de busca.
+// quem vende. "Registra o tratamento" é fato verificável sobre o produto, e o
+// hedge tem de ser pelo menos tão forte quanto o do rodapé ("fornecemos a
+// plataforma; a apuração cabe à empresa"): esta é a única frase do site que
+// aparece sozinha, no resultado de busca e no preview de link, sem o rodapé ao
+// lado. Mantida curta (149 caracteres): a de 199 truncava na busca.
 export const metadata: Metadata = {
   title: `${BRAND.name} — ${BRAND.descriptor}`,
   description:
-    "Canal de denúncias para empresas: preço público, anonimato verificável e chat por protocolo. Opera o procedimento da Lei 14.457/2022 e da NR-1. 30 dias grátis.",
+    "Canal de denúncias para empresas: preço público e anonimato verificável. Registra o tratamento previsto na Lei 14.457/2022 e na NR-1. 30 dias grátis.",
 };
 
 export default function RootLayout({
