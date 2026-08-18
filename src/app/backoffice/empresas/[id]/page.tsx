@@ -30,6 +30,7 @@ import {
 import { diaISO, listarEmissoesDaEmpresa } from "@/lib/relatorio-fiscalizacao";
 import { RelatorioFiscalizacaoCards } from "./RelatorioFiscalizacaoCards";
 import { FormComAviso } from "@/components/FormComAviso";
+import { Notice } from "@/components/Notice";
 import { fmtBRL, fmtData, fmtDataHora } from "@/lib/formato";
 
 export const metadata = {
@@ -95,6 +96,7 @@ export default async function BackofficeEmpresaPage(props: {
       intendedBillingCycle: true,
       subscriptionStartedAt: true,
       subscriptionEndsAt: true,
+      asaasSubscriptionId: true,
       termsAcceptedAt: true,
       termsVersion: true,
       createdAt: true,
@@ -365,6 +367,16 @@ export default async function BackofficeEmpresaPage(props: {
           {condicaoFundador ??
             `sem condição — paga a faixa (${fmtBRL(mensal)}/mês)`}
         </p>
+        {company.asaasSubscriptionId && (
+          <Notice style={{ marginBottom: 12 }}>
+            Esta empresa <strong>já tem assinatura ativa no Asaas</strong>. O
+            valor de lá não muda por gravar aqui: o novo preço só vale quando o
+            cliente refizer o checkout (que recria a assinatura) ou quando você
+            ajustar a assinatura no painel do Asaas. Enquanto os dois
+            divergirem, um pagamento MENOR que o registrado aqui não ativa a
+            conta — o webhook recusa.
+          </Notice>
+        )}
         <FormComAviso
           acao={definirCondicaoDeFundador}
           style={{

@@ -21,7 +21,7 @@ import { auditarComoBackoffice } from "@/lib/audit";
 import {
   fimDaVigencia,
   ehCicloDeCobranca,
-  ehPrecoDeFundadorValido,
+  interpretarPrecoDeFundador,
   rotuloDoCiclo,
   PRECO_FUNDADOR_MIN,
   PRECO_FUNDADOR_MAX,
@@ -215,12 +215,14 @@ export async function definirCondicaoDeFundador(
   const company = companyId ? await findCompany(companyId) : null;
   if (!company) redirect("/backoffice/empresas");
 
-  const bruto = String(formData.get("preco") ?? "").trim();
-  const preco = /^\d{1,5}$/.test(bruto) ? Number(bruto) : NaN;
-  if (!ehPrecoDeFundadorValido(preco)) return erro(MSG.fundadorInvalido);
+  const preco = interpretarPrecoDeFundador(formData.get("preco"));
+  if (preco == null) return erro(MSG.fundadorInvalido);
 
   // Sem data é aceito de propósito: registra a condição de quem ainda não tem
   // carta assinada, e o backoffice mostra "sem prazo de reajuste registrado".
+  // Consequência assumida: salvar com o campo vazio APAGA a data anterior. O
+  // formulário repopula o valor gravado, então o caminho normal preserva; um
+  // POST sem o campo limpa, e a trilha registra a mudança.
   const semReajusteAte = parseDateInput(formData.get("semReajusteAte"));
 
   await prisma.company.update({

@@ -173,6 +173,13 @@ export async function POST(request: Request) {
   // criação da assinatura = Company.id) e caímos para a assinatura salva —
   // cobre pagamento de assinatura antiga que ainda referencia a empresa.
   // Ainda é o payload falando; a conferência com o Asaas vem a seguir.
+  //
+  // SEM `select` de propósito, contra a convenção do resto do repositório: o
+  // valor esperado do pagamento sai de precosVigentes(company), que precisa de
+  // founderMonthlyPrice. Um select "higienizador" aqui faria a condição de
+  // fundador sumir do cálculo em silêncio, e o fundador voltaria a pagar sem
+  // ativar a conta. Os testes de fundador em test/asaas-webhook.test.ts são o
+  // que impede essa regressão.
   const company =
     (typeof payment?.externalReference === "string" && payment.externalReference
       ? await prisma.company.findUnique({
@@ -288,6 +295,16 @@ export async function POST(request: Request) {
       `[asaas-webhook] ${event} payment=${paymentId} company=${company.id} recusado: valor ${pago.value ?? "-"} < esperado ${valorEsperado} (${ciclo})`,
     );
     return NextResponse.json({ received: true });
+  }
+  // Pagou MAIS do que o registrado aqui: aceita (o dinheiro entrou), mas grita.
+  // São duas fontes de verdade para o preço — este banco e a assinatura no
+  // Asaas — e nada as reconcilia. A direção "a menor" já bloqueia acima; sem
+  // esta linha, a direção "a maior" seria invisível, e ela é a pior das duas:
+  // é o cliente pagando acima do que a carta-compromisso promete.
+  if (pago.value > valorEsperado) {
+    console.warn(
+      `[asaas-webhook] ${event} payment=${paymentId} company=${company.id} DIVERGÊNCIA: cobrado ${pago.value} > registrado ${valorEsperado} (${ciclo}) — conferir a assinatura no Asaas`,
+    );
   }
 
   // SUSPENDED e CANCELED são estados MANUAIS do backoffice: pagamento não

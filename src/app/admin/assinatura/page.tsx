@@ -99,7 +99,7 @@ export default async function AssinaturaPage() {
 
   // Checkout self-service Asaas: exige a integração configurada e o CNPJ da
   // conta (o gateway cobra por CNPJ). Fora disso — e no enterprise — os
-  // botões seguem no caminho por e-mail comercial (paymentHref).
+  // botões seguem no caminho por e-mail comercial (linkDePagamento).
   const gatewayAtivo =
     asaasConfigured() && company.cnpj != null && precos != null;
 

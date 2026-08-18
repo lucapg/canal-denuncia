@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   ehCondicaoDeFundador,
+  interpretarPrecoDeFundador,
   ehPrecoDeFundadorValido,
   mensalidadeParaSoma,
   precosVigentes,
@@ -112,6 +113,46 @@ test("ehPrecoDeFundadorValido: rede contra dedo escorregado", () => {
   };
   assert.equal(ehCondicaoDeFundador(suja), false);
   assert.equal(precosVigentes(suja)?.mensal, 99);
+});
+
+test("interpretarPrecoDeFundador: o que vem do formulário só vira preço se for inteiro ASCII", () => {
+  // Aceita
+  assert.equal(interpretarPrecoDeFundador("49"), 49);
+  assert.equal(interpretarPrecoDeFundador(" 49 "), 49);
+  assert.equal(interpretarPrecoDeFundador("049"), 49);
+  assert.equal(interpretarPrecoDeFundador("1"), 1);
+  assert.equal(interpretarPrecoDeFundador("9999"), 9999);
+  // Recusa: fora da faixa, formato ou tipo. Number() aceitaria vários destes.
+  for (const hostil of [
+    "",
+    " ",
+    "0",
+    "00000",
+    "10000",
+    "99999",
+    "-1",
+    "+49",
+    "49.5",
+    "49,5",
+    "1e3",
+    "0x31",
+    "  ",
+    "R$ 49",
+    "٤٩", // dígitos árabe-índicos
+    "４９", // fullwidth
+    "Infinity",
+    "NaN",
+    null,
+    undefined,
+    49,
+    { valueOf: () => 49 },
+  ]) {
+    assert.equal(
+      interpretarPrecoDeFundador(hostil as unknown),
+      null,
+      `deveria recusar ${JSON.stringify(String(hostil))}`,
+    );
+  }
 });
 
 test("mensalidadeParaSoma: MRR usa o que a empresa paga; enterprise entra pela maior faixa", () => {

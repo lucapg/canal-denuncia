@@ -171,9 +171,16 @@ export function faixaPorColaboradores(
   return PRICE_TIERS.find((t) => n <= t.upTo) ?? "ENTERPRISE";
 }
 
-// Preço anual da faixa (paga ANNUAL_MONTHS_CHARGED mensalidades, usa 12).
+// Preço anual a partir de QUALQUER mensalidade — a da faixa ou a da condição
+// de fundador (paga ANNUAL_MONTHS_CHARGED mensalidades, usa 12). Uma fórmula
+// só: precosVigentes chamava a mesma multiplicação por conta própria.
+export function precoAnualDoMensal(mensal: number): number {
+  return mensal * ANNUAL_MONTHS_CHARGED;
+}
+
+// Açúcar para quem já tem a faixa em mãos (checkout, testes de preço público).
 export function precoAnualDaFaixa(faixa: PriceTier): number {
-  return faixa.monthly * ANNUAL_MONTHS_CHARGED;
+  return precoAnualDoMensal(faixa.monthly);
 }
 
 // ---------------------------------------------------------------------------
@@ -212,6 +219,18 @@ export function ehPrecoDeFundadorValido(v: unknown): v is number {
   );
 }
 
+// O que chega do formulário é string. Aqui fica a única leitura desse campo,
+// para o par "regex + validador" ter teste — a action só decide o que fazer
+// com null. Aceita apenas dígitos ASCII (o \d sem flag u não casa dígito
+// árabe-índico nem fullwidth) e recusa notação científica, decimal, sinal e
+// hexadecimal, que Number() aceitaria de bom grado.
+export function interpretarPrecoDeFundador(v: unknown): number | null {
+  const bruto = typeof v === "string" ? v.trim() : "";
+  if (!/^\d{1,5}$/.test(bruto)) return null;
+  const n = Number(bruto);
+  return ehPrecoDeFundadorValido(n) ? n : null;
+}
+
 export function ehCondicaoDeFundador(e: EmpresaParaPreco): boolean {
   return ehPrecoDeFundadorValido(e.founderMonthlyPrice);
 }
@@ -234,7 +253,7 @@ export function precosVigentes(
         return faixa === "ENTERPRISE" ? null : faixa.monthly;
       })();
   if (mensal == null) return null;
-  return { mensal, anual: mensal * ANNUAL_MONTHS_CHARGED };
+  return { mensal, anual: precoAnualDoMensal(mensal) };
 }
 
 // Mensalidade para SOMAR (MRR e relatórios do backoffice): enterprise entra

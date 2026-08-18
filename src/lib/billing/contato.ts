@@ -17,6 +17,11 @@ export type PedidoDeContratacao = {
   // própria — mandaria o cliente pedir um preço que ele não paga.
   mensal: number;
   anual: number;
+  // Rótulo PRONTO da faixa, como headcountRangeLabel devolve — já inclui a
+  // palavra "colaboradores". Nada aqui acrescenta sufixo: a versão anterior
+  // anexava, e o assunto do e-mail saía "faixa 20 a 99 colaboradores
+  // colaboradores" (check de segurança de 18/08/2026, que executou o caminho
+  // do chamador real em vez da fixture do teste).
   faixaLabel: string;
   fundador: boolean;
   nomeDaEmpresa: string;
@@ -30,12 +35,12 @@ export function linkDePagamento(pedido: PedidoDeContratacao): string {
       : `${fmtBRL(pedido.anual)}/ano`;
   const condicao = pedido.fundador
     ? "condição de fundador"
-    : `faixa ${pedido.faixaLabel} colaboradores`;
+    : `faixa ${pedido.faixaLabel}`;
   const assunto = `Assinatura ${BRAND.name} — plano ${pedido.ciclo} — ${condicao}`;
   const corpo = [
     `Empresa: ${pedido.nomeDaEmpresa}`,
     `CNPJ: ${pedido.cnpj ?? "—"}`,
-    `Faixa de colaboradores: ${pedido.faixaLabel}`,
+    `Faixa declarada: ${pedido.faixaLabel}`,
     ...(pedido.fundador
       ? ["Condição: fundador (preço registrado em carta)"]
       : []),

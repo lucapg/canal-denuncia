@@ -12,7 +12,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { statusHero, type HeroCompany } from "../src/lib/billing/hero";
 import { linkDePagamento } from "../src/lib/billing/contato";
-import { PRICE_TIERS } from "../src/lib/billing/plans";
+import { PRICE_TIERS, headcountRangeLabel } from "../src/lib/billing/plans";
 
 const DAY = 24 * 60 * 60 * 1000;
 // Segunda 17/08/2026, 12h em Brasília.
@@ -359,7 +359,10 @@ test("linkDePagamento: mailto comercial com faixa, ciclo, preço e dados da empr
   const pedido = {
     mensal: tier.monthly,
     anual: tier.monthly * 10,
-    faixaLabel: tier.label,
+    // O chamador real passa headcountRangeLabel(headcount), que já inclui a
+    // palavra "colaboradores". A fixture antiga passava tier.label cru e por
+    // isso o teste ficou verde sobre um assunto com "colaboradores" duplicado.
+    faixaLabel: headcountRangeLabel(99),
     fundador: false,
     nomeDaEmpresa: "ACME Ltda",
     cnpj: "12.345.678/0001-90",
@@ -376,11 +379,16 @@ test("linkDePagamento: mailto comercial com faixa, ciclo, preço e dados da empr
     [
       "Empresa: ACME Ltda",
       "CNPJ: 12.345.678/0001-90",
-      "Faixa de colaboradores: 20 a 99",
+      "Faixa declarada: 20 a 99 colaboradores",
       "Oferta: mensal (R$ 99/mês)",
       "",
       "Quero contratar. Forma de pagamento preferida (faturamento com NFS-e, Pix ou cartão):",
     ].join("\n"),
+  );
+  // Regressão do sufixo duplicado: o rótulo já traz "colaboradores".
+  assert.doesNotMatch(
+    url.searchParams.get("subject") ?? "",
+    /colaboradores colaboradores/,
   );
   const anual = new URL(
     linkDePagamento({ ...pedido, ciclo: "anual", cnpj: null }),
@@ -401,7 +409,7 @@ test("linkDePagamento: fundador pede o preço registrado, não o da faixa", () =
       ciclo: "mensal",
       mensal: 49,
       anual: 490,
-      faixaLabel: "20 a 99",
+      faixaLabel: headcountRangeLabel(99),
       fundador: true,
       nomeDaEmpresa: "ACME Ltda",
       cnpj: "12.345.678/0001-90",
@@ -415,5 +423,5 @@ test("linkDePagamento: fundador pede o preço registrado, não o da faixa", () =
   assert.match(corpo, /Condição: fundador \(preço registrado em carta\)/);
   assert.match(corpo, /Oferta: mensal \(R\$ 49\/mês\)/);
   // A faixa continua no corpo: é o dado de cadastro, útil para o comercial.
-  assert.match(corpo, /Faixa de colaboradores: 20 a 99/);
+  assert.match(corpo, /Faixa declarada: 20 a 99 colaboradores/);
 });

@@ -4,6 +4,7 @@ import { requireBackoffice } from "@/lib/auth/backoffice";
 import { headcountRangeLabel } from "@/lib/billing/plans";
 import {
   assinaturaVencida,
+  ehCondicaoDeFundador,
   mensalidadeParaSoma,
   rotuloDoCiclo,
 } from "@/lib/billing/assinatura";
@@ -150,7 +151,7 @@ export default async function BackofficeEmpresasPage() {
                   <td>{headcountRangeLabel(c.headcount)}</td>
                   <td>
                     {fmtBRL(mensalidadeParaSoma(c))}
-                    {c.founderMonthlyPrice != null && (
+                    {ehCondicaoDeFundador(c) && (
                       <span className="muted"> · fundador</span>
                     )}
                   </td>
