@@ -6,12 +6,15 @@ em 17/09/2026) e a promessa pública em `farolseguro.com.br/reivindicar`; a
 redação das duas veio do parecer de 18/08/2026
 (`docs/revisao-juridica/parecer-3-2026-08-18.md`).
 
-> **O produto ainda não automatiza a parte mais delicada.** Congelar o acesso
-> aos relatos preexistentes e transferir a titularidade são, hoje, passos
-> manuais. Pior: o caminho mais natural — criar um usuário para o novo
-> representante e entregar o painel — **entrega todo o conteúdo anterior a ele**,
-> que é exatamente o que a cláusula proíbe. Enquanto não houver ferramenta, é
-> este documento que impede o erro. Ver "O que falta no produto", no fim.
+> **A ferramenta existe desde 18/08/2026**, no card "Reivindicação de conta" de
+> `/backoffice/empresas/<id>`: transferir por ali congela todos os relatos
+> anteriores ANTES de o acesso existir. O que este documento continua guardando
+> é o que a ferramenta não decide por você — a documentação exigida, o
+> contraditório de 5 dias úteis e a conversa com a nova gestão.
+>
+> **Nunca** crie o usuário do novo representante por `/admin/usuarios` numa
+> conta reivindicada: ali o acesso nasce sem congelamento e ele vê todo o
+> conteúdo anterior.
 
 ## 1. Receber e conferir (até 2 dias úteis para a primeira resposta)
 
@@ -48,37 +51,47 @@ manual fora dela.
 
 Esta é a parte que não pode ser feita "no automático". A ordem importa:
 
-1. **Antes de dar qualquer acesso**, congele os relatos preexistentes. Hoje isso
-   é feito caso a caso, pela restrição de avaliador
-   (`/admin/denuncias/<id>` → restringir), e depende de um ADMIN da conta — por
-   isso o passo 2 abaixo vem depois, nunca antes.
+1. **`/backoffice/empresas/<id>` → card "Reivindicação de conta" → Transferir
+   titularidade.** Informe nome e e-mail do representante comprovado e mantenha
+   "Revogar acessos atuais" marcado. A ação faz, nesta ordem: cria o vínculo de
+   ADMIN, **congela todos os relatos existentes** para ele e remove os acessos
+   anteriores (as sessões abertas caem junto). Nada disso depende de você
+   lembrar da ordem certa — ela está no código, com teste.
 2. Emita o **relatório de verificação** da conta (`/backoffice/empresas/<id>` →
    emissão, solicitante EMPRESA). Ele contém contagens, datas, status e
    transições — **nenhum conteúdo de relato**. É o que a nova gestão recebe.
-3. Só então crie o acesso do novo representante e entregue o relatório junto de
-   uma explicação: os relatos anteriores existem, estão preservados e sob
-   guarda cifrada, e o acesso ao mérito depende de decisão da empresa —
-   normalmente com notificação aos colaboradores envolvidos.
-4. Registre tudo na trilha: o que foi congelado, o que foi entregue e quando.
+3. Avise o novo representante: a senha se define por "Esqueci minha senha"; os
+   relatos anteriores existem, estão preservados sob guarda cifrada, e o acesso
+   ao mérito depende de decisão da empresa — normalmente com notificação aos
+   colaboradores envolvidos. Relatos que chegarem DEPOIS da transferência são
+   da nova gestão e aparecem normalmente.
+4. Confira a trilha: `TITULARIDADE_TRANSFERIDA` registra quantos relatos foram
+   congelados e de quem o acesso foi revogado.
+
+**Se o acesso do novo representante já existia** (transferência feita antes
+desta ferramenta, ou pessoa que já estava na conta), use no mesmo card
+"Congelar relatos para um usuário existente" — mesmo efeito, sem criar vínculo.
 
 **O que nunca fazer:** entregar o painel com os casos abertos ao novo
 representante "para ele mesmo ver o que tem". Quem criou a conta pode ser
 denunciante ou denunciado, e quem relatou confiou naquele canal.
 
-## 5. O que falta no produto (pendência, prazo 17/09/2026)
+## 5. Como funciona por dentro
 
-A cláusula 4.4 passa a vigorar em 17/09. Até lá, o backoffice deveria ganhar:
+`src/lib/backoffice/reivindicacao.ts`, com teste em `test/reivindicacao.test.ts`:
 
-- **Congelar conta** — um botão que marque todos os casos existentes como
-  restritos para qualquer usuário novo, sem depender de restrição caso a caso
-  feita pelo ADMIN da empresa. As peças existem (`screeningBlockedIds` em
-  `src/lib/caso/reports.ts`); falta o comando no backoffice.
-- **Transferir titularidade** — criar o ADMIN do novo representante e revogar o
-  anterior a partir do backoffice. Hoje só o próprio ADMIN da empresa cria
-  usuários (`src/app/admin/usuarios/actions.ts`), o que é justamente quem se
-  quer substituir.
-- **Trilha específica** — eventos `CONTA_REIVINDICADA`, `CONTA_CONGELADA` e
-  `TITULARIDADE_TRANSFERIDA`, para a diligência ficar demonstrável.
+- **`congelarRelatosExistentes(companyId, adminId)`** acrescenta o id do usuário
+  a `Report.screeningBlockedIds` de todos os relatos da empresa. É o mesmo campo
+  da triagem de conflito — o painel já filtra listagem, dashboard, detalhe e
+  anexos por ele —, com um critério diferente: aqui bloqueia tudo, não só o que
+  cita a pessoa. Idempotente e preserva bloqueios anteriores.
+- **`transferirTitularidade(...)`** cria o vínculo, chama o congelamento e só
+  então remove os acessos anteriores. A ordem é o ponto: se o vínculo desse
+  acesso antes do congelamento, haveria uma janela em que o novo titular veria
+  tudo.
+- Trilha: `TITULARIDADE_TRANSFERIDA` e `CONTA_CONGELADA`, visíveis no histórico
+  da empresa no backoffice.
 
-Enquanto isso não existir, a promessa é cumprida por procedimento — e o
-procedimento é este documento.
+**O que ainda é manual, de propósito:** conferir a documentação, conduzir o
+contraditório e decidir entre transferir e encerrar. São julgamentos, não
+cliques.

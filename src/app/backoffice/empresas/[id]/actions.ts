@@ -19,6 +19,10 @@ import { erro, sucesso, type ActionState } from "@/lib/action-state";
 import { requireBackoffice } from "@/lib/auth/backoffice";
 import { auditarComoBackoffice } from "@/lib/audit";
 import {
+  congelarRelatosExistentes,
+  transferirTitularidade,
+} from "@/lib/backoffice/reivindicacao";
+import {
   fimDaVigencia,
   ehCicloDeCobranca,
   interpretarPrecoDeFundador,
@@ -46,6 +50,9 @@ const MSG = {
     "Condição de fundador removida — a empresa volta ao preço da faixa.",
   fundadorSemNada: "Nada a fazer: a conta não tinha condição de fundador.",
   fundadorInvalido: `Preço inválido — informe um valor inteiro entre R$ ${PRECO_FUNDADOR_MIN} e R$ ${PRECO_FUNDADOR_MAX}.`,
+  transferenciaInvalida:
+    "Dados inválidos — informe nome (2+ caracteres) e um e-mail válido do representante legal.",
+  jaExiste: "Já existe um usuário com esse e-mail nesta empresa.",
 };
 
 // "YYYY-MM-DD" do <input type="date"> → Date ancorada ao meio-dia local, para
@@ -264,4 +271,98 @@ export async function removerCondicaoDeFundador(
   );
   revalidatePath(`/backoffice/empresas/${company.id}`);
   return sucesso(MSG.fundadorRemovido);
+}
+
+// ---------------------------------------------------------------------------
+// Reivindicação de conta (cláusula 4.4; docs/reivindicacao-de-conta.md)
+// ---------------------------------------------------------------------------
+
+// Congela os relatos existentes para um usuário JÁ criado — o caso em que a
+// empresa titular indicou alguém que já tem acesso, ou em que a transferência
+// foi feita antes desta ferramenta existir.
+export async function congelarRelatosParaUsuario(
+  _anterior: ActionState<string>,
+  formData: FormData,
+): Promise<ActionState<string>> {
+  await requireBackoffice();
+
+  const companyId = String(formData.get("companyId") ?? "");
+  const adminId = String(formData.get("adminId") ?? "");
+  const company = companyId ? await findCompany(companyId) : null;
+  if (!company) redirect("/backoffice/empresas");
+
+  const alvo = adminId
+    ? await prisma.admin.findFirst({
+        where: { id: adminId, companyId: company.id },
+        select: { id: true, name: true, email: true },
+      })
+    : null;
+  if (!alvo) return erro("Selecione um usuário desta empresa.");
+
+  const congelados = await congelarRelatosExistentes(company.id, alvo.id);
+  await auditarComoBackoffice(
+    company.id,
+    "CONTA_CONGELADA",
+    `${alvo.name} (${alvo.email}) impedido de acessar ${congelados} relato(s) anterior(es) — reivindicação de conta, cláusula 4.4`,
+  );
+  revalidatePath(`/backoffice/empresas/${company.id}`);
+  return sucesso(
+    congelados > 0
+      ? `Pronto: ${congelados} relato(s) anterior(es) congelado(s) para ${alvo.name}.`
+      : `Nada a fazer: ${alvo.name} já estava impedido de ver os relatos anteriores.`,
+  );
+}
+
+// Transfere a titularidade ao representante legal comprovado. Cria o ADMIN,
+// congela TODOS os relatos anteriores para ele e, por padrão, revoga os
+// acessos atuais — que é o que caracteriza a transferência.
+export async function transferirTitularidadeDaConta(
+  _anterior: ActionState<string>,
+  formData: FormData,
+): Promise<ActionState<string>> {
+  await requireBackoffice();
+
+  const companyId = String(formData.get("companyId") ?? "");
+  const company = companyId ? await findCompany(companyId) : null;
+  if (!company) redirect("/backoffice/empresas");
+
+  const nome = String(formData.get("nome") ?? "").trim();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  const revogarAtuais = formData.get("revogarAtuais") === "on";
+  if (nome.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return erro(MSG.transferenciaInvalida);
+  }
+
+  const jaNaEmpresa = await prisma.admin.findFirst({
+    where: { companyId: company.id, email },
+    select: { id: true },
+  });
+  if (jaNaEmpresa) return erro(MSG.jaExiste);
+
+  const r = await transferirTitularidade({
+    companyId: company.id,
+    nome,
+    email,
+    revogarAtuais,
+  });
+
+  await auditarComoBackoffice(
+    company.id,
+    "TITULARIDADE_TRANSFERIDA",
+    `Titularidade transferida para ${nome} (${email}) · ${r.relatosCongelados} relato(s) anterior(es) congelado(s) · ` +
+      (r.acessosRevogados.length > 0
+        ? `acesso revogado de: ${r.acessosRevogados.join(", ")}`
+        : "acessos anteriores mantidos a pedido") +
+      " · reivindicação de conta, cláusula 4.4",
+  );
+  revalidatePath(`/backoffice/empresas/${company.id}`);
+  return sucesso(
+    `Titularidade transferida para ${nome}. ${r.relatosCongelados} relato(s) anterior(es) congelado(s)` +
+      (r.acessosRevogados.length > 0
+        ? `; ${r.acessosRevogados.length} acesso(s) revogado(s).`
+        : "; acessos anteriores mantidos.") +
+      " Falta a pessoa definir a senha (Esqueci minha senha) e receber o relatório de metadados.",
+  );
 }

@@ -22,9 +22,11 @@ import {
 import { sinaisDeCadastro } from "@/lib/signup/sinais";
 import {
   registrarAdesao,
+  congelarRelatosParaUsuario,
   corrigirAssinatura,
   definirCondicaoDeFundador,
   removerCondicaoDeFundador,
+  transferirTitularidadeDaConta,
   mudarStatusDaConta,
 } from "./actions";
 import { diaISO, listarEmissoesDaEmpresa } from "@/lib/relatorio-fiscalizacao";
@@ -44,6 +46,8 @@ export const dynamic = "force-dynamic";
 
 // Ações de assinatura registradas pela trilha de auditoria (para o histórico).
 const BILLING_ACTIONS = [
+  "TITULARIDADE_TRANSFERIDA",
+  "CONTA_CONGELADA",
   "FUNDADOR_DEFINIDO",
   "FUNDADOR_REMOVIDO",
   "ADESAO_REGISTRADA",
@@ -107,7 +111,12 @@ export default async function BackofficeEmpresaPage(props: {
   // Relatório de verificação (Termo, cl. 8): emissões anteriores e o dia
   // do canal mais antigo (default do período — dias em horário de Brasília,
   // como o módulo exige).
-  const [emissoes, canalMaisAntigo] = await Promise.all([
+  const [usuarios, emissoes, canalMaisAntigo] = await Promise.all([
+    prisma.admin.findMany({
+      where: { companyId: company.id },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, name: true, email: true, role: true },
+    }),
     listarEmissoesDaEmpresa(company.id),
     prisma.channel.findFirst({
       where: { companyId: company.id },
@@ -430,6 +439,129 @@ export default async function BackofficeEmpresaPage(props: {
               Remover condição (volta à faixa)
             </button>
           </FormComAviso>
+        )}
+      </div>
+
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Reivindicação de conta</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Cláusula 4.4 do Termo (vigente em 17/09/2026). Passo a passo completo
+          em <code>docs/reivindicacao-de-conta.md</code> — leia antes, sobretudo
+          o contraditório de 5 dias úteis e a documentação exigida.{" "}
+          <strong>
+            O novo representante não pode ver o conteúdo dos relatos anteriores
+          </strong>
+          : quem criou a conta pode ser denunciante ou denunciado. Transferir
+          por aqui já congela tudo o que existe antes de dar qualquer acesso; a
+          nova gestão recebe a trilha e o relatório de metadados, emitido no
+          card acima.
+        </p>
+
+        <div className="table-wrap" style={{ marginBottom: 16 }}>
+          <table>
+            <thead>
+              <tr>
+                <th>Usuário</th>
+                <th>E-mail</th>
+                <th>Papel</th>
+              </tr>
+            </thead>
+            <tbody>
+              {usuarios.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="muted">
+                    Nenhum usuário nesta conta.
+                  </td>
+                </tr>
+              ) : (
+                usuarios.map((u) => (
+                  <tr key={u.id}>
+                    <td>{u.name}</td>
+                    <td>{u.email}</td>
+                    <td>{u.role}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style={{ marginBottom: 4 }}>Transferir titularidade</h3>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Cria o acesso do representante legal comprovado, congela todos os
+          relatos anteriores para ele e revoga os acessos atuais. A pessoa
+          define a senha por &ldquo;Esqueci minha senha&rdquo;.
+        </p>
+        <FormComAviso
+          acao={transferirTitularidadeDaConta}
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 12,
+            alignItems: "flex-end",
+          }}
+        >
+          <input type="hidden" name="companyId" value={company.id} />
+          <label>
+            Nome do representante
+            <br />
+            <input type="text" name="nome" required minLength={2} />
+          </label>
+          <label>
+            E-mail
+            <br />
+            <input type="email" name="email" required />
+          </label>
+          <label
+            style={{ display: "flex", alignItems: "center", gap: 6 }}
+            title="Remove os vínculos atuais e encerra as sessões deles"
+          >
+            <input type="checkbox" name="revogarAtuais" defaultChecked />
+            Revogar acessos atuais
+          </label>
+          <button type="submit" className="btn-secondary">
+            Transferir
+          </button>
+        </FormComAviso>
+
+        {usuarios.length > 0 && (
+          <>
+            <h3 style={{ marginBottom: 4, marginTop: 20 }}>
+              Congelar relatos para um usuário existente
+            </h3>
+            <p className="muted" style={{ marginTop: 0 }}>
+              Para quando o acesso já foi criado antes desta ferramenta, ou
+              quando a empresa titular indicou alguém que já está na conta.
+            </p>
+            <FormComAviso
+              acao={congelarRelatosParaUsuario}
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 12,
+                alignItems: "flex-end",
+              }}
+            >
+              <input type="hidden" name="companyId" value={company.id} />
+              <label>
+                Usuário
+                <br />
+                <select name="adminId" required defaultValue="">
+                  <option value="" disabled>
+                    Selecione…
+                  </option>
+                  {usuarios.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name} — {u.email}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="submit" className="btn-secondary">
+                Congelar relatos anteriores
+              </button>
+            </FormComAviso>
+          </>
         )}
       </div>
 
