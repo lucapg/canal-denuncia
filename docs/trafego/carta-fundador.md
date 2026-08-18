@@ -27,7 +27,7 @@ Duas regras ao usar:
 
 **COMPROMISSO DE CONDIÇÃO DE FUNDADOR — FAROLSEGURO**
 
-Digital LPG (Digital Logic ME, CNPJ [•]), doravante FarolSeguro, registra por
+Digital Logic Desenvolvimento de Software Ltda (CNPJ 68.375.028/0001-47), doravante FarolSeguro, registra por
 este instrumento a condição comercial oferecida à empresa **[RAZÃO SOCIAL]**,
 CNPJ **[•]**, na qualidade de participante do Programa Fundador.
 
@@ -79,7 +79,6 @@ Lucas P. Guimarães — Digital LPG / FarolSeguro
       (`src/lib/billing/plans.ts` é a fonte única: 1–19 = R$ 49; 20–99 = R$ 99;
       100–499 = R$ 299; 500–1999 = R$ 799).
 - [ ] Versão do Termo preenchida com a vigente (`CURRENT_TERMS_VERSION`).
-- [ ] CNPJ da Digital LPG preenchido.
 - [ ] Enviado por e-mail, com o PDF anexo — não colado no corpo de mensagem de
       rede social.
 
