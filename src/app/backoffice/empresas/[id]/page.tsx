@@ -5,6 +5,7 @@ import { requireBackoffice } from "@/lib/auth/backoffice";
 import {
   ANNUAL_MONTHS_CHARGED,
   headcountRangeLabel,
+  monthlyPriceForHeadcount,
   planLabel,
   STARTING_MONTHLY_PRICE,
 } from "@/lib/billing/plans";
@@ -123,7 +124,10 @@ export default async function BackofficeEmpresaPage(props: {
   const now = new Date();
   const vencida = assinaturaVencida(company, now);
   // O que a empresa paga de fato: a condição de fundador substitui a faixa.
+  // O preço da FAIXA continua exibido à parte — é o dado de cadastro, e some
+  // da tela se as duas linhas mostrarem o mesmo número.
   const mensal = mensalidadeParaSoma(company);
+  const precoDaFaixa = monthlyPriceForHeadcount(company.headcount);
   const condicaoFundador = resumoCondicaoDeFundador(company, now);
   const sinais = sinaisDeCadastro(company);
 
@@ -165,8 +169,16 @@ export default async function BackofficeEmpresaPage(props: {
               <tr>
                 <th scope="row">Faixa declarada</th>
                 <td>
-                  {headcountRangeLabel(company.headcount)} — {fmtBRL(mensal)}
-                  /mês ou {fmtBRL(mensal * ANNUAL_MONTHS_CHARGED)}/ano
+                  {headcountRangeLabel(company.headcount)} —{" "}
+                  {fmtBRL(precoDaFaixa)}/mês ou{" "}
+                  {fmtBRL(precoDaFaixa * ANNUAL_MONTHS_CHARGED)}/ano
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Mensalidade cobrada</th>
+                <td>
+                  {fmtBRL(mensal)}/mês
+                  {condicaoFundador ? " · condição de fundador" : ""}
                 </td>
               </tr>
               <tr>

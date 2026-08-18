@@ -221,6 +221,91 @@ test("valor abaixo do preço da faixa/ciclo é recusado", async () => {
   assert.equal(depois.asaasLastPaymentId, null);
 });
 
+test("fundador: paga o preço da carta (menor que a faixa) e a conta ativa", async () => {
+  // O fundador tem headcount 99 (faixa R$ 99) e condição de R$ 49. Conferir
+  // contra a FAIXA recusaria o pagamento e deixaria a conta sem ativar depois
+  // de o cliente já ter pago — foi assim até 18/08/2026.
+  const empresa = await novaEmpresa({ founderMonthlyPrice: 49 });
+  subscriptions[empresa.asaasSubscriptionId!] = { cycle: "MONTHLY" };
+  payments.pay_fundador = {
+    id: "pay_fundador",
+    status: "RECEIVED",
+    customer: empresa.asaasCustomerId,
+    subscription: empresa.asaasSubscriptionId,
+    value: 49,
+  };
+  const r = await webhook({
+    event: "PAYMENT_RECEIVED",
+    payment: {
+      id: "pay_fundador",
+      externalReference: empresa.id,
+      subscription: empresa.asaasSubscriptionId,
+    },
+  });
+  assert.equal(r.status, 200);
+  const depois = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
+  assert.equal(depois.status, "ACTIVE");
+  assert.equal(depois.asaasLastPaymentId, "pay_fundador");
+});
+
+test("fundador: pagamento abaixo do preço da CARTA continua recusado", async () => {
+  const empresa = await novaEmpresa({ founderMonthlyPrice: 49 });
+  subscriptions[empresa.asaasSubscriptionId!] = { cycle: "MONTHLY" };
+  payments.pay_menos = {
+    id: "pay_menos",
+    status: "RECEIVED",
+    customer: empresa.asaasCustomerId,
+    subscription: empresa.asaasSubscriptionId,
+    value: 20,
+  };
+  const r = await webhook({
+    event: "PAYMENT_RECEIVED",
+    payment: {
+      id: "pay_menos",
+      externalReference: empresa.id,
+      subscription: empresa.asaasSubscriptionId,
+    },
+  });
+  assert.equal(r.status, 200);
+  const depois = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
+  assert.equal(depois.status, "TRIAL");
+  assert.equal(depois.asaasLastPaymentId, null);
+});
+
+test("fundador enterprise: preço registrado dispensa a proposta dedicada", async () => {
+  // Sem condição de fundador, 5000 colaboradores é recusado aqui (adesão vai
+  // pelo backoffice). Com preço registrado, o valor é conhecido e ativa.
+  const empresa = await novaEmpresa({
+    headcount: 5000,
+    founderMonthlyPrice: 49,
+  });
+  subscriptions[empresa.asaasSubscriptionId!] = { cycle: "MONTHLY" };
+  payments.pay_ent = {
+    id: "pay_ent",
+    status: "RECEIVED",
+    customer: empresa.asaasCustomerId,
+    subscription: empresa.asaasSubscriptionId,
+    value: 49,
+  };
+  const r = await webhook({
+    event: "PAYMENT_RECEIVED",
+    payment: {
+      id: "pay_ent",
+      externalReference: empresa.id,
+      subscription: empresa.asaasSubscriptionId,
+    },
+  });
+  assert.equal(r.status, 200);
+  const depois = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+  });
+  assert.equal(depois.status, "ACTIVE");
+});
+
 test("Asaas fora do ar na conferência: 503 para reentrega, sem mutar", async () => {
   const empresa = await novaEmpresa();
   asaasForaDoAr = true;

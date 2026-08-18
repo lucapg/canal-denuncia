@@ -26,8 +26,7 @@ import { prisma } from "@/lib/db";
 import {
   fimDaVigencia,
   ehCicloDeCobranca,
-  faixaPorColaboradores,
-  precoAnualDaFaixa,
+  precosVigentes,
   type CicloDeCobranca,
 } from "@/lib/billing/assinatura";
 import {
@@ -270,19 +269,20 @@ export async function POST(request: Request) {
 
   // PAYMENT_CONFIRMED / PAYMENT_RECEIVED — pagamento efetivado.
 
-  // Valor: pelo menos o preço da faixa declarada (fonte única em plans.ts,
-  // via faixaPorColaboradores) no ciclo que o Asaas diz. Enterprise não tem preço
-  // self-service — a adesão é registrada no backoffice, não por aqui.
+  // Valor: pelo menos o preço VIGENTE da empresa no ciclo que o Asaas diz —
+  // a condição de fundador, quando existe, substitui a faixa. Conferir contra a
+  // faixa aqui recusaria o pagamento de um fundador (R$ 49 < R$ 99) e a conta
+  // ficaria sem ativar DEPOIS de o cliente pagar. Enterprise sem condição de
+  // fundador não tem preço self-service: a adesão é registrada no backoffice.
   const ciclo = await resolverCiclo(company, pago.subscription);
-  const tier = faixaPorColaboradores(company.headcount);
-  if (tier === "ENTERPRISE") {
+  const precos = precosVigentes(company);
+  if (!precos) {
     console.warn(
       `[asaas-webhook] ${event} payment=${paymentId} company=${company.id} recusado: faixa enterprise sem preço self-service`,
     );
     return NextResponse.json({ received: true });
   }
-  const valorEsperado =
-    ciclo === "ANUAL" ? precoAnualDaFaixa(tier) : tier.monthly;
+  const valorEsperado = ciclo === "ANUAL" ? precos.anual : precos.mensal;
   if (pago.value == null || pago.value < valorEsperado) {
     console.warn(
       `[asaas-webhook] ${event} payment=${paymentId} company=${company.id} recusado: valor ${pago.value ?? "-"} < esperado ${valorEsperado} (${ciclo})`,
