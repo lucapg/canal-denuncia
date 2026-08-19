@@ -687,26 +687,37 @@ test("reivindicação REPETIDA não devolve o passado ao titular anterior", asyn
   }
 });
 
-test("a trilha do painel não entrega o volume do que foi congelado", async () => {
+test("a trilha não entrega o volume congelado nem o código de verificação", async () => {
   const empresa = await novaEmpresa("Trilha Ltda");
-  const anterior = await novoRelato(empresa.id);
+  await novoRelato(empresa.id);
   const audit = await import("../src/lib/audit");
-  // Evento SEM reportId, como TITULARIDADE_TRANSFERIDA e CONTA_CONGELADA são
-  // gravados: passava direto pelo filtro, com contagens e e-mails no detail.
-  await audit.recordAudit({
-    companyId: empresa.id,
-    actorType: "SYSTEM",
-    actorLabel: "Backoffice",
-    action: "TITULARIDADE_TRANSFERIDA",
-    detail:
-      "3 relato(s) anterior(es) congelado(s) · acesso revogado de: fundador@exemplo.test",
-  });
 
   const r = await mod.transferirTitularidade({
     companyId: empresa.id,
     nome: "Titular",
     email: `trilha-${Date.now()}@exemplo.test`,
     revogarAtuais: false,
+  });
+
+  // FLUXO REAL: os eventos que narram a reivindicação e a emissão são gravados
+  // DEPOIS dela, pela action do backoffice — nascem com createdAt > marco. Um
+  // teste que os gravasse com data anterior passaria sem provar nada, e foi
+  // assim que a versão anterior deste teste ficou verde sobre o furo.
+  await audit.recordAudit({
+    companyId: empresa.id,
+    actorType: "SYSTEM",
+    actorLabel: "Backoffice",
+    action: "TITULARIDADE_TRANSFERIDA",
+    detail:
+      "Titularidade transferida para Novo · 3 relato(s) anterior(es) congelado(s) · acesso revogado de: fundador@exemplo.test",
+  });
+  await audit.recordAudit({
+    companyId: empresa.id,
+    actorType: "SYSTEM",
+    actorLabel: "Backoffice",
+    action: "RELATORIO_FISCALIZACAO_EMITIDO",
+    detail:
+      "Relatório de verificação FS-ABCDE-FGHIJ-KLMNO-PQRST emitido (período 2026-01-01 a 2026-06-30, 7 caso(s))",
   });
 
   const consulta = await import("../src/lib/painel-relatorio/consulta");
@@ -724,7 +735,7 @@ test("a trilha do painel não entrega o volume do que foi congelado", async () =
     where: { id: empresa.id },
     select: { claimedAt: true },
   });
-  const sessao = {
+  const sessaoTitular = {
     id: admin.id,
     name: admin.name,
     email: "titular@exemplo.test",
@@ -735,13 +746,45 @@ test("a trilha do painel não entrega o volume do que foi congelado", async () =
     congeladoAte: admin.frozenUntil,
   };
 
-  const eventos = await consulta.listarTrilhaVisivel(sessao, new Set());
-  assert.equal(
-    eventos.find((e) => e.action === "TITULARIDADE_TRANSFERIDA"),
-    undefined,
-    "evento anterior ao marco não pode aparecer na trilha do painel",
+  const eventos = await consulta.listarTrilhaVisivel(sessaoTitular, new Set());
+  const acoes = eventos.map((e) => e.action);
+  assert.ok(
+    !acoes.includes("TITULARIDADE_TRANSFERIDA"),
+    "o evento que narra a reivindicação não pode aparecer para quem chegou por ela",
   );
-  assert.ok(anterior.id, "sanidade");
+  assert.ok(
+    !acoes.includes("RELATORIO_FISCALIZACAO_EMITIDO"),
+    "o código de verificação não pode chegar pela trilha — /verificar é público",
+  );
+  for (const e of eventos) {
+    assert.doesNotMatch(e.detail ?? "", /congelado|revogado|FS-[A-Z0-9]/);
+  }
+
+  // Para um avaliador anterior à reivindicação, a trilha da empresa segue
+  // completa: o que muda é o que a NOVA gestão enxerga.
+  const antigo = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: `antigo-trilha-${Date.now()}@exemplo.test`,
+      name: "Antigo",
+      role: "ADMIN",
+      passwordHash: "hash",
+    },
+  });
+  const eventosAntigo = await consulta.listarTrilhaVisivel(
+    {
+      ...sessaoTitular,
+      id: antigo.id,
+      criadoEm: new Date(0),
+      contaReivindicadaEm: null,
+      congeladoAte: null,
+    },
+    new Set(),
+  );
+  assert.ok(
+    eventosAntigo.some((e) => e.action === "TITULARIDADE_TRANSFERIDA"),
+    "quem já estava na conta continua vendo a trilha inteira",
+  );
 });
 
 test("metadado por caso e volume respeitam o marco", async () => {
@@ -877,4 +920,121 @@ test("combinações: promoção de papel, vínculo recriado, avulso+transferênc
     await abrePeloPainel(relatoOutra.id, vinculoLa.id, outra.id),
     "congelamento numa empresa não vaza para o vínculo da pessoa em outra",
   );
+});
+
+test("marcoDoAvaliador usa o marco MAIS restritivo, e o sinal da comparação é o certo", async () => {
+  // Mutação que sobreviveu à rodada 6: trocar max por min em marcoDoAvaliador
+  // mantinha 293/293. O cenário é alcançável — vínculo criado depois do marco
+  // da empresa e congelado depois pelo botão avulso — e com `min` ele leria
+  // tudo entre os dois marcos.
+  const acesso = await import("../src/lib/caso/acesso");
+  const cedo = new Date("2026-08-10T12:00:00Z");
+  const tarde = new Date("2026-08-20T12:00:00Z");
+  const noMeio = new Date("2026-08-15T12:00:00Z");
+
+  const doisMarcos = {
+    id: "a",
+    companyId: "e",
+    criadoEm: cedo,
+    contaReivindicadaEm: cedo,
+    congeladoAte: tarde,
+  };
+  assert.equal(
+    acesso.marcoDoAvaliador(doisMarcos)?.toISOString(),
+    tarde.toISOString(),
+    "com dois marcos, vale o mais restritivo (o maior)",
+  );
+  assert.equal(
+    acesso.bloqueadoPorReivindicacao({ createdAt: noMeio }, doisMarcos),
+    true,
+    "relato entre os dois marcos tem de ficar bloqueado",
+  );
+
+  // Ordem inversa dos carimbos, mesmo resultado.
+  const inverso = {
+    ...doisMarcos,
+    contaReivindicadaEm: tarde,
+    criadoEm: tarde,
+    congeladoAte: cedo,
+  };
+  assert.equal(
+    acesso.marcoDoAvaliador(inverso)?.toISOString(),
+    tarde.toISOString(),
+  );
+
+  // Sinal: só o que é ANTERIOR (ou igual) ao marco fica bloqueado.
+  const soEmpresa = {
+    id: "a",
+    companyId: "e",
+    criadoEm: tarde,
+    contaReivindicadaEm: tarde,
+    congeladoAte: null,
+  };
+  assert.equal(
+    acesso.bloqueadoPorReivindicacao({ createdAt: cedo }, soEmpresa),
+    true,
+  );
+  assert.equal(
+    acesso.bloqueadoPorReivindicacao({ createdAt: tarde }, soEmpresa),
+    true,
+    "empate no instante do marco fica bloqueado — conservador de propósito",
+  );
+  assert.equal(
+    acesso.bloqueadoPorReivindicacao(
+      { createdAt: new Date(tarde.getTime() + 1) },
+      soEmpresa,
+    ),
+    false,
+    "o que chega depois do marco é da nova gestão",
+  );
+
+  // Vínculo anterior ao marco da empresa e sem congelamento próprio: livre.
+  assert.equal(
+    acesso.marcoDoAvaliador({
+      id: "a",
+      companyId: "e",
+      criadoEm: cedo,
+      contaReivindicadaEm: tarde,
+      congeladoAte: null,
+    }),
+    null,
+  );
+});
+
+test("cadastro de usuário não vira oráculo sobre o corpo congelado", async () => {
+  // O titular congelado cadastrava alguém com o nome ou setor que quisesse
+  // sondar e lia "N caso(s) existente(s)" na trilha — consulta de conteúdo
+  // respondida em números, sem limite de tentativas. A re-triagem passou a
+  // ignorar o que é anterior ao marco.
+  const empresa = await novaEmpresa("Oráculo Ltda");
+  const anterior = await novoRelato(empresa.id);
+  await mod.transferirTitularidade({
+    companyId: empresa.id,
+    nome: "Titular",
+    email: `oraculo-${Date.now()}@exemplo.test`,
+    revogarAtuais: false,
+  });
+  const posterior = await novoRelato(empresa.id);
+
+  const { claimedAt } = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+    select: { claimedAt: true },
+  });
+  assert.ok(claimedAt);
+
+  // A MESMA função que a action usa para montar o where da re-triagem.
+  assert.deepEqual(mod.escopoDaRetriagem(claimedAt), {
+    createdAt: { gt: claimedAt },
+  });
+  assert.deepEqual(mod.escopoDaRetriagem(null), {});
+  const varridos = await prisma.report.findMany({
+    where: { companyId: empresa.id, ...mod.escopoDaRetriagem(claimedAt) },
+    select: { id: true },
+  });
+  assert.deepEqual(
+    varridos.map((r) => r.id),
+    [posterior.id],
+    "a varredura da re-triagem não pode alcançar o relato anterior ao marco",
+  );
+  assert.ok(anterior.id);
 });

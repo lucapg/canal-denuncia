@@ -174,7 +174,11 @@ export async function transferirTitularidade(params: {
     (await hashSecret(crypto.randomBytes(32).toString("hex")));
 
   return prisma.$transaction(async (tx) => {
-    const marcoDoVinculo = new Date();
+    // UM instante, usado nos três lugares: frozenUntil do vínculo, claimedAt da
+    // empresa e o filtro da varredura. Com dois `new Date()` diferentes,
+    // frozenUntil ficava ANTES de claimedAt e a janela entre eles caía só na
+    // varredura — o mecanismo que este módulo declara não confiável.
+    const marco = new Date();
     const novo = await tx.admin.create({
       data: {
         companyId,
@@ -189,24 +193,19 @@ export async function transferirTitularidade(params: {
         // ele volta a ler todo o passado — em texto claro, sem sinal na tela
         // (check de 18/08/2026). Como é incondicional, também dispensa a
         // comparação entre o relógio do processo e o carimbo do motor.
-        frozenUntil: marcoDoVinculo,
+        frozenUntil: marco,
       },
       select: { id: true },
     });
 
-    const marco = new Date();
     await tx.company.update({
       where: { id: companyId },
       data: { claimedAt: marco },
     });
 
-    // SEM filtro de data para o titular: congela tudo o que a transação
-    // enxerga. Filtrar por `agora` criava corrida entre dois relógios — o do
-    // processo, que captura a data, e o do motor, que carimba Report.createdAt
-    // — e um relato que chegasse no intervalo (o hash argon2 leva centenas de
-    // ms) ficava LEGÍVEL para o novo titular. O check de 18/08/2026 reproduziu:
-    // 1 relato livre em 5 execuções. O filtro por data continua valendo, e é
-    // necessário, para os vínculos criados DEPOIS.
+    // A varredura é defesa em profundidade; a garantia é a regra de leitura
+    // (src/lib/caso/acesso.ts), que compara este mesmo `marco` com a data do
+    // relato e a do vínculo.
     const relatosCongelados = await bloquearEm(
       tx,
       { companyId, createdAt: { lte: marco } },
@@ -264,4 +263,18 @@ export async function criarVinculoRespeitandoReivindicacao(dados: {
     );
     return { adminId: criado.id, congelados };
   });
+}
+
+// Escopo da re-triagem de conflito ao cadastrar avaliador: numa conta
+// reivindicada, ela NÃO varre o que é anterior ao marco. Aqueles relatos já
+// estão fora do alcance de qualquer vínculo novo, e a varredura decifra o
+// conteúdo e publica "N caso(s) existente(s)" na trilha — o que transformava o
+// cadastro de usuário em consulta ao corpo congelado, respondida em números
+// (check de 19/08/2026).
+//
+// Devolve o pedaço do `where` do Prisma; função pura para ter teste próprio.
+export function escopoDaRetriagem(claimedAt: Date | null | undefined): {
+  createdAt?: { gt: Date };
+} {
+  return claimedAt ? { createdAt: { gt: claimedAt } } : {};
 }

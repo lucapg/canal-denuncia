@@ -88,18 +88,30 @@ export async function listarTrilhaVisivel(
       report: { select: { protocol: true } },
     },
   });
-  // Eventos SEM reportId passavam sempre — e é assim que
-  // TITULARIDADE_TRANSFERIDA, CONTA_CONGELADA e RELATORIO_FISCALIZACAO_EMITIDO
-  // são gravados, com o detail carregando contagens e o e-mail de quem perdeu
-  // o acesso. Para quem chegou por reivindicação, isso era o mesmo oráculo de
-  // volume que saiu do banner de stand-by, sobrevivendo na tela ao lado
-  // (check de 18/08/2026). Tudo o que é anterior ao marco fica fora: a nova
-  // gestão recebe a trilha pelo relatório emitido no backoffice, não por aqui.
+  // Para quem chegou por reivindicação de conta, três famílias de evento saem
+  // da trilha do painel. Filtrar por DATA não resolvia: os eventos que narram a
+  // própria reivindicação são gravados DEPOIS dela, pela action do backoffice,
+  // então nascem com createdAt > marco e passavam sempre (check de 19/08/2026).
+  //
+  // - TITULARIDADE_TRANSFERIDA e CONTA_CONGELADA trazem no detail a contagem do
+  //   que foi congelado e o e-mail de quem perdeu o acesso;
+  // - RELATORIO_FISCALIZACAO_* trazem o CÓDIGO e o período da emissão, e
+  //   /verificar/<código> é público e informa período e total de casos — o
+  //   código na trilha contorna o gate da listagem e o do download.
+  //
+  // A nova gestão recebe metadados pelo documento emitido no backoffice, que é
+  // o que a cláusula 4.4 prevê; a trilha do período anterior não passa por aqui.
   const marco = marcoDoAvaliador(admin);
+  const escondeDeQuemChegouDepois = (acao: string) =>
+    acao === "TITULARIDADE_TRANSFERIDA" ||
+    acao === "CONTA_CONGELADA" ||
+    acao.startsWith("RELATORIO_FISCALIZACAO_");
+
   return allAudits.filter(
     (a) =>
       (!a.reportId || !blockedReportIds.has(a.reportId)) &&
-      (marco == null || a.createdAt > marco) &&
+      (marco == null ||
+        (a.createdAt > marco && !escondeDeQuemChegouDepois(a.action))) &&
       (admin.role === "ADMIN" ||
         !a.action.startsWith("RELATORIO_FISCALIZACAO_")),
   );

@@ -9,7 +9,10 @@ import { prisma } from "@/lib/db";
 import { NAO_AUTORIZADO_MSG, requirePainelAccess } from "@/lib/auth/session";
 import { hashSecret } from "@/lib/auth/hash";
 import { recordAudit, auditarComoAdmin } from "@/lib/audit";
-import { criarVinculoRespeitandoReivindicacao } from "@/lib/backoffice/reivindicacao";
+import {
+  criarVinculoRespeitandoReivindicacao,
+  escopoDaRetriagem,
+} from "@/lib/backoffice/reivindicacao";
 import { userSchema } from "@/lib/validation";
 import { sendUserInviteEmail, sendUserAccessGrantedEmail } from "@/lib/email";
 import { textosDoRelatoParaTriagem } from "@/lib/caso/reports";
@@ -115,8 +118,23 @@ export async function createUser(
   // Re-triagem de conflito: o avaliador novo também não pode ver casos já
   // existentes que citem o nome ou o setor dele. (É esta mesma checagem que
   // libera casos em stand-by para avaliadores sem conflito.)
+  // Conta reivindicada: a re-triagem NÃO varre o que é anterior ao marco. Dois
+  // motivos: aqueles relatos já estão fora do alcance de qualquer vínculo novo
+  // (o chokepoint congelou), e a varredura decifra descrição, local,
+  // testemunhas, evidências e identidade — publicando o resultado na trilha
+  // como "N caso(s) existente(s)". Quem chegou por reivindicação cadastrava um
+  // usuário com o nome ou o setor que quisesse sondar e lia o N, sem limite de
+  // tentativas: consulta de conteúdo sobre o corpo congelado, respondida em
+  // números (check de 19/08/2026).
+  const empresaDoVinculo = await prisma.company.findUnique({
+    where: { id: admin.companyId },
+    select: { claimedAt: true },
+  });
   const openReports = await prisma.report.findMany({
-    where: { companyId: admin.companyId },
+    where: {
+      companyId: admin.companyId,
+      ...escopoDaRetriagem(empresaDoVinculo?.claimedAt),
+    },
     select: {
       id: true,
       screeningBlockedIds: true,

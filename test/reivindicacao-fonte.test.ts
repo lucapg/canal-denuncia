@@ -60,7 +60,7 @@ test("só o chokepoint e o cadastro de empresa criam vínculo de Admin", () => {
   );
 });
 
-test("a criação de usuário do painel passa pelo chokepoint", () => {
+test("a criação de usuário do painel passa pelo chokepoint e não varre o corpo congelado", () => {
   const action = fs.readFileSync(
     path.join(SRC, "app/admin/usuarios/actions.ts"),
     "utf8",
@@ -69,6 +69,11 @@ test("a criação de usuário do painel passa pelo chokepoint", () => {
     action,
     /criarVinculoRespeitandoReivindicacao\(/,
     "createUser precisa criar o vínculo pelo chokepoint que congela o que é anterior à reivindicação",
+  );
+  assert.match(
+    action,
+    /\.\.\.escopoDaRetriagem\(/,
+    "a re-triagem precisa limitar a varredura ao que é posterior ao marco — senão o cadastro vira oráculo sobre o corpo congelado",
   );
 });
 
