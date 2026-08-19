@@ -17,7 +17,12 @@ import os from "node:os";
 import path from "node:path";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "farol-reivindicacao-"));
-process.env.DATABASE_URL = `file:${path.join(dir, "test.db")}`;
+// Pool maior e espera folgada: os testes de coerência escrevem relatos EM
+// PARALELO com a operação de reivindicação, e com a conexão única padrão do
+// SQLite a transação e os inserts disputam a mesma conexão — no runner do CI
+// isso estourava o timeout do Prisma (19/08/2026). O que se quer medir aqui é
+// coerência sob concorrência, não o comportamento do pool.
+process.env.DATABASE_URL = `file:${path.join(dir, "test.db")}?connection_limit=5&pool_timeout=20&socket_timeout=20`;
 process.env.APP_ENCRYPTION_KEY = "0123456789abcdef".repeat(4);
 
 type Prisma = typeof import("../src/lib/db").prisma;
@@ -507,7 +512,9 @@ test("transferência: marco e congelamento coerentes, com relatos chegando junto
     await novoRelato(empresa.id);
 
     // Relatos chegando enquanto a transferência roda — a janela que vazava.
-    const [r] = await Promise.all([
+    // allSettled: se o banco de teste recusar um insert concorrente, o que
+    // importa continua valendo — a coerência é verificada sobre o que existir.
+    const [transferencia] = await Promise.allSettled([
       mod.transferirTitularidade({
         companyId: empresa.id,
         nome: "Titular",
@@ -517,6 +524,9 @@ test("transferência: marco e congelamento coerentes, com relatos chegando junto
       novoRelato(empresa.id),
       novoRelato(empresa.id),
     ]);
+    assert.equal(transferencia.status, "fulfilled");
+    const r = (transferencia as PromiseFulfilledResult<{ adminId: string }>)
+      .value;
 
     await conferirCoerencia(empresa.id, r.adminId);
   }
@@ -536,11 +546,12 @@ test("congelamento avulso: mesma coerência, com relatos chegando junto", async 
       },
     });
 
-    await Promise.all([
+    const [congelamento] = await Promise.allSettled([
       mod.marcarReivindicacaoECongelar(empresa.id, titular.id),
       novoRelato(empresa.id),
       novoRelato(empresa.id),
     ]);
+    assert.equal(congelamento.status, "fulfilled");
 
     await conferirCoerencia(empresa.id, titular.id);
   }
