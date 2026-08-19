@@ -799,3 +799,82 @@ test("metadado por caso e volume respeitam o marco", async () => {
     0,
   );
 });
+
+test("combinações: promoção de papel, vínculo recriado, avulso+transferência e multi-empresas", async () => {
+  const empresa = await novaEmpresa("Combinações Ltda");
+  const anterior = await novoRelato(empresa.id);
+
+  // (a) GESTOR que já existia antes da reivindicação e é PROMOVIDO a ADMIN
+  // depois dela: o vínculo é o mesmo, nasceu antes do marco — continua vendo,
+  // porque é avaliador legítimo da empresa, não alguém que chegou pela
+  // transferência.
+  const gestor = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: `gestor-${Date.now()}@exemplo.test`,
+      name: "Gestor Antigo",
+      role: "GESTOR",
+      passwordHash: "hash",
+    },
+  });
+
+  const t = await mod.transferirTitularidade({
+    companyId: empresa.id,
+    nome: "Titular",
+    email: `comb-${Date.now()}@exemplo.test`,
+    revogarAtuais: false,
+  });
+  assert.equal(await abrePeloPainel(anterior.id, t.adminId, empresa.id), null);
+
+  await prisma.admin.update({
+    where: { id: gestor.id },
+    data: { role: "ADMIN" },
+  });
+  assert.ok(
+    await abrePeloPainel(anterior.id, gestor.id, empresa.id),
+    "quem já avaliava antes da reivindicação não perde acesso ao ser promovido",
+  );
+
+  // (b) O titular se exclui e recria o vínculo com o MESMO e-mail: id novo,
+  // criadoEm posterior ao marco — e o chokepoint carimba de novo.
+  const email = `recriado-${Date.now()}@exemplo.test`;
+  const recriado = await mod.criarVinculoRespeitandoReivindicacao({
+    companyId: empresa.id,
+    email,
+    nome: "Recriado",
+    role: "ADMIN",
+    sector: null,
+    passwordHash: "hash",
+  });
+  assert.equal(
+    await abrePeloPainel(anterior.id, recriado.adminId, empresa.id),
+    null,
+  );
+
+  // (c) Avulso DEPOIS da transferência sobre um vínculo antigo: o gestor
+  // promovido pode ser congelado explicitamente, e aí perde o passado.
+  await mod.marcarReivindicacaoECongelar(empresa.id, gestor.id);
+  assert.equal(
+    await abrePeloPainel(anterior.id, gestor.id, empresa.id),
+    null,
+    "congelamento avulso alcança quem a regra da empresa não alcançava",
+  );
+
+  // (d) Multi-empresas: o mesmo e-mail noutra empresa, nunca reivindicada, não
+  // é afetado — frozenUntil é do VÍNCULO, não da pessoa.
+  const outra = await novaEmpresa("Outra Ltda");
+  const relatoOutra = await novoRelato(outra.id);
+  const vinculoLa = await prisma.admin.create({
+    data: {
+      companyId: outra.id,
+      email,
+      name: "Mesma Pessoa",
+      role: "ADMIN",
+      passwordHash: "hash",
+    },
+  });
+  assert.ok(
+    await abrePeloPainel(relatoOutra.id, vinculoLa.id, outra.id),
+    "congelamento numa empresa não vaza para o vínculo da pessoa em outra",
+  );
+});
