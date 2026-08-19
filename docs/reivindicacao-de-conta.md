@@ -12,9 +12,10 @@ redação das duas veio do parecer de 18/08/2026
 > é o que a ferramenta não decide por você — a documentação exigida, o
 > contraditório de 5 dias úteis e a conversa com a nova gestão.
 >
-> **Nunca** crie o usuário do novo representante por `/admin/usuarios` numa
-> conta reivindicada: ali o acesso nasce sem congelamento e ele vê todo o
-> conteúdo anterior.
+> Depois que a conta é marcada como reivindicada, **todo vínculo criado
+> daí em diante** — inclusive pelo próprio titular, em `/admin/usuarios` —
+> nasce sem alcance ao que é anterior à transferência. Foi assim que o bypass
+> foi fechado: o critério é a data do relato, não a identidade de quem acessa.
 
 ## 1. Receber e conferir (até 2 dias úteis para a primeira resposta)
 
@@ -73,7 +74,10 @@ Esta é a parte que não pode ser feita "no automático". A ordem importa:
 
 **Se o acesso do novo representante já existia** (transferência feita antes
 desta ferramenta, ou pessoa que já estava na conta), use no mesmo card
-"Congelar relatos para um usuário existente" — mesmo efeito, sem criar vínculo.
+"Congelar relatos para um usuário existente": ele congela o que existe para
+aquele usuário **e marca a conta como reivindicada**, que é o que faz os
+próximos vínculos já nascerem bloqueados. A diferença para a transferência é
+só não criar acesso novo nem revogar os atuais.
 
 **O que nunca fazer:** entregar o painel com os casos abertos ao novo
 representante "para ele mesmo ver o que tem". Quem criou a conta pode ser
@@ -106,3 +110,9 @@ denunciante ou denunciado, e quem relatou confiou naquele canal.
 **O que ainda é manual, de propósito:** conferir a documentação, conduzir o
 contraditório e decidir entre transferir e encerrar. São julgamentos, não
 cliques.
+
+**Dívida conhecida:** o congelamento mora em `Report.screeningBlockedIds`, um
+campo compartilhado com a triagem de conflito e com o refino por IA — que
+remove ids. Hoje a ordem das operações impede que um id recém-congelado vire
+candidato de refino, mas o campo não guarda a origem de cada bloqueio. Se o
+refino por IA for ligado com volume, vale separar as duas semânticas.

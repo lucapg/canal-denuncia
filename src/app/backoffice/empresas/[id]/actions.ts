@@ -19,7 +19,7 @@ import { erro, sucesso, type ActionState } from "@/lib/action-state";
 import { requireBackoffice } from "@/lib/auth/backoffice";
 import { auditarComoBackoffice } from "@/lib/audit";
 import {
-  congelarRelatosExistentes,
+  marcarReivindicacaoECongelar,
   transferirTitularidade,
 } from "@/lib/backoffice/reivindicacao";
 import {
@@ -299,11 +299,11 @@ export async function congelarRelatosParaUsuario(
     : null;
   if (!alvo) return erro("Selecione um usuário desta empresa.");
 
-  const congelados = await congelarRelatosExistentes(company.id, alvo.id);
+  const congelados = await marcarReivindicacaoECongelar(company.id, alvo.id);
   await auditarComoBackoffice(
     company.id,
     "CONTA_CONGELADA",
-    `${alvo.name} (${alvo.email}) impedido de acessar ${congelados} relato(s) anterior(es) — reivindicação de conta, cláusula 4.4`,
+    `${alvo.name} (${alvo.email}) impedido de acessar ${congelados} relato(s) anterior(es); conta marcada como reivindicada, então usuários criados a partir de agora também não alcançam o que é anterior — cláusula 4.4`,
   );
   revalidatePath(`/backoffice/empresas/${company.id}`);
   return sucesso(

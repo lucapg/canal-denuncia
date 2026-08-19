@@ -104,7 +104,7 @@ after(async () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test("congelarRelatosExistentes: bloqueia todos, preserva bloqueios anteriores e é idempotente", async () => {
+test("marcarReivindicacaoECongelar: bloqueia todos, grava o marco, preserva bloqueios anteriores e é idempotente", async () => {
   const empresa = await novaEmpresa("Congelar Ltda");
   const outra = await novaEmpresa("Alheia Ltda");
   const jaBloqueado = "adm_antigo";
@@ -112,7 +112,7 @@ test("congelarRelatosExistentes: bloqueia todos, preserva bloqueios anteriores e
   const r2 = await novoRelato(empresa.id, [jaBloqueado]);
   const alheio = await novoRelato(outra.id);
 
-  const n = await mod.congelarRelatosExistentes(empresa.id, "adm_novo");
+  const n = await mod.marcarReivindicacaoECongelar(empresa.id, "adm_novo");
   assert.equal(n, 2);
   assert.deepEqual(await bloqueadosDe(r1.id), ["adm_novo"]);
   // Não apaga o que a triagem já tinha bloqueado.
@@ -121,7 +121,10 @@ test("congelarRelatosExistentes: bloqueia todos, preserva bloqueios anteriores e
   assert.deepEqual(await bloqueadosDe(alheio.id), []);
 
   // Rodar de novo não duplica nem conta de novo.
-  assert.equal(await mod.congelarRelatosExistentes(empresa.id, "adm_novo"), 0);
+  assert.equal(
+    await mod.marcarReivindicacaoECongelar(empresa.id, "adm_novo"),
+    0,
+  );
   assert.deepEqual(await bloqueadosDe(r1.id), ["adm_novo"]);
 });
 
@@ -341,4 +344,116 @@ test("sem reivindicação registrada, congelarRelatosAnterioresAoMarco é no-op"
     0,
   );
   assert.ok(await abrePeloPainel(rel.id, admin.id, empresa.id));
+});
+
+test("o botão avulso também marca a conta: congelar sem transferir não deixa brecha", async () => {
+  // O check de 18/08 mostrou o furo: congelar para um usuário existente
+  // bloqueava aquele usuário e deixava claimedAt nulo — então o hook do
+  // /admin/usuarios voltava a ser no-op e ele criava um segundo login que lia
+  // tudo. Aqui a conta é marcada, e o segundo login herda o bloqueio.
+  const empresa = await novaEmpresa("Avulso Ltda");
+  const anterior = await novoRelato(empresa.id);
+  const titular = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: `avulso-${Date.now()}@exemplo.test`,
+      name: "Titular Existente",
+      role: "ADMIN",
+      passwordHash: "hash",
+    },
+  });
+
+  await mod.marcarReivindicacaoECongelar(empresa.id, titular.id);
+
+  const depois = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+    select: { claimedAt: true },
+  });
+  assert.ok(depois.claimedAt, "a conta tem de ficar marcada como reivindicada");
+  assert.equal(await abrePeloPainel(anterior.id, titular.id, empresa.id), null);
+
+  // O segundo login criado depois herda o bloqueio pelo caminho do painel.
+  const segundo = await mod.criarVinculoRespeitandoReivindicacao({
+    companyId: empresa.id,
+    email: `segundo-${Date.now()}@exemplo.test`,
+    nome: "Segundo Login",
+    role: "ADMIN",
+    sector: null,
+    passwordHash: "hash",
+  });
+  assert.equal(segundo.congelados, 1);
+  assert.equal(
+    await abrePeloPainel(anterior.id, segundo.adminId, empresa.id),
+    null,
+  );
+});
+
+test("criarVinculoRespeitandoReivindicacao: cria e congela na mesma transação", async () => {
+  const empresa = await novaEmpresa("Atômico Ltda");
+  const rel = await novoRelato(empresa.id);
+  await mod.transferirTitularidade({
+    companyId: empresa.id,
+    nome: "Titular",
+    email: `atomico-${Date.now()}@exemplo.test`,
+    revogarAtuais: false,
+  });
+
+  const novo = await mod.criarVinculoRespeitandoReivindicacao({
+    companyId: empresa.id,
+    email: `novo-${Date.now()}@exemplo.test`,
+    nome: "Avaliador Novo",
+    role: "GESTOR",
+    sector: "RH",
+    passwordHash: "hash",
+  });
+
+  const gravado = await prisma.admin.findUniqueOrThrow({
+    where: { id: novo.adminId },
+  });
+  assert.equal(gravado.role, "GESTOR");
+  assert.equal(gravado.sector, "RH");
+  assert.equal(novo.congelados, 1);
+  assert.equal(await abrePeloPainel(rel.id, novo.adminId, empresa.id), null);
+
+  // Numa empresa sem reivindicação, o mesmo caminho não congela nada.
+  const limpa = await novaEmpresa("Limpa Ltda");
+  const relLimpo = await novoRelato(limpa.id);
+  const semMarco = await mod.criarVinculoRespeitandoReivindicacao({
+    companyId: limpa.id,
+    email: `limpo-${Date.now()}@exemplo.test`,
+    nome: "Avaliador",
+    role: "ADMIN",
+    sector: null,
+    passwordHash: "hash",
+  });
+  assert.equal(semMarco.congelados, 0);
+  assert.ok(await abrePeloPainel(relLimpo.id, semMarco.adminId, limpa.id));
+});
+
+test("a fronteira do congelamento não depende de relógio: 5 execuções, nenhum relato livre", async () => {
+  // O check reproduziu 1 relato escapando em 5 transferências, porque a data
+  // era capturada pelo processo e comparada com o carimbo do motor. Agora o
+  // titular é congelado pelo SNAPSHOT da transação — sem filtro de data.
+  for (let i = 0; i < 5; i++) {
+    const empresa = await novaEmpresa(`Fronteira ${i} Ltda`);
+    const relatos = [
+      await novoRelato(empresa.id),
+      await novoRelato(empresa.id),
+      await novoRelato(empresa.id),
+    ];
+    const r = await mod.transferirTitularidade({
+      companyId: empresa.id,
+      nome: "Titular",
+      email: `fronteira-${i}-${Date.now()}@exemplo.test`,
+      revogarAtuais: false,
+    });
+    assert.equal(
+      r.relatosCongelados,
+      3,
+      `rodada ${i}: todo relato existente tem de ser congelado`,
+    );
+    for (const rel of relatos) {
+      assert.equal(await abrePeloPainel(rel.id, r.adminId, empresa.id), null);
+    }
+  }
 });

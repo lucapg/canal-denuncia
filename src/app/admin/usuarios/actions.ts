@@ -9,7 +9,7 @@ import { prisma } from "@/lib/db";
 import { NAO_AUTORIZADO_MSG, requirePainelAccess } from "@/lib/auth/session";
 import { hashSecret } from "@/lib/auth/hash";
 import { recordAudit, auditarComoAdmin } from "@/lib/audit";
-import { congelarRelatosAnterioresAoMarco } from "@/lib/backoffice/reivindicacao";
+import { criarVinculoRespeitandoReivindicacao } from "@/lib/backoffice/reivindicacao";
 import { userSchema } from "@/lib/validation";
 import { sendUserInviteEmail, sendUserAccessGrantedEmail } from "@/lib/email";
 import { textosDoRelatoParaTriagem } from "@/lib/caso/reports";
@@ -79,18 +79,22 @@ export async function createUser(
   // a conta só se torna utilizável quando o convidado define a própria senha
   // pelo link. Pessoa já existente: herda o hash atual dela (credencial única).
   const unusablePassword = crypto.randomBytes(32).toString("hex");
-  const user = await prisma.admin.create({
-    data: {
+  // Criação e congelamento na MESMA transação (src/lib/backoffice/reivindicacao.ts):
+  // numa conta reivindicada, o vínculo novo nasce já sem alcance ao que é
+  // anterior à transferência — inclusive quando quem cria é o titular que
+  // recebeu a conta, que era o caminho do bypass.
+  const { adminId: novoAdminId, congelados: congeladosPelaReivindicacao } =
+    await criarVinculoRespeitandoReivindicacao({
       companyId: admin.companyId,
       email,
-      name,
+      nome: name,
       role,
       sector,
       passwordHash: existingLink
         ? existingLink.passwordHash
         : await hashSecret(unusablePassword),
-    },
-  });
+    });
+  const user = { id: novoAdminId };
 
   // Conta reivindicada (cláusula 4.4): tudo o que existia antes da
   // transferência de titularidade fica fora do alcance de QUALQUER vínculo
@@ -98,10 +102,6 @@ export async function createUser(
   // conta, que é o caminho pelo qual o congelamento por identidade era
   // contornável (check de segurança de 18/08/2026). Roda antes da re-triagem
   // porque não depende do texto do relato: o critério é a data.
-  const congeladosPelaReivindicacao = await congelarRelatosAnterioresAoMarco(
-    admin.companyId,
-    user.id,
-  );
   if (congeladosPelaReivindicacao > 0) {
     await recordAudit({
       companyId: admin.companyId,

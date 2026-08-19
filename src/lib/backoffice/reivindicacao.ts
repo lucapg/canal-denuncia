@@ -62,12 +62,29 @@ async function bloquearEm(
   return congelados;
 }
 
-// Congela, para `adminId`, todos os relatos que a empresa já tem. Idempotente.
-export async function congelarRelatosExistentes(
+// Marca a conta como reivindicada AGORA e congela, para `adminId`, tudo o que a
+// transação enxerga. Usada quando o acesso do representante já existe (conta
+// transferida antes desta ferramenta, ou pessoa que já estava na conta).
+//
+// Gravar o marco aqui é obrigatório: sem ele, este caminho congelaria o titular
+// e deixaria `claimedAt` nulo — e aí o hook de criação de usuário voltaria a ser
+// no-op, devolvendo o bypass inteiro (o titular cria um segundo login e lê tudo).
+// O check de 18/08/2026 provou isso com o painel real.
+//
+// Reivindicação repetida é monotonicamente mais restritiva: o marco novo é
+// sempre posterior, então nada que já estava congelado se solta.
+export async function marcarReivindicacaoECongelar(
   companyId: string,
   adminId: string,
 ): Promise<number> {
-  return prisma.$transaction((tx) => bloquearEm(tx, { companyId }, adminId));
+  return prisma.$transaction(async (tx) => {
+    const congelados = await bloquearEm(tx, { companyId }, adminId);
+    await tx.company.update({
+      where: { id: companyId },
+      data: { claimedAt: new Date() },
+    });
+    return congelados;
+  });
 }
 
 // Congela, para um vínculo RECÉM-CRIADO, tudo o que existia antes da conta ser
@@ -78,17 +95,29 @@ export async function congelarRelatosAnterioresAoMarco(
   companyId: string,
   adminId: string,
 ): Promise<number> {
-  const empresa = await prisma.company.findUnique({
+  return prisma.$transaction((tx) =>
+    congelarAnterioresAoMarcoNaTx(tx, companyId, adminId),
+  );
+}
+
+// Mesma regra, dentro da transação de quem chama — para que criar o vínculo e
+// congelar sejam atômicos. Sem isso, uma falha entre as duas operações deixa um
+// ADMIN permanentemente descongelado, e a retentativa esbarra no guard de
+// e-mail duplicado (check de 18/08/2026).
+export async function congelarAnterioresAoMarcoNaTx(
+  tx: Tx,
+  companyId: string,
+  adminId: string,
+): Promise<number> {
+  const empresa = await tx.company.findUnique({
     where: { id: companyId },
     select: { claimedAt: true },
   });
   if (!empresa?.claimedAt) return 0;
-  return prisma.$transaction((tx) =>
-    bloquearEm(
-      tx,
-      { companyId, createdAt: { lte: empresa.claimedAt! } },
-      adminId,
-    ),
+  return bloquearEm(
+    tx,
+    { companyId, createdAt: { lte: empresa.claimedAt } },
+    adminId,
   );
 }
 
@@ -135,15 +164,14 @@ export async function transferirTitularidade(params: {
       data: { claimedAt: agora },
     });
 
-    // `lte`, não `lt`: relato e transferência podem cair no mesmo
-    // milissegundo, e nesse empate a escolha segura é congelar. Errar para o
-    // lado de esconder um relato da nova gestão é reversível — o contrário,
-    // não.
-    const relatosCongelados = await bloquearEm(
-      tx,
-      { companyId, createdAt: { lte: agora } },
-      novo.id,
-    );
+    // SEM filtro de data para o titular: congela tudo o que a transação
+    // enxerga. Filtrar por `agora` criava corrida entre dois relógios — o do
+    // processo, que captura a data, e o do motor, que carimba Report.createdAt
+    // — e um relato que chegasse no intervalo (o hash argon2 leva centenas de
+    // ms) ficava LEGÍVEL para o novo titular. O check de 18/08/2026 reproduziu:
+    // 1 relato livre em 5 execuções. O filtro por data continua valendo, e é
+    // necessário, para os vínculos criados DEPOIS.
+    const relatosCongelados = await bloquearEm(tx, { companyId }, novo.id);
 
     let acessosRevogados: string[] = [];
     if (revogarAtuais) {
@@ -160,5 +188,40 @@ export async function transferirTitularidade(params: {
     }
 
     return { adminId: novo.id, relatosCongelados, acessosRevogados };
+  });
+}
+
+// Cria um vínculo do painel já respeitando a reivindicação: o congelamento do
+// que é anterior ao marco acontece na MESMA transação da criação. É o
+// chokepoint que /admin/usuarios usa — e o motivo de ele existir é que criar e
+// congelar em transações separadas deixa, na falha do segundo passo, um ADMIN
+// permanentemente descongelado que a retentativa não conserta (o guard de
+// e-mail duplicado recusa recriar).
+export async function criarVinculoRespeitandoReivindicacao(dados: {
+  companyId: string;
+  email: string;
+  nome: string;
+  role: string;
+  sector: string | null;
+  passwordHash: string;
+}): Promise<{ adminId: string; congelados: number }> {
+  return prisma.$transaction(async (tx) => {
+    const criado = await tx.admin.create({
+      data: {
+        companyId: dados.companyId,
+        email: dados.email,
+        name: dados.nome,
+        role: dados.role,
+        sector: dados.sector,
+        passwordHash: dados.passwordHash,
+      },
+      select: { id: true },
+    });
+    const congelados = await congelarAnterioresAoMarcoNaTx(
+      tx,
+      dados.companyId,
+      criado.id,
+    );
+    return { adminId: criado.id, congelados };
   });
 }
