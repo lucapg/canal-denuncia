@@ -80,3 +80,53 @@ export function casoAcessivel<T extends CasoMinimo>(
   if (!report) return null;
   return relatoVisivelPara(report, admin) ? report : null;
 }
+
+// ---------------------------------------------------------------------------
+// Metadado por caso e volume (cláusula 4.4)
+// ---------------------------------------------------------------------------
+//
+// Não é só o conteúdo do relato que a reivindicação protege: emissão à
+// fiscalização traz metadados por caso, a listagem dessas emissões expõe o
+// código que abre a página pública /verificar (que informa período e total de
+// casos) e o banner de stand-by publica o volume exato do que foi congelado.
+// As três funções abaixo existem para que essas superfícies não repitam a
+// regra à mão — foi assim que elas ficaram de fora nas rodadas anteriores.
+
+// O documento cobre datas anteriores ao marco de quem pede?
+export function emissaoVisivelPara(
+  periodoInicio: Date,
+  admin: AvaliadorDoCaso,
+): boolean {
+  const marco = marcoDoAvaliador(admin);
+  return marco == null || periodoInicio > marco;
+}
+
+// Mesma regra pela granularidade de DIA ("AAAA-MM-DD", dia de Brasília), que é
+// como a listagem do painel guarda o período. Conservador no empate: emissão
+// que começa no mesmo dia da reivindicação não aparece.
+export function emissaoVisivelPorDia(
+  periodoInicioDia: string,
+  admin: AvaliadorDoCaso,
+  diaDoMarco: (d: Date) => string,
+): boolean {
+  const marco = marcoDoAvaliador(admin);
+  return marco == null || periodoInicioDia > diaDoMarco(marco);
+}
+
+// Casos que NENHUM avaliador atual consegue ver (stand-by da triagem). Relato
+// anterior ao marco de quem olha fica fora da conta: o número seria o volume
+// exato do que a reivindicação congelou.
+export function contarCasosEmStandby(
+  relatos: { createdAt: Date; screeningBlockedIds: string | null }[],
+  usuarios: { id: string }[],
+  admin: AvaliadorDoCaso,
+  bloqueados: (json: string | null) => string[],
+): number {
+  if (usuarios.length === 0) return 0;
+  const marco = marcoDoAvaliador(admin);
+  return relatos.filter((r) => {
+    if (marco != null && r.createdAt <= marco) return false;
+    const lista = bloqueados(r.screeningBlockedIds);
+    return usuarios.every((u) => lista.includes(u.id));
+  }).length;
+}

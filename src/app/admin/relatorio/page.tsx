@@ -9,6 +9,8 @@ import { PaginatedTable } from "./PaginatedTable";
 import { AuditTrail } from "./AuditTrail";
 import { EmissoesPlataforma, paraPainel } from "./EmissoesPlataforma";
 import { listarEmissoesDaEmpresa } from "@/lib/relatorio-fiscalizacao";
+import { emissaoVisivelPorDia } from "@/lib/caso/acesso";
+import { diaISO } from "@/lib/relatorio-fiscalizacao/datas";
 import { StatusBadge } from "@/components/StatusBadge";
 import { fmtData, fmtDataHora, fmtDuracao } from "@/lib/formato";
 import {
@@ -60,9 +62,18 @@ export default async function RelatorioPage() {
   // Relatórios de verificação emitidos PELA PLATAFORMA (Termo, cl. 8):
   // listagem só para o papel ADMIN (decisão 2 do plano — cobre 100% dos
   // casos, inclusive os bloqueados pela triagem); GESTOR nem consulta.
+  //
+  // Reivindicação de conta (cláusula 4.4): emissões que alcançam datas
+  // anteriores ao marco somem da lista. Fechar só o download não bastava — a
+  // lista mostra o CÓDIGO, e /verificar é público e informa período e total de
+  // casos, então o titular bloqueado copiava o código e lia o total pela porta
+  // da frente (check de 18/08/2026). É a mesma razão pela qual o GESTOR não vê
+  // esses eventos na trilha.
   const emissoesPlataforma =
     admin.role === "ADMIN"
-      ? (await listarEmissoesDaEmpresa(admin.companyId)).map(paraPainel)
+      ? (await listarEmissoesDaEmpresa(admin.companyId))
+          .filter((e) => emissaoVisivelPorDia(e.periodoInicioDia, admin, diaISO))
+          .map(paraPainel)
       : [];
 
   const adminName = await mapaNomesDosAdmins(audits);

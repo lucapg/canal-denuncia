@@ -6,7 +6,7 @@
 
 import { prisma } from "../db";
 import type { SessionAdmin } from "../auth/session";
-import { relatoVisivelPara } from "../caso/acesso";
+import { marcoDoAvaliador, relatoVisivelPara } from "../caso/acesso";
 import type { EventoAuditoria } from "./trilha";
 
 // Denúncias da empresa (ordem cronológica asc) MENOS as bloqueadas para este
@@ -88,9 +88,18 @@ export async function listarTrilhaVisivel(
       report: { select: { protocol: true } },
     },
   });
+  // Eventos SEM reportId passavam sempre — e é assim que
+  // TITULARIDADE_TRANSFERIDA, CONTA_CONGELADA e RELATORIO_FISCALIZACAO_EMITIDO
+  // são gravados, com o detail carregando contagens e o e-mail de quem perdeu
+  // o acesso. Para quem chegou por reivindicação, isso era o mesmo oráculo de
+  // volume que saiu do banner de stand-by, sobrevivendo na tela ao lado
+  // (check de 18/08/2026). Tudo o que é anterior ao marco fica fora: a nova
+  // gestão recebe a trilha pelo relatório emitido no backoffice, não por aqui.
+  const marco = marcoDoAvaliador(admin);
   return allAudits.filter(
     (a) =>
       (!a.reportId || !blockedReportIds.has(a.reportId)) &&
+      (marco == null || a.createdAt > marco) &&
       (admin.role === "ADMIN" ||
         !a.action.startsWith("RELATORIO_FISCALIZACAO_")),
   );

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/auth/session";
 import { parseBlockedIds } from "@/lib/caso/screening";
-import { marcoDoAvaliador } from "@/lib/caso/acesso";
+import { contarCasosEmStandby } from "@/lib/caso/acesso";
 import { SettingsShell } from "../SettingsShell";
 import { UserForm } from "./UserForm";
 import { DeleteUserButton } from "./DeleteUserButton";
@@ -37,18 +37,16 @@ export default async function UsuariosPage() {
   // quem chegou depois dela (cláusula 4.4): o banner diria o número exato de
   // relatos congelados e ainda sugere cadastrar alguém para "liberá-los" — um
   // oráculo de volume, e um convite ao contorno (check de 18/08/2026).
-  const marco = marcoDoAvaliador(admin);
   const reportsScreening = await prisma.report.findMany({
-    where: {
-      companyId: admin.companyId,
-      ...(marco ? { createdAt: { gt: marco } } : {}),
-    },
-    select: { screeningBlockedIds: true },
+    where: { companyId: admin.companyId },
+    select: { screeningBlockedIds: true, createdAt: true },
   });
-  const standbyCount = reportsScreening.filter((r) => {
-    const blocked = parseBlockedIds(r.screeningBlockedIds);
-    return users.length > 0 && users.every((u) => blocked.includes(u.id));
-  }).length;
+  const standbyCount = contarCasosEmStandby(
+    reportsScreening,
+    users,
+    admin,
+    parseBlockedIds,
+  );
 
   return (
     <SettingsShell admin={admin} active="usuarios">

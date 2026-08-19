@@ -80,8 +80,10 @@ async function bloquearEm(
 // no-op, devolvendo o bypass inteiro (o titular cria um segundo login e lê tudo).
 // O check de 18/08/2026 provou isso com o painel real.
 //
-// Reivindicação repetida é monotonicamente mais restritiva: o marco novo é
-// sempre posterior, então nada que já estava congelado se solta.
+// Reivindicação repetida é monotonicamente mais restritiva PARA A VARREDURA (o
+// marco novo é sempre posterior) e, para a regra de leitura, quem já foi
+// congelado carrega o próprio `Admin.frozenUntil` — que não depende de
+// comparação com o marco da empresa e por isso não se solta quando ele avança.
 export async function marcarReivindicacaoECongelar(
   companyId: string,
   adminId: string,
@@ -172,8 +174,23 @@ export async function transferirTitularidade(params: {
     (await hashSecret(crypto.randomBytes(32).toString("hex")));
 
   return prisma.$transaction(async (tx) => {
+    const marcoDoVinculo = new Date();
     const novo = await tx.admin.create({
-      data: { companyId, email, name: nome, role: "ADMIN", passwordHash },
+      data: {
+        companyId,
+        email,
+        name: nome,
+        role: "ADMIN",
+        passwordHash,
+        // Carimbo NO PRÓPRIO VÍNCULO, e não só na empresa. Sem ele, uma
+        // segunda reivindicação (disputa, operador refazendo, e-mail digitado
+        // errado) faz `claimedAt` avançar, o `criadoEm` deste titular passa a
+        // ser MENOR que o novo marco, a regra da empresa deixa de alcançá-lo e
+        // ele volta a ler todo o passado — em texto claro, sem sinal na tela
+        // (check de 18/08/2026). Como é incondicional, também dispensa a
+        // comparação entre o relógio do processo e o carimbo do motor.
+        frozenUntil: marcoDoVinculo,
+      },
       select: { id: true },
     });
 

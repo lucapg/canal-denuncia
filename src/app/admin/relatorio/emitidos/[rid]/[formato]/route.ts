@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requirePainelAccess } from "@/lib/auth/session";
 import { recordAuditDedup } from "@/lib/audit";
 import { obterArquivo } from "@/lib/relatorio-fiscalizacao";
-import { marcoDoAvaliador } from "@/lib/caso/acesso";
+import { emissaoVisivelPara } from "@/lib/caso/acesso";
 import { respostaArquivo } from "@/lib/http";
 
 // Download, pelo painel da empresa, do PDF/CSV de um relatório de
@@ -41,8 +41,7 @@ export async function GET(
   // não baixa emissão que alcança datas anteriores a ela. O documento traz
   // metadados por caso — categoria, datas, tempos — e num quadro pequeno isso
   // reidentifica, mesmo com o protocolo anonimizado (check de 18/08/2026).
-  const marco = marcoDoAvaliador(admin);
-  if (marco != null && arq.periodoInicio <= marco) {
+  if (!emissaoVisivelPara(arq.periodoInicio, admin)) {
     return new NextResponse("Não encontrado", { status: 404 });
   }
 

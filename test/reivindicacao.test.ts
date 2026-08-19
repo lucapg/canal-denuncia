@@ -638,3 +638,164 @@ test("o relatório do painel não entrega o resíduo da varredura", async () => 
     "e não pode aparecer na lista que vira relatório e CSV",
   );
 });
+
+test("reivindicação REPETIDA não devolve o passado ao titular anterior", async () => {
+  // O furo que quase subiu: quando claimedAt avança, o criadoEm do titular
+  // anterior passa a ser MENOR que o novo marco e a regra da empresa deixa de
+  // alcançá-lo. Sem carimbo no vínculo, ele voltava a ler tudo — em texto
+  // claro, sem sinal na tela (check de 18/08/2026).
+  const empresa = await novaEmpresa("Repetida Ltda");
+  const anterior = await novoRelato(empresa.id);
+
+  const t1 = await mod.transferirTitularidade({
+    companyId: empresa.id,
+    nome: "Primeiro Titular",
+    email: `t1-${Date.now()}@exemplo.test`,
+    revogarAtuais: false,
+  });
+  assert.equal(await abrePeloPainel(anterior.id, t1.adminId, empresa.id), null);
+
+  // Resíduo: alguém limpa a lista de bloqueados, então só a regra de leitura
+  // está segurando — é assim que o furo aparece.
+  await prisma.report.update({
+    where: { id: anterior.id },
+    data: { screeningBlockedIds: null },
+  });
+  assert.equal(await abrePeloPainel(anterior.id, t1.adminId, empresa.id), null);
+
+  const t2 = await mod.transferirTitularidade({
+    companyId: empresa.id,
+    nome: "Segundo Titular",
+    email: `t2-${Date.now()}@exemplo.test`,
+    revogarAtuais: false,
+  });
+
+  assert.equal(
+    await abrePeloPainel(anterior.id, t1.adminId, empresa.id),
+    null,
+    "o titular da PRIMEIRA reivindicação não pode reaver o passado quando vem a segunda",
+  );
+  assert.equal(await abrePeloPainel(anterior.id, t2.adminId, empresa.id), null);
+
+  // Cada titular carrega o próprio carimbo.
+  for (const id of [t1.adminId, t2.adminId]) {
+    const v = await prisma.admin.findUniqueOrThrow({
+      where: { id },
+      select: { frozenUntil: true },
+    });
+    assert.ok(v.frozenUntil, "todo titular transferido carrega frozenUntil");
+  }
+});
+
+test("a trilha do painel não entrega o volume do que foi congelado", async () => {
+  const empresa = await novaEmpresa("Trilha Ltda");
+  const anterior = await novoRelato(empresa.id);
+  const audit = await import("../src/lib/audit");
+  // Evento SEM reportId, como TITULARIDADE_TRANSFERIDA e CONTA_CONGELADA são
+  // gravados: passava direto pelo filtro, com contagens e e-mails no detail.
+  await audit.recordAudit({
+    companyId: empresa.id,
+    actorType: "SYSTEM",
+    actorLabel: "Backoffice",
+    action: "TITULARIDADE_TRANSFERIDA",
+    detail:
+      "3 relato(s) anterior(es) congelado(s) · acesso revogado de: fundador@exemplo.test",
+  });
+
+  const r = await mod.transferirTitularidade({
+    companyId: empresa.id,
+    nome: "Titular",
+    email: `trilha-${Date.now()}@exemplo.test`,
+    revogarAtuais: false,
+  });
+
+  const consulta = await import("../src/lib/painel-relatorio/consulta");
+  const admin = await prisma.admin.findUniqueOrThrow({
+    where: { id: r.adminId },
+    select: {
+      id: true,
+      name: true,
+      companyId: true,
+      createdAt: true,
+      frozenUntil: true,
+    },
+  });
+  const empresaRow = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+    select: { claimedAt: true },
+  });
+  const sessao = {
+    id: admin.id,
+    name: admin.name,
+    email: "titular@exemplo.test",
+    companyId: admin.companyId,
+    role: "ADMIN" as const,
+    criadoEm: admin.createdAt,
+    contaReivindicadaEm: empresaRow.claimedAt,
+    congeladoAte: admin.frozenUntil,
+  };
+
+  const eventos = await consulta.listarTrilhaVisivel(sessao, new Set());
+  assert.equal(
+    eventos.find((e) => e.action === "TITULARIDADE_TRANSFERIDA"),
+    undefined,
+    "evento anterior ao marco não pode aparecer na trilha do painel",
+  );
+  assert.ok(anterior.id, "sanidade");
+});
+
+test("metadado por caso e volume respeitam o marco", async () => {
+  const acesso = await import("../src/lib/caso/acesso");
+  const { parseBlockedIds } = screening;
+  const marco = new Date("2026-08-18T12:00:00Z");
+  const antes = new Date("2026-08-17T12:00:00Z");
+  const depois = new Date("2026-08-19T12:00:00Z");
+
+  const titular = {
+    id: "adm-titular",
+    companyId: "emp",
+    criadoEm: marco,
+    contaReivindicadaEm: marco,
+    congeladoAte: marco,
+  };
+  const antigo = {
+    id: "adm-antigo",
+    companyId: "emp",
+    criadoEm: antes,
+    contaReivindicadaEm: null,
+    congeladoAte: null,
+  };
+
+  // Emissão que alcança o passado some para o titular e continua para o antigo.
+  assert.equal(acesso.emissaoVisivelPara(antes, titular), false);
+  assert.equal(acesso.emissaoVisivelPara(depois, titular), true);
+  assert.equal(acesso.emissaoVisivelPara(antes, antigo), true);
+
+  // Mesma regra por dia (listagem do painel) — empate no dia some.
+  const dia = (d: Date) => d.toISOString().slice(0, 10);
+  assert.equal(acesso.emissaoVisivelPorDia("2026-08-17", titular, dia), false);
+  assert.equal(acesso.emissaoVisivelPorDia("2026-08-18", titular, dia), false);
+  assert.equal(acesso.emissaoVisivelPorDia("2026-08-19", titular, dia), true);
+  assert.equal(acesso.emissaoVisivelPorDia("2026-08-17", antigo, dia), true);
+
+  // Banner de stand-by: relato anterior ao marco não entra na contagem de quem
+  // chegou depois — seria o volume exato do que foi congelado.
+  const usuarios = [{ id: "adm-titular" }];
+  const relatos = [
+    { createdAt: antes, screeningBlockedIds: '["adm-titular"]' },
+    { createdAt: depois, screeningBlockedIds: '["adm-titular"]' },
+  ];
+  assert.equal(
+    acesso.contarCasosEmStandby(relatos, usuarios, titular, parseBlockedIds),
+    1,
+  );
+  assert.equal(
+    acesso.contarCasosEmStandby(relatos, usuarios, antigo, parseBlockedIds),
+    2,
+  );
+  // Sem usuários, não há stand-by a contar.
+  assert.equal(
+    acesso.contarCasosEmStandby(relatos, [], titular, parseBlockedIds),
+    0,
+  );
+});

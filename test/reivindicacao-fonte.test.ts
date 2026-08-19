@@ -97,6 +97,15 @@ const SUPERFICIES_DE_LISTAGEM = [
   "lib/painel-relatorio/consulta.ts",
 ];
 
+// Superfícies que não listam relato, mas entregam METADADO por caso ou volume:
+// download da emissão, listagem das emissões (o código leva ao /verificar
+// público) e o banner de casos em stand-by. Todas precisam conhecer o marco.
+const SUPERFICIES_DE_METADADO = [
+  "app/admin/relatorio/emitidos/[rid]/[formato]/route.ts",
+  "app/admin/relatorio/page.tsx",
+  "app/admin/usuarios/page.tsx",
+];
+
 test("as superfícies do painel filtram pelo ponto único, não à mão", () => {
   for (const rel of SUPERFICIES_DE_LISTAGEM) {
     const fonte = fs.readFileSync(path.join(SRC, rel), "utf8");
@@ -122,4 +131,27 @@ test("o ponto único aplica as duas regras e a empresa", () => {
   assert.match(corpo, /report\.companyId !== admin\.companyId/);
   assert.match(corpo, /isBlockedForAdmin\(/);
   assert.match(corpo, /bloqueadoPorReivindicacao\(/);
+});
+
+// Cada uma usa a função pura correspondente — e é a função que tem teste de
+// comportamento. Exigir só "cita marcoDoAvaliador" não bastava: a chamada podia
+// continuar lá com o resultado ignorado, e a mutação passava.
+const GUARDA_ESPERADA: Record<string, RegExp> = {
+  "app/admin/relatorio/emitidos/[rid]/[formato]/route.ts":
+    /if \(!emissaoVisivelPara\(arq\.periodoInicio, admin\)\)/,
+  "app/admin/relatorio/page.tsx":
+    /\.filter\(\(e\) => emissaoVisivelPorDia\(e\.periodoInicioDia, admin, diaISO\)\)/,
+  "app/admin/usuarios/page.tsx":
+    /contarCasosEmStandby\(\s*reportsScreening,\s*users,\s*admin,/,
+};
+
+test("as superfícies de metadado aplicam a guarda do marco", () => {
+  for (const rel of SUPERFICIES_DE_METADADO) {
+    const fonte = fs.readFileSync(path.join(SRC, rel), "utf8");
+    assert.match(
+      fonte,
+      GUARDA_ESPERADA[rel],
+      `${rel} entrega metadado por caso ou volume e precisa aplicar a guarda do marco (cláusula 4.4)`,
+    );
+  }
 });
