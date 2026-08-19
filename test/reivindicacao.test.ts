@@ -1180,7 +1180,7 @@ test("trilha: emissão pós-marco aparece, pré-marco não — é o período que
   await prisma.relatorioFiscalizacao.create({
     data: {
       ...base,
-      codigo: "FS-PREMA-RCOAA-BBBBB-CCCCC",
+      codigo: "FS-PREMA-RCAAA-BBBBB-CCCCC",
       periodoInicio: new Date(ontem.getTime() - 3600 * 1000),
       periodoFim: ontem,
     },
@@ -1188,14 +1188,14 @@ test("trilha: emissão pós-marco aparece, pré-marco não — é o período que
   await prisma.relatorioFiscalizacao.create({
     data: {
       ...base,
-      codigo: "FS-POSMA-RCOAA-BBBBB-CCCCC",
+      codigo: "FS-PSTMA-RCAAA-BBBBB-CCCCC",
       periodoInicio: amanha,
       periodoFim: new Date(amanha.getTime() + 3600 * 1000),
     },
   });
   for (const codigo of [
-    "FS-PREMA-RCOAA-BBBBB-CCCCC",
-    "FS-POSMA-RCOAA-BBBBB-CCCCC",
+    "FS-PREMA-RCAAA-BBBBB-CCCCC",
+    "FS-PSTMA-RCAAA-BBBBB-CCCCC",
   ]) {
     await audit.recordAudit({
       companyId: empresa.id,
@@ -1237,8 +1237,45 @@ test("trilha: emissão pós-marco aparece, pré-marco não — é o período que
   );
   assert.match(
     detalhes,
-    /FS-POSMA/,
+    /FS-PSTMA/,
     "emissão posterior ao marco é legítima e a nova gestão precisa vê-la — inclusive o próprio download",
   );
   assert.ok(dia(amanha) > dia(claimedAt));
+
+  // A REGRESSÃO que a decisão por período abriu: o detail da revogação
+  // interpola o motivo escrito por humano. Um evento pós-marco cujo motivo cite
+  // o código de uma emissão PRÉ-marco levava o titular a /verificar, que é
+  // público e informa período e total de casos.
+  await audit.recordAudit({
+    companyId: empresa.id,
+    actorType: "SYSTEM",
+    actorLabel: "Backoffice",
+    action: "RELATORIO_FISCALIZACAO_REVOGADO",
+    detail:
+      "Relatório de verificação FS-PSTMA-RCAAA-BBBBB-CCCCC revogado. Motivo: substitui a emissão FS-PREMA-RCAAA-BBBBB-CCCCC, que saiu com período errado",
+  });
+
+  const depois = await consulta.listarTrilhaVisivel(
+    {
+      id: admin.id,
+      name: admin.name,
+      email: "t@exemplo.test",
+      companyId: admin.companyId,
+      role: "ADMIN" as const,
+      criadoEm: admin.createdAt,
+      contaReivindicadaEm: claimedAt,
+      congeladoAte: admin.frozenUntil,
+    },
+    new Set(),
+  );
+  const textos = depois.map((e) => e.detail ?? "").join(" | ");
+  assert.doesNotMatch(
+    textos,
+    /FS-PREMA/,
+    "código pré-marco citado no motivo de uma revogação pós-marco não pode vazar",
+  );
+  assert.ok(
+    !depois.some((e) => e.action === "RELATORIO_FISCALIZACAO_REVOGADO"),
+    "o evento inteiro some quando o texto menciona qualquer emissão invisível",
+  );
 });

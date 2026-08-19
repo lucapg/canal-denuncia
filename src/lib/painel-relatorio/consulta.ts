@@ -11,8 +11,17 @@ import {
   marcoDoAvaliador,
   relatoVisivelPara,
 } from "../caso/acesso";
-import { listarEmissoesDaEmpresa } from "../relatorio-fiscalizacao";
+import {
+  listarEmissoesDaEmpresa,
+  REGEX_CODIGO,
+} from "../relatorio-fiscalizacao";
 import { diaISO } from "../relatorio-fiscalizacao/datas";
+
+// A mesma definição de código do módulo (alfabeto sem 0/O/1/I, quatro grupos de
+// cinco), desancorada para achar o código DENTRO do texto do evento.
+const REGEX_CODIGO_NO_TEXTO = new RegExp(
+  REGEX_CODIGO.source.replace(/^\^/, "").replace(/\$$/, ""),
+);
 import type { EventoAuditoria } from "./trilha";
 
 // Denúncias da empresa (ordem cronológica asc) MENOS as bloqueadas para este
@@ -119,7 +128,24 @@ export async function listarTrilhaVisivel(
     }
   }
   const emissaoDoEventoEhVisivel = (detail: string | null) => {
-    const codigo = detail?.match(/FS-[A-Z0-9-]+/)?.[0];
+    if (!detail) return false;
+
+    // A STRING INTEIRA, não o primeiro código. O detail da revogação interpola
+    // o motivo escrito por humano — "substitui a emissão FS-…, que saiu com
+    // período errado" é a frase natural ao reemitir um documento corrigido —, e
+    // olhar só o primeiro token deixava o código de uma emissão PRÉ-marco
+    // aparecer dentro de um evento pós-marco. Daí o titular consulta período e
+    // total de casos em /verificar, que é público (check de 19/08/2026).
+    for (const [cod, inicioDia] of periodoPorCodigo) {
+      if (
+        detail.includes(cod) &&
+        !emissaoVisivelPorDia(inicioDia, admin, diaISO)
+      ) {
+        return false;
+      }
+    }
+
+    const codigo = detail.match(REGEX_CODIGO_NO_TEXTO)?.[0];
     const inicioDia = codigo ? periodoPorCodigo.get(codigo) : undefined;
     // Sem código legível ou emissão desconhecida: esconde. Conservador de
     // propósito — é o lado em que errar não vaza.
