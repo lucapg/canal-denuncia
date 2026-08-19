@@ -77,7 +77,12 @@ test("a criação de usuário do painel passa pelo chokepoint e não varre o cor
   );
 });
 
-test("o chokepoint congela dentro da mesma transação da criação", () => {
+test("o chokepoint cria o vínculo e congela, ambos com o client normal", () => {
+  // Já foi exigido que os dois passos fossem atômicos, quando o congelamento
+  // era a garantia. Hoje a garantia é a regra de leitura — o vínculo nasce com
+  // criadoEm > marco e por isso não alcança o passado, mesmo que a varredura
+  // ainda esteja rodando —, e a varredura precisa ficar fora de transação para
+  // não segurar o lock de escrita enquanto uma denúncia entra (19/08/2026).
   const fonte = fs.readFileSync(
     path.join(SRC, "lib/backoffice/reivindicacao.ts"),
     "utf8",
@@ -85,9 +90,17 @@ test("o chokepoint congela dentro da mesma transação da criação", () => {
   const corpo = fonte.slice(
     fonte.indexOf("export async function criarVinculoRespeitandoReivindicacao"),
   );
-  assert.match(corpo, /prisma\.\$transaction/);
-  assert.match(corpo, /tx\.admin\.create/);
-  assert.match(corpo, /congelarAnterioresAoMarcoNaTx\(\s*tx/);
+  const ateOProximoExport = corpo.slice(
+    0,
+    corpo.indexOf("\nexport ") === -1 ? undefined : corpo.indexOf("\nexport "),
+  );
+  assert.match(ateOProximoExport, /prisma\.admin\.create/);
+  assert.match(ateOProximoExport, /congelarAnterioresAoMarcoNaTx\(\s*prisma,/);
+  assert.doesNotMatch(
+    ateOProximoExport,
+    /\$transaction/,
+    "a criação do vínculo não precisa de transação, e a varredura não pode rodar dentro de uma",
+  );
 });
 
 // As superfícies que listam ou entregam caso no painel não podem aplicar o
@@ -173,6 +186,15 @@ test("a varredura de congelamento roda FORA da transação", () => {
   const fonte = fs.readFileSync(
     path.join(SRC, "lib/backoffice/reivindicacao.ts"),
     "utf8",
+  );
+
+  // Sombreamento: `const prisma = tx` faria `bloquearEm(prisma, …)` passar no
+  // canário enquanto rodava dentro da transação. O nome do client é a única
+  // coisa que este teste tem para olhar, então ele precisa ser inequívoco.
+  assert.doesNotMatch(
+    fonte,
+    /\b(const|let|var)\s+prisma\s*=/,
+    "nada pode sombrear o nome `prisma` neste arquivo — o canário confia nele",
   );
 
   for (const chamada of fonte.matchAll(/bloquearEm\(\s*([A-Za-z]+)/g)) {

@@ -137,10 +137,12 @@ export async function congelarRelatosAnterioresAoMarco(
   return congelarAnterioresAoMarcoNaTx(prisma, companyId, adminId);
 }
 
-// Mesma regra, dentro da transação de quem chama — para que criar o vínculo e
-// congelar sejam atômicos. Sem isso, uma falha entre as duas operações deixa um
-// ADMIN permanentemente descongelado, e a retentativa esbarra no guard de
-// e-mail duplicado (check de 18/08/2026).
+// Mesma regra, com o cliente que quem chama passar. Já foi usada dentro da
+// transação da criação do vínculo, quando o congelamento ERA a garantia e a
+// atomicidade importava; hoje a garantia é a regra de leitura (o vínculo novo
+// nasce com criadoEm > marco e por isso não alcança o passado), então a
+// varredura roda fora — pelo mesmo motivo das outras duas: ela faz um UPDATE
+// por relato e não pode segurar o lock de escrita enquanto uma denúncia entra.
 export async function congelarAnterioresAoMarcoNaTx(
   tx: Tx,
   companyId: string,
@@ -267,25 +269,27 @@ export async function criarVinculoRespeitandoReivindicacao(dados: {
   sector: string | null;
   passwordHash: string;
 }): Promise<{ adminId: string; congelados: number }> {
-  return prisma.$transaction(async (tx) => {
-    const criado = await tx.admin.create({
-      data: {
-        companyId: dados.companyId,
-        email: dados.email,
-        name: dados.nome,
-        role: dados.role,
-        sector: dados.sector,
-        passwordHash: dados.passwordHash,
-      },
-      select: { id: true },
-    });
-    const congelados = await congelarAnterioresAoMarcoNaTx(
-      tx,
-      dados.companyId,
-      criado.id,
-    );
-    return { adminId: criado.id, congelados };
+  const criado = await prisma.admin.create({
+    data: {
+      companyId: dados.companyId,
+      email: dados.email,
+      name: dados.nome,
+      role: dados.role,
+      sector: dados.sector,
+      passwordHash: dados.passwordHash,
+    },
+    select: { id: true },
   });
+
+  // Fora de transação, como nas outras duas operações. Não há janela: o vínculo
+  // acabou de nascer, ninguém tem sessão com ele, e a regra de leitura já o
+  // bloqueia pelo `criadoEm` antes mesmo desta varredura terminar.
+  const congelados = await congelarAnterioresAoMarcoNaTx(
+    prisma,
+    dados.companyId,
+    criado.id,
+  );
+  return { adminId: criado.id, congelados };
 }
 
 // Escopo da re-triagem de conflito ao cadastrar avaliador: numa conta
