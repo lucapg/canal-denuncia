@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/auth/session";
 import { CATEGORIES, OPEN_STATUSES, categoryLabel } from "@/lib/constants";
 import { isBlockedForAdmin } from "@/lib/caso/screening";
+import { bloqueadoPorReivindicacao } from "@/lib/caso/acesso";
 import { agendarExpurgoDeAnexos } from "@/lib/caso/anexos";
 import { BarChart, HBars } from "@/app/backoffice/charts";
 import { AdminShell } from "./AdminShell";
@@ -82,9 +83,12 @@ export default async function AdminHome(props: {
       },
     },
   });
-  // Triagem de conflito de interesse: o MESMO filtro da lista.
+  // Triagem de conflito + conta reivindicada (cláusula 4.4): o MESMO filtro
+  // da lista e do detalhe.
   const visible = all.filter(
-    (r) => !isBlockedForAdmin(r.screeningBlockedIds, admin.id),
+    (r) =>
+      !isBlockedForAdmin(r.screeningBlockedIds, admin.id) &&
+      !bloqueadoPorReivindicacao(r, admin),
   );
 
   const now = new Date();

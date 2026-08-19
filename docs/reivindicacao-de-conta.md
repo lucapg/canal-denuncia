@@ -87,6 +87,14 @@ denunciante ou denunciado, e quem relatou confiou naquele canal.
 
 `src/lib/backoffice/reivindicacao.ts`, com teste em `test/reivindicacao.test.ts`:
 
+- **A garantia mora na LEITURA.** `src/lib/caso/acesso.ts` compara três carimbos
+  que já existem — a data do vínculo, a data do relato e `Company.claimedAt` — e
+  nega o acesso quando o vínculo nasceu a partir do marco e o relato é anterior a
+  ele. Não há corrida: nada depende de uma varredura ter terminado. O
+  congelamento gravado em `screeningBlockedIds` continua sendo feito como defesa
+  em profundidade, mas duas versões desta ferramenta tentaram fazer dele a
+  garantia e as duas vazaram na fronteira, com relato chegando durante a
+  operação.
 - **O marco é `Company.claimedAt`**, gravado na transferência. Congelar por
   DATA, e não por identidade, é o que impede o contorno: o titular recebe papel
   ADMIN, pode criar usuários em `/admin/usuarios`, e um bloqueio por
@@ -111,8 +119,9 @@ denunciante ou denunciado, e quem relatou confiou naquele canal.
 contraditório e decidir entre transferir e encerrar. São julgamentos, não
 cliques.
 
-**Dívida conhecida:** o congelamento mora em `Report.screeningBlockedIds`, um
-campo compartilhado com a triagem de conflito e com o refino por IA — que
-remove ids. Hoje a ordem das operações impede que um id recém-congelado vire
-candidato de refino, mas o campo não guarda a origem de cada bloqueio. Se o
-refino por IA for ligado com volume, vale separar as duas semânticas.
+**Dívida conhecida:** a lista gravada em `Report.screeningBlockedIds` divide o
+campo com a triagem de conflito e com o refino por IA, que remove ids — e o
+campo não guarda a origem de cada bloqueio. Como a garantia da cláusula 4.4
+passou a ser aplicada na leitura, um id removido de lá por engano não abre o
+conteúdo; o efeito seria só perder a defesa em profundidade. Se o refino por IA
+for ligado com volume, ainda vale separar as duas semânticas.

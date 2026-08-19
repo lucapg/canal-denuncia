@@ -21,6 +21,12 @@ export type SessionAdmin = Pick<
   "id" | "name" | "email" | "companyId"
 > & {
   role: AdminRole;
+  // Quando este VÍNCULO foi criado e quando a conta foi reivindicada
+  // (Company.claimedAt). Juntos definem, sem depender de nenhuma escrita
+  // prévia, se este avaliador pode ver um relato anterior à transferência de
+  // titularidade — cláusula 4.4; regra em src/lib/caso/acesso.ts.
+  criadoEm: Date;
+  contaReivindicadaEm: Date | null;
 };
 
 export async function createSession(adminId: string): Promise<void> {
@@ -45,7 +51,7 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
 
   const session = await prisma.session.findUnique({
     where: { token: tokenKey(token) },
-    include: { admin: true },
+    include: { admin: { include: { company: { select: { claimedAt: true } } } } },
   });
   if (!session || session.expiresAt <= new Date()) return null;
 
@@ -55,6 +61,8 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
     email: session.admin.email,
     companyId: session.admin.companyId,
     role: session.admin.role as AdminRole,
+    criadoEm: session.admin.createdAt,
+    contaReivindicadaEm: session.admin.company.claimedAt,
   };
 }
 

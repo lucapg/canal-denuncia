@@ -22,7 +22,13 @@ export const REPORT_VIEWED_DEDUP_MS = 60 * 60 * 1000;
 
 // Derivado da sessão real (não um objeto estrutural qualquer): impede que um
 // companyId vindo de formulário se passe por sessão (check de segurança 17/08).
-export type AvaliadorSessao = Pick<SessionAdmin, "id" | "name" | "companyId">;
+// Inclui os dois campos da cláusula 4.4 (data do vínculo e marco da conta):
+// sem eles, a página do caso aplicaria só a triagem, e um vínculo criado depois
+// de uma reivindicação abriria relato anterior a ela.
+export type AvaliadorSessao = Pick<
+  SessionAdmin,
+  "id" | "name" | "companyId" | "criadoEm" | "contaReivindicadaEm"
+>;
 
 // A identificação é armazenada como JSON estruturado {nome, email?, telefone?}.
 // Registros antigos podem estar em texto livre — nesse caso vai cru em `texto`.

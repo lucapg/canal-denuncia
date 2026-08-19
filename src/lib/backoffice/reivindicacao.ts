@@ -7,6 +7,15 @@
 // relatos anteriores — quem criou a conta pode ser denunciante ou denunciado
 // (parecer de 18/08/2026).
 //
+// ONDE MORA A GARANTIA: na LEITURA (src/lib/caso/acesso.ts), comparando três
+// carimbos que já existem — a data do vínculo, a data do relato e
+// `Company.claimedAt`. Vínculo criado a partir do marco não abre relato
+// anterior a ele, ponto. O congelamento gravado abaixo é defesa em
+// profundidade: útil, porque é o mesmo campo pelo qual o painel já filtrava
+// tudo, mas ele varre um conjunto que corre contra relatos chegando ao mesmo
+// tempo. Duas versões desta ferramenta tentaram fazer da varredura a garantia,
+// e as duas vazaram na fronteira (check de 18/08/2026, 5 execuções em 5).
+//
 // O QUE GARANTE O CONGELAMENTO É A DATA, NÃO A IDENTIDADE. `Company.claimedAt`
 // marca a transferência; a partir dele, todo relato anterior fica fora do
 // alcance de qualquer vínculo criado depois. A primeira versão desta ferramenta
@@ -78,12 +87,12 @@ export async function marcarReivindicacaoECongelar(
   adminId: string,
 ): Promise<number> {
   return prisma.$transaction(async (tx) => {
-    const congelados = await bloquearEm(tx, { companyId }, adminId);
+    const marco = new Date();
     await tx.company.update({
       where: { id: companyId },
-      data: { claimedAt: new Date() },
+      data: { claimedAt: marco },
     });
-    return congelados;
+    return bloquearEm(tx, { companyId, createdAt: { lte: marco } }, adminId);
   });
 }
 
@@ -135,10 +144,8 @@ export async function transferirTitularidade(params: {
   nome: string;
   email: string;
   revogarAtuais: boolean;
-  agora?: Date;
 }): Promise<ResultadoTransferencia> {
   const { companyId, nome, email, revogarAtuais } = params;
-  const agora = params.agora ?? new Date();
 
   // Credencial unificada por e-mail: se a pessoa já atende outra empresa, o
   // hash atual dela passa a valer aqui também (mesma regra de /admin/usuarios).
@@ -159,9 +166,10 @@ export async function transferirTitularidade(params: {
       select: { id: true },
     });
 
+    const marco = new Date();
     await tx.company.update({
       where: { id: companyId },
-      data: { claimedAt: agora },
+      data: { claimedAt: marco },
     });
 
     // SEM filtro de data para o titular: congela tudo o que a transação
@@ -171,7 +179,11 @@ export async function transferirTitularidade(params: {
     // ms) ficava LEGÍVEL para o novo titular. O check de 18/08/2026 reproduziu:
     // 1 relato livre em 5 execuções. O filtro por data continua valendo, e é
     // necessário, para os vínculos criados DEPOIS.
-    const relatosCongelados = await bloquearEm(tx, { companyId }, novo.id);
+    const relatosCongelados = await bloquearEm(
+      tx,
+      { companyId, createdAt: { lte: marco } },
+      novo.id,
+    );
 
     let acessosRevogados: string[] = [];
     if (revogarAtuais) {

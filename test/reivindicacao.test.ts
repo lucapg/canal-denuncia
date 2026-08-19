@@ -41,10 +41,26 @@ async function abrePeloPainel(
   adminId: string,
   companyId: string,
 ) {
+  // O avaliador é montado como a SESSÃO o monta (src/lib/auth/session.ts):
+  // com a data do vínculo e o marco da conta. Sem esses dois campos, a regra de
+  // leitura da cláusula 4.4 não seria exercitada e o teste voltaria a medir só
+  // o campo screeningBlockedIds — que é o que corre contra relatos chegando.
+  const [admin, empresa] = await Promise.all([
+    prisma.admin.findUnique({
+      where: { id: adminId },
+      select: { createdAt: true },
+    }),
+    prisma.company.findUnique({
+      where: { id: companyId },
+      select: { claimedAt: true },
+    }),
+  ]);
   return detalhe.carregarCasoParaPainel(reportId, {
     id: adminId,
     name: "Quem Abre",
     companyId,
+    criadoEm: admin?.createdAt ?? new Date(0),
+    contaReivindicadaEm: empresa?.claimedAt ?? null,
   });
 }
 
@@ -130,6 +146,15 @@ test("marcarReivindicacaoECongelar: bloqueia todos, grava o marco, preserva bloq
 
 test("transferirTitularidade: o novo ADMIN não LÊ nenhum relato anterior (pelo painel)", async () => {
   const empresa = await novaEmpresa("Transferida Ltda");
+  const anteriores = [
+    await novoRelato(empresa.id),
+    await novoRelato(empresa.id),
+    await novoRelato(empresa.id),
+  ];
+  // Avaliador que JÁ EXISTIA antes da reivindicação: é o controle negativo —
+  // ele continua lendo, o que prova que o null do titular é o bloqueio agindo,
+  // e não um caso quebrado. Criado antes de propósito: quem nasce depois do
+  // marco é bloqueado pela regra de leitura da cláusula 4.4.
   const antigo = await prisma.admin.create({
     data: {
       companyId: empresa.id,
@@ -139,23 +164,17 @@ test("transferirTitularidade: o novo ADMIN não LÊ nenhum relato anterior (pelo
       passwordHash: "hash",
     },
   });
-  const anteriores = [
-    await novoRelato(empresa.id),
-    await novoRelato(empresa.id),
-    await novoRelato(empresa.id),
-  ];
 
   const r = await mod.transferirTitularidade({
     companyId: empresa.id,
     nome: "Representante Legal",
     email: "legal@exemplo.test",
-    revogarAtuais: true,
+    revogarAtuais: false,
   });
 
   assert.equal(r.relatosCongelados, 3);
-  assert.deepEqual(r.acessosRevogados, ["quem-criou@exemplo.test"]);
 
-  // A garantia de verdade: abrir cada caso pela função do painel devolve null.
+  // A garantia: abrir cada caso pela função do painel devolve null.
   for (const rel of anteriores) {
     assert.equal(
       await abrePeloPainel(rel.id, r.adminId, empresa.id),
@@ -165,26 +184,10 @@ test("transferirTitularidade: o novo ADMIN não LÊ nenhum relato anterior (pelo
     assert.ok((await bloqueadosDe(rel.id)).includes(r.adminId));
   }
 
-  // E o controle negativo: um avaliador NÃO congelado lê o conteúdo, o que
-  // prova que o null acima é o bloqueio agindo, não um caso quebrado.
-  const outro = await prisma.admin.create({
-    data: {
-      companyId: empresa.id,
-      email: `controle-${Date.now()}@exemplo.test`,
-      name: "Controle",
-      role: "GESTOR",
-      passwordHash: "hash",
-    },
-  });
-  const aberto = await abrePeloPainel(anteriores[0].id, outro.id, empresa.id);
-  assert.ok(aberto, "avaliador sem bloqueio abre o caso");
+  const aberto = await abrePeloPainel(anteriores[0].id, antigo.id, empresa.id);
+  assert.ok(aberto, "avaliador anterior à reivindicação continua lendo");
   assert.match(aberto.relato.descricao, /SEGREDO-/);
 
-  // O vínculo antigo saiu; o novo é ADMIN da empresa.
-  assert.equal(
-    await prisma.admin.findUnique({ where: { id: antigo.id } }),
-    null,
-  );
   const novo = await prisma.admin.findUniqueOrThrow({
     where: { id: r.adminId },
   });
@@ -192,9 +195,11 @@ test("transferirTitularidade: o novo ADMIN não LÊ nenhum relato anterior (pelo
   assert.equal(novo.companyId, empresa.id);
   assert.equal(novo.email, "legal@exemplo.test");
 
-  // Relato que chega DEPOIS da transferência é da nova gestão: não é congelado.
+  // Relato que chega DEPOIS da transferência é da nova gestão: visível.
   const novoRelatoPosTransferencia = await novoRelato(empresa.id);
-  assert.deepEqual(await bloqueadosDe(novoRelatoPosTransferencia.id), []);
+  assert.ok(
+    await abrePeloPainel(novoRelatoPosTransferencia.id, r.adminId, empresa.id),
+  );
 });
 
 test("transferirTitularidade: sem revogar, os acessos atuais continuam", async () => {
@@ -455,5 +460,81 @@ test("a fronteira do congelamento não depende de relógio: 5 execuções, nenhu
     for (const rel of relatos) {
       assert.equal(await abrePeloPainel(rel.id, r.adminId, empresa.id), null);
     }
+  }
+});
+
+// A invariante que as três versões desta ferramenta violaram, cada uma de um
+// jeito: para TODO relato da empresa, "está congelado para quem recebeu a
+// conta" tem de ser exatamente "é anterior ao marco". Quando o conjunto
+// congelado e o marco saem de instantes diferentes, aparece uma faixa em que as
+// duas regras discordam — e é dela que o conteúdo vaza.
+async function conferirCoerencia(companyId: string, alvoId: string) {
+  const { claimedAt } = await prisma.company.findUniqueOrThrow({
+    where: { id: companyId },
+    select: { claimedAt: true },
+  });
+  assert.ok(claimedAt, "a conta tem de ficar marcada");
+  const relatos = await prisma.report.findMany({
+    where: { companyId },
+    select: { id: true, createdAt: true, screeningBlockedIds: true },
+  });
+  for (const r of relatos) {
+    const preMarco: boolean = r.createdAt.getTime() <= claimedAt.getTime();
+    // O que vale é o que o painel FAZ: relato anterior ao marco não abre para
+    // quem recebeu a conta; posterior abre. A lista gravada em
+    // screeningBlockedIds é a primeira barreira, mas a garantia está na leitura
+    // — é ela que não corre contra relatos chegando durante a transferência.
+    const abriu = await abrePeloPainel(r.id, alvoId, companyId);
+    assert.equal(
+      abriu == null,
+      preMarco,
+      `relato ${r.id}: preMarco=${preMarco} mas abriu=${abriu != null} — leitura e marco discordam na fronteira`,
+    );
+  }
+}
+
+test("transferência: marco e congelamento coerentes, com relatos chegando junto", async () => {
+  for (let i = 0; i < 5; i++) {
+    const empresa = await novaEmpresa(`Coerente A ${i} Ltda`);
+    await novoRelato(empresa.id);
+    await novoRelato(empresa.id);
+
+    // Relatos chegando enquanto a transferência roda — a janela que vazava.
+    const [r] = await Promise.all([
+      mod.transferirTitularidade({
+        companyId: empresa.id,
+        nome: "Titular",
+        email: `coerente-a-${i}-${Date.now()}@exemplo.test`,
+        revogarAtuais: false,
+      }),
+      novoRelato(empresa.id),
+      novoRelato(empresa.id),
+    ]);
+
+    await conferirCoerencia(empresa.id, r.adminId);
+  }
+});
+
+test("congelamento avulso: mesma coerência, com relatos chegando junto", async () => {
+  for (let i = 0; i < 5; i++) {
+    const empresa = await novaEmpresa(`Coerente B ${i} Ltda`);
+    await novoRelato(empresa.id);
+    const titular = await prisma.admin.create({
+      data: {
+        companyId: empresa.id,
+        email: `coerente-b-${i}-${Date.now()}@exemplo.test`,
+        name: "Titular Existente",
+        role: "ADMIN",
+        passwordHash: "hash",
+      },
+    });
+
+    await Promise.all([
+      mod.marcarReivindicacaoECongelar(empresa.id, titular.id),
+      novoRelato(empresa.id),
+      novoRelato(empresa.id),
+    ]);
+
+    await conferirCoerencia(empresa.id, titular.id);
   }
 });

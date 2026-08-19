@@ -37,9 +37,18 @@ const T = {
 };
 
 let empresaId: string;
-let permitido: { id: string; name: string; companyId: string };
-let bloqueado: { id: string; name: string; companyId: string };
-let deOutraEmpresa: { id: string; name: string; companyId: string };
+// Conta nunca reivindicada: contaReivindicadaEm null desliga a regra da
+// cláusula 4.4 e o que se exercita aqui é a triagem, como sempre foi.
+type Avaliador = {
+  id: string;
+  name: string;
+  companyId: string;
+  criadoEm: Date;
+  contaReivindicadaEm: Date | null;
+};
+let permitido: Avaliador;
+let bloqueado: Avaliador;
+let deOutraEmpresa: Avaliador;
 let casoId: string;
 let casoTextoLivreId: string;
 let expiraEm: Date;
@@ -79,9 +88,25 @@ async function semear() {
       passwordHash: "x",
     },
   });
-  permitido = { id: a1.id, name: a1.name, companyId: a1.companyId };
-  bloqueado = { id: a2.id, name: a2.name, companyId: a2.companyId };
-  deOutraEmpresa = { id: a3.id, name: a3.name, companyId: a3.companyId };
+  const semReivindicacao = { criadoEm: new Date(), contaReivindicadaEm: null };
+  permitido = {
+    id: a1.id,
+    name: a1.name,
+    companyId: a1.companyId,
+    ...semReivindicacao,
+  };
+  bloqueado = {
+    id: a2.id,
+    name: a2.name,
+    companyId: a2.companyId,
+    ...semReivindicacao,
+  };
+  deOutraEmpresa = {
+    id: a3.id,
+    name: a3.name,
+    companyId: a3.companyId,
+    ...semReivindicacao,
+  };
 
   const caso = await prisma.report.create({
     data: {

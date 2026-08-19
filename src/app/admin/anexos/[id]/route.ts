@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { requirePainelAccess } from "@/lib/auth/session";
 import { auditarComoAdmin } from "@/lib/audit";
 import { isBlockedForAdmin } from "@/lib/caso/screening";
+import { bloqueadoPorReivindicacao } from "@/lib/caso/acesso";
 import { leAnexo } from "@/lib/caso/anexos";
 
 // Download de anexo do relato — só para avaliador autenticado da MESMA
@@ -25,14 +26,22 @@ export async function GET(
     where: { id },
     include: {
       report: {
-        select: { id: true, companyId: true, screeningBlockedIds: true },
+        select: {
+          id: true,
+          companyId: true,
+          screeningBlockedIds: true,
+          createdAt: true,
+        },
       },
     },
   });
   if (!att || att.report.companyId !== admin.companyId) {
     return new NextResponse("Não encontrado", { status: 404 });
   }
-  if (isBlockedForAdmin(att.report.screeningBlockedIds, admin.id)) {
+  if (
+    isBlockedForAdmin(att.report.screeningBlockedIds, admin.id) ||
+    bloqueadoPorReivindicacao(att.report, admin)
+  ) {
     return new NextResponse("Não encontrado", { status: 404 });
   }
   if (att.expiresAt <= new Date()) {
