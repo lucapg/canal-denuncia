@@ -384,6 +384,12 @@ export type ArquivoRelatorio = {
   codigo: string;
   companyId: string;
   revogadoEm: Date | null;
+  // Período coberto pelo documento — metadado, não conteúdo. Quem baixa
+  // precisa ser conferido contra ele: um titular que chegou por reivindicação
+  // de conta não pode baixar emissão que alcança datas anteriores à
+  // transferência (cláusula 4.4).
+  periodoInicio: Date;
+  periodoFim: Date;
 };
 
 // Bytes gravados na emissão (o artefato exato). `companyId` é OBRIGATÓRIO
@@ -405,6 +411,8 @@ export async function obterArquivo(
       revogadoEm: true,
       pdfHash: true,
       csvHash: true,
+      periodoInicio: true,
+      periodoFim: true,
       pdf: formato === "pdf",
       csv: formato === "csv",
     },
@@ -420,5 +428,7 @@ export async function obterArquivo(
     codigo: r.codigo,
     companyId: r.companyId,
     revogadoEm: r.revogadoEm,
+    periodoInicio: r.periodoInicio,
+    periodoFim: r.periodoFim,
   };
 }

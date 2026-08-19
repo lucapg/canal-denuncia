@@ -27,6 +27,7 @@ export type SessionAdmin = Pick<
   // titularidade — cláusula 4.4; regra em src/lib/caso/acesso.ts.
   criadoEm: Date;
   contaReivindicadaEm: Date | null;
+  congeladoAte: Date | null;
 };
 
 export async function createSession(adminId: string): Promise<void> {
@@ -63,6 +64,7 @@ export async function getSessionAdmin(): Promise<SessionAdmin | null> {
     role: session.admin.role as AdminRole,
     criadoEm: session.admin.createdAt,
     contaReivindicadaEm: session.admin.company.claimedAt,
+    congeladoAte: session.admin.frozenUntil,
   };
 }
 

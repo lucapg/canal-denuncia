@@ -7,11 +7,16 @@
 import { prisma } from "../db";
 import type { SessionAdmin } from "../auth/session";
 import { isBlockedForAdmin } from "../caso/screening";
+import { bloqueadoPorReivindicacao } from "../caso/acesso";
 import type { EventoAuditoria } from "./trilha";
 
-// Denúncias da empresa (ordem cronológica asc) MENOS as bloqueadas pela
-// triagem para este admin: um avaliador citado num relato não pode vê-lo nem
-// no relatório nem no CSV. Inclui a primeira resposta do admin (tempo de 1ª
+// Denúncias da empresa (ordem cronológica asc) MENOS as bloqueadas para este
+// admin — pela triagem (avaliador citado no relato) ou pela reivindicação de
+// conta (cláusula 4.4: quem chegou depois da transferência não alcança o que é
+// anterior a ela). O relatório e o CSV entregam protocolo REAL, categoria,
+// status, se houve identificação e data/hora: sem este filtro, o resíduo da
+// varredura de congelamento vazava por aqui, mesmo com o detalhe protegido
+// (check de segurança de 18/08/2026). Inclui a primeira resposta do admin (tempo de 1ª
 // resposta) e a contagem total de mensagens. Devolve também o conjunto de ids
 // bloqueados, para a trilha aplicar o mesmo filtro.
 export async function listarDenunciasVisiveis(admin: SessionAdmin) {
@@ -39,7 +44,11 @@ export async function listarDenunciasVisiveis(admin: SessionAdmin) {
   });
   const blockedReportIds = new Set(
     allReports
-      .filter((r) => isBlockedForAdmin(r.screeningBlockedIds, admin.id))
+      .filter(
+        (r) =>
+          isBlockedForAdmin(r.screeningBlockedIds, admin.id) ||
+          bloqueadoPorReivindicacao(r, admin),
+      )
       .map((r) => r.id),
   );
   const reports = allReports.filter((r) => !blockedReportIds.has(r.id));

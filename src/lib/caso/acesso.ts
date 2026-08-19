@@ -11,17 +11,21 @@ import { isBlockedForAdmin } from "./screening";
 export type AvaliadorDoCaso = {
   id: string;
   companyId: string;
-  // Cláusula 4.4: quando este vínculo nasceu e quando a conta foi reivindicada.
-  // Opcionais para os chamadores que ainda não os carregam (o efeito, aí, é o
-  // comportamento antigo — só a triagem).
-  criadoEm?: Date;
-  contaReivindicadaEm?: Date | null;
+  // Cláusula 4.4. OBRIGATÓRIOS de propósito: enquanto eram opcionais, um
+  // call-site novo que os esquecesse desligava a garantia e compilava limpo
+  // (check de 18/08/2026).
+  criadoEm: Date;
+  contaReivindicadaEm: Date | null;
+  // Congelamento deste vínculo especificamente — usado quando a conta é
+  // reivindicada com o acesso já existente, caso em que o vínculo é ANTERIOR
+  // ao marco da empresa e `contaReivindicadaEm` sozinho não o alcançaria.
+  congeladoAte: Date | null;
 };
 
 type CasoMinimo = {
   companyId: string;
   screeningBlockedIds: string | null;
-  createdAt?: Date;
+  createdAt: Date;
 };
 
 // Conta reivindicada (cláusula 4.4): um vínculo criado a partir da
@@ -30,13 +34,27 @@ type CasoMinimo = {
 // depende de uma varredura que corre contra relatos chegando ao mesmo tempo, e
 // o check de 18/08/2026 provou que essa corrida deixava relato legível. Aqui
 // não há corrida — a comparação é entre três carimbos que já existem.
+// A data a partir da qual ESTE avaliador não enxerga o passado. Duas origens,
+// e vale a mais restritiva: o congelamento do próprio vínculo (conta
+// reivindicada com o acesso já existente) e o marco da empresa (para quem
+// nasceu depois dele). Null = nada a esconder.
+export function marcoDoAvaliador(admin: AvaliadorDoCaso): Date | null {
+  const daEmpresa =
+    admin.contaReivindicadaEm && admin.criadoEm >= admin.contaReivindicadaEm
+      ? admin.contaReivindicadaEm
+      : null;
+  const doVinculo = admin.congeladoAte;
+  if (!daEmpresa) return doVinculo;
+  if (!doVinculo) return daEmpresa;
+  return doVinculo > daEmpresa ? doVinculo : daEmpresa;
+}
+
 export function bloqueadoPorReivindicacao(
-  report: { createdAt?: Date },
+  report: { createdAt: Date },
   admin: AvaliadorDoCaso,
 ): boolean {
-  const marco = admin.contaReivindicadaEm;
-  if (!marco || !admin.criadoEm || !report.createdAt) return false;
-  return admin.criadoEm >= marco && report.createdAt <= marco;
+  const marco = marcoDoAvaliador(admin);
+  return marco != null && report.createdAt <= marco;
 }
 
 export function casoAcessivel<T extends CasoMinimo>(

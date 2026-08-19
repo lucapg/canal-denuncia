@@ -45,6 +45,7 @@ type Avaliador = {
   companyId: string;
   criadoEm: Date;
   contaReivindicadaEm: Date | null;
+  congeladoAte: Date | null;
 };
 let permitido: Avaliador;
 let bloqueado: Avaliador;
@@ -88,7 +89,11 @@ async function semear() {
       passwordHash: "x",
     },
   });
-  const semReivindicacao = { criadoEm: new Date(), contaReivindicadaEm: null };
+  const semReivindicacao = {
+    criadoEm: new Date(),
+    contaReivindicadaEm: null,
+    congeladoAte: null,
+  };
   permitido = {
     id: a1.id,
     name: a1.name,
@@ -235,6 +240,7 @@ after(async () => {
 
 test("casoAcessivel: mesma regra das actions (empresa + triagem)", () => {
   const r = {
+    createdAt: new Date(),
     companyId: empresaId,
     screeningBlockedIds: `["${bloqueado.id}"]`,
   };
@@ -245,7 +251,7 @@ test("casoAcessivel: mesma regra das actions (empresa + triagem)", () => {
   // JSON inválido em screeningBlockedIds não bloqueia ninguém (parseBlockedIds).
   assert.ok(
     acesso.casoAcessivel(
-      { companyId: empresaId, screeningBlockedIds: "{" },
+      { createdAt: new Date(), companyId: empresaId, screeningBlockedIds: "{" },
       bloqueado,
     ),
   );

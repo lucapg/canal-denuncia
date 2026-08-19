@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requirePainelAccess } from "@/lib/auth/session";
 import { recordAuditDedup } from "@/lib/audit";
 import { obterArquivo } from "@/lib/relatorio-fiscalizacao";
+import { marcoDoAvaliador } from "@/lib/caso/acesso";
 import { respostaArquivo } from "@/lib/http";
 
 // Download, pelo painel da empresa, do PDF/CSV de um relatório de
@@ -35,6 +36,15 @@ export async function GET(
   }
   const arq = await obterArquivo(rid, formato, { companyId: admin.companyId });
   if (!arq) return new NextResponse("Não encontrado", { status: 404 });
+
+  // Reivindicação de conta (cláusula 4.4): quem chegou depois da transferência
+  // não baixa emissão que alcança datas anteriores a ela. O documento traz
+  // metadados por caso — categoria, datas, tempos — e num quadro pequeno isso
+  // reidentifica, mesmo com o protocolo anonimizado (check de 18/08/2026).
+  const marco = marcoDoAvaliador(admin);
+  if (marco != null && arq.periodoInicio <= marco) {
+    return new NextResponse("Não encontrado", { status: 404 });
+  }
 
   await recordAuditDedup(
     {

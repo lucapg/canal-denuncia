@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/auth/session";
 import { parseBlockedIds } from "@/lib/caso/screening";
+import { marcoDoAvaliador } from "@/lib/caso/acesso";
 import { SettingsShell } from "../SettingsShell";
 import { UserForm } from "./UserForm";
 import { DeleteUserButton } from "./DeleteUserButton";
@@ -31,8 +32,17 @@ export default async function UsuariosPage() {
 
   // Casos em stand-by: TODOS os avaliadores atuais impedidos pela triagem de
   // conflito. Ninguém os vê — a saída é cadastrar alguém de outro setor.
+  //
+  // Relatos anteriores à reivindicação da conta ficam FORA desta contagem para
+  // quem chegou depois dela (cláusula 4.4): o banner diria o número exato de
+  // relatos congelados e ainda sugere cadastrar alguém para "liberá-los" — um
+  // oráculo de volume, e um convite ao contorno (check de 18/08/2026).
+  const marco = marcoDoAvaliador(admin);
   const reportsScreening = await prisma.report.findMany({
-    where: { companyId: admin.companyId },
+    where: {
+      companyId: admin.companyId,
+      ...(marco ? { createdAt: { gt: marco } } : {}),
+    },
     select: { screeningBlockedIds: true },
   });
   const standbyCount = reportsScreening.filter((r) => {

@@ -160,7 +160,13 @@ model Admin {
   // vínculo de propósito: em outra empresa o papel pode ser diferente, então
   // o tour volta a aparecer lá. Nullable → db push aplica sem flag.
   tourCompletedAt DateTime?
-  createdAt       DateTime  @default(now())
+
+  // Reivindicação de conta (cláusula 4.4): este VÍNCULO não alcança relato
+  // anterior a esta data. Preenchido quando a conta é reivindicada com o
+  // acesso já existente — o caso em que Company.claimedAt sozinho não
+  // resolveria, porque o vínculo é ANTERIOR ao marco (check de 18/08/2026).
+  frozenUntil DateTime?
+  createdAt   DateTime  @default(now())
 
   company        Company                 @relation(fields: [companyId], references: [id])
   sessions       Session[]

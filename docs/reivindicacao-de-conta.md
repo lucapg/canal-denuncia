@@ -109,9 +109,19 @@ denunciante ou denunciado, e quem relatou confiou naquele canal.
 - **`congelarRelatosAnterioresAoMarco(...)`** roda em TODA criação de usuário do
   painel (`src/app/admin/usuarios/actions.ts`), inclusive quando quem cria é o
   próprio titular. Sem reivindicação registrada, é no-op.
-- O bloqueio continua sendo gravado em `Report.screeningBlockedIds`, que é por
-  onde o painel já filtra listagem, dashboard, detalhe, anexos, actions do caso
-  e relatório — nenhuma superfície de leitura precisou mudar.
+- **Superfícies cobertas pela regra de leitura:** detalhe e as cinco actions do
+  caso (`casoAcessivel`), dashboard, lista, anexos, o relatório do painel
+  (página, CSV e impressão) e o download das emissões à fiscalização. O banner
+  de casos em stand-by também deixa de contar o que é anterior ao marco — ele
+  entregaria o volume exato de relatos congelados.
+- O bloqueio continua sendo gravado em `Report.screeningBlockedIds` como defesa
+  em profundidade, mas **não é ele que garante**: um relato cuja lista tenha sido
+  perdida (corrida, refino por IA) continua invisível, porque a decisão é
+  tomada na leitura. Há teste para isso.
+- **Dois marcos, e vale o mais restritivo:** `Company.claimedAt` alcança quem
+  nasceu depois da transferência; `Admin.frozenUntil` alcança o vínculo que já
+  existia — o caso do botão avulso, em que o marco da empresa seria no-op por
+  construção.
 - Trilha: `TITULARIDADE_TRANSFERIDA` e `CONTA_CONGELADA`, visíveis no histórico
   da empresa no backoffice.
 

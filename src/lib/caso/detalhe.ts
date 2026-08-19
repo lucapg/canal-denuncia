@@ -27,7 +27,12 @@ export const REPORT_VIEWED_DEDUP_MS = 60 * 60 * 1000;
 // de uma reivindicação abriria relato anterior a ela.
 export type AvaliadorSessao = Pick<
   SessionAdmin,
-  "id" | "name" | "companyId" | "criadoEm" | "contaReivindicadaEm"
+  | "id"
+  | "name"
+  | "companyId"
+  | "criadoEm"
+  | "contaReivindicadaEm"
+  | "congeladoAte"
 >;
 
 // A identificação é armazenada como JSON estruturado {nome, email?, telefone?}.

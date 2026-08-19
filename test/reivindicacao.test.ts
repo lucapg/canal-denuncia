@@ -48,7 +48,7 @@ async function abrePeloPainel(
   const [admin, empresa] = await Promise.all([
     prisma.admin.findUnique({
       where: { id: adminId },
-      select: { createdAt: true },
+      select: { createdAt: true, frozenUntil: true },
     }),
     prisma.company.findUnique({
       where: { id: companyId },
@@ -61,6 +61,7 @@ async function abrePeloPainel(
     companyId,
     criadoEm: admin?.createdAt ?? new Date(0),
     contaReivindicadaEm: empresa?.claimedAt ?? null,
+    congeladoAte: admin?.frozenUntil ?? null,
   });
 }
 
@@ -537,4 +538,103 @@ test("congelamento avulso: mesma coerência, com relatos chegando junto", async 
 
     await conferirCoerencia(empresa.id, titular.id);
   }
+});
+
+test("caminho avulso: o vínculo que já existia também fica congelado na leitura", async () => {
+  // A regra da empresa (criadoEm >= claimedAt) é no-op por construção para
+  // quem já estava na conta — e o caminho avulso serve justamente para esse
+  // caso. Por isso o congelamento vai também no vínculo (Admin.frozenUntil).
+  const empresa = await novaEmpresa("Avulso Leitura Ltda");
+  const anterior = await novoRelato(empresa.id);
+  const titular = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: `avulso-leitura-${Date.now()}@exemplo.test`,
+      name: "Titular Que Já Existia",
+      role: "ADMIN",
+      passwordHash: "hash",
+    },
+  });
+  assert.ok(await abrePeloPainel(anterior.id, titular.id, empresa.id));
+
+  await mod.marcarReivindicacaoECongelar(empresa.id, titular.id);
+
+  const gravado = await prisma.admin.findUniqueOrThrow({
+    where: { id: titular.id },
+    select: { frozenUntil: true },
+  });
+  assert.ok(gravado.frozenUntil, "o vínculo tem de guardar o próprio marco");
+  assert.equal(await abrePeloPainel(anterior.id, titular.id, empresa.id), null);
+
+  // Mesmo se alguém limpar a lista de bloqueados do relato, a leitura segura.
+  await prisma.report.update({
+    where: { id: anterior.id },
+    data: { screeningBlockedIds: null },
+  });
+  assert.equal(
+    await abrePeloPainel(anterior.id, titular.id, empresa.id),
+    null,
+    "a garantia não pode depender do campo compartilhado com a triagem",
+  );
+
+  // E o que chega depois continua visível.
+  const novo = await novoRelato(empresa.id);
+  assert.ok(await abrePeloPainel(novo.id, titular.id, empresa.id));
+});
+
+test("o relatório do painel não entrega o resíduo da varredura", async () => {
+  // O CSV traz protocolo real, categoria, status, identificação e data/hora.
+  // Um relato que a varredura tenha perdido (screeningBlockedIds nulo) precisa
+  // sumir dali pela regra de leitura, como some do detalhe.
+  const empresa = await novaEmpresa("Relatório Ltda");
+  const anterior = await novoRelato(empresa.id);
+  const r = await mod.transferirTitularidade({
+    companyId: empresa.id,
+    nome: "Titular",
+    email: `relatorio-${Date.now()}@exemplo.test`,
+    revogarAtuais: false,
+  });
+  // Simula o resíduo: o congelamento gravado é apagado.
+  await prisma.report.update({
+    where: { id: anterior.id },
+    data: { screeningBlockedIds: null },
+  });
+
+  const consulta = await import("../src/lib/painel-relatorio/consulta");
+  const admin = await prisma.admin.findUniqueOrThrow({
+    where: { id: r.adminId },
+    select: {
+      id: true,
+      name: true,
+      companyId: true,
+      createdAt: true,
+      frozenUntil: true,
+    },
+  });
+  const empresaRow = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+    select: { claimedAt: true },
+  });
+  const sessao = {
+    id: admin.id,
+    name: admin.name,
+    email: "titular@exemplo.test",
+    companyId: admin.companyId,
+    role: "ADMIN" as const,
+    criadoEm: admin.createdAt,
+    contaReivindicadaEm: empresaRow.claimedAt,
+    congeladoAte: admin.frozenUntil,
+  };
+
+  const { reports, blockedReportIds } =
+    await consulta.listarDenunciasVisiveis(sessao);
+  assert.ok(
+    blockedReportIds.has(anterior.id),
+    "relato anterior à reivindicação tem de entrar no conjunto bloqueado",
+  );
+  assert.equal(
+    reports.find((x) => x.id === anterior.id),
+    undefined,
+    "e não pode aparecer na lista que vira relatório e CSV",
+  );
 });

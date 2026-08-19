@@ -92,6 +92,17 @@ export async function marcarReivindicacaoECongelar(
       where: { id: companyId },
       data: { claimedAt: marco },
     });
+    // O vínculo alvo é ANTERIOR ao marco (ele já existia), então a regra de
+    // leitura da empresa não o alcançaria: o congelamento dele vai no próprio
+    // vínculo. É a diferença entre este caminho e a transferência, onde o
+    // titular nasce depois do marco.
+    // updateMany, e com companyId no where: não falha se o alvo não existir
+    // (o marco da empresa já foi gravado, que é o que importa) e não deixa
+    // congelar vínculo de outra conta por id trocado.
+    await tx.admin.updateMany({
+      where: { id: adminId, companyId },
+      data: { frozenUntil: marco },
+    });
     return bloquearEm(tx, { companyId, createdAt: { lte: marco } }, adminId);
   });
 }
