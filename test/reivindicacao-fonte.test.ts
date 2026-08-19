@@ -72,7 +72,7 @@ test("a criação de usuário do painel passa pelo chokepoint e não varre o cor
   );
   assert.match(
     action,
-    /\.\.\.escopoDaRetriagem\(/,
+    /\.\.\.\(await escopoDaRetriagemDaEmpresa\(admin\.companyId\)\)/,
     "a re-triagem precisa limitar a varredura ao que é posterior ao marco — senão o cadastro vira oráculo sobre o corpo congelado",
   );
 });

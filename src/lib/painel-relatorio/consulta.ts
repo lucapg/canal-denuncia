@@ -6,7 +6,13 @@
 
 import { prisma } from "../db";
 import type { SessionAdmin } from "../auth/session";
-import { marcoDoAvaliador, relatoVisivelPara } from "../caso/acesso";
+import {
+  emissaoVisivelPorDia,
+  marcoDoAvaliador,
+  relatoVisivelPara,
+} from "../caso/acesso";
+import { listarEmissoesDaEmpresa } from "../relatorio-fiscalizacao";
+import { diaISO } from "../relatorio-fiscalizacao/datas";
 import type { EventoAuditoria } from "./trilha";
 
 // Denúncias da empresa (ordem cronológica asc) MENOS as bloqueadas para este
@@ -43,9 +49,7 @@ export async function listarDenunciasVisiveis(admin: SessionAdmin) {
     },
   });
   const blockedReportIds = new Set(
-    allReports
-      .filter((r) => !relatoVisivelPara(r, admin))
-      .map((r) => r.id),
+    allReports.filter((r) => !relatoVisivelPara(r, admin)).map((r) => r.id),
   );
   const reports = allReports.filter((r) => !blockedReportIds.has(r.id));
   return { reports, blockedReportIds };
@@ -88,30 +92,49 @@ export async function listarTrilhaVisivel(
       report: { select: { protocol: true } },
     },
   });
-  // Para quem chegou por reivindicação de conta, três famílias de evento saem
-  // da trilha do painel. Filtrar por DATA não resolvia: os eventos que narram a
-  // própria reivindicação são gravados DEPOIS dela, pela action do backoffice,
-  // então nascem com createdAt > marco e passavam sempre (check de 19/08/2026).
+  // Para quem chegou por reivindicação de conta, dois grupos de evento saem da
+  // trilha do painel — e cada um por um critério diferente.
   //
-  // - TITULARIDADE_TRANSFERIDA e CONTA_CONGELADA trazem no detail a contagem do
-  //   que foi congelado e o e-mail de quem perdeu o acesso;
-  // - RELATORIO_FISCALIZACAO_* trazem o CÓDIGO e o período da emissão, e
-  //   /verificar/<código> é público e informa período e total de casos — o
-  //   código na trilha contorna o gate da listagem e o do download.
+  // 1) Os que NARRAM a reivindicação (TITULARIDADE_TRANSFERIDA,
+  //    CONTA_CONGELADA): o detail traz a contagem do que foi congelado e o
+  //    e-mail de quem perdeu o acesso. Não têm período a que se referir, e são
+  //    gravados DEPOIS do marco pela action do backoffice — filtrar por data
+  //    nunca os alcançaria (check de 19/08/2026).
   //
-  // A nova gestão recebe metadados pelo documento emitido no backoffice, que é
-  // o que a cláusula 4.4 prevê; a trilha do período anterior não passa por aqui.
+  // 2) Os de EMISSÃO à fiscalização: o detail traz o CÓDIGO, e
+  //    /verificar/<código> é público e informa período e total de casos. Aqui o
+  //    critério certo é o PERÍODO coberto, não a família: emissão feita depois
+  //    da reivindicação, cobrindo período posterior ao marco, é legítima e a
+  //    nova gestão precisa vê-la na trilha — inclusive o próprio download que
+  //    ela fez. Esconder a família inteira escondia demais.
   const marco = marcoDoAvaliador(admin);
-  const escondeDeQuemChegouDepois = (acao: string) =>
-    acao === "TITULARIDADE_TRANSFERIDA" ||
-    acao === "CONTA_CONGELADA" ||
-    acao.startsWith("RELATORIO_FISCALIZACAO_");
+  const narraAReivindicacao = (acao: string) =>
+    acao === "TITULARIDADE_TRANSFERIDA" || acao === "CONTA_CONGELADA";
+
+  // código → dia de início do período, para decidir evento a evento.
+  const periodoPorCodigo = new Map<string, string>();
+  if (marco != null) {
+    for (const e of await listarEmissoesDaEmpresa(admin.companyId)) {
+      periodoPorCodigo.set(e.codigo, e.periodoInicioDia);
+    }
+  }
+  const emissaoDoEventoEhVisivel = (detail: string | null) => {
+    const codigo = detail?.match(/FS-[A-Z0-9-]+/)?.[0];
+    const inicioDia = codigo ? periodoPorCodigo.get(codigo) : undefined;
+    // Sem código legível ou emissão desconhecida: esconde. Conservador de
+    // propósito — é o lado em que errar não vaza.
+    if (!inicioDia) return false;
+    return emissaoVisivelPorDia(inicioDia, admin, diaISO);
+  };
 
   return allAudits.filter(
     (a) =>
       (!a.reportId || !blockedReportIds.has(a.reportId)) &&
       (marco == null ||
-        (a.createdAt > marco && !escondeDeQuemChegouDepois(a.action))) &&
+        (a.createdAt > marco &&
+          !narraAReivindicacao(a.action) &&
+          (!a.action.startsWith("RELATORIO_FISCALIZACAO_") ||
+            emissaoDoEventoEhVisivel(a.detail)))) &&
       (admin.role === "ADMIN" ||
         !a.action.startsWith("RELATORIO_FISCALIZACAO_")),
   );

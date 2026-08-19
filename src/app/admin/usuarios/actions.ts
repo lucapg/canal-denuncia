@@ -11,7 +11,7 @@ import { hashSecret } from "@/lib/auth/hash";
 import { recordAudit, auditarComoAdmin } from "@/lib/audit";
 import {
   criarVinculoRespeitandoReivindicacao,
-  escopoDaRetriagem,
+  escopoDaRetriagemDaEmpresa,
 } from "@/lib/backoffice/reivindicacao";
 import { userSchema } from "@/lib/validation";
 import { sendUserInviteEmail, sendUserAccessGrantedEmail } from "@/lib/email";
@@ -126,14 +126,10 @@ export async function createUser(
   // usuário com o nome ou o setor que quisesse sondar e lia o N, sem limite de
   // tentativas: consulta de conteúdo sobre o corpo congelado, respondida em
   // números (check de 19/08/2026).
-  const empresaDoVinculo = await prisma.company.findUnique({
-    where: { id: admin.companyId },
-    select: { claimedAt: true },
-  });
   const openReports = await prisma.report.findMany({
     where: {
       companyId: admin.companyId,
-      ...escopoDaRetriagem(empresaDoVinculo?.claimedAt),
+      ...(await escopoDaRetriagemDaEmpresa(admin.companyId)),
     },
     select: {
       id: true,

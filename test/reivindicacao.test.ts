@@ -1022,13 +1022,12 @@ test("cadastro de usuário não vira oráculo sobre o corpo congelado", async ()
   });
   assert.ok(claimedAt);
 
-  // A MESMA função que a action usa para montar o where da re-triagem.
-  assert.deepEqual(mod.escopoDaRetriagem(claimedAt), {
-    createdAt: { gt: claimedAt },
-  });
-  assert.deepEqual(mod.escopoDaRetriagem(null), {});
+  // A MESMA função que a action usa — a que consulta o marco, não a versão
+  // pura: trocar o argumento no call-site era justamente a mutação que passava.
+  const escopo = await mod.escopoDaRetriagemDaEmpresa(empresa.id);
+  assert.deepEqual(escopo, { createdAt: { gt: claimedAt } });
   const varridos = await prisma.report.findMany({
-    where: { companyId: empresa.id, ...mod.escopoDaRetriagem(claimedAt) },
+    where: { companyId: empresa.id, ...escopo },
     select: { id: true },
   });
   assert.deepEqual(
@@ -1037,4 +1036,209 @@ test("cadastro de usuário não vira oráculo sobre o corpo congelado", async ()
     "a varredura da re-triagem não pode alcançar o relato anterior ao marco",
   );
   assert.ok(anterior.id);
+
+  // Empresa nunca reivindicada: escopo vazio, varre tudo (triagem normal).
+  const limpa = await novaEmpresa("Sem Reivindicação Ltda");
+  await novoRelato(limpa.id);
+  assert.deepEqual(await mod.escopoDaRetriagemDaEmpresa(limpa.id), {});
+});
+
+test("trilha: todos os ramos do filtro exercitados de uma vez", async () => {
+  // As mutações que sobreviviam à rodada 7 moravam nos ramos que o teste
+  // anterior nunca exercitava: evento PRÉ-marco de ação comum, CONTA_CONGELADA,
+  // e blockedReportIds não vazio. Este teste cobre os três, e mais a diferença
+  // entre emissão pré e pós-marco — que agora é decidida pelo PERÍODO, não pela
+  // família de ação.
+  const empresa = await novaEmpresa("Ramos Ltda");
+  const relatoAntigo = await novoRelato(empresa.id);
+  const audit = await import("../src/lib/audit");
+  const consulta = await import("../src/lib/painel-relatorio/consulta");
+
+  // Evento comum ANTES da reivindicação: some pela data.
+  await audit.recordAudit({
+    companyId: empresa.id,
+    actorType: "ADMIN",
+    actorLabel: "Antigo",
+    action: "STATUS_ALTERADO",
+    detail: "Recebida → Em análise",
+    reportId: relatoAntigo.id,
+  });
+
+  const r = await mod.transferirTitularidade({
+    companyId: empresa.id,
+    nome: "Titular",
+    email: `ramos-${Date.now()}@exemplo.test`,
+    revogarAtuais: false,
+  });
+
+  // Depois do marco: um evento de reivindicação, um evento comum de caso NOVO,
+  // e um evento comum de caso BLOQUEADO (para exercitar blockedReportIds).
+  await audit.recordAudit({
+    companyId: empresa.id,
+    actorType: "SYSTEM",
+    actorLabel: "Backoffice",
+    action: "CONTA_CONGELADA",
+    detail: "Fulano impedido de acessar 7 relato(s) anterior(es)",
+  });
+  const relatoNovo = await novoRelato(empresa.id);
+  await audit.recordAudit({
+    companyId: empresa.id,
+    actorType: "ADMIN",
+    actorLabel: "Titular",
+    action: "STATUS_ALTERADO",
+    detail: "Recebida → Em análise",
+    reportId: relatoNovo.id,
+  });
+
+  const admin = await prisma.admin.findUniqueOrThrow({
+    where: { id: r.adminId },
+    select: {
+      id: true,
+      name: true,
+      companyId: true,
+      createdAt: true,
+      frozenUntil: true,
+    },
+  });
+  const empresaRow = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+    select: { claimedAt: true },
+  });
+  const sessao = {
+    id: admin.id,
+    name: admin.name,
+    email: "titular@exemplo.test",
+    companyId: admin.companyId,
+    role: "ADMIN" as const,
+    criadoEm: admin.createdAt,
+    contaReivindicadaEm: empresaRow.claimedAt,
+    congeladoAte: admin.frozenUntil,
+  };
+
+  // blockedReportIds NÃO vazio: o evento do caso novo tem de sumir também.
+  const comBloqueio = await consulta.listarTrilhaVisivel(
+    sessao,
+    new Set([relatoNovo.id]),
+  );
+  assert.equal(
+    comBloqueio.filter((e) => e.report?.protocol === relatoNovo.protocol)
+      .length,
+    0,
+    "evento de caso bloqueado não pode aparecer",
+  );
+
+  const eventos = await consulta.listarTrilhaVisivel(sessao, new Set());
+  const acoes = eventos.map((e) => e.action);
+  assert.ok(!acoes.includes("CONTA_CONGELADA"), "CONTA_CONGELADA tem de sumir");
+  assert.equal(
+    eventos.filter((e) => e.report?.protocol === relatoAntigo.protocol).length,
+    0,
+    "evento anterior ao marco tem de sumir pela data",
+  );
+  assert.ok(
+    eventos.some((e) => e.report?.protocol === relatoNovo.protocol),
+    "evento do caso novo, sem bloqueio, tem de aparecer",
+  );
+});
+
+test("trilha: emissão pós-marco aparece, pré-marco não — é o período que decide", async () => {
+  const empresa = await novaEmpresa("Emissão Trilha Ltda");
+  await novoRelato(empresa.id);
+  const audit = await import("../src/lib/audit");
+  const consulta = await import("../src/lib/painel-relatorio/consulta");
+
+  const r = await mod.transferirTitularidade({
+    companyId: empresa.id,
+    nome: "Titular",
+    email: `emissao-trilha-${Date.now()}@exemplo.test`,
+    revogarAtuais: false,
+  });
+  const { claimedAt } = await prisma.company.findUniqueOrThrow({
+    where: { id: empresa.id },
+    select: { claimedAt: true },
+  });
+  assert.ok(claimedAt);
+  const dia = (d: Date) => d.toISOString().slice(0, 10);
+  const ontem = new Date(claimedAt.getTime() - 24 * 3600 * 1000);
+  const amanha = new Date(claimedAt.getTime() + 24 * 3600 * 1000);
+
+  const base = {
+    companyId: empresa.id,
+    solicitanteTipo: "EMPRESA",
+    solicitante: "A empresa",
+    destinatario: "Fiscalização",
+    totalCasos: 3,
+    baseLegal: "Termo cl. 8",
+    autorizacao: "TERMO_V9",
+    conteudoJson: "{}",
+    conteudoHash: "h",
+    pdfHash: "h",
+    csvHash: "h",
+    pdf: Buffer.from("x"),
+    csv: Buffer.from("x"),
+  };
+  await prisma.relatorioFiscalizacao.create({
+    data: {
+      ...base,
+      codigo: "FS-PREMA-RCOAA-BBBBB-CCCCC",
+      periodoInicio: new Date(ontem.getTime() - 3600 * 1000),
+      periodoFim: ontem,
+    },
+  });
+  await prisma.relatorioFiscalizacao.create({
+    data: {
+      ...base,
+      codigo: "FS-POSMA-RCOAA-BBBBB-CCCCC",
+      periodoInicio: amanha,
+      periodoFim: new Date(amanha.getTime() + 3600 * 1000),
+    },
+  });
+  for (const codigo of [
+    "FS-PREMA-RCOAA-BBBBB-CCCCC",
+    "FS-POSMA-RCOAA-BBBBB-CCCCC",
+  ]) {
+    await audit.recordAudit({
+      companyId: empresa.id,
+      actorType: "SYSTEM",
+      actorLabel: "Backoffice",
+      action: "RELATORIO_FISCALIZACAO_EMITIDO",
+      detail: `Relatório de verificação ${codigo} emitido (período x a y, 3 caso(s)). Só metadados.`,
+    });
+  }
+
+  const admin = await prisma.admin.findUniqueOrThrow({
+    where: { id: r.adminId },
+    select: {
+      id: true,
+      name: true,
+      companyId: true,
+      createdAt: true,
+      frozenUntil: true,
+    },
+  });
+  const eventos = await consulta.listarTrilhaVisivel(
+    {
+      id: admin.id,
+      name: admin.name,
+      email: "t@exemplo.test",
+      companyId: admin.companyId,
+      role: "ADMIN" as const,
+      criadoEm: admin.createdAt,
+      contaReivindicadaEm: claimedAt,
+      congeladoAte: admin.frozenUntil,
+    },
+    new Set(),
+  );
+  const detalhes = eventos.map((e) => e.detail ?? "").join(" | ");
+  assert.doesNotMatch(
+    detalhes,
+    /FS-PREMA/,
+    "emissão que cobre período anterior ao marco não pode aparecer na trilha",
+  );
+  assert.match(
+    detalhes,
+    /FS-POSMA/,
+    "emissão posterior ao marco é legítima e a nova gestão precisa vê-la — inclusive o próprio download",
+  );
+  assert.ok(dia(amanha) > dia(claimedAt));
 });

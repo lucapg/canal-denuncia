@@ -278,3 +278,17 @@ export function escopoDaRetriagem(claimedAt: Date | null | undefined): {
 } {
   return claimedAt ? { createdAt: { gt: claimedAt } } : {};
 }
+
+// A versão que o painel usa: consulta o marco da empresa e devolve o escopo
+// pronto. Existe para o teste medir o EFEITO — com a versão que recebe a data
+// por parâmetro, trocar o argumento por `null` no call-site reabria o oráculo
+// e a suíte continuava verde (check de 19/08/2026).
+export async function escopoDaRetriagemDaEmpresa(companyId: string): Promise<{
+  createdAt?: { gt: Date };
+}> {
+  const empresa = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: { claimedAt: true },
+  });
+  return escopoDaRetriagem(empresa?.claimedAt);
+}
