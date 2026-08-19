@@ -129,6 +129,13 @@ denunciante ou denunciado, e quem relatou confiou naquele canal.
 contraditório e decidir entre transferir e encerrar. São julgamentos, não
 cliques.
 
+**Se a operação falhar com erro de banco, repita.** A gravação dos marcos é uma
+transação curta; se uma denúncia estiver sendo gravada no mesmo instante, o
+SQLite pode recusar uma das duas. Nada fica pela metade — ou os marcos foram
+gravados, ou não foram — e repetir resolve. O canal do denunciante tem
+precedência de propósito: a varredura de congelamento roda fora da transação
+justamente para não fazer uma denúncia esperar por operação administrativa.
+
 **Dívida conhecida:** a lista gravada em `Report.screeningBlockedIds` divide o
 campo com a triagem de conflito e com o refino por IA, que remove ids — e o
 campo não guarda a origem de cada bloqueio. Como a garantia da cláusula 4.4
