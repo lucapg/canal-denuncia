@@ -3,8 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCompanyAccess } from "@/lib/auth/session";
 import { CATEGORIES, OPEN_STATUSES, categoryLabel } from "@/lib/constants";
-import { isBlockedForAdmin } from "@/lib/caso/screening";
-import { bloqueadoPorReivindicacao } from "@/lib/caso/acesso";
+import { relatoVisivelPara } from "@/lib/caso/acesso";
 import { agendarExpurgoDeAnexos } from "@/lib/caso/anexos";
 import { BarChart, HBars } from "@/app/backoffice/charts";
 import { AdminShell } from "./AdminShell";
@@ -71,6 +70,7 @@ export default async function AdminHome(props: {
       category: true,
       status: true,
       isAnonymous: true,
+      companyId: true,
       createdAt: true,
       updatedAt: true,
       screeningBlockedIds: true,
@@ -85,11 +85,7 @@ export default async function AdminHome(props: {
   });
   // Triagem de conflito + conta reivindicada (cláusula 4.4): o MESMO filtro
   // da lista e do detalhe.
-  const visible = all.filter(
-    (r) =>
-      !isBlockedForAdmin(r.screeningBlockedIds, admin.id) &&
-      !bloqueadoPorReivindicacao(r, admin),
-  );
+  const visible = all.filter((r) => relatoVisivelPara(r, admin));
 
   const now = new Date();
   const cutoff =

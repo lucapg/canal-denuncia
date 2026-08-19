@@ -6,8 +6,7 @@
 
 import { prisma } from "../db";
 import type { SessionAdmin } from "../auth/session";
-import { isBlockedForAdmin } from "../caso/screening";
-import { bloqueadoPorReivindicacao } from "../caso/acesso";
+import { relatoVisivelPara } from "../caso/acesso";
 import type { EventoAuditoria } from "./trilha";
 
 // Denúncias da empresa (ordem cronológica asc) MENOS as bloqueadas para este
@@ -31,6 +30,7 @@ export async function listarDenunciasVisiveis(admin: SessionAdmin) {
       channelId: true,
       screeningBlockedIds: true,
       isAnonymous: true,
+      companyId: true,
       createdAt: true,
       updatedAt: true,
       _count: { select: { messages: true } },
@@ -44,11 +44,7 @@ export async function listarDenunciasVisiveis(admin: SessionAdmin) {
   });
   const blockedReportIds = new Set(
     allReports
-      .filter(
-        (r) =>
-          isBlockedForAdmin(r.screeningBlockedIds, admin.id) ||
-          bloqueadoPorReivindicacao(r, admin),
-      )
+      .filter((r) => !relatoVisivelPara(r, admin))
       .map((r) => r.id),
   );
   const reports = allReports.filter((r) => !blockedReportIds.has(r.id));

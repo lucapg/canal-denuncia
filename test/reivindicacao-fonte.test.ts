@@ -34,11 +34,12 @@ const CRIA_VINCULO = /\badmin\.create\s*\(/;
 
 function arquivosDoSrc(): string[] {
   const achados: string[] = [];
-  for (const e of fs.readdirSync(SRC, { recursive: true, withFileTypes: true })) {
+  for (const e of fs.readdirSync(SRC, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
     if (!e.isFile() || !/\.(ts|tsx)$/.test(e.name)) continue;
-    achados.push(
-      path.relative(SRC, path.join(e.parentPath ?? e.path, e.name)),
-    );
+    achados.push(path.relative(SRC, path.join(e.parentPath ?? e.path, e.name)));
   }
   return achados.sort();
 }
@@ -82,4 +83,43 @@ test("o chokepoint congela dentro da mesma transação da criação", () => {
   assert.match(corpo, /prisma\.\$transaction/);
   assert.match(corpo, /tx\.admin\.create/);
   assert.match(corpo, /congelarAnterioresAoMarcoNaTx\(\s*tx/);
+});
+
+// As superfícies que listam ou entregam caso no painel não podem aplicar o
+// filtro à mão: em 18/08/2026 três mutações (apagar a regra do dashboard, da
+// lista e dos anexos) não quebraram teste algum, porque cada tela replicava a
+// condição. Agora existe um ponto único — relatoVisivelPara — e este teste
+// impede que alguém volte a filtrar por conta própria.
+const SUPERFICIES_DE_LISTAGEM = [
+  "app/admin/page.tsx",
+  "app/admin/denuncias/page.tsx",
+  "app/admin/anexos/[id]/route.ts",
+  "lib/painel-relatorio/consulta.ts",
+];
+
+test("as superfícies do painel filtram pelo ponto único, não à mão", () => {
+  for (const rel of SUPERFICIES_DE_LISTAGEM) {
+    const fonte = fs.readFileSync(path.join(SRC, rel), "utf8");
+    assert.match(
+      fonte,
+      /relatoVisivelPara\(/,
+      `${rel} precisa filtrar por relatoVisivelPara`,
+    );
+    assert.doesNotMatch(
+      fonte,
+      /isBlockedForAdmin\(/,
+      `${rel} não pode chamar isBlockedForAdmin direto — o filtro completo mora em relatoVisivelPara`,
+    );
+  }
+});
+
+test("o ponto único aplica as duas regras e a empresa", () => {
+  const fonte = fs.readFileSync(path.join(SRC, "lib/caso/acesso.ts"), "utf8");
+  const corpo = fonte.slice(
+    fonte.indexOf("export function relatoVisivelPara"),
+    fonte.indexOf("export function casoAcessivel"),
+  );
+  assert.match(corpo, /report\.companyId !== admin\.companyId/);
+  assert.match(corpo, /isBlockedForAdmin\(/);
+  assert.match(corpo, /bloqueadoPorReivindicacao\(/);
 });

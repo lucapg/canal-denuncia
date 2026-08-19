@@ -13,8 +13,7 @@ import {
   priorityBadgeClass,
   slaFlag,
 } from "@/lib/caso/priority";
-import { isBlockedForAdmin } from "@/lib/caso/screening";
-import { bloqueadoPorReivindicacao } from "@/lib/caso/acesso";
+import { relatoVisivelPara } from "@/lib/caso/acesso";
 import { AdminShell } from "../AdminShell";
 import { ReportsTable, type ReportRow } from "./ReportsTable";
 import { fmtData } from "@/lib/formato";
@@ -86,11 +85,7 @@ export default async function DenunciasPage(props: {
   });
   // Triagem de conflito de interesse: casos que citam este avaliador
   // (nome/setor) não aparecem para ele.
-  const reports = allReports.filter(
-    (r) =>
-      !isBlockedForAdmin(r.screeningBlockedIds, admin.id) &&
-      !bloqueadoPorReivindicacao(r, admin),
-  );
+  const reports = allReports.filter((r) => relatoVisivelPara(r, admin));
 
   // Linhas prontas para o client component (tudo já rotulado/formatado aqui —
   // o cliente só busca e pagina, sem regra de negócio).

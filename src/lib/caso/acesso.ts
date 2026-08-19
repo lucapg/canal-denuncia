@@ -57,12 +57,26 @@ export function bloqueadoPorReivindicacao(
   return marco != null && report.createdAt <= marco;
 }
 
+// PONTO ÚNICO do filtro de visibilidade de relato no painel. Toda superfície
+// que lista, conta ou entrega caso passa por aqui — dashboard, lista, anexos,
+// relatório do painel — e o detalhe/actions usam casoAcessivel, que chama esta.
+//
+// Existe porque o filtro estava replicado em cada tela: em 18/08/2026 três
+// mutações (apagar a regra do dashboard, da lista e dos anexos) não quebraram
+// nenhum teste, exatamente por não haver um lugar só para exercitar.
+export function relatoVisivelPara<T extends CasoMinimo>(
+  report: T,
+  admin: AvaliadorDoCaso,
+): boolean {
+  if (report.companyId !== admin.companyId) return false;
+  if (isBlockedForAdmin(report.screeningBlockedIds, admin.id)) return false;
+  return !bloqueadoPorReivindicacao(report, admin);
+}
+
 export function casoAcessivel<T extends CasoMinimo>(
   report: T | null,
   admin: AvaliadorDoCaso,
 ): T | null {
-  if (!report || report.companyId !== admin.companyId) return null;
-  if (isBlockedForAdmin(report.screeningBlockedIds, admin.id)) return null;
-  if (bloqueadoPorReivindicacao(report, admin)) return null;
-  return report;
+  if (!report) return null;
+  return relatoVisivelPara(report, admin) ? report : null;
 }
