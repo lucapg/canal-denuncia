@@ -42,7 +42,9 @@ export type ResultadoTransferencia = {
   acessosRevogados: string[]; // e-mails, para a trilha
 };
 
-type Tx = PrismaTypes.TransactionClient;
+// Aceita a transação ou o client normal: a varredura roda dos dois jeitos, e
+// fora de transação é o caso comum agora (ver marcarReivindicacaoECongelar).
+type Tx = PrismaTypes.TransactionClient | typeof prisma;
 
 // Bloqueia `adminId` nos relatos indicados por `where`, dentro da transação
 // recebida. Ler e escrever no MESMO contexto transacional é o que evita perder
@@ -88,7 +90,20 @@ export async function marcarReivindicacaoECongelar(
   companyId: string,
   adminId: string,
 ): Promise<number> {
-  return prisma.$transaction(async (tx) => {
+  // TRANSAÇÃO CURTA: só os marcos. A varredura roda depois, FORA dela.
+  //
+  // O motivo é a invariante mais forte do produto: o canal do denunciante nunca
+  // é bloqueado. A varredura faz um UPDATE por relato e, numa conta grande,
+  // segura o lock de escrita do SQLite por centenas de milissegundos — tempo em
+  // que uma denúncia chegando fica esperando, e o timeout padrão do Prisma (5s)
+  // pode até derrubar a operação inteira. Foi o CI que mostrou isso: o teste de
+  // concorrência estourou o timeout no runner (19/08/2026).
+  //
+  // Tirar a varredura da transação não enfraquece a garantia, porque a garantia
+  // é a regra de LEITURA (src/lib/caso/acesso.ts), que depende só dos marcos
+  // gravados aqui. A lista em screeningBlockedIds é defesa em profundidade: se
+  // a varredura falhar no meio, nada vaza.
+  const marco = await prisma.$transaction(async (tx) => {
     const marco = new Date();
     await tx.company.update({
       where: { id: companyId },
@@ -105,8 +120,10 @@ export async function marcarReivindicacaoECongelar(
       where: { id: adminId, companyId },
       data: { frozenUntil: marco },
     });
-    return bloquearEm(tx, { companyId, createdAt: { lte: marco } }, adminId);
+    return marco;
   });
+
+  return bloquearEm(prisma, { companyId, createdAt: { lte: marco } }, adminId);
 }
 
 // Congela, para um vínculo RECÉM-CRIADO, tudo o que existia antes da conta ser
@@ -117,9 +134,7 @@ export async function congelarRelatosAnterioresAoMarco(
   companyId: string,
   adminId: string,
 ): Promise<number> {
-  return prisma.$transaction((tx) =>
-    congelarAnterioresAoMarcoNaTx(tx, companyId, adminId),
-  );
+  return congelarAnterioresAoMarcoNaTx(prisma, companyId, adminId);
 }
 
 // Mesma regra, dentro da transação de quem chama — para que criar o vínculo e
@@ -173,7 +188,7 @@ export async function transferirTitularidade(params: {
     vinculoExistente?.passwordHash ??
     (await hashSecret(crypto.randomBytes(32).toString("hex")));
 
-  return prisma.$transaction(async (tx) => {
+  const resultado = await prisma.$transaction(async (tx) => {
     // UM instante, usado nos três lugares: frozenUntil do vínculo, claimedAt da
     // empresa e o filtro da varredura. Com dois `new Date()` diferentes,
     // frozenUntil ficava ANTES de claimedAt e a janela entre eles caía só na
@@ -203,15 +218,6 @@ export async function transferirTitularidade(params: {
       data: { claimedAt: marco },
     });
 
-    // A varredura é defesa em profundidade; a garantia é a regra de leitura
-    // (src/lib/caso/acesso.ts), que compara este mesmo `marco` com a data do
-    // relato e a do vínculo.
-    const relatosCongelados = await bloquearEm(
-      tx,
-      { companyId, createdAt: { lte: marco } },
-      novo.id,
-    );
-
     let acessosRevogados: string[] = [];
     if (revogarAtuais) {
       const antigos = await tx.admin.findMany({
@@ -226,8 +232,25 @@ export async function transferirTitularidade(params: {
       }
     }
 
-    return { adminId: novo.id, relatosCongelados, acessosRevogados };
+    return { adminId: novo.id, marco, acessosRevogados };
   });
+
+  // FORA da transação: a varredura é defesa em profundidade e faz um UPDATE por
+  // relato — dentro dela, seguraria o lock de escrita enquanto uma denúncia
+  // tenta entrar. O canal do denunciante não pode esperar por operação
+  // administrativa; e a garantia não depende disto, e sim dos marcos gravados
+  // acima (ver o cabeçalho do módulo).
+  const relatosCongelados = await bloquearEm(
+    prisma,
+    { companyId, createdAt: { lte: resultado.marco } },
+    resultado.adminId,
+  );
+
+  return {
+    adminId: resultado.adminId,
+    relatosCongelados,
+    acessosRevogados: resultado.acessosRevogados,
+  };
 }
 
 // Cria um vínculo do painel já respeitando a reivindicação: o congelamento do

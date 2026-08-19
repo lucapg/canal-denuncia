@@ -494,6 +494,12 @@ async function conferirCoerencia(companyId: string, alvoId: string) {
   }
 }
 
+// Concorrência REAL: relatos chegando enquanto a operação roda. É o que
+// derrubou o CI em 19/08/2026 — a varredura dentro da transação segurava o lock
+// de escrita do SQLite e os inserts do canal do denunciante ficavam esperando
+// até estourar o timeout do Prisma. A varredura saiu da transação por isso, e
+// este teste é o que guarda a mudança: se alguém a devolver para dentro, ele
+// volta a travar.
 test("transferência: marco e congelamento coerentes, com relatos chegando junto", async () => {
   for (let i = 0; i < 5; i++) {
     const empresa = await novaEmpresa(`Coerente A ${i} Ltda`);

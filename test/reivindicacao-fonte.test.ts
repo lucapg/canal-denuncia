@@ -160,3 +160,61 @@ test("as superfícies de metadado aplicam a guarda do marco", () => {
     );
   }
 });
+
+// A varredura de congelamento faz um UPDATE por relato. Dentro da transação,
+// ela segura o lock de escrita do SQLite — e o canal do denunciante escreve no
+// mesmo banco. Em 19/08/2026 foi o CI que mostrou: o teste de concorrência
+// estourou o timeout do Prisma no runner, o que em produção seria uma denúncia
+// esperando (ou a transferência falhando) numa conta grande.
+//
+// Este canário é estrutural de propósito: o teste de comportamento não pega a
+// regressão em máquina rápida, porque o timeout só estoura sob carga.
+test("a varredura de congelamento roda FORA da transação", () => {
+  const fonte = fs.readFileSync(
+    path.join(SRC, "lib/backoffice/reivindicacao.ts"),
+    "utf8",
+  );
+
+  for (const chamada of fonte.matchAll(/bloquearEm\(\s*([A-Za-z]+)/g)) {
+    const cliente = chamada[1];
+    assert.ok(
+      cliente === "prisma" || cliente === "tx",
+      `bloquearEm chamado com cliente inesperado: ${cliente}`,
+    );
+  }
+
+  // Nas duas operações do backoffice, o cliente é o `prisma` normal.
+  // Corpo da função: do cabeçalho dela até o próximo `export` no arquivo.
+  const corpoDe = (nome: string) => {
+    const inicio = fonte.indexOf(`export async function ${nome}`);
+    assert.notEqual(inicio, -1, `${nome} não encontrada`);
+    const depois = fonte.indexOf("\nexport ", inicio + 10);
+    return fonte.slice(inicio, depois === -1 ? undefined : depois);
+  };
+
+  const transferencia = corpoDe("transferirTitularidade");
+  assert.match(
+    transferencia,
+    /bloquearEm\(\s*prisma,/,
+    "transferirTitularidade tem de varrer fora da transação",
+  );
+
+  const avulso = corpoDe("marcarReivindicacaoECongelar");
+  assert.match(
+    avulso,
+    /bloquearEm\(\s*prisma,/,
+    "marcarReivindicacaoECongelar tem de varrer fora da transação",
+  );
+
+  // E a transação de cada uma não pode conter a varredura.
+  for (const [nome, trecho] of [
+    ["transferirTitularidade", transferencia],
+    ["marcarReivindicacaoECongelar", avulso],
+  ] as const) {
+    assert.doesNotMatch(
+      trecho,
+      /bloquearEm\(\s*tx/,
+      `${nome}: a varredura não pode voltar para dentro da transação`,
+    );
+  }
+});
