@@ -1,0 +1,30 @@
+# Config do job "segredos" do CI (gitleaks/gitleaks-action procura este
+# arquivo na raiz do checkout e o adota automaticamente — verificado na
+# 8.24.3, a versão do CI). Estende as regras padrão; a única exceção são
+# segredos DUMMY dos testes: literais conhecidos em test/*.test.ts, sem valor
+# real (17 ocorrências no histórico, triadas uma a uma no check de 20/08/2026).
+#
+# Por que existe: a cobertura do scan por push é IRREGULAR — o job nasceu em
+# b248b86 e três commits posteriores introduziram esses literais passando
+# limpos (11ecd74, 642d132, c50ddcb), até 3f5b5f5 falhar com o mesmo padrão
+# (run 32328258289). O range que a action passa ao git log varia com os refs
+# do push; sem a allowlist, qualquer push futuro que toque uma dessas linhas
+# pode falhar de novo.
+#
+# NÃO adicione `paths` a esta allowlist enquanto o gitleaks for 8.24.x: os
+# critérios de [allowlist] combinam por OR, então paths = ['''^test/''']
+# liberaria o diretório INTEIRO para qualquer segredo real — uma sk_live_
+# plantada em test/ deixaria de ser detectada (medido em 20/08/2026; e
+# matchCondition é ignorado silenciosamente nessa versão). Só regexes:
+# segredo real fabricado em src/ E em test/ (Stripe live, hex de 64, AKIA)
+# continua sendo pego com esta config aplicada.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Segredos dummy de teste (test/*.test.ts): literais conhecidos, sem valor real"
+regexes = [
+  '''(?:0123456789abcdef|fedcba9876543210|89abcdef01234567)''',
+  '''senha-forte-123''',
+]
