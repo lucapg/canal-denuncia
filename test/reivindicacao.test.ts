@@ -1287,3 +1287,49 @@ test("trilha: emissão pós-marco aparece, pré-marco não — é o período que
     "o evento inteiro some quando o texto menciona qualquer emissão invisível",
   );
 });
+
+test("o congelamento preserva bloqueios de OUTRO dono e é idempotente", async () => {
+  // screeningBlockedIds é compartilhado com a triagem de conflito. O
+  // congelamento acrescenta ao array; nunca reescreve a lista inteira — foi a
+  // reescrita que, fora de transação, perdia o bloqueio do avaliador acusado.
+  const empresa = await novaEmpresa("Dois Donos Ltda");
+  const acusado = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: `acusado-${Date.now()}@exemplo.test`,
+      name: "Avaliador Acusado",
+      role: "GESTOR",
+      passwordHash: "hash",
+    },
+  });
+  // Relato que a triagem já bloqueou para o acusado.
+  const relato = await novoRelato(empresa.id, [acusado.id]);
+  const outro = await novoRelato(empresa.id);
+
+  const r = await mod.transferirTitularidade({
+    companyId: empresa.id,
+    nome: "Titular",
+    email: `dois-donos-${Date.now()}@exemplo.test`,
+    revogarAtuais: false,
+  });
+
+  const lista = await bloqueadosDe(relato.id);
+  assert.ok(
+    lista.includes(acusado.id),
+    "o bloqueio da TRIAGEM não pode se perder no congelamento",
+  );
+  assert.ok(lista.includes(r.adminId), "o titular tem de entrar na lista");
+  assert.deepEqual(await bloqueadosDe(outro.id), [r.adminId]);
+
+  // E o acusado continua sem abrir o próprio caso.
+  assert.equal(
+    await abrePeloPainel(relato.id, acusado.id, empresa.id),
+    null,
+    "o avaliador acusado não pode abrir a denúncia que o cita",
+  );
+
+  // Idempotente: repetir não duplica id nem conta de novo.
+  const denovo = await mod.marcarReivindicacaoECongelar(empresa.id, r.adminId);
+  assert.equal(denovo, 0);
+  assert.deepEqual(await bloqueadosDe(relato.id), lista);
+});

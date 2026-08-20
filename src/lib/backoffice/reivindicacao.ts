@@ -32,9 +32,7 @@
 
 import crypto from "crypto";
 import { prisma } from "../db";
-import { parseBlockedIds } from "../caso/screening";
 import { hashSecret } from "../auth/hash";
-import type { Prisma as PrismaTypes } from "@prisma/client";
 
 export type ResultadoTransferencia = {
   adminId: string;
@@ -42,35 +40,42 @@ export type ResultadoTransferencia = {
   acessosRevogados: string[]; // e-mails, para a trilha
 };
 
-// Aceita a transação ou o client normal: a varredura roda dos dois jeitos, e
-// fora de transação é o caso comum agora (ver marcarReivindicacaoECongelar).
-type Tx = PrismaTypes.TransactionClient | typeof prisma;
-
-// Bloqueia `adminId` nos relatos indicados por `where`, dentro da transação
-// recebida. Ler e escrever no MESMO contexto transacional é o que evita perder
-// o congelamento para uma escrita concorrente do mesmo campo JSON — a triagem
-// de uma mensagem nova do denunciante escreve nele o tempo todo.
-async function bloquearEm(
-  tx: Tx,
-  where: PrismaTypes.ReportWhereInput,
+// UM statement para o lote inteiro, atômico no banco — sem ler-modificar-gravar
+// no cliente.
+//
+// A versão anterior fazia findMany + update por relato, e isso é um
+// read-modify-write sobre um campo que TEM OUTRO DONO: a triagem de conflito de
+// interesse escreve na mesma coluna quando chega mensagem do denunciante
+// (src/lib/caso/reports.ts). Enquanto tudo rodava dentro de uma transação, o
+// isolamento escondia a corrida; ao tirar a varredura da transação — necessário,
+// porque ela travava o canal do denunciante — a corrida virou perda real: em 25
+// de 25 execuções o bloqueio da triagem se perdia e o avaliador ACUSADO abria a
+// própria denúncia em texto claro (check de 19/08/2026).
+//
+// A cláusula 4.4 tem plano B (os marcos e a regra de leitura); a triagem NÃO
+// tem — `isBlockedForAdmin` é a única trava dela. Por isso a escrita precisa ser
+// atômica no banco, e não apenas ordenada no tempo.
+//
+// json_insert com '$[#]' acrescenta ao array sem reescrevê-lo; o NOT EXISTS
+// sobre json_each mantém a idempotência. Amarra este trecho ao SQLite, que é o
+// banco do produto (provider sqlite, sem @@map: os nomes crus valem).
+async function congelarRelatosAte(
+  companyId: string,
+  ateInclusive: Date,
   adminId: string,
 ): Promise<number> {
-  const relatos = await tx.report.findMany({
-    where,
-    select: { id: true, screeningBlockedIds: true },
-  });
-  let congelados = 0;
-  for (const r of relatos) {
-    const bloqueados = parseBlockedIds(r.screeningBlockedIds);
-    if (bloqueados.includes(adminId)) continue;
-    bloqueados.push(adminId);
-    await tx.report.update({
-      where: { id: r.id },
-      data: { screeningBlockedIds: JSON.stringify(bloqueados) },
-    });
-    congelados++;
-  }
-  return congelados;
+  return prisma.$executeRaw`
+    UPDATE Report
+       SET screeningBlockedIds = json_insert(
+             COALESCE(screeningBlockedIds, '[]'), '$[#]', ${adminId}
+           )
+     WHERE companyId = ${companyId}
+       AND createdAt <= ${ateInclusive}
+       AND NOT EXISTS (
+         SELECT 1
+           FROM json_each(COALESCE(Report.screeningBlockedIds, '[]'))
+          WHERE value = ${adminId}
+       )`;
 }
 
 // Marca a conta como reivindicada AGORA e congela, para `adminId`, tudo o que a
@@ -123,7 +128,7 @@ export async function marcarReivindicacaoECongelar(
     return marco;
   });
 
-  return bloquearEm(prisma, { companyId, createdAt: { lte: marco } }, adminId);
+  return congelarRelatosAte(companyId, marco, adminId);
 }
 
 // Congela, para um vínculo RECÉM-CRIADO, tudo o que existia antes da conta ser
@@ -134,7 +139,7 @@ export async function congelarRelatosAnterioresAoMarco(
   companyId: string,
   adminId: string,
 ): Promise<number> {
-  return congelarAnterioresAoMarcoNaTx(prisma, companyId, adminId);
+  return congelarAnterioresAoMarco(companyId, adminId);
 }
 
 // Mesma regra, com o cliente que quem chama passar. Já foi usada dentro da
@@ -143,21 +148,16 @@ export async function congelarRelatosAnterioresAoMarco(
 // nasce com criadoEm > marco e por isso não alcança o passado), então a
 // varredura roda fora — pelo mesmo motivo das outras duas: ela faz um UPDATE
 // por relato e não pode segurar o lock de escrita enquanto uma denúncia entra.
-export async function congelarAnterioresAoMarcoNaTx(
-  tx: Tx,
+export async function congelarAnterioresAoMarco(
   companyId: string,
   adminId: string,
 ): Promise<number> {
-  const empresa = await tx.company.findUnique({
+  const empresa = await prisma.company.findUnique({
     where: { id: companyId },
     select: { claimedAt: true },
   });
   if (!empresa?.claimedAt) return 0;
-  return bloquearEm(
-    tx,
-    { companyId, createdAt: { lte: empresa.claimedAt } },
-    adminId,
-  );
+  return congelarRelatosAte(companyId, empresa.claimedAt, adminId);
 }
 
 // Transfere a conta ao representante legal comprovado. Tudo numa transação: o
@@ -242,9 +242,9 @@ export async function transferirTitularidade(params: {
   // tenta entrar. O canal do denunciante não pode esperar por operação
   // administrativa; e a garantia não depende disto, e sim dos marcos gravados
   // acima (ver o cabeçalho do módulo).
-  const relatosCongelados = await bloquearEm(
-    prisma,
-    { companyId, createdAt: { lte: resultado.marco } },
+  const relatosCongelados = await congelarRelatosAte(
+    companyId,
+    resultado.marco,
     resultado.adminId,
   );
 
@@ -269,6 +269,15 @@ export async function criarVinculoRespeitandoReivindicacao(dados: {
   sector: string | null;
   passwordHash: string;
 }): Promise<{ adminId: string; congelados: number }> {
+  // frozenUntil TAMBÉM aqui, e não só nos dois caminhos do backoffice. Sem ele,
+  // numa segunda reivindicação o `criadoEm` deste vínculo passa a ser menor que
+  // o novo claimedAt, marcoDoAvaliador devolve null e a regra de leitura desliga
+  // inteira para quem foi criado pelo painel — deixando a lista de bloqueados
+  // como única trava da própria 4.4 (check de 19/08/2026).
+  const empresaDoVinculo = await prisma.company.findUnique({
+    where: { id: dados.companyId },
+    select: { claimedAt: true },
+  });
   const criado = await prisma.admin.create({
     data: {
       companyId: dados.companyId,
@@ -277,6 +286,7 @@ export async function criarVinculoRespeitandoReivindicacao(dados: {
       role: dados.role,
       sector: dados.sector,
       passwordHash: dados.passwordHash,
+      frozenUntil: empresaDoVinculo?.claimedAt ?? null,
     },
     select: { id: true },
   });
@@ -284,8 +294,7 @@ export async function criarVinculoRespeitandoReivindicacao(dados: {
   // Fora de transação, como nas outras duas operações. Não há janela: o vínculo
   // acabou de nascer, ninguém tem sessão com ele, e a regra de leitura já o
   // bloqueia pelo `criadoEm` antes mesmo desta varredura terminar.
-  const congelados = await congelarAnterioresAoMarcoNaTx(
-    prisma,
+  const congelados = await congelarAnterioresAoMarco(
     dados.companyId,
     criado.id,
   );

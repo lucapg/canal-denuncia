@@ -95,7 +95,10 @@ test("o chokepoint cria o vínculo e congela, ambos com o client normal", () => 
     corpo.indexOf("\nexport ") === -1 ? undefined : corpo.indexOf("\nexport "),
   );
   assert.match(ateOProximoExport, /prisma\.admin\.create/);
-  assert.match(ateOProximoExport, /congelarAnterioresAoMarcoNaTx\(\s*prisma,/);
+  assert.match(ateOProximoExport, /congelarAnterioresAoMarco\(/);
+  // O vínculo criado pelo painel também carrega o carimbo: sem ele, numa
+  // segunda reivindicação a regra de leitura desliga para quem foi criado aqui.
+  assert.match(ateOProximoExport, /frozenUntil:/);
   assert.doesNotMatch(
     ateOProximoExport,
     /\$transaction/,
@@ -182,61 +185,39 @@ test("as superfícies de metadado aplicam a guarda do marco", () => {
 //
 // Este canário é estrutural de propósito: o teste de comportamento não pega a
 // regressão em máquina rápida, porque o timeout só estoura sob carga.
-test("a varredura de congelamento roda FORA da transação", () => {
+test("o congelamento é UM statement atômico, fora de transação", () => {
+  // Duas exigências que vieram juntas do check de 19/08/2026:
+  //
+  // 1. Fora de transação, porque a varredura segurava o lock de escrita e o
+  //    canal do denunciante ficava parado durante a operação inteira.
+  // 2. Atômico no banco, porque `screeningBlockedIds` tem OUTRO DONO: a triagem
+  //    de conflito escreve na mesma coluna quando chega mensagem do
+  //    denunciante. Ler-modificar-gravar no cliente, sem o isolamento da
+  //    transação, perdia o bloqueio da triagem — e o avaliador acusado abria a
+  //    própria denúncia. A 4.4 tem plano B (os marcos); a triagem não tem.
   const fonte = fs.readFileSync(
     path.join(SRC, "lib/backoffice/reivindicacao.ts"),
     "utf8",
   );
 
-  // Sombreamento: `const prisma = tx` faria `bloquearEm(prisma, …)` passar no
-  // canário enquanto rodava dentro da transação. O nome do client é a única
-  // coisa que este teste tem para olhar, então ele precisa ser inequívoco.
+  assert.match(
+    fonte,
+    /\$executeRaw`[\s\S]*UPDATE Report[\s\S]*json_insert/,
+    "o congelamento precisa ser um UPDATE em lote com json_insert",
+  );
+  assert.match(
+    fonte,
+    /NOT EXISTS[\s\S]*json_each/,
+    "o statement precisa ser idempotente (NOT EXISTS sobre json_each)",
+  );
   assert.doesNotMatch(
     fonte,
-    /\b(const|let|var)\s+prisma\s*=/,
-    "nada pode sombrear o nome `prisma` neste arquivo — o canário confia nele",
+    /screeningBlockedIds: JSON\.stringify/,
+    "gravar a lista inteira do cliente é read-modify-write: perde a escrita concorrente da triagem",
   );
-
-  for (const chamada of fonte.matchAll(/bloquearEm\(\s*([A-Za-z]+)/g)) {
-    const cliente = chamada[1];
-    assert.ok(
-      cliente === "prisma" || cliente === "tx",
-      `bloquearEm chamado com cliente inesperado: ${cliente}`,
-    );
-  }
-
-  // Nas duas operações do backoffice, o cliente é o `prisma` normal.
-  // Corpo da função: do cabeçalho dela até o próximo `export` no arquivo.
-  const corpoDe = (nome: string) => {
-    const inicio = fonte.indexOf(`export async function ${nome}`);
-    assert.notEqual(inicio, -1, `${nome} não encontrada`);
-    const depois = fonte.indexOf("\nexport ", inicio + 10);
-    return fonte.slice(inicio, depois === -1 ? undefined : depois);
-  };
-
-  const transferencia = corpoDe("transferirTitularidade");
-  assert.match(
-    transferencia,
-    /bloquearEm\(\s*prisma,/,
-    "transferirTitularidade tem de varrer fora da transação",
+  assert.doesNotMatch(
+    fonte,
+    /\$transaction[\s\S]{0,400}congelarRelatosAte/,
+    "o congelamento não pode voltar para dentro de uma transação",
   );
-
-  const avulso = corpoDe("marcarReivindicacaoECongelar");
-  assert.match(
-    avulso,
-    /bloquearEm\(\s*prisma,/,
-    "marcarReivindicacaoECongelar tem de varrer fora da transação",
-  );
-
-  // E a transação de cada uma não pode conter a varredura.
-  for (const [nome, trecho] of [
-    ["transferirTitularidade", transferencia],
-    ["marcarReivindicacaoECongelar", avulso],
-  ] as const) {
-    assert.doesNotMatch(
-      trecho,
-      /bloquearEm\(\s*tx/,
-      `${nome}: a varredura não pode voltar para dentro da transação`,
-    );
-  }
 });
