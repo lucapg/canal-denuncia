@@ -56,9 +56,10 @@
 
 import { prisma } from "../db";
 import { recordAudit } from "../audit";
-import { liberarAvaliador } from "./screening-lista";
+import { bloquearAvaliadores, liberarAvaliador } from "./screening-lista";
 import {
   appendScreeningEvents,
+  parseScreeningInfo,
   type ScreeningInfoEvent,
 } from "./screening-info";
 import {
@@ -79,6 +80,22 @@ export {
 } from "./ai-triage-core";
 
 const MAX_CANDIDATES_PER_REPORT = 10; // avaliadores refinados por report
+
+// Leitura FRESCA da origem manual no histórico criptografado — chamada
+// imediatamente antes e imediatamente depois de remover, nunca cacheada: a
+// restrição pode chegar enquanto o modelo pensa (janela de segundos).
+async function temRestricaoManual(
+  reportId: string,
+  adminId: string,
+): Promise<boolean> {
+  const report = await prisma.report.findUnique({
+    where: { id: reportId },
+    select: { screeningInfoEnc: true },
+  });
+  return parseScreeningInfo(report?.screeningInfoEnc).some(
+    (e) => e.tipo === "restricao-manual" && e.adminId === adminId,
+  );
+}
 
 // Avaliador recém-bloqueado a reavaliar: id + termos que o denunciaram.
 export type AiTriageCandidate = { id: string; terms: string[] };
@@ -141,22 +158,49 @@ export async function refineScreeningForReport(
             liberar: false,
           };
 
+      // O que de fato aconteceu com o bloqueio — o evento de explicabilidade
+      // grava o DESFECHO, não a intenção do modelo (um "liberado: true" sem
+      // remoção real divergia da trilha; check de 20/08/2026).
+      let liberadoDeFato = false;
+      let motivoEvento = outcome.motivo;
       if (outcome.liberar) {
-        // Remoção atômica (screening-lista.ts): um bloqueio que OUTRO dono
-        // acrescentou enquanto o modelo pensava não é regravado para fora —
-        // regravar a lista daqui era exatamente a corrida. `liberou` é false
-        // quando o id já não estava na lista (o relato sumiu ou outro caminho
-        // liberou antes): nada foi liberado agora, nada a auditar.
-        const liberou = await liberarAvaliador(job.reportId, member.id);
-        if (liberou) {
-          await recordAudit({
-            companyId: job.companyId,
-            reportId: job.reportId,
-            actorType: "SYSTEM",
-            actorLabel: "Triagem automática",
-            action: "TRIAGEM_CONFLITO",
-            detail: `Refino por IA local liberou avaliador ${member.name}: ${outcome.motivo}`,
-          });
+        // GUARDA DUPLA contra desfazer decisão humana: a origem "restrição
+        // manual" mora em screeningInfoEnc, campo criptografado que o banco
+        // não consegue avaliar dentro do statement — então a política é
+        // aplicada aqui, ANTES e DEPOIS da remoção. O par com a ordem de
+        // escrita de restringirAvaliador (evento manual antes da lista) fecha
+        // as intercalações: ou o refino vê o evento e recusa, ou a escrita
+        // manual — posterior ao evento — reinsere o id removido. Janela
+        // residual: perder o próprio evento manual na corrida do histórico
+        // (read-modify-write pendente, declarado em screening-info.ts).
+        if (await temRestricaoManual(job.reportId, member.id)) {
+          motivoEvento = `${outcome.motivo} — bloqueio mantido: restrição manual prevalece sobre o refino.`;
+        } else {
+          // Remoção atômica (screening-lista.ts): um bloqueio de OUTRO id que
+          // chegou enquanto o modelo pensava não é regravado para fora —
+          // regravar a lista daqui era exatamente a corrida. Para o MESMO id,
+          // quem protege é a guarda acima/abaixo. `liberou` é false quando o
+          // id já não estava na lista (o relato sumiu ou outro caminho
+          // liberou antes): nada foi liberado agora, nada a auditar.
+          const liberou = await liberarAvaliador(job.reportId, member.id);
+          if (liberou && (await temRestricaoManual(job.reportId, member.id))) {
+            // A restrição manual entrou entre a pré-guarda e a remoção:
+            // reverte e registra o porquê. A trilha não ganha linha — do
+            // ponto de vista do painel, o avaliador nunca deixou de estar
+            // impedido.
+            await bloquearAvaliadores(job.reportId, [member.id]);
+            motivoEvento = `${outcome.motivo} — liberação revertida: restrição manual registrada durante o refino.`;
+          } else if (liberou) {
+            liberadoDeFato = true;
+            await recordAudit({
+              companyId: job.companyId,
+              reportId: job.reportId,
+              actorType: "SYSTEM",
+              actorLabel: "Triagem automática",
+              action: "TRIAGEM_CONFLITO",
+              detail: `Refino por IA local liberou avaliador ${member.name}: ${outcome.motivo}`,
+            });
+          }
         }
       }
 
@@ -166,8 +210,8 @@ export async function refineScreeningForReport(
         tipo: "refino-ia",
         adminId: member.id,
         veredito: outcome.veredito,
-        motivo: outcome.motivo,
-        liberado: outcome.liberar,
+        motivo: motivoEvento,
+        liberado: liberadoDeFato,
         em: new Date().toISOString(),
       };
       await appendScreeningEvents(job.reportId, [event]);

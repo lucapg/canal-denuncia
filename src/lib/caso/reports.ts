@@ -101,12 +101,18 @@ export async function createReport(
     // Escrita atômica (screening-lista.ts): entre o create do relato e esta
     // linha, outro dono pode ter gravado na lista (re-triagem de usuário novo,
     // congelamento da reivindicação) — regravar a lista inteira apagaria isso.
-    await bloquearAvaliadores(report.id, blocked);
+    // O retorno comanda evento e refino: quem já estava bloqueado por outro
+    // dono não ganha evento duplicado nem vai ao refino — que poderia liberar
+    // um congelamento da cláusula 4.4 sem saber (check de 20/08/2026).
+    const inseridos = await bloquearAvaliadores(report.id, blocked);
+    const acrescentados = screened.filter((s) =>
+      inseridos.includes(s.member.id),
+    );
     // Explicabilidade (criptografada): quais termos bloquearam cada avaliador.
     const now = new Date().toISOString();
     await appendScreeningEvents(
       report.id,
-      screened.map((s): ScreeningInfoEvent => ({
+      acrescentados.map((s): ScreeningInfoEvent => ({
         tipo: "bloqueio",
         adminId: s.member.id,
         origem: "criacao",
@@ -115,7 +121,11 @@ export async function createReport(
       })),
     );
     // Detalhe propositalmente genérico: não nomeia os impedidos (a própria
-    // trilha é visível a quem acessa o caso).
+    // trilha é visível a quem acessa o caso). A contagem fica sobre `screened`
+    // de propósito, não sobre `inseridos`: a trilha fala de IMPEDIMENTO, e
+    // todos os detectados estão impedidos — por esta triagem ou por quem
+    // escreveu antes (reivindicação, re-triagem). Autoria da escrita é assunto
+    // da explicabilidade acima, que sai só para os acrescentados.
     const standby = blocked.length === members.length;
     await recordAudit({
       companyId: input.companyId,
@@ -129,14 +139,19 @@ export async function createReport(
     });
     // Refino por IA local (opcional, fire-and-forget): reavalia os bloqueios
     // sem segurar a resposta ao denunciante e SÓ remove com "não" claro.
-    refineScreeningInBackground([
-      {
-        reportId: report.id,
-        companyId: input.companyId,
-        candidates: screened.map((s) => ({ id: s.member.id, terms: s.terms })),
-        reportText: screenedTexts.filter(Boolean).join("\n"),
-      },
-    ]);
+    if (acrescentados.length > 0) {
+      refineScreeningInBackground([
+        {
+          reportId: report.id,
+          companyId: input.companyId,
+          candidates: acrescentados.map((s) => ({
+            id: s.member.id,
+            terms: s.terms,
+          })),
+          reportText: screenedTexts.filter(Boolean).join("\n"),
+        },
+      ]);
+    }
   }
 
   return { protocol, password, reportId: report.id };

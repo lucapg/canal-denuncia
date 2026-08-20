@@ -21,9 +21,8 @@ import {
 } from "@/lib/validation";
 import { priorityLabel } from "@/lib/caso/priority";
 import { parseBlockedIds, textMentionsFirstName } from "@/lib/caso/screening";
-import { bloquearAvaliadores } from "@/lib/caso/screening-lista";
+import { restringirAvaliador } from "@/lib/caso/restricao";
 import { casoAcessivel } from "@/lib/caso/acesso";
-import { appendScreeningEvents } from "@/lib/caso/screening-info";
 import { primeiroErro } from "@/lib/action-guards";
 import { erro, sucesso, type ActionState } from "@/lib/action-state";
 
@@ -172,55 +171,18 @@ export async function restrictEvaluator(
     return erro("Avaliador inválido.");
   }
 
-  // Escrita atômica (screening-lista.ts): o snapshot de ctx.report pode estar
-  // defasado por escrita concorrente de outro dono da lista — quem decide se o
-  // alvo já estava restrito é o banco, dentro do próprio statement.
-  const inseriu =
-    (await bloquearAvaliadores(ctx.report.id, [target.id])).length > 0;
-  if (inseriu) {
-    // Motivo CRIPTOGRAFADO no mesmo cofre da triagem automática
-    // (screeningInfoEnc), com origem manual e quem restringiu — o motivo pode
-    // revelar suspeitas da investigação e nunca vai em claro para a trilha.
-    await appendScreeningEvents(ctx.report.id, [
-      {
-        tipo: "restricao-manual",
-        adminId: target.id,
-        porAdminId: ctx.admin.id,
-        porNome: ctx.admin.name,
-        motivo: parsed.data.reason,
-        em: new Date().toISOString(),
-      },
-    ]);
-    // Auditoria com reportId preenchido: a trilha do relatório filtra por
-    // caso bloqueado, então o restrito NUNCA vê este evento (nem que foi
-    // restrito, nem por quem). Se a restrição esgotar os avaliadores, o caso
-    // entra no MESMO stand-by da triagem (o alerta em /admin/usuarios conta
-    // bloqueios por screeningBlockedIds, seja qual for a origem).
-    // O stand-by é decidido sobre a lista FRESCA do banco (pós-escrita), não
-    // sobre o snapshot da autorização: a triagem de uma mensagem ou outra
-    // restrição pode ter completado o quadro enquanto esta action rodava.
-    const [members, relatoAtual] = await Promise.all([
-      prisma.admin.findMany({
-        where: { companyId: ctx.admin.companyId },
-        select: { id: true },
-      }),
-      prisma.report.findUnique({
-        where: { id: ctx.report.id },
-        select: { screeningBlockedIds: true },
-      }),
-    ]);
-    const blockedNow = parseBlockedIds(relatoAtual?.screeningBlockedIds);
-    const standby =
-      members.length > 0 && members.every((m) => blockedNow.includes(m.id));
-    await auditarComoAdmin(
-      ctx.admin,
-      "RESTRICAO_MANUAL",
-      standby
-        ? `Avaliador(a) ${target.name} restringido(a) manualmente deste caso. Todos os avaliadores atuais estão impedidos — caso em stand-by até haver avaliador sem conflito (cadastre um usuário de outro setor).`
-        : `Avaliador(a) ${target.name} restringido(a) manualmente deste caso por possível conflito de interesse.`,
-      ctx.report.id,
-    );
-  }
+  // O miolo (evento manual SEMPRE e antes da lista, escrita atômica, stand-by
+  // fresco, trilha só quando inseriu) mora em src/lib/caso/restricao.ts — a
+  // ordem das escritas lá é o que impede o refino por IA de desfazer uma
+  // decisão humana. Esta action fica com o que é de action: parse, guard,
+  // revalidate e redirect.
+  await restringirAvaliador({
+    reportId: ctx.report.id,
+    companyId: ctx.admin.companyId,
+    alvo: { id: target.id, name: target.name },
+    por: { id: ctx.admin.id, name: ctx.admin.name },
+    motivo: parsed.data.reason,
+  });
 
   revalidatePath("/admin/denuncias");
   revalidatePath("/admin");

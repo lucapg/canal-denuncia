@@ -53,21 +53,31 @@ test("ninguém grava a lista inteira do cliente (JSON.stringify sobre o campo)",
   );
 });
 
-test("nenhuma escrita da lista via Prisma data: — só statement atômico", () => {
-  // `data: { ... screeningBlockedIds ... }` é escrita via ORM: o valor foi
-  // montado no cliente, então HOUVE um estado da lista fora do banco — mesmo
-  // sem JSON.stringify aparente (variável, helper, spread). Leitura (`select`)
-  // não usa `data:` e não casa aqui.
-  const ESCRITA_ORM = /data:\s*\{[^}]*screeningBlockedIds/;
+test("nenhuma escrita da lista via ORM: 'screeningBlockedIds:' só com true (select) ou string (tipo)", () => {
+  // Qualquer `screeningBlockedIds: <valor>` fora dos escritores permitidos é
+  // suspeito de escrita via ORM — o valor foi montado no cliente, então HOUVE
+  // um estado da lista fora do banco, mesmo sem JSON.stringify aparente
+  // (variável, helper, spread) e mesmo dentro de um data: com objeto aninhado
+  // antes do campo (que a versão anterior deste canário não alcançava; check
+  // de 20/08/2026, achado 3.7). As duas exceções legítimas são leitura:
+  // `: true` (select do Prisma) e `: string` (anotação de tipo). Se um dia
+  // nascer um `where: { screeningBlockedIds: ... }` legítimo, este teste vai
+  // gritar — e aí se decide com o canário na mesa, não por acaso.
+  const USO = /screeningBlockedIds\s*:\s*([A-Za-z0-9_$"'`[{]+)/g;
   const infratores: string[] = [];
   for (const rel of arquivosDoSrc()) {
+    if (ESCRITORES_PERMITIDOS.has(rel)) continue;
     const fonte = fs.readFileSync(path.join(SRC, rel), "utf8");
-    if (ESCRITA_ORM.test(fonte)) infratores.push(rel);
+    for (const m of fonte.matchAll(USO)) {
+      const valor = m[1];
+      if (valor === "true" || valor === "string") continue;
+      infratores.push(`${rel} → screeningBlockedIds: ${valor}`);
+    }
   }
   assert.deepEqual(
     infratores,
     [],
-    `escrevem screeningBlockedIds pelo ORM (estado da lista montado no cliente): ${infratores.join(", ")}`,
+    `possível escrita da lista via ORM (estado montado no cliente): ${infratores.join(", ")}`,
   );
 });
 
@@ -76,7 +86,8 @@ test("SET screeningBlockedIds (SQL cru) só nos dois escritores permitidos", () 
   for (const rel of arquivosDoSrc()) {
     if (ESCRITORES_PERMITIDOS.has(rel)) continue;
     const fonte = fs.readFileSync(path.join(SRC, rel), "utf8");
-    if (/SET\s+screeningBlockedIds/i.test(fonte)) infratores.push(rel);
+    // Aspas opcionais: SET "screeningBlockedIds" também é escrita (3.7).
+    if (/SET\s+"?screeningBlockedIds/i.test(fonte)) infratores.push(rel);
   }
   assert.deepEqual(
     infratores,
@@ -113,6 +124,11 @@ test("as primitivas mantêm a forma atômica (json_insert/json_group_array no ba
     /NOT EXISTS[\s\S]*json_each/,
     "a adição precisa ser idempotente (NOT EXISTS sobre json_each)",
   );
+  assert.match(
+    adicao,
+    /json_type\(COALESCE\(screeningBlockedIds, '\[\]'\)\) = 'array'/,
+    "a adição só toca coluna que É array — sobre outro JSON válido o retorno mentiria (achado 3.3)",
+  );
 
   const remocao = corpoDaFuncao(
     fonte,
@@ -127,5 +143,10 @@ test("as primitivas mantêm a forma atômica (json_insert/json_group_array no ba
     remocao,
     /AND EXISTS[\s\S]*json_each/,
     "a remoção só toca a linha se o id estiver na lista (EXISTS sobre json_each)",
+  );
+  assert.match(
+    remocao,
+    /json_type\(COALESCE\(screeningBlockedIds, '\[\]'\)\) = 'array'/,
+    "a remoção só toca coluna que É array — um objeto com o id como valor viraria array de valores",
   );
 });

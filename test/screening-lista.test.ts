@@ -236,3 +236,99 @@ test("fim-a-fim: mensagem do denunciante soma ao bloqueio alheio; liberar um nã
   await reports.addReporterMessage(empresa.id, r.id, "alguma novidade?");
   assert.deepEqual(await bloqueadosDe(r.id), [alice.id]);
 });
+
+test("mensagem cita quem JÁ está na lista: evento sai só para o realmente inserido", async () => {
+  const empresa = await novaEmpresa("Citação Repetida Ltda");
+  const alice = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: `alice2-${Date.now()}@exemplo.test`,
+      name: "Alice Prado",
+      role: "ADMIN",
+      passwordHash: "hash",
+    },
+  });
+  const bruno = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: `bruno2-${Date.now()}@exemplo.test`,
+      name: "Bruno Sales",
+      role: "USER",
+      passwordHash: "hash",
+    },
+  });
+  // Alice já está na lista por outro dono; a mensagem cita OS DOIS. Se o
+  // chamador ignorar o retorno do banco (added = todos os citados), Alice
+  // ganharia evento de bloqueio duplicado e voltaria ao refino — é a mutação
+  // que este teste mata.
+  const r = await novoRelato(empresa.id, [alice.id]);
+
+  await reports.addReporterMessage(
+    empresa.id,
+    r.id,
+    "quem me assediou foi o Bruno Sales, com apoio da Alice Prado",
+  );
+
+  const depois = await bloqueadosDe(r.id);
+  assert.deepEqual(depois.sort(), [alice.id, bruno.id].sort());
+  assert.equal(new Set(depois).size, depois.length, "sem duplicata na lista");
+
+  const eventos = screeningInfo.parseScreeningInfo(
+    (
+      await prisma.report.findUniqueOrThrow({
+        where: { id: r.id },
+        select: { screeningInfoEnc: true },
+      })
+    ).screeningInfoEnc,
+  );
+  const bloqueios = eventos.filter((e) => e.tipo === "bloqueio");
+  assert.deepEqual(
+    bloqueios.map((e) => e.adminId),
+    [bruno.id],
+    "evento só de quem ESTA mensagem inseriu",
+  );
+});
+
+test("coluna corrompida com JSON válido não-array: bloquear LANÇA e não finge inserção", async () => {
+  const empresa = await novaEmpresa("Coluna Doente Ltda");
+
+  // Objeto no lugar do array: json_insert('$[#]') devolveria o valor
+  // inalterado e ainda contaria a linha — o retorno diria "inseri" sem
+  // inserir, e o painel registraria um bloqueio que não trava nada.
+  const obj = await novoRelato(empresa.id);
+  await prisma.$executeRaw`UPDATE Report SET screeningBlockedIds = '{"a":1}' WHERE id = ${obj.id}`;
+  await assert.rejects(
+    () => lista.bloquearAvaliadores(obj.id, ["adm_x"]),
+    /não é um array JSON/,
+  );
+  assert.equal(await listaCrua(obj.id), '{"a":1}', "coluna intacta");
+
+  // Escalar também é JSON válido e sofre do mesmo silêncio sem a guarda.
+  const num = await novoRelato(empresa.id);
+  await prisma.$executeRaw`UPDATE Report SET screeningBlockedIds = '42' WHERE id = ${num.id}`;
+  await assert.rejects(
+    () => lista.bloquearAvaliadores(num.id, ["adm_x"]),
+    /não é um array JSON/,
+  );
+  assert.equal(await listaCrua(num.id), "42", "coluna intacta");
+});
+
+test("coluna com JSON malformado: bloquear lança no próprio statement", async () => {
+  const empresa = await novaEmpresa("Malformado Ltda");
+  const r = await novoRelato(empresa.id);
+  await prisma.$executeRaw`UPDATE Report SET screeningBlockedIds = '{' WHERE id = ${r.id}`;
+  await assert.rejects(() => lista.bloquearAvaliadores(r.id, ["adm_x"]));
+  assert.equal(await listaCrua(r.id), "{", "coluna intacta");
+});
+
+test("liberar sobre coluna-objeto: false e a coluna NÃO vira array de valores", async () => {
+  const empresa = await novaEmpresa("Objeto Intacto Ltda");
+  const r = await novoRelato(empresa.id);
+  // O id procurado aparece como VALOR do objeto: sem o json_type no WHERE, o
+  // EXISTS casaria e o json_group_array reescreveria o lixo como array dos
+  // demais valores — remoção viraria "conserto" acidental de corrupção.
+  await prisma.$executeRaw`UPDATE Report SET screeningBlockedIds = '{"a":"adm_x","b":"adm_y"}' WHERE id = ${r.id}`;
+
+  assert.equal(await lista.liberarAvaliador(r.id, "adm_x"), false);
+  assert.equal(await listaCrua(r.id), '{"a":"adm_x","b":"adm_y"}');
+});
