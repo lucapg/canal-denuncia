@@ -209,14 +209,7 @@ test("fim-a-fim: mensagem do denunciante soma ao bloqueio alheio; liberar um nã
 
   // A explicabilidade registrou o bloqueio de QUEM esta mensagem inseriu — e
   // só dele (o mapeamento inseridos → termos casados não pode trocar de dono).
-  const eventos = screeningInfo.parseScreeningInfo(
-    (
-      await prisma.report.findUniqueOrThrow({
-        where: { id: r.id },
-        select: { screeningInfoEnc: true },
-      })
-    ).screeningInfoEnc,
-  );
+  const eventos = await screeningInfo.lerEventosDeTriagem(r.id);
   const bloqueios = eventos.filter((e) => e.tipo === "bloqueio");
   assert.deepEqual(
     bloqueios.map((e) => e.adminId),
@@ -273,14 +266,7 @@ test("mensagem cita quem JÁ está na lista: evento sai só para o realmente ins
   assert.deepEqual(depois.sort(), [alice.id, bruno.id].sort());
   assert.equal(new Set(depois).size, depois.length, "sem duplicata na lista");
 
-  const eventos = screeningInfo.parseScreeningInfo(
-    (
-      await prisma.report.findUniqueOrThrow({
-        where: { id: r.id },
-        select: { screeningInfoEnc: true },
-      })
-    ).screeningInfoEnc,
-  );
+  const eventos = await screeningInfo.lerEventosDeTriagem(r.id);
   const bloqueios = eventos.filter((e) => e.tipo === "bloqueio");
   assert.deepEqual(
     bloqueios.map((e) => e.adminId),
@@ -331,4 +317,84 @@ test("liberar sobre coluna-objeto: false e a coluna NÃO vira array de valores",
 
   assert.equal(await lista.liberarAvaliador(r.id, "adm_x"), false);
   assert.equal(await listaCrua(r.id), '{"a":"adm_x","b":"adm_y"}');
+});
+
+// A janela da CRIAÇÃO, intercalada de verdade: entre o create do relato e a
+// escrita da triagem, outro dono bloqueia um dos citados. O evento de
+// explicabilidade tem de sair SÓ de quem ESTA triagem inseriu — era a mutação
+// N6 do check de 20/08/2026 ("eventos para todos os screened"), que passava
+// verde. Técnica do gate one-shot de test/guarda-refino-ordem.test.ts: um
+// middleware segura a PRIMEIRA escrita crua (o primeiro UPDATE da triagem —
+// audit e create do relato são ORM e não disparam) e devolve soltar().
+test("criação × outro dono na janela: evento de bloqueio sai só de quem esta triagem inseriu", async () => {
+  const empresa = await novaEmpresa("Janela da Criação Ltda");
+  const alice = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: `alice-janela-${Date.now()}@exemplo.test`,
+      name: "Alice Prado",
+      role: "ADMIN",
+      passwordHash: "hash",
+    },
+  });
+  const bruno = await prisma.admin.create({
+    data: {
+      companyId: empresa.id,
+      email: `bruno-janela-${Date.now()}@exemplo.test`,
+      name: "Bruno Sales",
+      role: "USER",
+      passwordHash: "hash",
+    },
+  });
+
+  let armado = true;
+  let liberarEscrita: (() => void) | null = null;
+  let entregarSoltar: ((soltar: () => void) => void) | null = null;
+  const congelado = new Promise<() => void>((res) => {
+    entregarSoltar = res;
+  });
+  prisma.$use(async (params, next) => {
+    if (params.action !== "executeRaw" || !armado) return next(params);
+    armado = false;
+    await new Promise<void>((lib) => {
+      liberarEscrita = lib;
+      entregarSoltar?.(() => liberarEscrita?.());
+    });
+    return next(params);
+  });
+
+  const criacao = reports.createReport({
+    companyId: empresa.id,
+    category: "ASSEDIO_MORAL",
+    description:
+      "fui assediada pela Alice Prado e o Bruno Sales presenciou tudo",
+  });
+  const soltar = await congelado;
+
+  // O relato já existe (create é ORM); a triagem está congelada no primeiro
+  // UPDATE. O "outro dono" bloqueia a Alice agora.
+  const relato = await prisma.report.findFirstOrThrow({
+    where: { companyId: empresa.id },
+    select: { id: true },
+  });
+  await lista.bloquearAvaliadores(relato.id, [alice.id]);
+
+  soltar();
+  const { reportId } = await criacao;
+  assert.equal(reportId, relato.id);
+
+  // Os dois estão impedidos; a explicabilidade da criação registra só o
+  // Bruno — a Alice é do outro dono, e quem comanda o evento é o retorno da
+  // escrita atômica.
+  const depois = await bloqueadosDe(reportId);
+  assert.ok(depois.includes(alice.id), "o bloqueio do outro dono fica");
+  assert.ok(depois.includes(bruno.id), "o citado inserido pela triagem fica");
+  const bloqueiosDaCriacao = (
+    await screeningInfo.lerEventosDeTriagem(reportId)
+  ).filter((e) => e.tipo === "bloqueio");
+  assert.deepEqual(
+    bloqueiosDaCriacao.map((e) => e.adminId),
+    [bruno.id],
+    "evento de bloqueio da criação deve sair só de quem ela inseriu",
+  );
 });

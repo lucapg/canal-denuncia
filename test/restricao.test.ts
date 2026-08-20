@@ -78,13 +78,10 @@ async function bloqueadosDe(reportId: string): Promise<string[]> {
 }
 
 async function eventosManuaisDe(reportId: string) {
-  const r = await prisma.report.findUniqueOrThrow({
-    where: { id: reportId },
-    select: { screeningInfoEnc: true },
-  });
-  return screeningInfo
-    .parseScreeningInfo(r.screeningInfoEnc)
-    .filter((e) => e.tipo === "restricao-manual");
+  // Leitura combinada (tabela + legado): eventos novos moram em ScreeningEvent.
+  return (await screeningInfo.lerEventosDeTriagem(reportId)).filter(
+    (e) => e.tipo === "restricao-manual",
+  );
 }
 
 async function trilhaDe(reportId: string) {

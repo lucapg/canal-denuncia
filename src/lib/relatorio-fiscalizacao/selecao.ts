@@ -22,6 +22,11 @@ export type Proibidos =
   | "evidenceEnc"
   | "identityEnc"
   | "screeningInfoEnc"
+  // A tabela de eventos da triagem (ScreeningEvent) carrega o mesmo conteúdo
+  // do campo cifrado acima, uma linha por evento: a RELAÇÃO inteira é
+  // proibida, e payloadEnc em dobro (defesa em profundidade).
+  | "screeningEvents"
+  | "payloadEnc"
   | "screeningBlockedIds"
   | "accessPasswordHash"
   | "incidentDate"
@@ -197,7 +202,15 @@ export type Snapshot = {
     encerradosNoPeriodo: number;
     comResposta: number;
     respondidosEm7Dias: number;
-    primeiraResposta: { n: number; mediaHoras: number | null; medianaHoras: number | null };
-    encerramento: { n: number; mediaDias: number | null; medianaDias: number | null };
+    primeiraResposta: {
+      n: number;
+      mediaHoras: number | null;
+      medianaHoras: number | null;
+    };
+    encerramento: {
+      n: number;
+      mediaDias: number | null;
+      medianaDias: number | null;
+    };
   };
 };

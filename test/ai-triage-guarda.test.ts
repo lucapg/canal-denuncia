@@ -120,13 +120,10 @@ async function bloqueadosDe(reportId: string): Promise<string[]> {
 }
 
 async function eventosRefinoDe(reportId: string) {
-  const r = await prisma.report.findUniqueOrThrow({
-    where: { id: reportId },
-    select: { screeningInfoEnc: true },
-  });
-  return screeningInfo
-    .parseScreeningInfo(r.screeningInfoEnc)
-    .filter((e) => e.tipo === "refino-ia");
+  // Leitura combinada (tabela + legado): eventos novos moram em ScreeningEvent.
+  return (await screeningInfo.lerEventosDeTriagem(reportId)).filter(
+    (e) => e.tipo === "refino-ia",
+  );
 }
 
 async function trilhaDeLiberacao(reportId: string) {

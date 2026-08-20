@@ -81,13 +81,22 @@ export {
 
 const MAX_CANDIDATES_PER_REPORT = 10; // avaliadores refinados por report
 
-// Leitura FRESCA da origem manual no histórico criptografado — chamada
-// imediatamente antes e imediatamente depois de remover, nunca cacheada: a
-// restrição pode chegar enquanto o modelo pensa (janela de segundos).
+// Leitura FRESCA da origem manual — chamada imediatamente antes e
+// imediatamente depois de remover, nunca cacheada: a restrição pode chegar
+// enquanto o modelo pensa (janela de segundos). Primeiro a tabela de eventos
+// (SELECT indexado em colunas em claro, sem decifrar nada); se nada lá, o
+// FALLBACK no campo legado é obrigatório: restrição manual gravada antes da
+// tabela existir mora só em Report.screeningInfoEnc, e sem esta segunda
+// leitura o refino voltaria a liberar quem um humano restringiu no passado.
 async function temRestricaoManual(
   reportId: string,
   adminId: string,
 ): Promise<boolean> {
+  const naTabela = await prisma.screeningEvent.findFirst({
+    where: { reportId, type: "restricao-manual", adminId },
+    select: { id: true },
+  });
+  if (naTabela) return true;
   const report = await prisma.report.findUnique({
     where: { id: reportId },
     select: { screeningInfoEnc: true },

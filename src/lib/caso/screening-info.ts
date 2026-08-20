@@ -1,10 +1,25 @@
-// Explicabilidade da triagem de conflito (Report.screeningInfoEnc): histórico
-// de POR QUE cada avaliador foi bloqueado — e do que o refino por IA local
-// decidiu — para revisão humana futura (ainda sem UI). Estruturado como array
-// de eventos que só acumula: nada aqui é apagado ou reescrito.
+// Explicabilidade da triagem de conflito: histórico de POR QUE cada avaliador
+// foi bloqueado — e do que o refino por IA local decidiu — para revisão humana
+// futura (ainda sem UI) e, desde 20/08/2026, insumo de SEGURANÇA: a guarda
+// dupla do refino (src/lib/caso/ai-triage.ts) lê este histórico para decidir
+// se mantém a trava de acesso quando há restrição manual.
 //
-// O campo é CRIPTOGRAFADO com o mesmo AES-256-GCM dos demais campos sensíveis:
-// os termos que casaram e os motivos da IA revelam trechos do relato.
+// ONDE MORA: eventos novos são LINHAS da tabela ScreeningEvent, uma por
+// evento, gravadas por INSERT e nunca reescritas — INSERTs concorrentes não
+// se perdem, e foi isso que matou o read-modify-write que este módulo fazia
+// sobre Report.screeningInfoEnc (a corrida apagava evento; desde que a guarda
+// passou a depender do histórico, perder o evento restricao-manual custava a
+// própria trava — check de 20/08/2026, 30/30 com 5 ms de latência injetada).
+// O histórico anterior à tabela permanece IMUTÁVEL no campo legado
+// Report.screeningInfoEnc — ninguém mais escreve nele; a leitura combina os
+// dois (lerEventosDeTriagem). Sem backfill de propósito: migrar exigiria
+// decifrar o histórico inteiro de todos os relatos, e isso é ferramenta de
+// backoffice com o próprio check, não efeito colateral de um deploy.
+//
+// O conteúdo continua CRIPTOGRAFADO com o mesmo AES-256-GCM: cada linha
+// carrega o EVENTO INTEIRO cifrado em payloadEnc (termos e motivos revelam
+// trechos do relato e suspeitas da investigação). Em claro, só as projeções
+// de consulta (type, adminId) — mesmos ids que screeningBlockedIds já expõe.
 
 import { prisma } from "../db";
 import { encrypt, decryptNullable } from "./crypto";
@@ -58,27 +73,63 @@ export function parseScreeningInfo(
   }
 }
 
-// Acrescenta eventos ao histórico (leitura fresca + regravação). Isto É um
-// read-modify-write, e a corrida existe: duas mensagens do denunciante
-// processadas juntas (ou mensagem × refino por IA) podem perder um EVENTO.
-// Perde-se explicabilidade, nunca trava de acesso — a lista de bloqueios tem
-// escrita atômica própria (screening-lista.ts). O conserto de verdade seria
-// uma tabela de eventos com INSERT por linha: este campo é criptografado
-// (AES-GCM do histórico inteiro), então não existe append atômico no banco.
+// Uma linha ilegível não pode derrubar a leitura do histórico — mesma
+// postura do parser do legado: pula e segue.
+function parsePayload(enc: string): ScreeningInfoEvent | null {
+  try {
+    const json = decryptNullable(enc);
+    if (!json) return null;
+    const v = JSON.parse(json) as ScreeningInfoEvent;
+    return v && typeof v === "object" && "tipo" in v ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+// Acrescenta eventos ao histórico: um INSERT por evento (createMany), via
+// ORM. Nada é lido nem regravado — escritas concorrentes não se perdem, que
+// é a propriedade da qual a guarda do refino depende. Mudança de
+// comportamento assumida: relato inexistente antes era silêncio (findUnique
+// null → return) e agora lança na FK. Todos os chamadores carregaram o
+// relato instantes antes; o único que convive com sumiço tardio é o refino,
+// que tem try/catch próprio e mantém os bloqueios como estão.
 export async function appendScreeningEvents(
   reportId: string,
   events: ScreeningInfoEvent[],
 ): Promise<void> {
   if (events.length === 0) return;
-  const report = await prisma.report.findUnique({
-    where: { id: reportId },
-    select: { screeningInfoEnc: true },
+  await prisma.screeningEvent.createMany({
+    data: events.map((e) => ({
+      reportId,
+      type: e.tipo,
+      adminId: e.adminId,
+      payloadEnc: encrypt(JSON.stringify(e)),
+      createdAt: new Date(e.em),
+    })),
   });
-  if (!report) return;
-  const history = parseScreeningInfo(report.screeningInfoEnc);
-  history.push(...events);
-  await prisma.report.update({
-    where: { id: reportId },
-    data: { screeningInfoEnc: encrypt(JSON.stringify(history)) },
-  });
+}
+
+// O histórico completo de um caso: o legado (Report.screeningInfoEnc, array
+// cifrado de uma era em que este módulo regravava o campo) + as linhas da
+// tabela, em ordem cronológica. Empate de instante mantém o legado primeiro —
+// por construção ele é sempre anterior à tabela.
+export async function lerEventosDeTriagem(
+  reportId: string,
+): Promise<ScreeningInfoEvent[]> {
+  const [report, linhas] = await Promise.all([
+    prisma.report.findUnique({
+      where: { id: reportId },
+      select: { screeningInfoEnc: true },
+    }),
+    prisma.screeningEvent.findMany({
+      where: { reportId },
+      select: { payloadEnc: true },
+      orderBy: { createdAt: "asc" },
+    }),
+  ]);
+  const legado = parseScreeningInfo(report?.screeningInfoEnc);
+  const novos = linhas
+    .map((l) => parsePayload(l.payloadEnc))
+    .filter((e): e is ScreeningInfoEvent => e !== null);
+  return [...legado, ...novos].sort((a, b) => a.em.localeCompare(b.em));
 }

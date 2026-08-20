@@ -225,12 +225,38 @@ model Report {
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
-  company     Company        @relation(fields: [companyId], references: [id])
-  channel     Channel?       @relation(fields: [channelId], references: [id])
-  messages    Message[]
-  notes       InternalNote[]
-  audits      AuditLog[]
-  attachments Attachment[]
+  company         Company          @relation(fields: [companyId], references: [id])
+  channel         Channel?         @relation(fields: [channelId], references: [id])
+  messages        Message[]
+  notes           InternalNote[]
+  audits          AuditLog[]
+  attachments     Attachment[]
+  screeningEvents ScreeningEvent[]
+}
+
+// Evento de explicabilidade da triagem de conflito — UMA LINHA POR EVENTO,
+// gravada por INSERT (nunca reescrita): é o que elimina o read-modify-write
+// que perdia evento sob corrida e, desde que a guarda do refino passou a ler
+// o histórico para manter a trava (20/08/2026), perderia TRAVA DE ACESSO.
+// O conteúdo sensível (motivo, termos, nomes, veredito) vai cifrado em
+// payloadEnc — o evento inteiro, serializado, para a leitura reconstruir o
+// objeto idêntico. Em claro ficam só projeções de consulta: type/adminId
+// permitem à guarda perguntar "existe restrição manual para (caso, avaliador)?"
+// num SELECT indexado sem decifrar nada — mesmo critério de
+// Report.screeningBlockedIds, que já guarda os mesmos ids em claro na mesma
+// linha. O histórico anterior a esta tabela permanece IMUTÁVEL em
+// Report.screeningInfoEnc; a leitura combina os dois (screening-info.ts).
+model ScreeningEvent {
+  id         String   @id @default(cuid())
+  reportId   String
+  type       String // "bloqueio" | "refino-ia" | "restricao-manual"
+  adminId    String
+  payloadEnc String
+  createdAt  DateTime @default(now())
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId, type, adminId])
 }
 
 // Anexo enviado pelo denunciante no relato. O arquivo fica CRIPTOGRAFADO em
