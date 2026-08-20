@@ -58,10 +58,13 @@ export function parseScreeningInfo(
   }
 }
 
-// Acrescenta eventos ao histórico (leitura fresca + regravação). Os fluxos que
-// escrevem aqui são sequenciais por report — criação/mensagem gravam antes de
-// disparar o refino, e o refino processa um avaliador por vez — então não há
-// corrida relevante para justificar lock.
+// Acrescenta eventos ao histórico (leitura fresca + regravação). Isto É um
+// read-modify-write, e a corrida existe: duas mensagens do denunciante
+// processadas juntas (ou mensagem × refino por IA) podem perder um EVENTO.
+// Perde-se explicabilidade, nunca trava de acesso — a lista de bloqueios tem
+// escrita atômica própria (screening-lista.ts). O conserto de verdade seria
+// uma tabela de eventos com INSERT por linha: este campo é criptografado
+// (AES-GCM do histórico inteiro), então não existe append atômico no banco.
 export async function appendScreeningEvents(
   reportId: string,
   events: ScreeningInfoEvent[],

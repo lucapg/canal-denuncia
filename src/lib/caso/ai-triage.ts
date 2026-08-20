@@ -56,7 +56,7 @@
 
 import { prisma } from "../db";
 import { recordAudit } from "../audit";
-import { parseBlockedIds } from "./screening";
+import { liberarAvaliador } from "./screening-lista";
 import {
   appendScreeningEvents,
   type ScreeningInfoEvent,
@@ -142,20 +142,13 @@ export async function refineScreeningForReport(
           };
 
       if (outcome.liberar) {
-        // Releitura fresca: uma mensagem nova pode ter mexido na lista
-        // enquanto o modelo pensava.
-        const report = await prisma.report.findUnique({
-          where: { id: job.reportId },
-          select: { screeningBlockedIds: true },
-        });
-        if (report) {
-          const remaining = parseBlockedIds(report.screeningBlockedIds).filter(
-            (id) => id !== member.id,
-          );
-          await prisma.report.update({
-            where: { id: job.reportId },
-            data: { screeningBlockedIds: JSON.stringify(remaining) },
-          });
+        // Remoção atômica (screening-lista.ts): um bloqueio que OUTRO dono
+        // acrescentou enquanto o modelo pensava não é regravado para fora —
+        // regravar a lista daqui era exatamente a corrida. `liberou` é false
+        // quando o id já não estava na lista (o relato sumiu ou outro caminho
+        // liberou antes): nada foi liberado agora, nada a auditar.
+        const liberou = await liberarAvaliador(job.reportId, member.id);
+        if (liberou) {
           await recordAudit({
             companyId: job.companyId,
             reportId: job.reportId,

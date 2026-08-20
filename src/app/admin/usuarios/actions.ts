@@ -16,7 +16,8 @@ import {
 import { userSchema } from "@/lib/validation";
 import { sendUserInviteEmail, sendUserAccessGrantedEmail } from "@/lib/email";
 import { textosDoRelatoParaTriagem } from "@/lib/caso/reports";
-import { memberMatchedTerms, parseBlockedIds } from "@/lib/caso/screening";
+import { memberMatchedTerms } from "@/lib/caso/screening";
+import { bloquearAvaliadores } from "@/lib/caso/screening-lista";
 import {
   refineScreeningInBackground,
   type AiTriageJob,
@@ -133,7 +134,6 @@ export async function createUser(
     },
     select: {
       id: true,
-      screeningBlockedIds: true,
       descriptionEnc: true,
       locationEnc: true,
       witnessesEnc: true,
@@ -147,13 +147,10 @@ export async function createUser(
     const texts = textosDoRelatoParaTriagem(r);
     const terms = memberMatchedTerms(texts, { id: user.id, name, sector });
     if (terms.length === 0) continue;
-    const blocked = parseBlockedIds(r.screeningBlockedIds);
-    if (blocked.includes(user.id)) continue;
-    blocked.push(user.id);
-    await prisma.report.update({
-      where: { id: r.id },
-      data: { screeningBlockedIds: JSON.stringify(blocked) },
-    });
+    // Escrita atômica (screening-lista.ts): retorno vazio = o novo usuário já
+    // estava bloqueado neste caso por outro dono da lista — nada a registrar.
+    const inseriu = (await bloquearAvaliadores(r.id, [user.id])).length > 0;
+    if (!inseriu) continue;
     // Explicabilidade (criptografada): quais termos bloquearam o novo usuário.
     await appendScreeningEvents(r.id, [
       {

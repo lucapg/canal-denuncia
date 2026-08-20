@@ -7,7 +7,8 @@ import {
   normalizeProtocol,
 } from "../protocol";
 import { recordAudit } from "../audit";
-import { screenMembersDetailed, parseBlockedIds } from "./screening";
+import { screenMembersDetailed } from "./screening";
+import { bloquearAvaliadores } from "./screening-lista";
 import { refineScreeningInBackground } from "./ai-triage";
 import {
   appendScreeningEvents,
@@ -97,10 +98,10 @@ export async function createReport(
   const screened = screenMembersDetailed(screenedTexts, members);
   if (screened.length > 0) {
     const blocked = screened.map((s) => s.member.id);
-    await prisma.report.update({
-      where: { id: report.id },
-      data: { screeningBlockedIds: JSON.stringify(blocked) },
-    });
+    // Escrita atômica (screening-lista.ts): entre o create do relato e esta
+    // linha, outro dono pode ter gravado na lista (re-triagem de usuário novo,
+    // congelamento da reivindicação) — regravar a lista inteira apagaria isso.
+    await bloquearAvaliadores(report.id, blocked);
     // Explicabilidade (criptografada): quais termos bloquearam cada avaliador.
     const now = new Date().toISOString();
     await appendScreeningEvents(
@@ -180,7 +181,7 @@ export async function addReporterMessage(
   // liberar, e apenas com veredito "não" claro.
   const report = await prisma.report.findUnique({
     where: { id: reportId },
-    select: { screeningBlockedIds: true, descriptionEnc: true },
+    select: { descriptionEnc: true },
   });
   if (!report) return;
   const members = await prisma.admin.findMany({
@@ -188,19 +189,18 @@ export async function addReporterMessage(
     select: { id: true, name: true, sector: true },
   });
   const screened = screenMembersDetailed([body], members);
-  const existing = parseBlockedIds(report.screeningBlockedIds);
-  const added = screened.filter((s) => !existing.includes(s.member.id));
-  if (added.length === 0) return;
+  if (screened.length === 0) return;
 
-  await prisma.report.update({
-    where: { id: reportId },
-    data: {
-      screeningBlockedIds: JSON.stringify([
-        ...existing,
-        ...added.map((s) => s.member.id),
-      ]),
-    },
-  });
+  // Quem decide o que é "novo" é o banco, não uma leitura prévia: a escrita
+  // atômica (screening-lista.ts) devolve só os ids que ela acrescentou AGORA —
+  // outro dono pode ter bloqueado o mesmo avaliador nesse meio-tempo, e os
+  // eventos e o refino abaixo valem só para o que esta mensagem acrescentou.
+  const inseridos = await bloquearAvaliadores(
+    reportId,
+    screened.map((s) => s.member.id),
+  );
+  const added = screened.filter((s) => inseridos.includes(s.member.id));
+  if (added.length === 0) return;
   const now = new Date().toISOString();
   await appendScreeningEvents(
     reportId,

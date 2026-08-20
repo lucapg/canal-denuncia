@@ -21,6 +21,7 @@ import {
 } from "@/lib/validation";
 import { priorityLabel } from "@/lib/caso/priority";
 import { parseBlockedIds, textMentionsFirstName } from "@/lib/caso/screening";
+import { bloquearAvaliadores } from "@/lib/caso/screening-lista";
 import { casoAcessivel } from "@/lib/caso/acesso";
 import { appendScreeningEvents } from "@/lib/caso/screening-info";
 import { primeiroErro } from "@/lib/action-guards";
@@ -171,13 +172,12 @@ export async function restrictEvaluator(
     return erro("Avaliador inválido.");
   }
 
-  const blocked = parseBlockedIds(ctx.report.screeningBlockedIds);
-  if (!blocked.includes(target.id)) {
-    const blockedNow = [...blocked, target.id];
-    await prisma.report.update({
-      where: { id: ctx.report.id },
-      data: { screeningBlockedIds: JSON.stringify(blockedNow) },
-    });
+  // Escrita atômica (screening-lista.ts): o snapshot de ctx.report pode estar
+  // defasado por escrita concorrente de outro dono da lista — quem decide se o
+  // alvo já estava restrito é o banco, dentro do próprio statement.
+  const inseriu =
+    (await bloquearAvaliadores(ctx.report.id, [target.id])).length > 0;
+  if (inseriu) {
     // Motivo CRIPTOGRAFADO no mesmo cofre da triagem automática
     // (screeningInfoEnc), com origem manual e quem restringiu — o motivo pode
     // revelar suspeitas da investigação e nunca vai em claro para a trilha.
@@ -196,10 +196,20 @@ export async function restrictEvaluator(
     // restrito, nem por quem). Se a restrição esgotar os avaliadores, o caso
     // entra no MESMO stand-by da triagem (o alerta em /admin/usuarios conta
     // bloqueios por screeningBlockedIds, seja qual for a origem).
-    const members = await prisma.admin.findMany({
-      where: { companyId: ctx.admin.companyId },
-      select: { id: true },
-    });
+    // O stand-by é decidido sobre a lista FRESCA do banco (pós-escrita), não
+    // sobre o snapshot da autorização: a triagem de uma mensagem ou outra
+    // restrição pode ter completado o quadro enquanto esta action rodava.
+    const [members, relatoAtual] = await Promise.all([
+      prisma.admin.findMany({
+        where: { companyId: ctx.admin.companyId },
+        select: { id: true },
+      }),
+      prisma.report.findUnique({
+        where: { id: ctx.report.id },
+        select: { screeningBlockedIds: true },
+      }),
+    ]);
+    const blockedNow = parseBlockedIds(relatoAtual?.screeningBlockedIds);
     const standby =
       members.length > 0 && members.every((m) => blockedNow.includes(m.id));
     await auditarComoAdmin(
