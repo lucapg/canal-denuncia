@@ -44,7 +44,8 @@ numa VPS via Docker (`ssh vps`, app em `/home/ubuntu/farolseguro-app`).
   conferir o diff do schema antes de cada deploy.
 - **Privacidade**: relatos e campos sensíveis são criptografados; relatórios só
   expõem metadados; nenhum dado vai a serviço externo (IA é local via Ollama na
-  rede interna da VPS).
+  rede interna da VPS). Nos ignores, `.env*` com curinga: `.env` seco não cobre
+  `.env.local`, que é o nome mais provável de um segredo real.
 - **Histórico da triagem mora em DOIS formatos**: evento novo é linha de
   `ScreeningEvent` (INSERT, nunca reescrito); o anterior à tabela ficou imutável
   em `Report.screeningInfoEnc`, sem backfill. Ler só um lado devolve histórico
@@ -54,8 +55,13 @@ numa VPS via Docker (`ssh vps`, app em `/home/ubuntu/farolseguro-app`).
   `temRestricaoManual` (`caso/ai-triage.ts`), e cada uma consulta os dois lados.
   `test/screening-historico-fonte.test.ts` vigia: um leitor novo em `src/`, ou
   uma dessas duas perdendo um dos formatos, derruba o teste. Leitura nova
-  (métrica, purga) nasce DENTRO de `screening-info.ts` e é declarada em
-  `LEITURAS_COMBINADAS` — entrar na allowlist com arquivo novo é a exceção.
+  (métrica, purga) nasce DENTRO de `screening-info.ts` — o arquivo já é leitor
+  permitido, e não precisa de mais nada. Só declare em `LEITURAS_COMBINADAS` a
+  função que precisa do histórico COMPLETO: declarar OBRIGA a consultar os dois
+  formatos no próprio corpo, e uma métrica que legitimamente só toca a tabela
+  não teria como cumprir isso (medido: declarar uma contagem por período faz o
+  teste falhar). Arquivo novo na allowlist é a exceção, e custa declarar uma
+  leitura combinada de verdade.
 - **Relatório à fiscalização** (`src/lib/relatorio-fiscalizacao/`, docs em
   `docs/relatorio-fiscalizacao.md`): o módulo nunca importa `src/lib/caso/crypto.ts`,
   `caso/screening.ts` nem `caso/reports.ts`; toda leitura Prisma usa as seleções
@@ -71,18 +77,22 @@ numa VPS via Docker (`ssh vps`, app em `/home/ubuntu/farolseguro-app`).
   (trocar a major da base é lote próprio, com teste), `github-actions` sem — a
   assimetria é deliberada, porque uma action EXECUTA no PR que a propõe e
   quebra visível antes do merge, enquanto a imagem não é construída por job
-  nenhum. Ao revisar um PR desses: o digest/SHA é multi-arch com `linux/arm64`
-  (a VPS é aarch64)? O SHA está no repositório oficial — e a prova é a TAG
-  oficial apontar para ele, não o commit responder 200? Num bump de major da
+  nenhum. Ao revisar um PR desses, a pergunta é OUTRA em cada ecossistema: num
+  PR de **docker**, o digest é índice multi-arch com `linux/arm64` (a VPS é
+  aarch64) e qual `NODE_VERSION` vem dentro? Num PR de **action**, a TAG oficial
+  aponta para aquele SHA (commit responder 200 não prova nada — o GitHub serve
+  commit de fork pelo repositório pai) e o comentário bate? Num bump de major da
   base, trocar TAMBÉM `node-version` no `ci.yml`, que é constante à mão sem
   vínculo com o Dockerfile. **CI verde não diz que a imagem funciona**: nenhum
-  job constrói o Dockerfile. E use `.env*` com curinga nos ignores — `.env`
-  seco não cobre `.env.local`, que é o nome mais provável de um segredo real.
+  job constrói o Dockerfile. E **nunca ligue auto-merge** nesses PRs: com ele a
+  referência volta a mudar sem revisão, que é tudo o que o pin comprou.
 - **Publicação**: commit local livre; push e deploy só com pedido explícito do
   Lucas.
 - **Checkout da VPS é só para build**: nunca editar arquivos, rodar
   `npm install`/`next build` nem criar arquivos em `/home/ubuntu/farolseguro-app`
-  fora do `git pull` + `docker compose build`. Todo código nasce no repositório
+  fora do que `scripts/deploy-farolseguro.sh` faz — um `git pull` +
+  `docker compose build` à mão pula backup, consulta ao CI, resguardo da imagem
+  e a confirmação humana. Todo código nasce no repositório
   local e chega lá pelo git (em 13/08 código foi editado direto na VPS e ficou
   fora do versionamento — auditoria 16/08, achado A2).
 - **Deploy é pelo script, e quem aperta o botão é o Lucas**:
@@ -93,7 +103,8 @@ numa VPS via Docker (`ssh vps`, app em `/home/ubuntu/farolseguro-app`).
   guarda a imagem no ar sob `<repo>:rollback`, faz `merge --ff-only` do SHA que
   consultou — não um pull novo, senão entregaria commit cujo CI ninguém viu —,
   reconstrói, sobe e espera o healthcheck. O `read` de confirmação é controle
-  humano: quem lê o diff do schema decide, e agente não responde por ele.
+  humano: quem lê o diff do schema decide. Agente não executa o script nem
+  responde ao `read` por ninguém.
   Voltar atrás é `docker tag <repo>:rollback <repo>` + `up -d --no-build
   --force-recreate` (segundos), com `git reset --hard` ANTES, para o log não
   nomear um commit que não é o que roda.
