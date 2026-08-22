@@ -64,6 +64,12 @@ O mercado brasileiro de canais de denúncia é maduro e competitivo, dominado po
   `concorrencia-aliant-depoimentos.md` — o que retém é atendimento no mesmo dia, SLA cumprido e tratativa do
   protocolo de ponta a ponta dentro da ferramenta (motivo de um deles ter trocado de fornecedor); a dor
   pós-implantação é adesão, resolvida com cronograma de divulgação entregue pelo fornecedor (G8).
+- **Site, todas as páginas (22/08/2026):** `concorrencia-aliant-site.md` — venda assistida pura (um CTA ~70×,
+  formulário de 9 campos obrigatórios, sem preço/teste/demo; "para quem está começando" depende de
+  "aprovação da proposta comercial"); higiene fraca (`<title>` "Home" em todas, Lorem Ipsum em 5 páginas,
+  políticas em HTTP 500, blog parado desde 08/2025, contraste 2,29:1 nos botões); copy legal que afirma
+  conformidade. O que aproveitar: bifurcação começar × trocar, passos com ação e tempo, página de
+  migração, lei por artigo em duas colunas.
 
 ### 2.5 Ouvidor Digital
 - **Site:** https://ouvidordigital.com.br/
