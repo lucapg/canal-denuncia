@@ -7,7 +7,8 @@
 # `prisma db push --accept-data-loss` no start. Sem um backup imediatamente
 # antes, um schema errado podia custar até 6 h de dados (janela do cron). Este
 # script (1) exige árvore limpa, (2) mostra o que vai entrar — em especial o
-# diff do prisma/schema.prisma — e pede confirmação, (3) roda o backup completo
+# diff do prisma/schema.prisma —, (2.5) consulta o CI do commit que vai entrar
+# e pede confirmação, (3) roda o backup completo
 # (banco + anexos + espelho B2), (3.5) guarda a imagem que está no ar sob a tag
 # :rollback, (4) só então puxa, reconstrói e sobe, (5) espera o healthcheck e
 # mostra os logs. O backup protege os dados; o resguardo protege a volta.
@@ -76,8 +77,71 @@ else
   echo "prisma/schema.prisma: sem alteração."
 fi
 echo
-read -r -p "Prosseguir com backup + deploy? [s/N] " RESP
-case "$RESP" in s|S|sim|SIM) ;; *) log "Abortado pelo operador."; exit 0 ;; esac
+# --- 2.5 O CI do commit que vai entrar -------------------------------------
+# O script nunca olhou isto: era possível deployar um commit com CI VERMELHO
+# sem nada avisar. A consulta é ao GitHub (gh, já autenticado nesta VPS), pelos
+# dois jobs do ci.yml no SHA de origin/BRANCH — o commit que VAI entrar, não o
+# que está no ar. De cada job vale a execução mais recente (re-run conta).
+#
+# Não bloqueia sozinho: quando o CI não está verde — ou não pôde ser
+# consultado, que é estado diferente de "está ruim" e não pode virar silêncio —
+# a confirmação passa a exigir uma palavra inteira em vez de "s". A fricção é
+# proporcional, e a decisão continua humana.
+#
+# LIMITE HONESTO: verde aqui não diz que a IMAGEM funciona. Nenhum job constrói
+# o Dockerfile (ver o cabeçalho de .github/dependabot.yml): o CI valida o
+# código sobre o Node do runner. Um deploy que só troca a base passa verde sem
+# nada ter sido construído.
+# Três estados, não dois: "está ruim" e "não sei" são coisas diferentes, e
+# chamar o segundo de primeiro seria mentir na tela do operador.
+CI_ESTADO="desconhecido"
+CI_RESUMO="não consultado"
+ALVO_SHA="$(git rev-parse "origin/${BRANCH}")"
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  REPO_GH="$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null || true)"
+  if [ -n "$REPO_GH" ]; then
+    CI_RESUMO="$(gh api "repos/${REPO_GH}/commits/${ALVO_SHA}/check-runs" \
+      --jq '[.check_runs[] | select(.name == "verificar" or .name == "segredos")]
+            | group_by(.name) | map(max_by(.started_at))
+            | map(.name + ":" + .status + ":" + (.conclusion // "pendente")) | join("  ")' \
+      2>/dev/null || true)"
+    if [ -z "$CI_RESUMO" ]; then
+      CI_ESTADO="desconhecido"
+      CI_RESUMO="nenhum job do CI encontrado para este commit (ainda não rodou?)"
+    else
+      CI_ESTADO="nao-verde"
+      case "$CI_RESUMO" in
+        *"verificar:completed:success"*)
+          case "$CI_RESUMO" in *"segredos:completed:success"*) CI_ESTADO="verde" ;; esac
+          ;;
+      esac
+    fi
+  else
+    CI_RESUMO="gh não resolveu o repositório (remote com alias?)"
+  fi
+else
+  CI_RESUMO="gh ausente ou sem autenticação nesta máquina"
+fi
+
+echo
+if [ "$CI_ESTADO" = "verde" ]; then
+  log "CI do commit $(git rev-parse --short "origin/${BRANCH}"): VERDE — ${CI_RESUMO}"
+  read -r -p "Prosseguir com backup + deploy? [s/N] " RESP
+  case "$RESP" in s|S|sim|SIM) ;; *) log "Abortado pelo operador."; exit 0 ;; esac
+else
+  if [ "$CI_ESTADO" = "nao-verde" ]; then
+    echo "ATENÇÃO — o CI deste commit NÃO está verde:"
+  else
+    echo "ATENÇÃO — não foi possível SABER o estado do CI deste commit:"
+  fi
+  echo "  ${CI_RESUMO}"
+  echo "Deployar assim é decisão sua; confira antes no GitHub."
+  read -r -p "Para prosseguir MESMO ASSIM, digite  deploy-sem-ci  (qualquer outra coisa aborta): " RESP
+  case "$RESP" in
+    deploy-sem-ci) log "Operador confirmou deploy com CI ${CI_ESTADO}: ${CI_RESUMO}" ;;
+    *) log "Abortado pelo operador."; exit 0 ;;
+  esac
+fi
 
 # --- 3. Backup pré-deploy --------------------------------------------------
 # O mesmo script do cron (banco via BACKUP API + tar dos anexos + espelho B2).
