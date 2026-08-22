@@ -34,7 +34,7 @@
 # dentro do config blob. Sem esses dois passos, a troca é às cegas.
 #
 # CONTRAPARTIDA: correção de segurança do Alpine/Node não entra mais sozinha.
-FROM node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32 AS builder
+FROM node:26-alpine@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e2eafe781b51f6a0b019 AS builder
 WORKDIR /app
 # openssl: exigido pelo Prisma no alpine; prisma/ antes do npm ci porque o
 # postinstall roda `prisma generate` e precisa do schema
@@ -52,7 +52,7 @@ COPY . .
 # node_modules realmente usados (sem devDependencies)
 RUN npm run build
 
-FROM node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32
+FROM node:26-alpine@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e2eafe781b51f6a0b019
 WORKDIR /app
 # HOSTNAME=0.0.0.0: o server.js standalone precisa ouvir em todas as
 # interfaces para ser alcançável de fora do container
