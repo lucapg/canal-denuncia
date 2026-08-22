@@ -16,6 +16,22 @@
 // tabela — e é o mais provável, porque a tabela é a parte visível e o legado
 // não aparece em nenhum schema novo.
 //
+// O QUE ESTE CANÁRIO NÃO PEGA (medido no check de 22/08/2026, e é fronteira
+// de regex, não descuido): nome do model ou da tabela montado em variável —
+// `include: { [campo]: true }` e `$queryRawUnsafe(`... FROM ${T}`)`. Nenhuma
+// expressão regular alcança isso sem virar análise sintática; quem escreve
+// assim já está contornando, e contra isso o canário nunca protegeu. O scan
+// também cobre só src/: um leitor em test/ ou em scripts/ passa, de propósito
+// — script de manutenção não é o terceiro leitor de produção que se vigia
+// aqui. Resíduo do outro lado: o nome dentro de uma STRING derruba o teste
+// (a mensagem diz qual arquivo, e renomear a string resolve).
+//
+// PRECISA DE UMA LEITURA NOVA? O caminho previsto é escrevê-la DENTRO de
+// screening-info.ts e declará-la em LEITURAS_COMBINADAS — vale para a métrica
+// agregada da UI de explicabilidade (contar por período só faz sentido sobre a
+// tabela, e o legado não tem período consultável) e para uma purga por idade
+// do evento. Entrar na allowlist com um arquivo novo é a exceção, não a porta.
+//
 // Rodar: node --import tsx --test test/screening-historico-fonte.test.ts
 
 import test from "node:test";
@@ -39,29 +55,62 @@ const LEITORES_PERMITIDOS = new Set([
   "lib/caso/ai-triage.ts",
 ]);
 
-// A tabela: qualquer acesso pelo Prisma Client (prisma.screeningEvent.…,
-// tx.screeningEvent.…), leitura ou escrita.
-const TABELA_VIA_ORM = /\.screeningEvent\s*\./;
+// A tabela: qualquer acesso pelo Prisma Client, leitura ou escrita — inclusive
+// guardada em variável antes de usar (`const t = prisma.screeningEvent`), que
+// a versão anterior (exigia ponto DEPOIS do nome) deixava escapar.
+const TABELA_VIA_ORM = /\.screeningEvent\b/;
+// O mesmo model alcançado sem ponto: desestruturado do client
+// (`const { screeningEvent } = prisma`) ou por índice de string
+// (`prisma["screeningEvent"]`). Fugas 5 e 6 do check de 22/08/2026 — a
+// primeira compila e nasce por distração, a segunda é teórica num client
+// tipado, mas as duas custam a mesma linha.
+const TABELA_INDIRETA =
+  /\{[^{}]*\bscreeningEvent\b[^{}]*\}\s*=|\[\s*["']screeningEvent["']\s*\]/;
 // A tabela pela RELAÇÃO (include/select/_count em Report) — contar ou listar
-// só a relação dá o mesmo número incompleto.
+// só a relação dá o mesmo número incompleto. Não filtra por `: true`/`: {`
+// de propósito: um DTO com campo homônimo derrubaria o teste, mas o nome
+// `screeningEvents` é da camada Prisma, e a camada de domínio/UI é pt-BR
+// (CLAUDE.md) — um DTO chamaria isso de `eventos`. Se um dia colidir, a
+// mensagem de erro diz o que houve.
 const RELACAO_VIA_ORM = /\bscreeningEvents\s*:/;
-// A tabela por SQL cru.
+// A tabela por SQL cru. Resíduo conhecido: nome da tabela montado em variável
+// (`$queryRawUnsafe(`... FROM ${T}`)`) escapa — nenhuma regex alcança isso.
 const TABELA_VIA_SQL = /(?:FROM|JOIN|INTO|UPDATE)\s+"?ScreeningEvent\b/i;
-// O legado por seleção/escrita no ORM (`screeningInfoEnc: true`, `: valor`).
-// Em selecao.ts do relatório à fiscalização o nome aparece como literal do
-// tipo `Proibidos` (`| "screeningInfoEnc"`), sem dois-pontos: não casa aqui.
-const LEGADO_VIA_ORM = /\bscreeningInfoEnc\s*:/;
+// O legado por seleção/escrita no ORM (`screeningInfoEnc: true`) E por acesso
+// direto ao campo (`report.screeningInfoEnc`) — este segundo é a fuga mais
+// plausível de todas, porque `findUnique` SEM `select` já devolve o campo e
+// decifrá-lo na mão não menciona dois-pontos nem parseScreeningInfo (check de
+// segurança de 22/08/2026, fuga 1). Em selecao.ts do relatório à fiscalização
+// o nome aparece como literal do tipo `Proibidos` (`| "screeningInfoEnc"`):
+// não casa com nenhum dos dois.
+const LEGADO_VIA_ORM = /\bscreeningInfoEnc\s*:|\.screeningInfoEnc\b/;
 // O parser do legado: quem o importa está lendo o array cifrado antigo.
 const PARSER_DO_LEGADO = /\bparseScreeningInfo\b/;
 
-// Comentários não são código: os arquivos vizinhos EXPLICAM por que não leem
-// o histórico direto, e essa explicação não pode derrubar o teste.
+// Comentários não são código: os arquivos vizinhos EXPLICAM por que não leem o
+// histórico direto, e essa explicação não pode derrubar o teste. Inclui o
+// comentário de FIM DE LINHA — `count(...); // não usar prisma.screeningEvent`
+// derrubava o teste na primeira versão (check de 22/08/2026). O corte respeita
+// aspas: `//` dentro de string (uma URL) não abre comentário.
 function semComentarios(fonte: string): string {
   return fonte
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .split("\n")
-    .filter((l) => !l.trim().startsWith("//"))
+    .map(semComentarioDeLinha)
     .join("\n");
+}
+
+function semComentarioDeLinha(linha: string): string {
+  let aspa: string | null = null;
+  for (let i = 0; i < linha.length; i++) {
+    const c = linha[i];
+    if (c === "\\") i++;
+    else if (aspa) {
+      if (c === aspa) aspa = null;
+    } else if (c === '"' || c === "'" || c === "`") aspa = c;
+    else if (c === "/" && linha[i + 1] === "/") return linha.slice(0, i);
+  }
+  return linha;
 }
 
 function arquivosDoSrc(): string[] {
@@ -85,7 +134,8 @@ test("a tabela ScreeningEvent só é tocada pelos leitores permitidos", () => {
   for (const rel of arquivosDoSrc()) {
     if (LEITORES_PERMITIDOS.has(rel)) continue;
     const fonte = fonteDe(rel);
-    if (TABELA_VIA_ORM.test(fonte)) infratores.push(`${rel} (prisma client)`);
+    if (TABELA_VIA_ORM.test(fonte) || TABELA_INDIRETA.test(fonte))
+      infratores.push(`${rel} (prisma client)`);
     if (RELACAO_VIA_ORM.test(fonte))
       infratores.push(`${rel} (relação em Report)`);
     if (TABELA_VIA_SQL.test(fonte)) infratores.push(`${rel} (SQL cru)`);
@@ -149,7 +199,9 @@ test("cada leitura declarada consulta os DOIS formatos no próprio corpo", () =>
   for (const { rel, assinatura } of LEITURAS_COMBINADAS) {
     const corpo = corpoDaFuncao(fonteDe(rel), assinatura);
     assert.ok(
-      TABELA_VIA_ORM.test(corpo) || TABELA_VIA_SQL.test(corpo),
+      TABELA_VIA_ORM.test(corpo) ||
+        TABELA_INDIRETA.test(corpo) ||
+        TABELA_VIA_SQL.test(corpo),
       `${rel} → ${assinatura} não consulta a tabela ScreeningEvent: perde todo evento posterior a 80e64a9`,
     );
     assert.ok(
