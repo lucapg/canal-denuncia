@@ -24,6 +24,12 @@
 #      ou salta minor.
 # O passo a passo com os comandos está no cabeçalho do Dockerfile.
 #
+# CI VERDE NESTE PR NÃO QUER DIZER NADA. Nenhum job constrói a imagem: o
+# `verificar` roda tsc/lint/testes sobre o Node do RUNNER (setup-node 22), não
+# sobre a base do Dockerfile. Um bump de base passa verde sem que ninguém o
+# tenha executado — a primeira construção real é o deploy. Trate o verde como
+# "o código continua são", nunca como "a base nova funciona".
+#
 # ARMADILHA PARA DEPOIS: PR do Dependabot roda com GITHUB_TOKEN read-only e
 # NÃO enxerga segredos do Actions. Hoje nenhum dos dois jobs usa segredo
 # (DATABASE_URL e APP_ENCRYPTION_KEY são literais dummy no ci.yml; o
@@ -57,3 +63,13 @@ updates:
     open-pull-requests-limit: 2
     commit-message:
       prefix: "docker"
+    # SÓ O DIGEST DA LINHA 22. Sem isto, a primeira coisa que o robô fez foi
+    # abrir PR de 22-alpine para 26-alpine (PR #2, fechado): quatro majors de
+    # Node de uma vez, num deploy que o CI não constrói e que carrega Next,
+    # Prisma e argon2 compilado junto. Trocar de major é decisão de lote
+    # próprio, com teste; o que este arquivo existe para trazer é a correção
+    # de segurança DENTRO da linha em uso. Atualização por digest não é
+    # version-update, então continua sendo proposta.
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
