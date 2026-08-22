@@ -1,4 +1,19 @@
-FROM node:22-alpine AS builder
+# Base PINADA POR DIGEST (as duas etapas usam a mesma). A tag `22-alpine` é
+# flutuante: era a única porta por onde o build podia trocar Node, OpenSSL ou
+# musl sem uma linha de diff — invisível na revisão e observável só depois, em
+# produção (check de deploy de 22/08/2026). Com o digest, "a base mudou" vira
+# uma linha revisável como qualquer outra.
+#
+# Este digest é o índice OCI multi-arch (linux/amd64 e linux/arm64v8 — a VPS é
+# aarch64) que a tag 22-alpine apontava em 29/07/2026, e é o MESMO de
+# 22.23.2-alpine: congela exatamente o Node v22.23.2 que já rodava em produção,
+# então pinar não muda o que está no ar.
+#
+# CONTRAPARTIDA: correção de segurança do Alpine/Node não entra mais sozinha.
+# Para atualizar, leia o digest novo e troque as DUAS linhas:
+#   curl -s https://hub.docker.com/v2/repositories/library/node/tags/22-alpine \
+#     | python3 -c "import sys,json;print(json.load(sys.stdin)['digest'])"
+FROM node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32 AS builder
 WORKDIR /app
 # openssl: exigido pelo Prisma no alpine; prisma/ antes do npm ci porque o
 # postinstall roda `prisma generate` e precisa do schema
@@ -16,7 +31,7 @@ COPY . .
 # node_modules realmente usados (sem devDependencies)
 RUN npm run build
 
-FROM node:22-alpine
+FROM node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32
 WORKDIR /app
 # HOSTNAME=0.0.0.0: o server.js standalone precisa ouvir em todas as
 # interfaces para ser alcançável de fora do container
