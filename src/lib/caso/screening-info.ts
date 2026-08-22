@@ -16,6 +16,11 @@
 // decifrar o histórico inteiro de todos os relatos, e isso é ferramenta de
 // backoffice com o próprio check, não efeito colateral de um deploy.
 //
+// LER O HISTÓRICO É PRIVILÉGIO DESTE MÓDULO e da guarda do refino, e sempre
+// dos DOIS lados: test/screening-historico-fonte.test.ts falha se um terceiro
+// arquivo consultar a tabela ou o campo legado, e falha se lerEventosDeTriagem
+// (ou temRestricaoManual) deixar de consultar um dos dois.
+//
 // O conteúdo continua CRIPTOGRAFADO com o mesmo AES-256-GCM: cada linha
 // carrega o EVENTO INTEIRO cifrado em payloadEnc (termos e motivos revelam
 // trechos do relato e suspeitas da investigação). Em claro, só as projeções

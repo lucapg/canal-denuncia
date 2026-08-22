@@ -88,6 +88,8 @@ const MAX_CANDIDATES_PER_REPORT = 10; // avaliadores refinados por report
 // FALLBACK no campo legado é obrigatório: restrição manual gravada antes da
 // tabela existir mora só em Report.screeningInfoEnc, e sem esta segunda
 // leitura o refino voltaria a liberar quem um humano restringiu no passado.
+// A forma desta função é vigiada por test/screening-historico-fonte.test.ts:
+// tirar a tabela OU o fallback daqui derruba o canário.
 async function temRestricaoManual(
   reportId: string,
   adminId: string,
