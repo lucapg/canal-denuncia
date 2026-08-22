@@ -5,24 +5,46 @@
 # está escrita no cabeçalho do Dockerfile). Este arquivo devolve a
 # atualização SEM devolver a invisibilidade: quando a tag 22-alpine apontar
 # para um digest novo, chega um PR com a troca à vista, revisável como
-# qualquer outra linha, e o CI roda nele (o job de segredos já funciona em
-# pull_request desde 7ecd985).
+# qualquer outra linha, e o CI roda nele (o job de segredos só funciona em
+# pull_request desde 7ecd985 — antes disso todo PR do robô morreria com 403).
 #
-# O QUE CONFERIR EM CADA PR — o Dependabot NÃO faz nada disso por você, e é
-# exatamente o passo que o pin existe para preservar:
-#   1. as DUAS linhas FROM foram atualizadas (builder e runtime). Uma só
-#      deixaria as etapas em bases diferentes;
+# NUNCA LIGUE AUTO-MERGE NESTE ECOSSISTEMA. Este arquivo é o par do pin, e os
+# dois juntos só valem enquanto um humano olha o PR: com auto-merge, a base
+# volta a mudar sem diff revisado — exatamente o que 8b26d63 comprou.
+#
+# O QUE CONFERIR EM CADA PR — o Dependabot NÃO faz nada disso por você:
+#   1. as DUAS linhas FROM foram atualizadas (builder e runtime). Não é
+#      estética: o file updater do Dependabot casa pela versão ANTERIOR, então
+#      ocorrências IDÊNTICAS caem juntas e ocorrências DIVERGENTES podem ficar
+#      para trás (dependabot-core#1479, #3681, #11215). Manter as duas linhas
+#      byte a byte iguais é a condição que mantém o robô no caminho certo;
 #   2. o digest novo é um índice multi-arch COM linux/arm64 — a VPS é
 #      aarch64, e um digest de imagem única quebra lá sem quebrar nada aqui;
 #   3. qual NODE_VERSION vem dentro do config blob, e se a troca é de patch
 #      ou salta minor.
 # O passo a passo com os comandos está no cabeçalho do Dockerfile.
 #
-# ESCOPO DELIBERADO: só `docker`. npm fica de fora — package-lock.json é
-# revisado a cada mudança de dependência e um fluxo de PR automático em 439
-# pacotes viraria ruído. github-actions também fica de fora por ora; as três
-# actions foram atualizadas à mão em 972540d e o CI avisa por anotação quando
-# envelhecem.
+# ARMADILHA PARA DEPOIS: PR do Dependabot roda com GITHUB_TOKEN read-only e
+# NÃO enxerga segredos do Actions. Hoje nenhum dos dois jobs usa segredo
+# (DATABASE_URL e APP_ENCRYPTION_KEY são literais dummy no ci.yml; o
+# gitleaks usa só o token automático). Se um dia um deles passar a usar um
+# segredo de verdade — GITLEAKS_LICENSE é o candidato —, cadastre-o TAMBÉM
+# como Dependabot secret, senão o canário fica vermelho só nos PRs do robô e
+# a reação natural é aprender a ignorar o vermelho.
+#
+# ESCOPO DELIBERADO: só `docker`.
+#   - npm fora porque o PR mudaria package-lock.json e o CI executaria o
+#     postinstall de um pacote não revisado dentro do runner. É diferença de
+#     natureza, não de volume: o PR de docker toca uma linha e não muda nada
+#     do que roda no CI.
+#   - github-actions fora ENQUANTO as actions estiverem em tag mutável
+#     (@v7, @v3): dentro da major elas já se atualizam sozinhas, sem PR, e o
+#     Dependabot só avisaria salto de major — o buraco não é a falta dele, é
+#     a referência que muda sem diff, a mesma situação de que tiramos a base
+#     do Docker. Pendência registrada: pinar as três por SHA de commit
+#     (`actions/checkout@<sha>  # v7.0.1`) e SÓ ENTÃO ligar este ecossistema.
+#     Vale mais aqui que no Docker — uma action EXECUTA no runner, com o
+#     token e o código do repositório privado à mão.
 version: 2
 updates:
   - package-ecosystem: "docker"
