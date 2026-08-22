@@ -24,7 +24,11 @@
 // também cobre só src/: um leitor em test/ ou em scripts/ passa, de propósito
 // — script de manutenção não é o terceiro leitor de produção que se vigia
 // aqui. Resíduo do outro lado: o nome dentro de uma STRING derruba o teste
-// (a mensagem diz qual arquivo, e renomear a string resolve).
+// (a mensagem diz qual arquivo, e renomear a string resolve). NÃO conserte
+// isso apagando strings junto com os comentários: o SQL cru mora em template
+// literal e sumiria junto — medido nos dois sentidos, o mutante do SQL passa a
+// escapar. O falso positivo da string é o preço de detectar SQL cru, e o preço
+// está certo.
 //
 // PRECISA DE UMA LEITURA NOVA? O caminho previsto é escrevê-la DENTRO de
 // screening-info.ts e declará-la em LEITURAS_COMBINADAS — vale para a métrica
