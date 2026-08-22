@@ -3,7 +3,11 @@ node_modules
 out
 build
 *.log
-.env
+# Curinga, não `.env` seco: sem ele, um .env.local — o nome que o Next
+# documenta para segredo local — seria COMMITADO. A exceção mantém versionado
+# o .env.example, que é template sem valor real.
+.env*
+!.env.example
 prisma/dev.db
 prisma/dev.db-journal
 next-env.d.ts

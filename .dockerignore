@@ -18,14 +18,20 @@ tsconfig.tsbuildinfo
 .git
 
 # Segredos e dados: nada disto pode chegar nem ao estágio builder.
-.env
+# `.env*` com curinga, não `.env`: o casamento aqui é filepath.Match do Go, sem
+# prefixo implícito, então `.env` casaria SÓ o arquivo com esse nome exato e
+# deixaria passar .env.local — justamente o nome que o Next documenta para
+# segredo que não se versiona (check de 22/08/2026). O .env.example sai junto e
+# não faz falta: nenhum passo do build o lê.
+.env*
 prisma/dev.db
 data
 backups
 
-# Fora do produto: documentação, canvas do Maestri e os arquivos que descrevem
-# o próprio build (o Dockerfile não se copia).
+# Fora do produto: documentação, diretórios de ferramenta e os arquivos que
+# descrevem o próprio build (o Dockerfile não se copia).
 docs
 .maestri
+.claude
 Dockerfile
 docker-compose.yml
