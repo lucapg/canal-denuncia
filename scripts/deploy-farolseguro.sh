@@ -98,13 +98,38 @@ fi
 # exatamente o que estava no ar.
 #
 # A tag é FIXA (:rollback), não uma por commit: sobrescrever a cada deploy
-# retém UMA imagem extra em vez de acumular uma por deploy — imagem taggeada
-# não é coletada pelo prune, e o disco da VPS é finito. O resguardo é sempre o
-# deploy imediatamente anterior, que é o que um rollback quer.
+# retém UMA imagem extra em vez de acumular uma por deploy — e o disco da VPS
+# é finito. O resguardo é sempre o deploy imediatamente anterior, que é o que
+# um rollback quer; só há UM nível de volta.
+#
+# RESSALVA: a tag protege do `docker image prune` (que só leva dangling), mas
+# NÃO de `docker image prune -a` nem de `docker system prune -a`, que removem
+# toda imagem sem container em uso, taggeada inclusive. Não há prune agendado
+# nesta VPS (crontab, cron.d e timers conferidos em 22/08/2026); se um dia
+# houver, ou se alguém rodar `-a` à mão, o resguardo evapora em silêncio e a
+# volta rápida deixa de existir sem o script saber.
+#
+# Limite conhecido do corte `%%:*`: acerta nome puro, com tag e com registry
+# sem porta (ghcr.io/x/y:v1). Com registry COM porta (host:5000/repo) ele come
+# o host. Este projeto constrói local, sem registry — se um dia publicar numa,
+# revise esta linha.
 RESGUARDO=""
 IMG_ID="$(docker inspect --format '{{.Image}}' "$CONTAINER" 2>/dev/null || true)"
 IMG_NOME="$(docker inspect --format '{{.Config.Image}}' "$CONTAINER" 2>/dev/null || true)"
-if [ -n "$IMG_ID" ] && [ -n "$IMG_NOME" ]; then
+# `.Config.Image` vem como `sha256:…` quando o container nasceu de um ID em vez
+# de um nome. Aí o corte produziria `sha256:rollback` — nome válido, o `docker
+# tag` teria SUCESSO, e o script prometeria uma volta que não devolve nada.
+case "$IMG_NOME" in
+  "" | sha256:*) NOME_UTIL="nao" ;;
+  *) NOME_UTIL="sim" ;;
+esac
+
+if [ -z "$IMG_ID" ]; then
+  # Primeiro deploy, ou container ausente: não há o que resguardar.
+  log "Sem container em execução — nada a resguardar (não haverá volta rápida nesta rodada)."
+elif [ "$NOME_UTIL" = "nao" ]; then
+  log "AVISO: o container não expõe um NOME de imagem (roda a partir de um ID) — sem volta rápida nesta rodada."
+else
   RESGUARDO="${IMG_NOME%%:*}:rollback"
   if docker tag "$IMG_ID" "$RESGUARDO"; then
     log "Resguardo: ${RESGUARDO} = imagem de $(git rev-parse --short HEAD) (a que está no ar agora)."
@@ -112,9 +137,6 @@ if [ -n "$IMG_ID" ] && [ -n "$IMG_NOME" ]; then
     RESGUARDO=""
     log "AVISO: não consegui taggear a imagem atual; segue sem volta rápida."
   fi
-else
-  # Primeiro deploy, ou container ausente: não há o que resguardar.
-  log "Sem container em execução — nada a resguardar (o rollback rápido não existirá nesta rodada)."
 fi
 
 # --- 4. Atualizar o código -------------------------------------------------
@@ -159,8 +181,9 @@ if [ "$STATUS" = "healthy" ]; then
 else
   log "ATENÇÃO: ${CONTAINER} está '${STATUS}' após ${HEALTH_TIMEOUT}s."
   if [ -n "$RESGUARDO" ]; then
-    log "VOLTA RÁPIDA (segundos, sem build): docker tag ${RESGUARDO} ${IMG_NOME} && docker compose up -d --no-build app"
-    log "Depois disso, reponha o código: git reset --hard <hash-anterior> (o checkout ficou à frente da imagem que voltou)."
+    log "VOLTA RÁPIDA (segundos, sem build), NESTA ordem:"
+    log "  1) git reset --hard <hash-anterior>   # primeiro o código: senão o log deste script passa a nomear um commit que não é o que roda"
+    log "  2) docker tag ${RESGUARDO} ${IMG_NOME} && docker compose up -d --no-build --force-recreate app"
   fi
   log "Investigue com  docker logs -f ${CONTAINER}  — para voltar reconstruindo: git reset --hard <hash-anterior> && docker compose build app && docker compose up -d app;"
   log "e, se o schema mudou, restaure o backup pré-deploy (docs/runbook-restauracao.md)."
