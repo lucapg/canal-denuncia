@@ -46,16 +46,27 @@
 #     postinstall de um pacote não revisado dentro do runner. É diferença de
 #     natureza, não de volume: o PR de docker toca uma linha e não muda nada
 #     do que roda no CI.
-#   - github-actions fora ENQUANTO as actions estiverem em tag mutável
-#     (@v7, @v3): dentro da major elas já se atualizam sozinhas, sem PR, e o
-#     Dependabot só avisaria salto de major — o buraco não é a falta dele, é
-#     a referência que muda sem diff, a mesma situação de que tiramos a base
-#     do Docker. Pendência registrada: pinar as três por SHA de commit
-#     (`actions/checkout@<sha>  # v7.0.1`) e SÓ ENTÃO ligar este ecossistema.
-#     Vale mais aqui que no Docker — uma action EXECUTA no runner, com o
-#     token e o código do repositório privado à mão.
+#   - github-actions DENTRO desde que as três foram pinadas por SHA: em tag
+#     mutável não havia o que propor (dentro da major elas se atualizavam
+#     sozinhas, sem diff); com SHA, cada troca vira PR revisável. Sem `ignore`
+#     de major aqui, ao contrário do docker, e a assimetria é deliberada: em
+#     action a major nova costuma ser obrigatória — foi um runtime deprecado
+#     que nos alcançou hoje, por uma anotação vista por acaso —, e receber
+#     isso como PR é o ponto. Em base de container, major é troca de runtime
+#     do produto e continua sendo decisão de lote próprio.
 version: 2
 updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
