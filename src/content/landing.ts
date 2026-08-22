@@ -37,7 +37,10 @@ export const DIFERENCIAIS = [
   {
     ico: "#",
     title: "Protocolo em toda denúncia",
-    body: "Todo relato gera um protocolo e um chat próprio, onde a sua empresa trata e responde. Nenhum relato se perde — a falta de retorno é o principal motivo de descrédito dos canais entre os colaboradores.",
+    // "Nada por e-mail" é o motivo de troca de fornecedor relatado por um
+    // cliente de concorrente (docs/concorrencia-aliant-depoimentos.md, §2.4):
+    // parte da tratativa fora da ferramenta. Aqui descreve o que o painel faz.
+    body: "Todo relato gera um protocolo e um chat próprio, onde a sua empresa trata e responde — nada por e-mail: notas internas, respostas e mudanças de status ficam no caso, com trilha de auditoria. Nenhum relato se perde, e a falta de retorno é o principal motivo de descrédito dos canais entre os colaboradores.",
   },
   {
     ico: "⏱",
@@ -46,8 +49,14 @@ export const DIFERENCIAIS = [
   },
   {
     ico: "▤",
-    title: "Relatório pronto para o auditor",
-    body: "Trilha de auditoria e relatório de conformidade prontos para apresentar à fiscalização, sem retrabalho em planilhas.",
+    // Cena, não feature: o que um cliente de canal lembra anos depois é "a
+    // auditoria pediu uma informação que não tínhamos na mão, e o fornecedor
+    // tinha" (docs/concorrencia-aliant-depoimentos.md, §2.8). Só o que existe:
+    // o relatório do painel sai em PDF/CSV pelo próprio cliente; o de
+    // verificação é EMITIDO PELA PLATAFORMA a pedido da empresa ou do órgão
+    // (docs/relatorio-fiscalizacao.md) — por isso "a pedido", não "um clique".
+    title: "Quando o auditor pedir, está pronto",
+    body: "Os números do período, os tempos de resposta e quem fez o quê saem do painel na hora, em PDF e CSV — só metadados, sem planilha montada na véspera. E, se alguém quiser conferir a autenticidade, a plataforma emite a pedido um relatório de verificação com código público e QR.",
   },
   {
     ico: "⊗",
@@ -145,6 +154,14 @@ export const FAQ = [
     // A resposta descreve as normas e devolve ao leitor a avaliação do caso.
     a: "A Lei 14.457/2022 acrescentou à CLT a obrigação de adotar canal de denúncias e procedimentos de apuração como parte das medidas contra o assédio. O item 1.4.1.1 da NR-1 trata de procedimentos para recebimento e acompanhamento de denúncias, com anonimato garantido, no contexto do gerenciamento de riscos — inclusive os psicossociais. Se a sua empresa também contrata com o poder público, a Lei 12.846/2013 trata de programa de integridade e a Lei 14.133/2021 prevê programa como critério de desempate em licitações; um canal pode compor esse programa. Quais dessas referências alcançam o seu caso depende do porte, da atividade e do contrato: o FarolSeguro é uma forma de operar o procedimento, com registro e evidência do tratamento de cada relato.",
   },
+  // "Canal confidencial" e "canal de ética" são os nomes que o comprador usa
+  // (docs/concorrencia-aliant-depoimentos.md, §4) e não apareciam no site.
+  // Regra 4 da régua: a NR-1 fala em procedimentos; quem diz "canal" é a
+  // 14.457. A resposta descreve os termos e não conclui obrigação por ninguém.
+  {
+    q: "Canal de denúncias, canal confidencial, canal de ética, ouvidoria interna — é tudo a mesma coisa?",
+    a: "Na prática, sim: são nomes diferentes para o mesmo mecanismo — um meio de relatar uma conduta com sigilo, que gera protocolo e é apurado pela empresa. 'Canal confidencial' e 'canal de ética' são como muitas empresas o chamam na comunicação interna; 'canal de denúncias' é o termo da Lei 14.457/2022; a NR-1 fala em procedimentos de recebimento e acompanhamento de denúncias. O FarolSeguro opera esse mecanismo — na divulgação, chame-o pelo nome que a sua equipe já conhece.",
+  },
   {
     q: "Temos matriz e filiais. Como funciona?",
     a: "Cada CNPJ — matriz ou filial — contrata o seu próprio canal, pela faixa de colaboradores daquele CNPJ. É como as obrigações legais funcionam (por estabelecimento) e mantém o relatório de conformidade de cada unidade separado. No cadastro, o canal já nasce vinculado ao CNPJ informado, com a razão social conferida na Receita Federal.",
@@ -191,7 +208,7 @@ export const FAQ = [
   },
   {
     q: "Como provamos à fiscalização que o canal funciona?",
-    a: "O painel gera um relatório de conformidade pronto para apresentação: números do período, tempos de resposta, quebra por status e categoria e a trilha de auditoria completa — só metadados, sem expor relato ou identidade de ninguém. A própria geração do relatório fica registrada.",
+    a: "O painel gera um relatório de conformidade pronto para apresentação: números do período, tempos de resposta, quebra por status e categoria e a trilha de auditoria completa — só metadados, sem expor relato ou identidade de ninguém. A própria geração do relatório fica registrada. Se a fiscalização — ou a própria empresa — quiser uma confirmação independente, a plataforma emite um relatório de verificação que cobre todos os casos do período, também só com metadados, com código público e QR: qualquer pessoa confere a autenticidade numa página pública do site, sem login.",
   },
   {
     q: "Como divulgamos o canal para a equipe?",
@@ -253,5 +270,10 @@ export const COMPARATIVO = [
     criterio: "Retorno ao denunciante",
     nosso: "Chat por protocolo, com anonimato preservado",
     tradicional: "Relatos frequentes de demora e ausência de retorno",
+  },
+  {
+    criterio: "Tratamento do caso",
+    nosso: "Inteiro dentro do caso: notas, respostas e status, com trilha de auditoria",
+    tradicional: "Parte por e-mail e planilha, fora do protocolo",
   },
 ];

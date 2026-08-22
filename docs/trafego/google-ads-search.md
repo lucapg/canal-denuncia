@@ -199,6 +199,8 @@ foram escritos sem citar nenhuma marca concorrente, só a proposta de valor
 | canal de denúncias corporativo | "canal de denúncias corporativo" |
 | sistema de denúncias empresa | "sistema de denúncias empresa" |
 | ouvidoria interna empresa | "ouvidoria interna empresa" |
+| canal confidencial empresa | "canal confidencial empresa" |
+| canal confidencial | "canal confidencial" |
 | melhor canal de denúncias para empresa | "melhor canal de denúncias para empresa" |
 | como implementar canal de denúncias | "como implementar canal de denúncias" |
 | ROI canal de denúncias | "ROI canal de denúncias" |
