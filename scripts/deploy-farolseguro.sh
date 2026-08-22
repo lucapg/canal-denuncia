@@ -8,8 +8,9 @@
 # antes, um schema errado podia custar até 6 h de dados (janela do cron). Este
 # script (1) exige árvore limpa, (2) mostra o que vai entrar — em especial o
 # diff do prisma/schema.prisma — e pede confirmação, (3) roda o backup completo
-# (banco + anexos + espelho B2), (4) só então puxa, reconstrói e sobe,
-# (5) espera o healthcheck e mostra os logs.
+# (banco + anexos + espelho B2), (3.5) guarda a imagem que está no ar sob a tag
+# :rollback, (4) só então puxa, reconstrói e sobe, (5) espera o healthcheck e
+# mostra os logs. O backup protege os dados; o resguardo protege a volta.
 #
 # Uso (na VPS):
 #   cd /home/ubuntu/farolseguro-app && bash scripts/deploy-farolseguro.sh
@@ -88,6 +89,34 @@ if ! "$BACKUP_SCRIPT"; then
   falha "backup pré-deploy falhou — deploy cancelado. Veja o log do backup antes de tentar de novo."
 fi
 
+# --- 3.5 Resguardo da imagem atual -----------------------------------------
+# O backup protege os DADOS; isto protege a VOLTA. Sem ele, desfazer um deploy
+# ruim é `git reset --hard` + build completo: vários minutos com o serviço
+# fora, e — pior — reconstruindo sobre a referência do commit ANTIGO, que pode
+# ter andado desde então (foi tag flutuante até 8b26d63). Com a imagem
+# guardada, voltar é retaggear e subir: segundos, sem build e sem rede, para
+# exatamente o que estava no ar.
+#
+# A tag é FIXA (:rollback), não uma por commit: sobrescrever a cada deploy
+# retém UMA imagem extra em vez de acumular uma por deploy — imagem taggeada
+# não é coletada pelo prune, e o disco da VPS é finito. O resguardo é sempre o
+# deploy imediatamente anterior, que é o que um rollback quer.
+RESGUARDO=""
+IMG_ID="$(docker inspect --format '{{.Image}}' "$CONTAINER" 2>/dev/null || true)"
+IMG_NOME="$(docker inspect --format '{{.Config.Image}}' "$CONTAINER" 2>/dev/null || true)"
+if [ -n "$IMG_ID" ] && [ -n "$IMG_NOME" ]; then
+  RESGUARDO="${IMG_NOME%%:*}:rollback"
+  if docker tag "$IMG_ID" "$RESGUARDO"; then
+    log "Resguardo: ${RESGUARDO} = imagem de $(git rev-parse --short HEAD) (a que está no ar agora)."
+  else
+    RESGUARDO=""
+    log "AVISO: não consegui taggear a imagem atual; segue sem volta rápida."
+  fi
+else
+  # Primeiro deploy, ou container ausente: não há o que resguardar.
+  log "Sem container em execução — nada a resguardar (o rollback rápido não existirá nesta rodada)."
+fi
+
 # --- 4. Atualizar o código -------------------------------------------------
 log "git pull --ff-only origin ${BRANCH}..."
 git pull --ff-only origin "$BRANCH"
@@ -124,9 +153,16 @@ echo
 
 if [ "$STATUS" = "healthy" ]; then
   log "Deploy concluído: ${CONTAINER} healthy em $(git rev-parse --short HEAD)."
+  if [ -n "$RESGUARDO" ]; then
+    log "Volta rápida disponível por ${RESGUARDO} (imagem anterior). Some sozinha no próximo deploy."
+  fi
 else
   log "ATENÇÃO: ${CONTAINER} está '${STATUS}' após ${HEALTH_TIMEOUT}s."
-  log "Investigue com  docker logs -f ${CONTAINER}  — para voltar ao commit anterior: git reset --hard <hash-anterior> && docker compose build app && docker compose up -d app;"
+  if [ -n "$RESGUARDO" ]; then
+    log "VOLTA RÁPIDA (segundos, sem build): docker tag ${RESGUARDO} ${IMG_NOME} && docker compose up -d --no-build app"
+    log "Depois disso, reponha o código: git reset --hard <hash-anterior> (o checkout ficou à frente da imagem que voltou)."
+  fi
+  log "Investigue com  docker logs -f ${CONTAINER}  — para voltar reconstruindo: git reset --hard <hash-anterior> && docker compose build app && docker compose up -d app;"
   log "e, se o schema mudou, restaure o backup pré-deploy (docs/runbook-restauracao.md)."
   exit 1
 fi
