@@ -13,7 +13,9 @@ export function Anonimato() {
     <section className="lp-section" id="anonimato">
       <div className="lp-section-head">
         <span className="eyebrow">Anonimato verificável</span>
-        <h2>Anonimato que você pode conferir</h2>
+        <h2>
+          Anonimato que você <span className="hl">pode conferir</span>
+        </h2>
         <p>
           A maioria dos canais promete anonimato em contrato. Aqui ele é uma
           consequência da arquitetura: o dado não deixa de ser mostrado — ele

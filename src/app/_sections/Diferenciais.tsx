@@ -7,7 +7,10 @@ export function Diferenciais() {
     <section className="lp-section" id="diferenciais">
       <div className="lp-section-head">
         <span className="eyebrow">Por que o {BRAND.name}</span>
-        <h2>O que os canais tradicionais não entregam</h2>
+        <h2>
+          O que os canais tradicionais{" "}
+          <span className="hl">não entregam</span>
+        </h2>
         <p>
           As soluções tradicionais são caras, opacas e desenhadas para grandes
           corporações. Invertemos essa lógica em sete pontos.

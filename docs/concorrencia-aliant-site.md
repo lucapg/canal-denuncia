@@ -349,9 +349,14 @@ denúncias para pequenas empresas", "quanto custa", "NR-1", "em 30 dias". Hub
 
 ## 6. Sequência sugerida
 
-- **P0 (copy, sessão curta):** itens 2, 6 e 8 da §5.1 e as linhas "preço",
-  "formulário" e "caminho do denunciante" da §5.2; conferir se o rodapé já
-  traz CNPJ, endereço e versão dos termos.
+- **P0 (copy, sessão curta) — aplicados em 22/08/2026:** itens 2, 6 e 8 da
+  §5.1 (segunda grade de passos em `ComoFunciona`, saída pós-FAQ em
+  `CtaFinal`, acento único `h2 .hl` em sete seções) e as linhas "preço",
+  "formulário" e "caminho do denunciante" da §5.2 (`Precos`, FAQ "Quanto
+  tempo leva", `SiteFooter`). O rodapé ganhou razão social, CNPJ e a versão
+  vigente do Termo; o **endereço** ficou de fora até o Lucas decidir se o
+  publica (não está em `brand.ts`). O cadastro pede telefone — por isso a
+  copy promete "sem cargo nem área", não "sem telefone".
 - **P1 (seção/página):** item 1 (bifurcação na 2ª dobra) e item 3 (`/migrar`);
   item 4 em `/base-legal`; item 7 em `Conformidade`.
 - **P2 (quando houver dado ou cliente):** itens 5, 9 e 10.

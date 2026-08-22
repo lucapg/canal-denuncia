@@ -116,8 +116,11 @@ h3 {
   line-height: 1.14;
 }
 
-/* Destaque de título fora do hero escuro (ex.: /comecar): âmbar legível AA */
-h1 .hl {
+/* Destaque de título fora do hero escuro (ex.: /comecar): âmbar legível AA.
+   Regra da casa: UM acento por título, sempre âmbar, sempre itálico — nunca
+   dois (docs/concorrencia-aliant-site.md, §5.1 item 8). */
+h1 .hl,
+h2 .hl {
   color: var(--beacon-text);
   font-style: italic;
 }

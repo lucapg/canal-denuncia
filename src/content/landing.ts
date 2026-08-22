@@ -115,6 +115,28 @@ export const PASSOS = [
   },
 ];
 
+// Do lado da EMPRESA: o que acontece entre o cadastro e o primeiro relato.
+// Descreve o fluxo real de /comecar (src/lib/signup): formulário → e-mail de
+// confirmação (double opt-in, 24h) → senha definida = canal criado. Não há
+// etapa de aprovação comercial — é o contraste com "com a aprovação da
+// proposta comercial, enviaremos os dados de acesso" dos canais tradicionais
+// (docs/concorrencia-aliant-site.md, §4.2). Os tempos são do formulário (6
+// campos) e do clique, não promessas de suporte.
+export const PASSOS_EMPRESA = [
+  {
+    title: "Preencha o cadastro",
+    body: "CNPJ — a razão social vem da Receita Federal —, faixa de colaboradores, quem vai responder pelo canal e o aceite do Termo. Uns dois minutos, sem formulário de qualificação.",
+  },
+  {
+    title: "Confirme o e-mail e defina a senha",
+    body: "O canal nasce nesse clique, com um endereço próprio, não óbvio, e a área do responsável. Nenhuma proposta comercial no caminho.",
+  },
+  {
+    title: "Cadastre o comitê e divulgue",
+    body: "Usuários do comitê na área de Usuários; link, QR code e cartaz A4 prontos na página de Divulgação. Dá para fazer hoje.",
+  },
+];
+
 export const LEIS = [
   {
     tag: "Lei 14.457/2022",
@@ -168,7 +190,7 @@ export const FAQ = [
   },
   {
     q: "Quanto tempo leva para colocar no ar?",
-    a: "Muito pouco. Não há projeto de implantação: a configuração do canal leva minutos e o acesso é liberado assim que a contratação é formalizada — sem integração obrigatória com outros sistemas para começar. Você ainda pode testar tudo nos 30 dias grátis antes de pagar.",
+    a: "Muito pouco. Não há projeto de implantação: a configuração do canal leva minutos e o acesso é liberado assim que a contratação é formalizada — sem integração obrigatória com outros sistemas para começar. O cadastro pede o CNPJ (a razão social vem da Receita Federal), a faixa de colaboradores, que define o preço, e quem vai responder pelo canal; não há formulário de qualificação — ninguém pergunta o seu cargo ou a sua área para liberar o acesso. Você ainda pode testar tudo nos 30 dias grátis antes de pagar.",
   },
   {
     q: "E se quem denuncia quiser uma resposta?",

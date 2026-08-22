@@ -9,10 +9,14 @@ export function Precos() {
       <div className="lp-section">
         <div className="lp-section-head">
           <span className="eyebrow">Preços</span>
-          <h2>Transparente, como deveria ser</h2>
+          <h2>
+            <span className="hl">Transparente</span>, como deveria ser
+          </h2>
           <p>
             Preço por faixa de colaboradores, publicado aqui no site. Nenhum
-            concorrente publica preço — nós publicamos.
+            concorrente publica preço — nós publicamos. Sem cotação, sem
+            proposta comercial e sem formulário perguntando o seu cargo: o
+            valor que está aqui é o que a sua empresa paga.
           </p>
           <p className="lp-plans-note">
             Tudo incluído: todas as categorias (inclusive assédio e riscos

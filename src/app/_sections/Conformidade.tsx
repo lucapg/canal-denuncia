@@ -12,7 +12,10 @@ export function Conformidade({ nr1 }: { nr1: Nr1Status }) {
             alínea c do item 1.4.1.1 (capacitação periódica) não é coberta pelo
             produto e o canal não substitui o PGR — prometer conformidade
             integral é falso. A H2 descreve o que a seção realmente mostra. */}
-        <h2>O que cada norma pede, e o que o canal registra</h2>
+        <h2>
+          O que cada norma pede, e{" "}
+          <span className="hl">o que o canal registra</span>
+        </h2>
         <p>
           {nr1.detail} O FarolSeguro organiza o recebimento e o registro dos
           relatos; confira na fonte o que cada norma descreve e valide a

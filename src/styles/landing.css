@@ -285,8 +285,11 @@
   line-height: 1.08;
   margin: 0 0 18px;
 }
-/* o trecho "sob a luz": âmbar em itálico de Clarendon — a ênfase da casa */
-.lp-hero h1 .hl {
+/* o trecho "sob a luz": âmbar em itálico de Clarendon — a ênfase da casa.
+   Nas faixas escuras o âmbar pleno tem contraste de sobra; no claro, h2 .hl
+   herda o --beacon-text de base.css. */
+.lp-hero h1 .hl,
+.lp-band h2 .hl {
   color: var(--beacon);
   font-style: italic;
 }
@@ -992,6 +995,28 @@
   font-size: 0.95rem;
   margin: 0;
 }
+/* cabeçalho da segunda grade de passos (lado da empresa) */
+.lp-steps-head {
+  margin: 44px 0 16px;
+  color: #fff;
+  font-size: 1.15rem;
+}
+.lp-steps-head small {
+  display: block;
+  margin-top: 4px;
+  color: #adbecc;
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+/* saída pós-FAQ no CTA final: e-mail que uma pessoa responde */
+.lp-cta-contact {
+  margin-top: 18px;
+  font-size: 0.95rem;
+  color: #adbecc;
+}
+.lp-cta-contact a {
+  color: var(--beacon);
+}
 
 /* conformidade legal */
 .lp-laws {
@@ -1370,6 +1395,13 @@
 }
 .site-footer a {
   color: #cdd9e3;
+}
+/* caminho do denunciante no rodapé: discreto, sem formulário */
+.site-footer-relatar {
+  max-width: 62ch;
+  margin: 26px 0 0;
+  font-size: 0.9rem;
+  color: #adbecc;
 }
 .site-footer-legal {
   border-top: 1px solid rgba(255, 255, 255, 0.1);

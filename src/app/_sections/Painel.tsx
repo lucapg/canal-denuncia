@@ -8,7 +8,9 @@ export function Painel() {
     <section className="lp-section" id="painel">
       <div className="lp-section-head">
         <span className="eyebrow">Por dentro do painel</span>
-        <h2>O painel que o auditor vai ver</h2>
+        <h2>
+          O painel que <span className="hl">o auditor</span> vai ver
+        </h2>
         <p>
           Não é ilustração: é o painel real — indicadores, prioridades, prazos e
           a trilha de auditoria de cada caso.
