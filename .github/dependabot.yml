@@ -1,0 +1,37 @@
+# Dependabot — só para a base do Dockerfile, pinada por digest desde 8b26d63.
+#
+# POR QUE EXISTE: pinar por digest tirou a mudança silenciosa da base, mas
+# tirou junto a correção de segurança que entrava sozinha (a contrapartida
+# está escrita no cabeçalho do Dockerfile). Este arquivo devolve a
+# atualização SEM devolver a invisibilidade: quando a tag 22-alpine apontar
+# para um digest novo, chega um PR com a troca à vista, revisável como
+# qualquer outra linha, e o CI roda nele (o job de segredos já funciona em
+# pull_request desde 7ecd985).
+#
+# O QUE CONFERIR EM CADA PR — o Dependabot NÃO faz nada disso por você, e é
+# exatamente o passo que o pin existe para preservar:
+#   1. as DUAS linhas FROM foram atualizadas (builder e runtime). Uma só
+#      deixaria as etapas em bases diferentes;
+#   2. o digest novo é um índice multi-arch COM linux/arm64 — a VPS é
+#      aarch64, e um digest de imagem única quebra lá sem quebrar nada aqui;
+#   3. qual NODE_VERSION vem dentro do config blob, e se a troca é de patch
+#      ou salta minor.
+# O passo a passo com os comandos está no cabeçalho do Dockerfile.
+#
+# ESCOPO DELIBERADO: só `docker`. npm fica de fora — package-lock.json é
+# revisado a cada mudança de dependência e um fluxo de PR automático em 439
+# pacotes viraria ruído. github-actions também fica de fora por ora; as três
+# actions foram atualizadas à mão em 972540d e o CI avisa por anotação quando
+# envelhecem.
+version: 2
+updates:
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "docker"
