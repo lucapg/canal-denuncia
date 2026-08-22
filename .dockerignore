@@ -1,12 +1,31 @@
+# O que NÃO vai no contexto enviado ao daemon a cada `docker compose build`.
+# Não é só peso: o `COPY . .` do Dockerfile leva tudo isto para o estágio
+# builder, e o que entra ali invalida cache e fica dentro de uma camada
+# intermediária. A imagem final não é afetada (o estágio 2 copia caminhos
+# explícitos), mas o builder é.
+
+# Reconstruído dentro da imagem — mandar o de fora é peso e risco de
+# incompatibilidade (node_modules do Mac não serve ao alpine/arm64).
 node_modules
 .next
+tsconfig.tsbuildinfo
+
+# Histórico do git: 13M na VPS, contra ~4M de todo o resto do contexto —
+# três quartos do que era enviado a cada build. Nenhum passo do build usa git
+# (conferido em package.json, next.config e Dockerfile em 22/08/2026); se um
+# dia algum passo precisar do commit, passe-o por ARG em vez de devolver o
+# diretório inteiro ao contexto.
+.git
+
+# Segredos e dados: nada disto pode chegar nem ao estágio builder.
 .env
 prisma/dev.db
-.maestri
-docs
 data
+backups
+
+# Fora do produto: documentação, canvas do Maestri e os arquivos que descrevem
+# o próprio build (o Dockerfile não se copia).
+docs
+.maestri
 Dockerfile
 docker-compose.yml
-tsconfig.tsbuildinfo
-backups
-backups/
