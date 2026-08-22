@@ -81,7 +81,11 @@ echo
 # O script nunca olhou isto: era possível deployar um commit com CI VERMELHO
 # sem nada avisar. A consulta é ao GitHub (gh, já autenticado nesta VPS), pelos
 # dois jobs do ci.yml no SHA de origin/BRANCH — o commit que VAI entrar, não o
-# que está no ar. De cada job vale a execução mais recente (re-run conta).
+# que está no ar. De cada job vale a execução mais recente, e a recência é pelo
+# `id`, NÃO por `started_at`: esse campo é nullable, e em jq null perde de
+# qualquer string — um re-run ENFILEIRADO seria descartado do máximo e o script
+# anunciaria o verde antigo, escondendo a execução cujo resultado ninguém
+# conhece (medido no check de 22/08/2026; era o único falso verde do passo).
 #
 # Não bloqueia sozinho: quando o CI não está verde — ou não pôde ser
 # consultado, que é estado diferente de "está ruim" e não pode virar silêncio —
@@ -100,9 +104,12 @@ ALVO_SHA="$(git rev-parse "origin/${BRANCH}")"
 if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
   REPO_GH="$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null || true)"
   if [ -n "$REPO_GH" ]; then
-    CI_RESUMO="$(gh api "repos/${REPO_GH}/commits/${ALVO_SHA}/check-runs" \
+    # per_page=100 (o default é 30) para um commit com muitos re-runs não perder
+    # a execução que importa. Sem `--paginate`: com --jq o gh aplicaria o filtro
+    # por página, e o group_by veria só um pedaço.
+    CI_RESUMO="$(gh api "repos/${REPO_GH}/commits/${ALVO_SHA}/check-runs?per_page=100" \
       --jq '[.check_runs[] | select(.name == "verificar" or .name == "segredos")]
-            | group_by(.name) | map(max_by(.started_at))
+            | group_by(.name) | map(max_by(.id))
             | map(.name + ":" + .status + ":" + (.conclusion // "pendente")) | join("  ")' \
       2>/dev/null || true)"
     if [ -z "$CI_RESUMO" ]; then
@@ -204,8 +211,13 @@ else
 fi
 
 # --- 4. Atualizar o código -------------------------------------------------
-log "git pull --ff-only origin ${BRANCH}..."
-git pull --ff-only origin "$BRANCH"
+# Merge do SHA JÁ FIXADO no passo 2.5, não um pull novo: entre a consulta e
+# aqui alguém pode ter empurrado outro commit, e o script entregaria código
+# cujo CI ninguém viu e cujo diff de schema ninguém aprovou. O objeto já está
+# local desde o fetch do passo 2. `merge --ff-only` mantém a branch (um
+# `checkout <sha>` deixaria detached HEAD e quebraria os deploys seguintes).
+log "git merge --ff-only ${ALVO_SHA} (o commit consultado no passo 2.5)..."
+git merge --ff-only "$ALVO_SHA"
 log "Agora em $(git rev-parse --short HEAD): $(git log -1 --pretty=%s)"
 
 # --- 5. Reconstruir e subir ------------------------------------------------
