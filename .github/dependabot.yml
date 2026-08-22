@@ -49,11 +49,13 @@
 #   - github-actions DENTRO desde que as três foram pinadas por SHA: em tag
 #     mutável não havia o que propor (dentro da major elas se atualizavam
 #     sozinhas, sem diff); com SHA, cada troca vira PR revisável. Sem `ignore`
-#     de major aqui, ao contrário do docker, e a assimetria é deliberada: em
-#     action a major nova costuma ser obrigatória — foi um runtime deprecado
-#     que nos alcançou hoje, por uma anotação vista por acaso —, e receber
-#     isso como PR é o ponto. Em base de container, major é troca de runtime
-#     do produto e continua sendo decisão de lote próprio.
+#     de major aqui, ao contrário do docker, e a assimetria não é de gosto: é
+#     a mesma propriedade do CI descrita acima. Uma action EXECUTA no próprio
+#     PR que a propõe — se a major quebrar, o PR fica vermelho antes do merge,
+#     e há verificação automática de verdade. Uma base de container NÃO é
+#     executada por ninguém no PR: o verde não significa nada e a primeira
+#     construção real seria o deploy em produção. Onde a verificação existe,
+#     receber a major é seguro; onde não existe, é decisão de lote próprio.
 version: 2
 updates:
   - package-ecosystem: "github-actions"

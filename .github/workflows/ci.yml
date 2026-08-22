@@ -11,7 +11,18 @@
 # major nova costuma ser obrigatória (foi assim que o Node 20 deprecado nos
 # alcançou, por uma anotação vista por acaso), e é melhor recebê-la como PR.
 # Ao trocar um SHA, confira que ele pertence ao repositório oficial da action e
-# que corresponde à tag do comentário.
+# que corresponde à tag do comentário. Não é só zelo contra fork: o Dependabot
+# já foi visto levando ação pinada ao HEAD de branch NÃO taggeado quando o SHA
+# atual não tem tag direta (dependabot-core#14716, #13466). Conferir a tag no
+# PR é o passo que fecha esse bug. E a prova de que um SHA é oficial não é o
+# commit responder 200 — o GitHub serve commits de fork pelo repositório pai —,
+# é a TAG do repositório oficial apontar para ele.
+#
+# O COMENTÁRIO PRECISA TERMINAR NA VERSÃO. O Dependabot sincroniza o `# vX.Y.Z`
+# ao trocar o SHA, mas só quando a versão é a última coisa da linha (a regra da
+# implementação é "don't update unless it's the end of the comment"). Escreva
+# `# v7.0.1 (pinado em agosto)` e aquele comentário para de ser atualizado: SHA
+# novo, versão velha ao lado, mentindo em silêncio.
 #
 # CI mínimo (ressalva 1 do check de segurança da Fase 1 da refatoração, 17/08/2026):
 # o build do Next não roda lint (eslint.ignoreDuringBuilds), então tipos, lint,
@@ -71,6 +82,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # histórico completo: o scanner olha os commits, não só a árvore
+      # A action NÃO é o scanner: ela baixa o binário do gitleaks em tempo de
+      # execução, e a versão está EMBUTIDA no código dela
+      # (`GITLEAKS_VERSION || "8.24.3"`, lido no dist/index.js deste SHA). Pinar
+      # a action congelou também o scanner — antes, a tag @v3 podia trazer
+      # binário novo sozinha. Contrapartida simétrica à do Dockerfile: regra de
+      # detecção nova só chega quando alguém subir a action, e é o Dependabot
+      # que passa a propor isso.
       - name: Gitleaks
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:

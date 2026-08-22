@@ -1,6 +1,10 @@
 # Config do job "segredos" do CI (gitleaks/gitleaks-action procura este
 # arquivo na raiz do checkout e o adota automaticamente — verificado na
-# 8.24.3, a versão do CI). Estende as regras padrão; a única exceção são
+# 8.24.3, a versão do CI). Essa versão NÃO flutua: ela vem embutida na
+# gitleaks-action (`GITLEAKS_VERSION || "8.24.3"`), que o ci.yml pina por SHA —
+# ou seja, as ressalvas abaixo sobre o comportamento da 8.24.x valem enquanto
+# aquele SHA estiver lá, e um PR que suba a action pode invalidá-las.
+# Estende as regras padrão; a única exceção são
 # segredos DUMMY dos testes: literais conhecidos em test/*.test.ts, sem valor
 # real (17 ocorrências no histórico, triadas uma a uma no check de 20/08/2026).
 #
