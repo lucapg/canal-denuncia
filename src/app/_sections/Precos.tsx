@@ -14,9 +14,9 @@ export function Precos() {
           </h2>
           <p>
             Preço por faixa de colaboradores, publicado aqui no site. Nenhum
-            concorrente publica preço — nós publicamos. Sem cotação, sem
-            proposta comercial e sem formulário perguntando o seu cargo: o
-            valor que está aqui é o que a sua empresa paga.
+            concorrente publica preço — nós publicamos. Nas faixas publicadas,
+            o valor que está aqui é o que a sua empresa paga — sem cotação, sem
+            proposta comercial e sem formulário perguntando o seu cargo.
           </p>
           <p className="lp-plans-note">
             Tudo incluído: todas as categorias (inclusive assédio e riscos

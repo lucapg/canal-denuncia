@@ -9,6 +9,12 @@
 > resposta HTTP ou renderização) nesta data. Complementa
 > `analise-concorrencia.md` §2.4 e `concorrencia-aliant-depoimentos.md`.
 
+> **Uso interno.** Inteligência competitiva para decisões de produto e
+> copy. Nada daqui vai para anúncio, landing, deck ou conversa de venda:
+> citar fragilidade de concorrente em material externo é denegrição
+> (art. 195 da LPI), e as citações de depoimento vêm de transcrição
+> automática, não conferida no áudio — fora daqui, só paráfrase.
+
 ## 1. Resumo em uma tela
 
 - **É um site de venda assistida, não de produto.** Um único CTA — "Falar com

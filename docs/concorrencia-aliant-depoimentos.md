@@ -12,6 +12,12 @@
 > eles operam o canal no dia a dia**, que é o modelo mental que consultores e
 > auditores levam também para a PME.
 
+> **Uso interno.** Inteligência competitiva para decisões de produto e
+> copy. Nada daqui vai para anúncio, landing, deck ou conversa de venda:
+> citar fragilidade de concorrente em material externo é denegrição
+> (art. 195 da LPI), e as citações de depoimento vêm de transcrição
+> automática, não conferida no áudio — fora daqui, só paráfrase.
+
 ## 1. Ficha dos vídeos
 
 | Vídeo | Quem fala | Publicado | Duração | Views / likes (22/08/2026) |

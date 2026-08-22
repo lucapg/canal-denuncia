@@ -125,7 +125,7 @@ export const PASSOS = [
 export const PASSOS_EMPRESA = [
   {
     title: "Preencha o cadastro",
-    body: "CNPJ — a razão social vem da Receita Federal —, faixa de colaboradores, quem vai responder pelo canal e o aceite do Termo. Uns dois minutos, sem formulário de qualificação.",
+    body: "CNPJ — a razão social vem da Receita Federal —, faixa de colaboradores, quem vai responder pelo canal (nome, e-mail e telefone) e o aceite do Termo. Uns dois minutos, sem formulário de qualificação.",
   },
   {
     title: "Confirme o e-mail e defina a senha",
@@ -230,7 +230,7 @@ export const FAQ = [
   },
   {
     q: "Como provamos à fiscalização que o canal funciona?",
-    a: "O painel gera um relatório de conformidade pronto para apresentação: números do período, tempos de resposta, quebra por status e categoria e a trilha de auditoria completa — só metadados, sem expor relato ou identidade de ninguém. A própria geração do relatório fica registrada. Se a fiscalização — ou a própria empresa — quiser uma confirmação independente, a plataforma emite um relatório de verificação que cobre todos os casos do período, também só com metadados, com código público e QR: qualquer pessoa confere a autenticidade numa página pública do site, sem login.",
+    a: "O painel gera um relatório de conformidade pronto para apresentação: números do período, tempos de resposta, quebra por status e categoria e a trilha de auditoria completa — só metadados, sem expor o relato nem a identidade de quem denunciou. A própria geração do relatório fica registrada. Se a fiscalização — ou a própria empresa — quiser uma confirmação independente, a plataforma emite um relatório de verificação que cobre todos os casos do período, também só com metadados, com código público e QR: qualquer pessoa confere a autenticidade numa página pública do site, sem login.",
   },
   {
     q: "Como divulgamos o canal para a equipe?",

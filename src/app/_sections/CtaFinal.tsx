@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { COMECAR, CONTACT } from "@/content/landing";
-import { DEMO } from "@/content/landing";
+import { COMECAR, CONTACT, DEMO } from "@/content/landing";
 
 // CTA final — e a saída para quem chegou até aqui com uma dúvida que a FAQ
 // não cobriu: um e-mail que uma pessoa responde, não um formulário de
