@@ -38,6 +38,16 @@ jobs:
   segredos:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Em pull_request a action LISTA os commits do PR pela API antes de varrer,
+    # e o `contents: read` global não cobre isso: o job morria com 403
+    # "Resource not accessible by integration" (medido no PR #1, o primeiro do
+    # repo — em push para main esse caminho nunca é percorrido, por isso o
+    # defeito ficou dois meses invisível). Comentário automático DESLIGADO de
+    # propósito: ele publicaria o trecho vazado no PR, e é o oposto do que este
+    # job existe para fazer.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,3 +56,4 @@ jobs:
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
