@@ -4,15 +4,36 @@
 # produção (check de deploy de 22/08/2026). Com o digest, "a base mudou" vira
 # uma linha revisável como qualquer outra.
 #
-# Este digest é o índice OCI multi-arch (linux/amd64 e linux/arm64v8 — a VPS é
-# aarch64) que a tag 22-alpine apontava em 29/07/2026, e é o MESMO de
-# 22.23.2-alpine: congela exatamente o Node v22.23.2 que já rodava em produção,
-# então pinar não muda o que está no ar.
+# Pinar aqui foi GRATUITO, e vale dizer por quê: este digest é ao mesmo tempo
+# o mais novo da linha 22-alpine (22.23.3 e 22.24.0 não existem) e o que já
+# rodava em produção — índice OCI multi-arch de 29/07/2026, NODE_VERSION
+# 22.23.2 lida de dentro do config blob arm64, Alpine 3.24.1 no rootfs. Não há
+# upgrade adiado escondido atrás deste pin; não procure um débito que não
+# existe.
 #
-# CONTRAPARTIDA: correção de segurança do Alpine/Node não entra mais sozinha.
-# Para atualizar, leia o digest novo e troque as DUAS linhas:
+# O QUE O PIN **NÃO** CONGELA — não confie nele mais do que ele merece:
+#   - os três `apk add --no-cache` consultam o repositório do Alpine 3.24 NO
+#     MOMENTO DO BUILD, e a release continua recebendo patch. A base está
+#     congelada, os pacotes instalados sobre ela não. Importa aqui porque o
+#     Prisma escolhe a engine pela libssl;
+#   - os postinstall de prisma e @prisma/engines baixam engines da rede por
+#     VERSÃO, não por digest — determinístico, mas é outra origem.
+#
+# PRAZO DE VALIDADE: a base é Alpine 3.24.1. Enquanto essa release tiver
+# suporte, `apk add` funciona; quando sair, os `apk add --no-cache` passam a
+# falhar e o build quebra por ENVELHECIMENTO, sem ninguém ter mudado código.
+# Não deixe o pin passar do suporte do Alpine.
+#
+# COMO ATUALIZAR (são DUAS linhas — uma só deixaria builder e runtime em bases
+# diferentes). Leia o digest novo:
 #   curl -s https://hub.docker.com/v2/repositories/library/node/tags/22-alpine \
 #     | python3 -c "import sys,json;print(json.load(sys.stdin)['digest'])"
+# E CONFIRA ANTES DE TROCAR, no registry, não na listagem de tags: (1) que o
+# digest é um índice multi-arch COM linux/arm64 — a VPS é aarch64, e um digest
+# de imagem única quebra lá sem quebrar nada no Mac; (2) qual NODE_VERSION vem
+# dentro do config blob. Sem esses dois passos, a troca é às cegas.
+#
+# CONTRAPARTIDA: correção de segurança do Alpine/Node não entra mais sozinha.
 FROM node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32 AS builder
 WORKDIR /app
 # openssl: exigido pelo Prisma no alpine; prisma/ antes do npm ci porque o
