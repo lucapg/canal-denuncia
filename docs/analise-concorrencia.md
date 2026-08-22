@@ -60,6 +60,10 @@ O mercado brasileiro de canais de denúncia é maduro e competitivo, dominado po
 - **Posicionamento:** empresa full-service de Ética, Compliance e ESG/GRC; +20 anos, +3.000 clientes.
 - **Funcionalidades / portfólio:** Canal de Denúncias, Due Diligence, Monitoramento, Testes de Integridade e serviços gerenciados de compliance. Mais próxima de consultoria + tecnologia do que de SaaS puro.
 - **Preço:** **não divulgado**.
+- **Voz do cliente (22/08/2026):** três depoimentos em vídeo (Brasanitas, Casas Bahia, Amaggi) analisados em
+  `concorrencia-aliant-depoimentos.md` — o que retém é atendimento no mesmo dia, SLA cumprido e tratativa do
+  protocolo de ponta a ponta dentro da ferramenta (motivo de um deles ter trocado de fornecedor); a dor
+  pós-implantação é adesão, resolvida com cronograma de divulgação entregue pelo fornecedor (G8).
 
 ### 2.5 Ouvidor Digital
 - **Site:** https://ouvidordigital.com.br/
