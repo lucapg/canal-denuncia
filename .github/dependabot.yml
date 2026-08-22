@@ -24,11 +24,14 @@
 #      ou salta minor.
 # O passo a passo com os comandos está no cabeçalho do Dockerfile.
 #
-# CI VERDE NESTE PR NÃO QUER DIZER NADA. Nenhum job constrói a imagem: o
-# `verificar` roda tsc/lint/testes sobre o Node do RUNNER (setup-node 22), não
-# sobre a base do Dockerfile. Um bump de base passa verde sem que ninguém o
-# tenha executado — a primeira construção real é o deploy. Trate o verde como
-# "o código continua são", nunca como "a base nova funciona".
+# CI VERDE NESTE PR NÃO QUER DIZER NADA, e é pior do que parece. Nenhum job
+# constrói a imagem (não há docker build no ci.yml): o `verificar` roda
+# tsc/lint/testes sobre o Node do RUNNER, e o `node-version: 22` de lá é uma
+# constante escrita à mão que coincide com a base por manutenção humana — o CI
+# não lê o Dockerfile. Aceitar um bump de major aqui sem trocar TAMBÉM aquele
+# número faria produção rodar a base nova enquanto o CI segue validando na
+# antiga, verde, indefinidamente. Não é só "o verde não prova que a base
+# funciona": ele passa a provar a coisa errada, em silêncio.
 #
 # ARMADILHA PARA DEPOIS: PR do Dependabot roda com GITHUB_TOKEN read-only e
 # NÃO enxerga segredos do Actions. Hoje nenhum dos dois jobs usa segredo
@@ -71,5 +74,11 @@ updates:
     # de segurança DENTRO da linha em uso. Atualização por digest não é
     # version-update, então continua sendo proposta.
     ignore:
-      - dependency-name: "node"
+      # Curinga em vez de "node": com um único ecossistema e uma única imagem,
+      # o curinga não perde nada e sobrevive a uma troca de base — se a imagem
+      # virar outra (chainguard, distroless, outro registry), um nome fixo
+      # deixaria de casar EM SILÊNCIO e o salto de major voltaria pela porta
+      # lateral. A proteção ainda depende de a tag continuar sendo a major
+      # seca (`22-alpine`): com `22.23-alpine`, barrar major deixa de bastar.
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]

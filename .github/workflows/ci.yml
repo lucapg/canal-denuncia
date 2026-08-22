@@ -24,6 +24,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
+          # ACOMPANHA A BASE DO DOCKERFILE (hoje node:22-alpine). Não há vínculo
+          # automático: este número é constante à mão, e o CI não lê o
+          # Dockerfile. Se a base subir de major, troque aqui também — senão o
+          # CI valida um runtime que não é o de produção, e continua verde.
           node-version: 22
           cache: npm
       - run: npm ci
