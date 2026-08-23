@@ -212,6 +212,15 @@ export const FAQ = [
     q: "Como funciona o pagamento? Precisa de cartão de crédito?",
     a: "Não para testar. Os 30 dias iniciais não pedem cartão nem qualquer dado de pagamento: você cria o canal, usa em produção e só decide depois. Passado o teste, a cobrança é mensal ou anual, por CNPJ, e a forma de pagamento é combinada com a nossa equipe comercial antes da primeira fatura — nada é debitado automaticamente de você. Se a sua empresa tem um processo interno de cadastro de fornecedor ou de aprovação pelo financeiro, é só nos avisar que acompanhamos o fluxo que vocês já usam.",
   },
+  // Decisão do Lucas (22/08/2026): atendimento é por e-mail, inclusive para
+  // marcar videoconferência. É o contraste deliberado com o modelo de
+  // serviço dos canais tradicionais (telefone, consultor) — e o que permite
+  // o preço publicado. Sem prazo de resposta prometido: SLA ainda não foi
+  // definido (docs/concorrencia-aliant-depoimentos.md, §5 item 5).
+  {
+    q: "Como é o atendimento? Tem telefone?",
+    a: `Por e-mail, em ${BRAND.contactEmail} — quem responde é uma pessoa da equipe, não um formulário. Se o assunto pedir conversa, marcamos uma videoconferência, também por e-mail. Não temos central telefônica, e é assim de propósito: o que foi combinado fica escrito, e o custo de uma central não entra no preço que você vê aqui.`,
+  },
   {
     q: "A empresa consegue descobrir quem fez a denúncia?",
     a: "Não — e isso é proposital. Não existe registro de IP, dispositivo ou horário vinculável a uma pessoa, e o acesso ao caso é feito apenas por protocolo e senha, que só o denunciante possui. Nem a empresa nem o FarolSeguro têm como identificar quem relatou, a menos que a própria pessoa decida se identificar no relato.",
