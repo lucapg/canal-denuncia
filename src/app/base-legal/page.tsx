@@ -23,18 +23,24 @@ const EXIGENCIAS = [
   {
     ico: "⚖",
     lei: "Lei 14.457/2022 — art. 23",
+    fonte: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/L14457.htm",
+    fonteLabel: "Planalto",
     title: "Canal de denúncias obrigatório",
     body: "As empresas obrigadas a constituir CIPA devem adotar canal de denúncias e procedimentos de recebimento e acompanhamento, para prevenir e combater o assédio sexual e outras formas de violência — garantido o anonimato de quem denuncia.",
   },
   {
     ico: "🛡",
     lei: "NR-1 — item 1.4.1.1 (Portaria MTP 4.219/2022)",
+    fonte: "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/ctpp-nrs/nr-1",
+    fonteLabel: "gov.br/MTE",
     title: "Procedimentos com anonimato garantido",
     body: "A norma exige regras de conduta amplamente divulgadas, procedimentos para recebimento, acompanhamento e apuração de denúncias — com anonimato — e ações de capacitação a cada 12 meses, em todos os níveis da empresa.",
   },
   {
     ico: "🧠",
     lei: "NR-1 — item 1.5.3.1.4 (GRO/PGR)",
+    fonte: "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/ctpp-nrs/nr-1",
+    fonteLabel: "gov.br/MTE",
     title: "Riscos psicossociais sob fiscalização",
     body: "O gerenciamento de riscos ocupacionais passou a abranger os fatores psicossociais relacionados ao trabalho. O tratamento documentado dos relatos é insumo direto dessa gestão — e evidência perante o auditor-fiscal.",
   },
@@ -45,6 +51,8 @@ const EXIGENCIAS = [
   {
     ico: "🏛",
     lei: "Lei 12.846/2013 (Anticorrupção)",
+    fonte: "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm",
+    fonteLabel: "Planalto",
     title: "Quem contrata com o poder público",
     body: "A Lei Anticorrupção trata de atos contra a administração pública. Se a sua empresa contrata com órgãos públicos, os parâmetros de avaliação do programa de integridade incluem canais de denúncia abertos e mecanismos de proteção ao denunciante.",
   },
@@ -106,7 +114,7 @@ const CHECKLIST = [
   {
     exigencia: "Manter o devido registro do tratamento",
     entrega:
-      "Trilha de auditoria completa e relatório de conformidade pronto para a fiscalização.",
+      "Trilha de auditoria completa — o registro das tratativas — e relatório de conformidade pronto para a fiscalização.",
   },
   {
     exigencia: "Divulgar amplamente as regras e o canal",
@@ -199,6 +207,19 @@ export default function BaseLegalPage() {
                 <span className="law-tag">{e.lei}</span>
                 <h3 style={{ marginTop: 8 }}>{e.title}</h3>
                 <p>{e.body}</p>
+                {/* link direto para o texto oficial (URLs verificadas em
+                    23/08/2026) — é o que falta em todo o mercado: citar a
+                    norma COM a fonte, para o leitor não confiar na nossa
+                    palavra. */}
+                <p className="feat-anchor" style={{ marginTop: 10 }}>
+                  <a
+                    href={e.fonte}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Ler na fonte oficial ({e.fonteLabel}) ↗
+                  </a>
+                </p>
               </article>
             ))}
           </div>

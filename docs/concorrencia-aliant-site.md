@@ -363,8 +363,14 @@ denúncias para pequenas empresas", "quanto custa", "NR-1", "em 30 dias". Hub
   vigente do Termo; o **endereço** ficou de fora até o Lucas decidir se o
   publica (não está em `brand.ts`). O cadastro pede telefone — por isso a
   copy promete "sem cargo nem área", não "sem telefone".
-- **P1 (seção/página):** item 1 (bifurcação na 2ª dobra) e item 3 (`/migrar`);
-  item 4 em `/base-legal`; item 7 em `Conformidade`.
+- **P1 (seção/página) — aplicados em 23/08/2026:** item 1 (seção `Bifurcacao`
+  entre Benefícios e Diferenciais, dois cards de peso igual — de propósito,
+  contra o empurrão visual do concorrente para o tíquete maior), item 3
+  (página `/migrar`, com a seção "O que NÃO prometemos: importar o seu
+  histórico"), item 4 (links "Ler na fonte oficial" nos cards de
+  `/base-legal`, URLs verificadas, + "registro das tratativas" no checklist
+  — o bloco de duas colunas já existia) e item 7 (`Conformidade` com
+  "A norma diz / O canal registra" por card, texto vetado repartido).
 - **P2 (quando houver dado ou cliente):** itens 5, 9 e 10.
 - **Nunca:** nomear a Aliant na copy pública. O contraste se faz pelo que o
   FarolSeguro é, não pelo que o outro deixa de ser.
