@@ -25,12 +25,16 @@ export const BRAND = {
   // de 30 dias do Termo 9.3 (retencao.tsx) — perder um e-mail ali pode
   // custar o direito de exportação de quem está saindo.
   contactEmail: "contato@farolseguro.com.br",
-  // E-mail dedicado do Encarregado de Dados (LGPD) — canal de privacidade,
-  // citado na política e no DPA. Decisão do Lucas: o encarregado é a FUNÇÃO
-  // ("Encarregado de Dados — FarolSeguro"), não uma pessoa nomeada, até
-  // formalizar. Caixa real, confirmada pelo Lucas em 23/08/2026. Tem prazo
-  // legal: pedidos de titulares em até 15 dias (LGPD art. 18, §1º) e
-  // comunicações da ANPD — precisa ser lida nesse ritmo.
+  // E-mail dedicado do Encarregado de Dados (LGPD) — canal de privacidade.
+  // Decisão do Lucas: o encarregado é a FUNÇÃO ("Encarregado de Dados —
+  // FarolSeguro"), não uma pessoa nomeada, até formalizar. Caixa real,
+  // confirmada pelo Lucas em 23/08/2026. Tem prazo legal: confirmação e
+  // acesso ao titular em até 15 dias (LGPD art. 19, II) — o art. 18 lista os
+  // direitos, e o seu §1º é a petição à ANPD — e comunicações da ANPD.
+  // Leitores: rode `grep -rn BRAND.privacyEmail src/` (política, DPA,
+  // retenção) — e src/app/verificar/VerificarShell.tsx, página PÚBLICA sem
+  // login para onde vai quem recebeu um relatório cujo código não confere:
+  // por esta caixa também chega alerta de documento possivelmente forjado.
   privacyEmail: "lgpd@farolseguro.com.br",
   // Pessoa jurídica operadora do produto. FarolSeguro é marca da software
   // house Digital LPG (nome fantasia). Dados do cartão CNPJ de 04/08/2026:

@@ -92,7 +92,15 @@ texto final aprovado por jurídico; `TERMS_VERSION` incrementado;
 
 ### b) E-mail de contato real e caixa `lgpd@` criada
 
-**Prioridade:** P0
+> **RESOLVIDO em 22–23/08/2026.** O Lucas confirmou que `contato@` e `lgpd@`
+> existem e são lidas; os comentários "placeholder" e "PENDÊNCIA OPERACIONAL"
+> saíram de `src/lib/brand.ts` e de `src/content/legal/privacidade.tsx`
+> (commits `9f7f426`, `8282995` e `f0ffbf7`). O texto abaixo é o pedido
+> original, mantido como registro; os números de linha e o caminho
+> `src/app/privacidade/page.tsx` são de antes da migração para
+> `src/content/legal/`.
+
+**Prioridade:** ~~P0~~ resolvido
 **Esforço:** baixo (mas é tarefa operacional de infraestrutura de e-mail, não só código).
 
 **Por que trava a campanha:** `src/lib/brand.ts`:
