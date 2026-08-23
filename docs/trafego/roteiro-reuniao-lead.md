@@ -104,7 +104,7 @@ Estas quatro frases não saem da sua boca — nem para ajudar a venda:
 
 | Não diga | Diga |
 | --- | --- |
-| "Sua empresa é obrigada a ter canal" | "A Lei 14.457/2022 acrescentou à CLT medidas contra o assédio, incluindo canal e procedimentos. Se isso alcança vocês, quem confirma é o RH/SESMT ou o jurídico de vocês" |
+| "Sua empresa é obrigada a ter canal" | "A Lei 14.457/2022 criou, para empresas com CIPA, medidas contra o assédio — entre elas procedimentos de recebimento e acompanhamento de denúncias, com anonimato. Se isso alcança vocês, quem confirma é o RH/SESMT ou o jurídico de vocês" |
 | "A NR-1 exige canal de denúncias" | "A NR-1, no item 1.4.1.1, trata de procedimentos para receber e acompanhar denúncias" |
 | "Vocês ficam em conformidade" / "regularize" | "O canal registra o tratamento de cada relato; a conformidade depende de mais coisas que são de vocês" |
 | Qualquer valor de multa | "Não trabalho com número de multa — os valores que circulam não batem entre si. O que eu mostro é o registro que vocês passam a ter" |

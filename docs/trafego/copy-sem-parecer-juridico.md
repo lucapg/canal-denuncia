@@ -49,8 +49,11 @@ autoridade é o produto. Só mencionar quando o cliente contrata com o poder
 público, e aí no contexto correto de programa de integridade.
 
 **4. Nunca dizer que a NR-1 exige "canal de denúncias".** A norma exige
-"procedimentos para recebimento e acompanhamento de denúncias". Quem usa o termo
-literal é a Lei 14.457/2022. Essa distinção é pequena no texto e enorme na
+"procedimentos para recebimento e acompanhamento de denúncias". Nem a Lei 14.457/2022 usa: o art. 23, II fala em "fixação de
+procedimentos para recebimento e acompanhamento de denúncias" — a palavra
+"canal" não aparece na lei (conferido no Planalto em 23/08/2026, check nº 6).
+"Canal de denúncias" é o termo de mercado para o meio de cumprir as duas
+normas. Essa distinção é pequena no texto e enorme na
 credibilidade: quem conhece a norma percebe o erro na hora.
 
 ---
@@ -90,11 +93,14 @@ Cada linha traz a frase original, o veredito e a reescrita segura.
 ### Frase 1 — Lei 14.457/2022
 
 ❌ "A Lei 14.457/2022 exige que empresas com CIPA tenham canal de denúncias."
-⚠️ O texto do art. 23 está confirmado em fonte primária, mas *"empresas com
-CIPA"* é interpretação de escopo — quem se enquadra é conclusão jurídica.
+⚠️ Corrigido em 23/08/2026 (check nº 6): o escopo *"empresas com CIPA"* está
+no próprio caput do art. 23 — a conclusão jurídica é outra: QUEM precisa
+constituir CIPA (NR-5, dimensionamento por estabelecimento e grau de risco).
+E "canal de denúncias" não é palavra da lei: o art. 23, II fala em "fixação
+de procedimentos" (texto do Planalto, 0 ocorrências de "canal").
 
-✅ **Reescrita:** "A Lei 14.457/2022 acrescentou à CLT a obrigação de as empresas
-adotarem canal de denúncias e procedimentos de apuração como parte das medidas
+✅ **Reescrita:** "A Lei 14.457/2022 determina que as empresas com CIPA fixem procedimentos
+para recebimento e acompanhamento de denúncias, com anonimato garantido, como parte das medidas
 contra o assédio. [Leia o texto do art. 23]"
 *Com link para o texto oficial. Deixe o leitor concluir se se aplica a ele.*
 

@@ -145,7 +145,7 @@ export const LEIS = [
   {
     tag: "Lei 14.457/2022",
     title: "Assédio e nova CIPA",
-    norma: "Exige canal de recebimento e apuração de denúncias de assédio e violência, com anonimato garantido.",
+    norma: "Exige a fixação de procedimentos para recebimento e acompanhamento de denúncias de assédio e violência, para apuração dos fatos — garantido o anonimato da pessoa denunciante (art. 23, II).",
     registra: "O fluxo já nasce com essas categorias; cada relato gera protocolo, acompanhamento e registro das tratativas.",
   },
   {
@@ -202,7 +202,7 @@ export const FAQ = [
     // contexto de administração pública (regra 3) e o fecho "um único canal
     // atende as três", que era conclusão de conformidade em nome do cliente.
     // A resposta descreve as normas e devolve ao leitor a avaliação do caso.
-    a: "A Lei 14.457/2022 acrescentou à CLT a obrigação de adotar canal de denúncias e procedimentos de apuração como parte das medidas contra o assédio. O item 1.4.1.1 da NR-1 trata de procedimentos para recebimento e acompanhamento de denúncias, com anonimato garantido, no contexto do gerenciamento de riscos — inclusive os psicossociais. Se a sua empresa também contrata com o poder público, a Lei 12.846/2013 trata de programa de integridade e a Lei 14.133/2021 prevê programa como critério de desempate em licitações; um canal pode compor esse programa. Quais dessas referências alcançam o seu caso depende do porte, da atividade e do contrato: o FarolSeguro é uma forma de operar o procedimento, com registro e evidência do tratamento de cada relato.",
+    a: "A Lei 14.457/2022 obriga as empresas com CIPA a fixar procedimentos para recebimento e acompanhamento de denúncias, com anonimato garantido, como parte das medidas contra o assédio — o canal de denúncias é a forma prática de operar esses procedimentos. O item 1.4.1.1 da NR-1 trata de procedimentos para recebimento e acompanhamento de denúncias, com anonimato garantido, no contexto do gerenciamento de riscos — inclusive os psicossociais. Se a sua empresa também contrata com o poder público, a Lei 12.846/2013 trata de programa de integridade e a Lei 14.133/2021 prevê programa como critério de desempate em licitações; um canal pode compor esse programa. Quais dessas referências alcançam o seu caso depende do porte, da atividade e do contrato: o FarolSeguro é uma forma de operar o procedimento, com registro e evidência do tratamento de cada relato.",
   },
   // "Canal confidencial" e "canal de ética" são os nomes que o comprador usa
   // (docs/concorrencia-aliant-depoimentos.md, §4) e não apareciam no site.
@@ -210,7 +210,7 @@ export const FAQ = [
   // 14.457. A resposta descreve os termos e não conclui obrigação por ninguém.
   {
     q: "Canal de denúncias, canal confidencial, canal de ética, ouvidoria interna — é tudo a mesma coisa?",
-    a: "Na prática, sim: são nomes diferentes para o mesmo mecanismo — um meio de relatar uma conduta com sigilo, que gera protocolo e é apurado pela empresa. 'Canal confidencial' e 'canal de ética' são como muitas empresas o chamam na comunicação interna; 'canal de denúncias' é o termo da Lei 14.457/2022; a NR-1 fala em procedimentos de recebimento e acompanhamento de denúncias. O FarolSeguro opera esse mecanismo — na divulgação, chame-o pelo nome que a sua equipe já conhece.",
+    a: "Na prática, sim: são nomes diferentes para o mesmo mecanismo — um meio de relatar uma conduta com sigilo, que gera protocolo e é apurado pela empresa. 'Canal confidencial' e 'canal de ética' são como muitas empresas o chamam na comunicação interna; e nem a lei fixa um rótulo: a Lei 14.457/2022 e a NR-1 falam em procedimentos de recebimento e acompanhamento de denúncias — 'canal' é o nome que o mercado dá ao meio de operá-los. O FarolSeguro opera esse mecanismo — na divulgação, chame-o pelo nome que a sua equipe já conhece.",
   },
   {
     q: "Temos matriz e filiais. Como funciona?",

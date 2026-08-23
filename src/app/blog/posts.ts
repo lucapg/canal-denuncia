@@ -30,7 +30,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "A Lei 14.457/2022 (art. 23) acrescentou à CLT medidas contra o assédio, incluindo canal de denúncias e procedimentos de recebimento e acompanhamento, com anonimato para quem denuncia. A NR-1, no item 1.4.1.1, trata de procedimentos para recebimento, acompanhamento e apuração. O contexto de cada empresa — inclusive CIPA, estabelecimento e grau de risco — precisa ser confirmado com RH/SESMT, contador ou apoio jurídico.",
+        text: "A Lei 14.457/2022 (art. 23) criou, para as empresas com CIPA, medidas contra o assédio — entre elas a fixação de procedimentos para recebimento e acompanhamento de denúncias, com anonimato garantido para quem denuncia; o canal de denúncias é o meio de operar esses procedimentos. A NR-1, no item 1.4.1.1, trata de procedimentos para recebimento, acompanhamento e apuração. O contexto de cada empresa — inclusive CIPA, estabelecimento e grau de risco — precisa ser confirmado com RH/SESMT, contador ou apoio jurídico.",
       },
       {
         type: "p",

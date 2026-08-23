@@ -44,4 +44,11 @@ obrigadas a constituir CIPA (NR-05) devem adotar:
 ## Precisão de linguagem (evitar overclaim)
 - A NR-1 não usa o termo "canal de denúncias" — exige "procedimentos para
   recebimento e acompanhamento de denúncias". O canal é o meio de cumprir.
-- Quem exige literalmente "canal de denúncias" é a Lei 14.457/2022 (art. 23).
+- **Correção de 23/08/2026 (check nº 6 + texto do Planalto):** a Lei
+  14.457/2022 TAMBÉM não usa "canal de denúncias" — a palavra "canal" não
+  aparece na lei (0 ocorrências no HTML oficial do Planalto). O art. 23, II
+  fala em "fixação de procedimentos para recebimento e acompanhamento de
+  denúncias, para apuração dos fatos ... garantido o anonimato da pessoa
+  denunciante" — a mesma redação que a Portaria MTP 4.219/2022 levou ao item
+  1.4.1.1, b, da NR-1. "Canal de denúncias" é termo de mercado nas DUAS
+  normas; a copy só pode usá-lo como o meio de operar os procedimentos.

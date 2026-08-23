@@ -16,8 +16,10 @@ const COMECAR = "/comecar";
 const DEMO = "/demo";
 
 // Conteúdo ancorado em docs/nr1-ancoras-legais.md — precisão de linguagem:
-// quem exige literalmente "canal de denúncias" é a Lei 14.457/2022; a NR-1
-// exige "procedimentos para recebimento e acompanhamento de denúncias".
+// NENHUMA das normas usa "canal de denúncias" (conferido no Planalto em
+// 23/08/2026: a palavra "canal" não aparece na Lei 14.457/2022). As duas
+// falam em "procedimentos para recebimento e acompanhamento de denúncias";
+// o canal é o meio de operá-los — e é assim que a copy trata o termo.
 
 const EXIGENCIAS = [
   {
@@ -25,8 +27,8 @@ const EXIGENCIAS = [
     lei: "Lei 14.457/2022 — art. 23",
     fonte: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/L14457.htm",
     fonteLabel: "Planalto",
-    title: "Canal de denúncias obrigatório",
-    body: "As empresas obrigadas a constituir CIPA devem adotar canal de denúncias e procedimentos de recebimento e acompanhamento, para prevenir e combater o assédio sexual e outras formas de violência — garantido o anonimato de quem denuncia.",
+    title: "Procedimentos de denúncia obrigatórios",
+    body: "As empresas obrigadas a constituir CIPA devem fixar procedimentos para recebimento e acompanhamento de denúncias, para apuração dos fatos, contra o assédio sexual e outras formas de violência — garantido o anonimato da pessoa denunciante. O canal é o meio de operar esses procedimentos.",
   },
   {
     ico: "🛡",
@@ -67,7 +69,7 @@ const TIMELINE = [
   {
     date: "Mar/2023",
     title: "Exigências em vigor",
-    body: "Desde então, canal de denúncias e procedimentos de acompanhamento são obrigação corrente, não projeto futuro.",
+    body: "Desde então, os procedimentos de recebimento e acompanhamento de denúncias são obrigação corrente, não projeto futuro — e o canal é o meio de operá-los.",
   },
   {
     date: "Mai/2025",
@@ -149,7 +151,7 @@ export default function BaseLegalPage() {
               <span className="hl">desde quando</span>
             </h1>
             <p className="lp-lede" style={{ maxWidth: "48ch" }}>
-              A Lei 14.457/2022 acrescentou a obrigação à CLT, e a NR-1 trata
+              A Lei 14.457/2022 criou a obrigação para empresas com CIPA, e a NR-1 trata
               dos procedimentos de recebimento e acompanhamento, com anonimato
               garantido. Este guia mostra o que cada norma diz, desde quando
               vale e onde conferir na fonte.
