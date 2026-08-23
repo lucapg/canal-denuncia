@@ -28,8 +28,9 @@ export const BRAND = {
   // E-mail dedicado do Encarregado de Dados (LGPD) — canal de privacidade,
   // citado na política e no DPA. Decisão do Lucas: o encarregado é a FUNÇÃO
   // ("Encarregado de Dados — FarolSeguro"), não uma pessoa nomeada, até
-  // formalizar. PENDÊNCIA OPERACIONAL: esta caixa ainda precisa ser criada
-  // na hospedagem de e-mail antes do lançamento.
+  // formalizar. Caixa real, confirmada pelo Lucas em 23/08/2026. Tem prazo
+  // legal: pedidos de titulares em até 15 dias (LGPD art. 18, §1º) e
+  // comunicações da ANPD — precisa ser lida nesse ritmo.
   privacyEmail: "lgpd@farolseguro.com.br",
   // Pessoa jurídica operadora do produto. FarolSeguro é marca da software
   // house Digital LPG (nome fantasia). Dados do cartão CNPJ de 04/08/2026:

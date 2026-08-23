@@ -342,8 +342,8 @@ export function TextoPrivacidade() {
       </div>
 
       {/* O encarregado é a FUNÇÃO (decisão do Lucas), não uma pessoa nomeada,
-            até formalizar. PENDÊNCIA OPERACIONAL: a caixa lgpd@farolseguro.com.br
-            (BRAND.privacyEmail) ainda precisa ser criada na hospedagem. */}
+            até formalizar. A caixa lgpd@farolseguro.com.br (BRAND.privacyEmail)
+            existe e é lida — confirmada em 23/08/2026. */}
       <div className="card">
         <h2>11. Encarregado e contato</h2>
         <p>
