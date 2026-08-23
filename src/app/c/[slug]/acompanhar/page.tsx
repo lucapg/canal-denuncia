@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+// Fora dos buscadores, como a página de relato — ver o comentário em ../page.tsx.
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";

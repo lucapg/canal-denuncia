@@ -1,5 +1,17 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+
+// O canal do denunciante fica fora dos buscadores (achado do check de
+// segurança de 22/08/2026, autorizado pelo Lucas em 23/08): indexar a página
+// publicaria o slug — que carrega sufixo aleatório justamente para que só
+// chegue quem recebeu o endereço pela empresa (docs/onboarding.md, "Por que
+// o link não é óbvio") — e associaria a empresa ao produto na busca. Mesmo
+// padrão de src/app/verificar/**. Import só de tipo: nada entra no fecho que
+// test/anonimato-fonte.test.ts vigia.
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { BrandGlyph } from "@/components/BrandLogo";
