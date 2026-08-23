@@ -7,7 +7,12 @@ export const BRAND = {
   tagline: "Canal de denúncias que a sua empresa ativa em minutos, com 30 dias grátis.",
   // Descrição de uma linha para o rodapé/legenda.
   descriptor: "Canal de denúncias para empresas de qualquer porte.",
-  // E-mail de contato comercial (placeholder — troque pelo real).
+  // E-mail de contato comercial e de suporte. Caixa real, confirmada pelo
+  // Lucas em 22/08/2026 — e o ÚNICO canal de atendimento declarado no site
+  // (FAQ "Como é o atendimento?": por e-mail, inclusive para marcar
+  // videoconferência; sem telefone). Quem muda este endereço muda a porta
+  // de entrada do produto: a FAQ, o CtaFinal, o rodapé, o Termo (cl. 4.4 e
+  // 9) e as políticas leem daqui.
   contactEmail: "contato@farolseguro.com.br",
   // E-mail dedicado do Encarregado de Dados (LGPD) — canal de privacidade,
   // citado na política e no DPA. Decisão do Lucas: o encarregado é a FUNÇÃO
