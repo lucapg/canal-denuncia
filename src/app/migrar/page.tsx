@@ -94,7 +94,7 @@ export default function MigrarPage() {
             </span>
             <h1 style={{ marginTop: 10 }}>
               Já tem canal? A troca começa com{" "}
-              <span className="hl">o novo já no{" "}ar</span>
+              <span className="hl">o novo já no{"\u00A0"}ar</span>
             </h1>
             <p className="lp-lede" style={{ maxWidth: "52ch" }}>
               Crie o {BRAND.name} em minutos, rode em paralelo com o canal
