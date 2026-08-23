@@ -27,7 +27,12 @@ export function Conformidade({ nr1 }: { nr1: Nr1Status }) {
           <article className="law" key={l.tag}>
             <span className="law-tag">{l.tag}</span>
             <h3>{l.title}</h3>
-            <p>{l.body}</p>
+            <p className="law-linha">
+              <strong>A norma diz:</strong> {l.norma}
+            </p>
+            <p className="law-linha law-linha-registra">
+              <strong>O canal registra:</strong> {l.registra}
+            </p>
           </article>
         ))}
       </div>

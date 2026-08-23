@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { nr1Status } from "@/lib/nr1";
 import { Hero } from "./_sections/Hero";
 import { Beneficios } from "./_sections/Beneficios";
+import { Bifurcacao } from "./_sections/Bifurcacao";
 import { Diferenciais } from "./_sections/Diferenciais";
 import { Anonimato } from "./_sections/Anonimato";
 import { ComoFunciona } from "./_sections/ComoFunciona";
@@ -26,6 +27,7 @@ export default function Home() {
       <SiteNav />
       <Hero nr1={nr1} />
       <Beneficios />
+      <Bifurcacao />
       <Diferenciais />
       <Anonimato />
       <ComoFunciona />

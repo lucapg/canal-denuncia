@@ -137,16 +137,22 @@ export const PASSOS_EMPRESA = [
   },
 ];
 
+// Cada norma em duas linhas — "a norma diz" / "o canal registra" — no modelo
+// artigo-a-artigo (docs/concorrencia-aliant-site.md §5.1, item 7): descreve o
+// texto legal e o que o produto faz, sem concluir conformidade por ninguém.
+// O texto é o mesmo já vetado; só foi repartido entre os dois campos.
 export const LEIS = [
   {
     tag: "Lei 14.457/2022",
     title: "Assédio e nova CIPA",
-    body: "Exige canal de recebimento e apuração de denúncias de assédio e violência. Nosso fluxo já nasce com essas categorias.",
+    norma: "Exige canal de recebimento e apuração de denúncias de assédio e violência, com anonimato garantido.",
+    registra: "O fluxo já nasce com essas categorias; cada relato gera protocolo, acompanhamento e registro das tratativas.",
   },
   {
     tag: "NR-1",
     title: "Denúncias e riscos psicossociais",
-    body: "O item 1.4.1.1 trata de mecanismos de recebimento e tratamento de denúncias com anonimato garantido — inclusive sobre riscos psicossociais. O FarolSeguro é uma forma de operar esse procedimento, com registro e evidência do tratamento de cada relato.",
+    norma: "O item 1.4.1.1 trata de mecanismos de recebimento e tratamento de denúncias com anonimato garantido — inclusive sobre riscos psicossociais.",
+    registra: "O FarolSeguro é uma forma de operar esse procedimento, com registro e evidência do tratamento de cada relato.",
   },
   // Regra 3 de docs/trafego/copy-sem-parecer-juridico.md: a 12.846 trata de
   // atos contra a administração pública. Citá-la solta, numa home que fala com
@@ -156,7 +162,29 @@ export const LEIS = [
   {
     tag: "Lei 12.846/2013",
     title: "Quem contrata com o poder público",
-    body: "A Lei Anticorrupção trata de atos contra a administração pública. Em contratações com órgãos públicos, um canal pode compor o programa de integridade; confirme os requisitos do edital e do seu caso. Corrupção e fraude são categorias nativas do relato.",
+    norma: "A Lei Anticorrupção trata de atos contra a administração pública. Em contratações com órgãos públicos, um canal pode compor o programa de integridade; confirme os requisitos do edital e do seu caso.",
+    registra: "Corrupção e fraude são categorias nativas do relato.",
+  },
+];
+
+// Bifurcação da 2ª dobra: o visitante escolhe o caminho cedo — primeira vez ou
+// troca de fornecedor (docs/concorrencia-aliant-site.md §5.1, item 1). Dois
+// cards de peso IGUAL, de propósito: o concorrente enche o botão do tíquete
+// maior; aqui os dois caminhos valem o mesmo clique.
+export const BIFURCACAO = [
+  {
+    title: "Nunca tivemos canal",
+    body: "Do cadastro com CNPJ ao link divulgado, em minutos — com 30 dias grátis para testar em produção, sem cartão.",
+    cta: "Criar o primeiro canal",
+    href: "/comecar",
+    tom: "escuro" as const,
+  },
+  {
+    title: "Já temos canal e queremos trocar",
+    body: "Rode o FarolSeguro em paralelo com o atual durante os 30 dias grátis e decida com o canal novo já no ar.",
+    cta: "Ver como é a troca",
+    href: "/migrar",
+    tom: "claro" as const,
   },
 ];
 

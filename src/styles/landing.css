@@ -1055,6 +1055,89 @@
   font-size: 0.94rem;
   margin: 0;
 }
+/* duas linhas por norma: "a norma diz" / "o canal registra" */
+.law-linha {
+  margin-bottom: 8px;
+}
+.law-linha strong {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--beacon-text);
+  margin-bottom: 2px;
+}
+.law-linha-registra {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  margin-bottom: 0 !important;
+}
+
+/* bifurcação da 2ª dobra: primeira vez × troca, peso igual */
+.lp-bifurca {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.lp-bifurca::before {
+  /* o feixe do farol como divisor, decorativo */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  bottom: -14px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--beacon) 55%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+.bifurca-card {
+  border-radius: var(--radius-lg, 16px);
+  padding: 30px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.bifurca-card h3 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+.bifurca-card p {
+  margin: 0 0 8px;
+  max-width: 42ch;
+}
+.bifurca-card .btn {
+  margin-top: auto;
+}
+.bifurca-escuro {
+  background: var(--ink);
+  color: #dfe8ef;
+  box-shadow: var(--shadow-md);
+}
+.bifurca-escuro h3 {
+  color: #fff;
+}
+.bifurca-claro {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+@media (max-width: 760px) {
+  .lp-bifurca {
+    grid-template-columns: 1fr;
+  }
+  .lp-bifurca::before {
+    display: none;
+  }
+}
 
 /* preços */
 /* Nota sob o título de Preços: reforça que os recursos são iguais em todos os
