@@ -203,6 +203,9 @@ export default function MigrarPage() {
             </details>
           ))}
         </div>
+        <p className="lp-hero-testlink" style={{ textAlign: "center" }}>
+          <Link href="/#precos">Ver a tabela completa de preços →</Link>
+        </p>
       </section>
 
       {/* CTA FINAL */}
