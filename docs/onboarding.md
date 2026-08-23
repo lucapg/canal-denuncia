@@ -68,6 +68,12 @@ O canal continua **público** (quem tem o link entra sem senha, como deve ser um
 canal de denúncias) — o sufixo apenas garante que só chega quem recebeu o
 endereço oficial pelos canais da empresa.
 
+Desde 23/08/2026 as páginas do canal também levam `noindex` (não aparecem em
+buscador). Consequência a avisar ao gestor na divulgação: quem perder o link
+recupera **pelos meios internos da empresa** (cartaz, intranet, holerite) —
+nunca pela busca. E não bloquear `/c/` em um eventual `robots.txt`: o robô
+precisa ler a página para ver o `noindex`.
+
 ## Recomendações jurídicas ao contratante (parecer de 25/07/2026)
 
 Repassar à empresa no onboarding:

@@ -2,21 +2,25 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
+import { prisma } from "@/lib/db";
+import { BRAND } from "@/lib/brand";
+import { BrandGlyph } from "@/components/BrandLogo";
+import { turnstileSiteKey } from "@/lib/auth/turnstile";
+import { ReportForm } from "./ReportForm";
+
 // O canal do denunciante fica fora dos buscadores (achado do check de
 // segurança de 22/08/2026, autorizado pelo Lucas em 23/08): indexar a página
 // publicaria o slug — que carrega sufixo aleatório justamente para que só
 // chegue quem recebeu o endereço pela empresa (docs/onboarding.md, "Por que
 // o link não é óbvio") — e associaria a empresa ao produto na busca. Mesmo
 // padrão de src/app/verificar/**. Import só de tipo: nada entra no fecho que
-// test/anonimato-fonte.test.ts vigia.
+// test/anonimato-fonte.test.ts vigia. E NÃO bloquear /c/ num robots.txt:
+// o robô precisa conseguir ler a página para ver o noindex — com Disallow
+// ele para de rastrear e pode manter a URL indexada por links externos
+// (noindex+disallow é o erro clássico).
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
-import { prisma } from "@/lib/db";
-import { BRAND } from "@/lib/brand";
-import { BrandGlyph } from "@/components/BrandLogo";
-import { turnstileSiteKey } from "@/lib/auth/turnstile";
-import { ReportForm } from "./ReportForm";
 
 export default async function ChannelPage(props: {
   params: Promise<{ slug: string }>;

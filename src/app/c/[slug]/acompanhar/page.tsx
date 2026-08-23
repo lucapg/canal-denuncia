@@ -1,10 +1,5 @@
 import type { Metadata } from "next";
 
-// Fora dos buscadores, como a página de relato — ver o comentário em ../page.tsx.
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
-};
-
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
@@ -12,6 +7,11 @@ import { BRAND } from "@/lib/brand";
 import { BrandGlyph } from "@/components/BrandLogo";
 import { turnstileSiteKey } from "@/lib/auth/turnstile";
 import { TrackClient } from "./TrackClient";
+
+// Fora dos buscadores, como a página de relato — ver o comentário em ../page.tsx.
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function AcompanharPage(props: {
   params: Promise<{ slug: string }>;
