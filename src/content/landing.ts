@@ -125,7 +125,7 @@ export const PASSOS = [
 export const PASSOS_EMPRESA = [
   {
     title: "Preencha o cadastro",
-    body: "CNPJ — a razão social vem da Receita Federal —, faixa de colaboradores, quem vai responder pelo canal (nome, e-mail e telefone) e o aceite do Termo. Uns dois minutos, sem formulário de qualificação.",
+    body: "CNPJ — a razão social vem da Receita Federal —, faixa de colaboradores, quem vai responder pelo canal (nome, e-mail e telefone para faturamento) e o aceite do Termo. Uns dois minutos, sem formulário de qualificação.",
   },
   {
     title: "Confirme o e-mail e defina a senha",
@@ -219,7 +219,7 @@ export const FAQ = [
   // definido (docs/concorrencia-aliant-depoimentos.md, §5 item 5).
   {
     q: "Como é o atendimento? Tem telefone?",
-    a: `Por e-mail, em ${BRAND.contactEmail} — quem responde é uma pessoa da equipe, não um formulário. Se o assunto pedir conversa, marcamos uma videoconferência, também por e-mail. Não temos central telefônica, e é assim de propósito: o que foi combinado fica escrito, e o custo de uma central não entra no preço que você vê aqui.`,
+    a: `Por e-mail, em ${BRAND.contactEmail} — quem responde é uma pessoa da equipe, não um formulário. Se você quiser conversar, marcamos uma videoconferência — a pedido seu, nunca como etapa para contratar. Não temos central telefônica, e é assim de propósito: o que foi combinado fica escrito, e o custo de uma central não entra no preço que você vê aqui.`,
   },
   {
     q: "A empresa consegue descobrir quem fez a denúncia?",
