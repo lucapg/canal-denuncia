@@ -11,8 +11,19 @@ export const BRAND = {
   // Lucas em 22/08/2026 — e o ÚNICO canal de atendimento declarado no site
   // (FAQ "Como é o atendimento?": por e-mail, inclusive para marcar
   // videoconferência; sem telefone). Quem muda este endereço muda a porta
-  // de entrada do produto: a FAQ, o CtaFinal, o rodapé, o Termo (cl. 4.4 e
-  // 9) e as políticas leem daqui.
+  // de entrada do produto, e o leitor que mais importa não está na
+  // interface: é o REMETENTE de todo e-mail transacional (email/brevo.ts —
+  // confirmação de cadastro, senha, convite, aviso de termos) e o
+  // destinatário do alerta interno de cadastro novo (email/index.ts). O
+  // envio é best-effort: com um remetente não validado no Brevo, tudo isso
+  // falha em silêncio, sem tela quebrada nem teste vermelho — validar o
+  // remetente ANTES de trocar. Leitores visíveis em ~14 arquivos (rode
+  // `grep -rn BRAND.contactEmail src/ scripts/`): FAQ, CtaFinal, rodapé,
+  // Termo cl. 4.4 (a 9.2 fala em "o suporte", que é este endereço), as
+  // políticas e o PDF do programa fundador. A caixa tem prazo CONTRATUAL:
+  // é por ela que a contratante pede a cópia de segurança cifrada na janela
+  // de 30 dias do Termo 9.3 (retencao.tsx) — perder um e-mail ali pode
+  // custar o direito de exportação de quem está saindo.
   contactEmail: "contato@farolseguro.com.br",
   // E-mail dedicado do Encarregado de Dados (LGPD) — canal de privacidade,
   // citado na política e no DPA. Decisão do Lucas: o encarregado é a FUNÇÃO
