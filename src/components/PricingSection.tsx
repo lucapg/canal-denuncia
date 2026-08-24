@@ -143,8 +143,9 @@ export function PricingSection({
         {/* "sem cartão de crédito" solto sugeria que cartão é O meio de
             cobrança, e a maior parte das empresas paga por boleto ou
             faturamento com NF. A frase fica amarrada ao teste, que é o que ela
-            de fato descreve. Quando o Asaas entrar, a FAQ lista os meios
-            aceitos e isto volta a ser só uma característica do trial. */}
+            de fato descreve. Desde 23/08/2026 a FAQ lista os meios aceitos
+            (fatura do Asaas: Pix, boleto ou cartão) e esta frase é só a
+            característica do trial, como previsto. */}
         <strong> 30 dias grátis</strong> — para testar não pedimos cartão nem
         qualquer dado de pagamento.
       </p>

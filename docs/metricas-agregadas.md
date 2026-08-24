@@ -27,6 +27,11 @@ Todas computáveis só de METADADOS — mesma regra do relatório à fiscalizaç
 | % de casos concluídos | status `CONCLUIDA`/`ARQUIVADA` ÷ relatos com mais de 30 dias | `Report.status`, transições no `AuditLog` |
 | Relatos registrados (total) | contagem simples | `Report` |
 
+Nota para o dia da implementação: `AuditLog.detail` tem leitor privilegiado
+— o parser de transições é `src/lib/relatorio-fiscalizacao/transicoes.ts`,
+único declarado. A métrica de conclusão consome as transições por ele, não
+lendo `detail` por conta própria (achado preventivo do check nº 7).
+
 Invariantes de honestidade: janela de tempo explícita ao lado do número;
 excluir a empresa-demo e canais em teste; nunca segmentar por categoria em
 público enquanto a base for pequena (categoria agregada de base minúscula

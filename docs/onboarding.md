@@ -51,6 +51,21 @@ Passo a passo operacional para colocar uma empresa contratante no ar. O processo
    de **Divulgação** do painel administrativo, que exibe o link público e um
    **QR code** prontos para colar em intranet, e-mail, holerite ou cartaz.
 
+## Quando uma assinatura é iniciada (cliente pago) — checklist OBRIGATÓRIO
+
+A FAQ pública promete **NFS-e em toda cobrança**, e oferta pública vincula
+(CDC art. 30 — check de segurança nº 7, 23/08/2026). A emissão automática é
+ativada POR ASSINATURA, manualmente. Por isso, no dia em que uma empresa
+iniciar a assinatura:
+
+1. **Ativar a emissão automática de NFS-e na assinatura**, no painel do
+   Asaas (2 cliques). No mesmo dia, sem exceção — quem percebe a falta é o
+   financeiro do cliente, não nós.
+2. Conferir **valor × ciclo** da assinatura no Asaas (condição de fundador
+   registrada no app não muda o gateway sozinha — ver carta-fundador).
+3. Se for cliente fundador: estado próprio para não cair em cobrança
+   automática indevida (nota do programa fundador).
+
 ## Por que o link não é óbvio
 
 O endereço do canal **não é** simplesmente `/c/nome-da-empresa`. Se fosse,
