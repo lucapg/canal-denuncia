@@ -371,7 +371,14 @@ denúncias para pequenas empresas", "quanto custa", "NR-1", "em 30 dias". Hub
   `/base-legal`, URLs verificadas, + "registro das tratativas" no checklist
   — o bloco de duas colunas já existia) e item 7 (`Conformidade` com
   "A norma diz / O canal registra" por card, texto vetado repartido).
-- **P2 (quando houver dado ou cliente):** itens 5, 9 e 10.
+- **P2 (quando houver dado ou cliente) — alicerce pronto em 23/08/2026,
+  gatilhos definidos:** item 9 → `docs/trafego/depoimentos-fundadores.md`
+  (o escrito aos 60 dias já é contrapartida contratada do programa
+  fundador; o vídeo é upgrade a propor; dispara com o 1º fundador). Itens
+  5 e 10 → `docs/metricas-agregadas.md` (definições, fontes no schema e
+  piso de publicação ≥ 10 empresas ativas e ≥ 100 relatos reais — em
+  23/08/2026 a base era 3 empresas e 36 relatos, todos da demo; nada a
+  coletar: o schema já grava tudo, a série é retroativa).
 - **Nunca:** nomear a Aliant na copy pública. O contraste se faz pelo que o
   FarolSeguro é, não pelo que o outro deixa de ser.
 
