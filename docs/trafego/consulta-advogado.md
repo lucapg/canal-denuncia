@@ -162,6 +162,14 @@ que marque cada uma e, quando for "não pode", sugira a redação que ficaria co
 - A frase 12 me preocupa: a NR-1 **não usa o termo "canal de denúncias"** — exige
   "procedimentos para recebimento e acompanhamento de denúncias". Estou correto ao
   evitar dizer que a NR-1 exige canal?
+- **Atualização de 23/08/2026, antes do envio:** conferimos o texto oficial no
+  Planalto e **a palavra "canal" também não aparece na Lei 14.457/2022** — o
+  art. 23, II fala em "fixação de procedimentos para recebimento e
+  acompanhamento de denúncias ... garantido o anonimato da pessoa denunciante"
+  (0 ocorrências de "canal" na lei inteira). A **frase 1**, portanto, já sabemos
+  que precisa de reescrita; pedimos que valide esta versão: *"A Lei 14.457/2022
+  determina que as empresas com CIPA fixem procedimentos para recebimento e
+  acompanhamento de denúncias, com anonimato garantido."*
 - As frases 8 e 12 mencionam a Lei 12.846/2013. Minha pesquisa indicou que essa lei
   trata de atos contra a **administração pública**, e que associá-la à falta de
   canal trabalhista é confusão comum. **Devo simplesmente parar de citá-la** no
