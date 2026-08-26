@@ -22,8 +22,10 @@ export function SiteFooter({ note }: { note?: string }) {
         </div>
         <nav className="site-footer-colunas" aria-label="Links do rodapé">
           <div className="site-footer-grupo">
-            <p className="site-footer-titulo">Conheça</p>
-            <ul className="site-footer-lista">
+            <p className="site-footer-titulo" id="rodape-conheca">
+              Conheça
+            </p>
+            <ul className="site-footer-lista" aria-labelledby="rodape-conheca">
               <li>
                 <Link href="/demo">Demonstração guiada</Link>
               </li>
@@ -39,8 +41,13 @@ export function SiteFooter({ note }: { note?: string }) {
             </ul>
           </div>
           <div className="site-footer-grupo">
-            <p className="site-footer-titulo">Sua empresa</p>
-            <ul className="site-footer-lista">
+            <p className="site-footer-titulo" id="rodape-sua-empresa">
+              Sua empresa
+            </p>
+            <ul
+              className="site-footer-lista"
+              aria-labelledby="rodape-sua-empresa"
+            >
               <li>
                 <Link href="/admin/login">Área do responsável</Link>
               </li>
@@ -48,13 +55,19 @@ export function SiteFooter({ note }: { note?: string }) {
                 <Link href="/reivindicar">Reivindicar conta da sua empresa</Link>
               </li>
               <li>
+                Contato:{" "}
                 <a href={`mailto:${BRAND.contactEmail}`}>{BRAND.contactEmail}</a>
               </li>
             </ul>
           </div>
           <div className="site-footer-grupo">
-            <p className="site-footer-titulo">Documentos</p>
-            <ul className="site-footer-lista">
+            <p className="site-footer-titulo" id="rodape-documentos">
+              Documentos
+            </p>
+            <ul
+              className="site-footer-lista"
+              aria-labelledby="rodape-documentos"
+            >
               <li>
                 <Link href="/termos">
                   Termo de Adesão ({CURRENT_TERMS_VERSION})

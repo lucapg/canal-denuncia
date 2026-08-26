@@ -1543,7 +1543,11 @@
   .site-footer-colunas {
     grid-template-columns: 1fr;
   }
-  /* alvo de toque ≥ 44px para os links empilhados no celular */
+}
+/* alvo de toque ≥ 44px (mesmo mínimo do .lp-nav-burger em base.css): o
+   gatilho é o ponteiro, não a largura — iPad em retrato tem 768px e continua
+   sendo dedo. Tela estreita entra como cinto de segurança. */
+@media (pointer: coarse), (max-width: 600px) {
   .site-footer-lista a {
     padding: 12px 0;
   }

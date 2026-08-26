@@ -26,7 +26,7 @@ const MENU_ITEMS = [
 // própria página. No mobile, menu e ações ficam no painel retrátil.
 export function SiteNav({ cta = true }: { cta?: boolean }) {
   return (
-    <nav className="lp-nav">
+    <nav className="lp-nav" aria-label="Principal">
       <div className="lp-nav-inner">
         <Link href="/" className="brand-mark">
           <BrandMark />
