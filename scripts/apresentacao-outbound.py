@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # ─────────────────────────────────────────────────────────────────────────────
 # PREÇOS E OFERTAS — bloco único.
-# FONTE ÚNICA DA VERDADE: src/lib/plans.ts (PRICE_TIERS, ANNUAL_MONTHS_CHARGED,
+# FONTE ÚNICA DA VERDADE: src/lib/billing/plans.ts (PRICE_TIERS, ANNUAL_MONTHS_CHARGED,
 # ENTERPRISE_HEADCOUNT). Se mudar lá, atualize aqui e regenere o PDF.
 # O script confere plans.ts em tempo de execução e ABORTA se divergir.
 # ─────────────────────────────────────────────────────────────────────────────
@@ -50,11 +50,13 @@ NR1_DATE = "26/05/2026"
 
 
 def conferir_plans_ts() -> None:
-    """Compara o bloco de preços acima com src/lib/plans.ts e aborta se divergir."""
-    plans = ROOT / "src" / "lib" / "plans.ts"
+    """Compara o bloco de preços acima com src/lib/billing/plans.ts; aborta se faltar ou divergir."""
+    plans = ROOT / "src" / "lib" / "billing" / "plans.ts"
     if not plans.exists():
-        print(f"AVISO: {plans} não encontrado; usando os preços do script.", file=sys.stderr)
-        return
+        sys.exit(
+            f"ERRO: {plans} não encontrado.\n"
+            "Sem a fonte única de preços o guarda não confere nada — não gero o PDF."
+        )
     src = plans.read_text(encoding="utf-8")
     tiers = [
         (label, int(monthly))
@@ -68,7 +70,7 @@ def conferir_plans_ts() -> None:
         return
     if tiers != PRICE_TIERS or int(annual.group(1)) != ANNUAL_MONTHS_CHARGED:
         sys.exit(
-            "ERRO: preços do script divergem de src/lib/plans.ts.\n"
+            "ERRO: preços do script divergem de src/lib/billing/plans.ts.\n"
             f"  plans.ts:  {tiers}, anual={annual.group(1)}\n"
             f"  script:    {PRICE_TIERS}, anual={ANNUAL_MONTHS_CHARGED}\n"
             "Atualize o bloco de preços no topo do script e rode de novo."
