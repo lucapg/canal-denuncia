@@ -34,6 +34,13 @@ obrigadas a constituir CIPA (NR-05) devem adotar:
 - Item 1.5 (GRO, redação da Portaria MTE 1.419/2024): **entra em vigor em
   26/05/2026** (Portaria MTE nº 765, de 15/05/2025) — data do badge confirmada.
 - Outras alterações da Portaria 1.419/2024 vigem desde 26/05/2025.
+- **Nuance de fiscalização (parecer 5, 26/08/2026):** a fiscalização
+  orientadora — dupla visita — **persiste para ME/EPP** (LC nº 123/2006,
+  art. 55). Nunca afirmar "fiscalização punitiva" de forma genérica, e não
+  sugerir "multa na primeira visita" em copy dirigida a PME. Redação aprovada
+  para o marco: "Com o término do período de transição da NR-1 (Portaria MTE
+  nº 1.419/2024), a fiscalização do trabalho passou a exigir formalmente o
+  gerenciamento de riscos psicossociais no PGR."
 
 ### Pequenas empresas (seção 1.8) — nuance para o pitch PME
 - MEI: dispensado de elaborar PGR (1.8.1). ME/EPP graus de risco 1 e 2 sem

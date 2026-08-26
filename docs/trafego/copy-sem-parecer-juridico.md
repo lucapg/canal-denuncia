@@ -39,15 +39,25 @@ persuasivo.
 **Atualização — parecer 4 (26/08/2026):** o advogado LIBERA mencionar multa
 administrativa, inclusive valor, DESDE QUE acompanhada da ressalva de rodapé
 obrigatória: *"Multas administrativas aplicáveis pela fiscalização do MTE por
-infrações às NRs (art. 201 da CLT e NR-28)."* A trava de VALOR continua na
-prática por decisão nossa: só entra cifra vinda de fonte oficial conferida
-(anexos da NR-28 / Portaria MTP 667/2021) — ainda não verificamos nenhuma. Até
-lá: menção a multa com a ressalva, sem número.
+infrações às NRs (art. 201 da CLT e NR-28)."*
+**Atualização — parecer 5 (26/08/2026): a fonte chegou.** Enquadramento: NR-5,
+gradação do Anexo II da NR-28 c/c Portaria MTP 667/2021 — **R$ 1.201,00 a
+R$ 6.708,00 por infração** (médio/grande porte), NR-1 cumulada **R$ 7.200+**.
+Duas redações aprovadas: a recomendada, SEM número ("Evite multas
+administrativas e autos de infração..." + ressalva), e a com faixa ("autuações
+fiscais a partir de R$ 1.200,00 por item descumprido" + ressalva de que os
+valores variam por porte e grau). A Portaria tem atualização ANUAL — conferir
+a vigente antes de cada campanha. E lembrar a dupla visita de ME/EPP (LC
+123/2006, art. 55): não sugerir "multa na primeira visita" para o nosso
+público PME.
 
 **2. Nenhum caso de tribunal citado por nome, número ou valor.** Dos 10
 levantados, 3 têm número confirmado e nenhum foi lido no site oficial (o TST
 respondeu 403). Citar processo errado em material comercial é o tipo de erro que
 não se desfaz.
+**Atualização — parecer 5 (26/08/2026):** a faixa AGREGADA "R$ 5 mil a
+R$ 150 mil", sem citar processo, foi aprovada nominalmente (frase 6). A
+proibição continua para caso NOMEADO, número de processo ou valor individual.
 
 **3. Nada de Lei 12.846/2013 para PME.** É lei sobre atos contra a administração
 pública. Associá-la à falta de canal trabalhista é confusão comum de blog, e
@@ -93,15 +103,14 @@ adivinhar o que está proibido.
 
 ---
 
-> **Parecer 4 (26/08/2026) respondeu a consulta** — transcrição em
-> `docs/revisao-juridica/parecer-4-2026-08-26.md`, com regra de ouro, regra de
-> multas e uma tabela de 12 vereditos COM redações aprovadas. Atenção: a tabela
-> valida frases formuladas pelo advogado; das NOSSAS, as de nº 3, 5, 6 e 7
-> seguem sem marcação nominal (follow-up se quisermos usá-las). E a frase
-> interrogativa nº 4 dele ("já está em conformidade…?") é reprovada pelo NOSSO
-> test/public-copy.test.ts, que é mais rígido de propósito — usar exige decisão
-> do Lucas + mudança do corpus. As reescritas abaixo continuam valendo como
-> versões que dispensam parecer.
+> **A consulta está INTEIRAMENTE respondida** — parecer 4
+> (`docs/revisao-juridica/parecer-4-2026-08-26.md`: regra de ouro, tabela de 12
+> vereditos com redações aprovadas) + parecer 5, o follow-up
+> (`parecer-5-2026-08-26.md`: nossas frases 3, 5, 6 e 7 marcadas
+> nominalmente, interrogativas SEM "conformidade" aprovadas — e que também
+> passam no test/public-copy.test.ts — e multa com fonte e faixa). A produção
+> de criativos roda 100% sobre texto validado. As reescritas abaixo seguem
+> valendo, agora com os vereditos anotados em cada frase.
 
 ## As 12 frases da consulta, em versão que dispensa parecer
 
@@ -139,6 +148,12 @@ punitiva." — a data tem convergência forte de fontes, mas o texto da Portaria
 ✅ **Reescrita:** "A exigência de considerar riscos psicossociais no
 gerenciamento de riscos passou a valer em 26 de maio de 2026."
 *Factual, datado, sem qualificar o regime de fiscalização.*
+**Parecer 5 (26/08/2026): NÃO PODE na forma original** — "punitiva" genérica é
+excesso alarmista, e a fiscalização orientadora (dupla visita) PERSISTE para
+ME/EPP (LC 123/2006, art. 55) — nosso público. **Redação aprovada do
+advogado:** "Com o término do período de transição da NR-1 (Portaria MTE nº
+1.419/2024), a fiscalização do trabalho passou a exigir formalmente o
+gerenciamento de riscos psicossociais no PGR."
 
 ### Frase 4 — "Sua empresa pode estar irregular"
 
@@ -152,15 +167,22 @@ relatar sem se identificar — e provar depois que o relato foi tratado?"
 
 ### Frase 5 — Canal que não é divulgado
 
-❌ **Não usar como afirmação jurídica** — vem de jurisprudência não confirmada.
+❌ ~~Não usar como afirmação jurídica~~ — vinha de jurisprudência não
+confirmada. **Parecer 5 (26/08/2026): PODE, na forma original** —
+"juridicamente impecável": o *paper compliance* é agravante de culpa patronal
+por negligência (art. 932, III do CCB e art. 23, § 1º da Lei 14.457/2022).
+Liberada para criativos como está.
 
-✅ **Reescrita, como argumento de produto:** "Um canal que ninguém conhece não é
+✅ **Reescrita, como argumento de produto (segue disponível):** "Um canal que ninguém conhece não é
 usado, e canal sem uso não gera registro nenhum. Por isso o painel entrega o link
 e o QR code prontos para divulgar."
 
 ### Frase 6 — Faixa de condenações
 
-❌ **Não usar.** Os valores vêm de casos não confirmados.
+❌ ~~Não usar~~ — os valores vinham de casos não confirmados.
+**Parecer 5 (26/08/2026): PODE, na forma original** (agregado, sem citar
+processo): "retrata a realidade jurisprudencial dos TRTs e do TST sem prometer
+resultado". Liberada para criativos como está.
 
 ### Frase 7 — "O que protege é provar que apurou"
 
@@ -170,6 +192,12 @@ e o QR code prontos para divulgar."
 registrada com autor, ação e data. Se um dia for preciso demonstrar o que a
 empresa fez depois de receber o relato, o registro existe."
 *Diz o que o sistema faz. Não afirma o efeito jurídico disso.*
+**Parecer 5 (26/08/2026): NÃO PODE na forma original** — categórica, soa como
+promessa de blindagem processual (o resultado depende do conjunto
+fático-probatório, art. 818 da CLT). **Redação aprovada do advogado, liberada
+para criativos:** "Na Justiça do Trabalho, comprovar que a denúncia foi
+formalmente recebida e apurada é elemento indispensável para a defesa da
+empresa."
 
 ### Frases 8 e 12 — Lei 12.846/2013
 
