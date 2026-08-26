@@ -1450,51 +1450,103 @@
   flex-wrap: wrap;
 }
 
-/* rodapé — reabre a linha do horizonte do hero: a luz volta no fim da página */
+/* rodapé — reabre a linha do horizonte do hero: a luz volta no fim da página.
+   Estrutura: marca à esquerda e três colunas de links nomeadas à direita;
+   abaixo, a faixa do denunciante e a faixa legal, todas no mesmo --maxw.
+   Sem seletor genérico `.site-footer p`: ele vencia (0,1,1) as classes dos
+   blocos (0,1,0) e o max-width/margin declarados nelas nunca se aplicavam. */
 .site-footer {
   border-top: 1px solid rgba(var(--beacon-rgb), 0.45);
   background:
     radial-gradient(46% 30px at 50% 0%, rgba(var(--beacon-rgb), 0.14), transparent 75%),
     var(--ink-800);
   color: #9fb2c1;
-  padding: 44px 20px 40px;
+  padding: 48px 20px 40px;
 }
 .site-footer-inner {
   max-width: var(--maxw);
   margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  justify-content: space-between;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(230px, 1.2fr) 2.6fr;
+  gap: 40px;
+  align-items: start;
 }
 .site-footer .brand-mark {
   color: #fff;
 }
-.site-footer p {
+.site-footer-marca p {
   font-size: 0.9rem;
-  margin: 10px 0 0;
-  max-width: 42ch;
+  margin: 12px 0 0;
+  max-width: 34ch;
 }
 .site-footer a {
   color: #cdd9e3;
+  text-decoration-color: rgba(205, 217, 227, 0.35);
+  text-underline-offset: 3px;
+}
+.site-footer a:hover {
+  color: #fff;
+  text-decoration-color: var(--beacon);
+}
+.site-footer-colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 28px;
+}
+.site-footer-titulo {
+  margin: 0 0 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(var(--beacon-rgb), 0.85);
+}
+.site-footer-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+.site-footer-lista a {
+  display: inline-block;
+  padding: 4px 0;
 }
 /* caminho do denunciante no rodapé: discreto, sem formulário */
 .site-footer-relatar {
+  max-width: var(--maxw);
+  margin: 40px auto 0;
+}
+.site-footer-relatar-texto {
   max-width: 62ch;
-  margin: 26px 0 0;
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid rgba(var(--beacon-rgb), 0.35);
   font-size: 0.9rem;
   color: #adbecc;
 }
 .site-footer-legal {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  margin-top: 30px;
+  margin: 36px auto 0;
   padding-top: 18px;
   font-size: 0.82rem;
+  line-height: 1.6;
   color: #7f93a4;
   max-width: var(--maxw);
-  margin-left: auto;
-  margin-right: auto;
+}
+@media (max-width: 920px) {
+  .site-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+@media (max-width: 600px) {
+  .site-footer-colunas {
+    grid-template-columns: 1fr;
+  }
+  /* alvo de toque ≥ 44px para os links empilhados no celular */
+  .site-footer-lista a {
+    padding: 12px 0;
+  }
 }
 
 /* =========================================================================

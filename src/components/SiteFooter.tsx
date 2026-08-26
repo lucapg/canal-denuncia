@@ -5,11 +5,13 @@ import { BrandMark } from "./BrandLogo";
 
 // Rodapé único do site (landing e páginas institucionais). `note` acrescenta
 // uma linha específica da página à faixa legal (ex.: aviso de guia informativo).
+// Os links vivem em três grupos nomeados — conhecer o produto, operar a conta,
+// documentos — para o leitor achar o que procura sem varrer a lista inteira.
 export function SiteFooter({ note }: { note?: string }) {
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
-        <div>
+        <div className="site-footer-marca">
           <span className="brand-mark">
             <BrandMark />
           </span>
@@ -18,44 +20,75 @@ export function SiteFooter({ note }: { note?: string }) {
             integrado para a empresa responder cada denúncia.
           </p>
         </div>
-        <div>
-          <p style={{ marginTop: 0 }}>
-            Demonstração guiada: <Link href="/demo">/demo</Link>
-            <br />
-            Área do responsável: <Link href="/admin/login">/admin/login</Link>
-            <br />
-            Contato:{" "}
-            <a href={`mailto:${BRAND.contactEmail}`}>{BRAND.contactEmail}</a>
-            <br />
-            <Link href="/blog">Blog</Link>
-            <br />
-            <Link href="/diagnostico">Minha empresa precisa de canal?</Link>
-            <br />
-            <Link href="/base-legal">Base legal do canal de denúncias</Link>
-            <br />
-            <Link href="/termos">Termo de Adesão ({CURRENT_TERMS_VERSION})</Link>
-            <br />
-            <Link href="/privacidade">Política de privacidade</Link>
-            <br />
-            <Link href="/dpa">Acordo de Tratamento de Dados (DPA)</Link>
-            <br />
-            <Link href="/retencao">Política de Retenção e Descarte de Dados</Link>
-            <br />
-            <Link href="/reivindicar">Reivindicar conta da sua empresa</Link>
-          </p>
-        </div>
+        <nav className="site-footer-colunas" aria-label="Links do rodapé">
+          <div className="site-footer-grupo">
+            <p className="site-footer-titulo">Conheça</p>
+            <ul className="site-footer-lista">
+              <li>
+                <Link href="/demo">Demonstração guiada</Link>
+              </li>
+              <li>
+                <Link href="/diagnostico">Minha empresa precisa de canal?</Link>
+              </li>
+              <li>
+                <Link href="/base-legal">Base legal do canal de denúncias</Link>
+              </li>
+              <li>
+                <Link href="/blog">Blog</Link>
+              </li>
+            </ul>
+          </div>
+          <div className="site-footer-grupo">
+            <p className="site-footer-titulo">Sua empresa</p>
+            <ul className="site-footer-lista">
+              <li>
+                <Link href="/admin/login">Área do responsável</Link>
+              </li>
+              <li>
+                <Link href="/reivindicar">Reivindicar conta da sua empresa</Link>
+              </li>
+              <li>
+                <a href={`mailto:${BRAND.contactEmail}`}>{BRAND.contactEmail}</a>
+              </li>
+            </ul>
+          </div>
+          <div className="site-footer-grupo">
+            <p className="site-footer-titulo">Documentos</p>
+            <ul className="site-footer-lista">
+              <li>
+                <Link href="/termos">
+                  Termo de Adesão ({CURRENT_TERMS_VERSION})
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacidade">Política de privacidade</Link>
+              </li>
+              <li>
+                <Link href="/dpa">Acordo de Tratamento de Dados (DPA)</Link>
+              </li>
+              <li>
+                <Link href="/retencao">
+                  Política de Retenção e Descarte de Dados
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </nav>
       </div>
       {/* Caminho para quem chega aqui querendo relatar. Não há busca por
           empresa de propósito: o endereço do canal leva um sufixo aleatório
           para que só chegue quem o recebeu pelos meios da empresa
           (docs/onboarding.md, "Por que o link não é óbvio"). Texto, sem
           formulário e sem tracking. */}
-      <p className="site-footer-relatar">
-        Quer relatar algo sobre a empresa onde você trabalha? O canal dela tem
-        um endereço próprio, divulgado internamente — cartaz, intranet,
-        holerite, e-mail. Não existe busca por empresa aqui, de propósito: só
-        chega ao canal quem recebeu o endereço da própria empresa.
-      </p>
+      <div className="site-footer-relatar">
+        <p className="site-footer-titulo">Para quem quer relatar</p>
+        <p className="site-footer-relatar-texto">
+          Quer relatar algo sobre a empresa onde você trabalha? O canal dela tem
+          um endereço próprio, divulgado internamente — cartaz, intranet,
+          holerite, e-mail. Não existe busca por empresa aqui, de propósito: só
+          chega ao canal quem recebeu o endereço da própria empresa.
+        </p>
+      </div>
       {/* Sem "em conformidade" e sem a Lei 12.846/2013 — ver o comentário em
           src/app/layout.tsx e docs/trafego/copy-sem-parecer-juridico.md. O
           rodapé aparece em todas as páginas, então era o claim de conformidade
