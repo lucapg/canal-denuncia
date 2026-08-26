@@ -50,6 +50,24 @@ valores variam por porte e grau). A Portaria tem atualização ANUAL — conferi
 a vigente antes de cada campanha. E lembrar a dupla visita de ME/EPP (LC
 123/2006, art. 55): não sugerir "multa na primeira visita" para o nosso
 público PME.
+**As DUAS outras condições do parecer 4, tão obrigatórias quanto a ressalva**
+(check nº 8 pegou a régua registrando só uma): (a) **Regra de Ouro** — nunca
+"blindagem total contra fiscalização", "isenção automática de multas" ou
+"canal de denúncias obrigatório por lei"; (b) **vínculo proibido** — a multa é
+risco do DESCUMPRIMENTO DAS NORMAS, nunca penalidade por não assinar o
+FarolSeguro. O contraste que ensina: *"Multas de até R$ X: não deixe sua
+empresa vulnerável na fiscalização da CIPA"* = PODE com ressalva; *"Evite
+multas do MTE implementando o canal FarolSeguro"* = NÃO PODE (promessa de
+resultado atrelada ao produto). As duas citam multa; o que reprova a segunda
+é o vínculo com contratar.
+**Onde cada opção cabe:** anúncio de Search NÃO tem rodapé — a Opção 2 (com
+valor) só é executável em superfície com espaço para a ressalva (landing,
+e-mail, PDF, display); em Search, só a Opção 1. E a faixa do parecer é de
+médio/grande porte — para PME, o nosso público, use a Opção 1.
+**A rede continua armada:** test/public-copy.test.ts segue bloqueando cifra de
+multa em src/ — a liberação dos pareceres é para CRIATIVOS. O teste não se
+afrouxa para acomodar anúncio; levar cifra a uma página do site é decisão
+consciente do Lucas, com a ressalva visível na mesma página.
 
 **2. Nenhum caso de tribunal citado por nome, número ou valor.** Dos 10
 levantados, 3 têm número confirmado e nenhum foi lido no site oficial (o TST

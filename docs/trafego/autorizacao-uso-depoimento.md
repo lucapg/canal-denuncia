@@ -8,6 +8,15 @@
 > autoriza o uso público. Colher a assinatura ANTES do primeiro uso.
 > Nota: a minuta menciona "Quadro Resumo" — os campos do bloco de assinatura
 > cumprem o papel; se formalizarmos um quadro à parte, validar no primeiro uso.
+> **Documento ASSINADO nunca vai ao repositório** — carrega CPF, cargo e
+> assinatura de pessoa física; guardar fora do versionamento (check nº 8).
+> **Duas perguntas LGPD abertas para a próxima rodada com o advogado** (check
+> nº 8 — perguntar, não corrigir por conta): (a) para imagem/voz do
+> REPRESENTANTE, a base não seria consentimento específico (art. 7º, I) em vez
+> de legítimo interesse (§5º da minuta)?; (b) a carência de 30 dias úteis para
+> revogar (§4.2) é oponível quanto à MARCA — mas, para imagem/voz de pessoa
+> física, o art. 8º, §5º garante revogação a qualquer tempo. Registradas
+> também na Task for Lucas (item TERMO).
 
 ---
 
