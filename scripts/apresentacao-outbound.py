@@ -32,8 +32,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # ─────────────────────────────────────────────────────────────────────────────
 # PREÇOS E OFERTAS — bloco único.
 # FONTE ÚNICA DA VERDADE: src/lib/billing/plans.ts (PRICE_TIERS, ANNUAL_MONTHS_CHARGED,
-# ENTERPRISE_HEADCOUNT). Se mudar lá, atualize aqui e regenere o PDF.
-# O script confere plans.ts em tempo de execução e ABORTA se divergir.
+# ENTERPRISE_HEADCOUNT) e src/lib/billing/assinatura.ts (TRIAL_DIAS_TOTAIS).
+# Se mudar lá, atualize aqui e regenere o PDF. O script confere as duas fontes
+# em tempo de execução e ABORTA se algo faltar ou divergir.
 # ─────────────────────────────────────────────────────────────────────────────
 PRICE_TIERS = [
     ("1 a 19", 49),
@@ -50,7 +51,7 @@ NR1_DATE = "26/05/2026"
 
 
 def conferir_plans_ts() -> None:
-    """Compara o bloco de preços acima com src/lib/billing/plans.ts; aborta se faltar ou divergir."""
+    """Compara preços e ofertas acima com src/lib/billing/{plans,assinatura}.ts; aborta se faltar ou divergir."""
     plans = ROOT / "src" / "lib" / "billing" / "plans.ts"
     if not plans.exists():
         sys.exit(
@@ -74,6 +75,39 @@ def conferir_plans_ts() -> None:
             f"  plans.ts:  {tiers}, anual={annual.group(1)}\n"
             f"  script:    {PRICE_TIERS}, anual={ANNUAL_MONTHS_CHARGED}\n"
             "Atualize o bloco de preços no topo do script e rode de novo."
+        )
+    ent = re.search(r'ENTERPRISE_HEADCOUNT\s*=\s*\{[^}]*label:\s*"([^"]+)"', src)
+    if not ent:
+        sys.exit(
+            "ERRO: não consegui ler ENTERPRISE_HEADCOUNT.label de "
+            "src/lib/billing/plans.ts — o formato mudou; ajuste o parser deste guarda."
+        )
+    if ent.group(1) != ENTERPRISE_LABEL:
+        sys.exit(
+            "ERRO: rótulo enterprise do script diverge de src/lib/billing/plans.ts.\n"
+            f"  plans.ts:  {ent.group(1)!r}\n"
+            f"  script:    {ENTERPRISE_LABEL!r}\n"
+            "Atualize ENTERPRISE_LABEL no topo do script e rode de novo."
+        )
+    assinatura = ROOT / "src" / "lib" / "billing" / "assinatura.ts"
+    if not assinatura.exists():
+        sys.exit(
+            f"ERRO: {assinatura} não encontrado.\n"
+            "Sem a fonte única do trial o guarda não confere os dias — não gero o PDF."
+        )
+    dias_ts = re.search(r"TRIAL_DIAS_TOTAIS\s*=\s*(\d+)", assinatura.read_text(encoding="utf-8"))
+    dias_script = re.match(r"(\d+) dias", TRIAL_LINE)
+    if not dias_ts or not dias_script:
+        sys.exit(
+            "ERRO: não consegui ler TRIAL_DIAS_TOTAIS de src/lib/billing/assinatura.ts "
+            "(ou TRIAL_LINE não começa com 'N dias') — ajuste o parser deste guarda."
+        )
+    if int(dias_ts.group(1)) != int(dias_script.group(1)):
+        sys.exit(
+            "ERRO: dias do teste grátis divergem de src/lib/billing/assinatura.ts.\n"
+            f"  assinatura.ts:        {dias_ts.group(1)}\n"
+            f"  script (TRIAL_LINE):  {dias_script.group(1)}\n"
+            "Atualize TRIAL_LINE no topo do script e rode de novo."
         )
 
 
@@ -310,9 +344,9 @@ def s2_gancho(c):
         ),
         (
             "Lei 14.457/2022",
-            "Canal obrigatório com a CIPA",
-            "Empresas com CIPA devem manter canal de recebimento e apuração de denúncias — assédio incluído.",
-            "Sem canal, a exigência já está descumprida.",
+            "Procedimentos de denúncia com a CIPA",
+            "Empresas com CIPA devem fixar procedimentos para recebimento e acompanhamento de denúncias — assédio incluído.",
+            "O canal é como as empresas cumprem a exigência na prática.",
         ),
     ]
     cw, ch, gap = 347, 218, 20
@@ -453,7 +487,7 @@ def s5_anonimato(c):
         ("Sem IP", "Nenhum registro de IP, navegador ou localização."),
         ("Sem cadastro", "Acesso ao caso só por protocolo + senha."),
         ("Criptografia", "Relatos cifrados com AES-256-GCM."),
-        ("Zero rastreadores", "Nenhum script de terceiros na página do relato."),
+        ("Zero rastreadores", "Nenhum script de marketing ou analytics na página do relato."),
         ("IA 100% local", "Triagem roda em rede isolada, dentro do servidor."),
         ("Backup cifrado", "Até as cópias de segurança são criptografadas."),
     ]
