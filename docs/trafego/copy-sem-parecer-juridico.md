@@ -36,6 +36,13 @@ primeira o leitor responde sozinho e a segunda ele contesta.
 são incompatíveis e nenhum foi confirmado em texto oficial (`multas-pesquisa.md`,
 itens 9 a 13). Falar de "risco de autuação" sem cifra é seguro e quase tão
 persuasivo.
+**Atualização — parecer 4 (26/08/2026):** o advogado LIBERA mencionar multa
+administrativa, inclusive valor, DESDE QUE acompanhada da ressalva de rodapé
+obrigatória: *"Multas administrativas aplicáveis pela fiscalização do MTE por
+infrações às NRs (art. 201 da CLT e NR-28)."* A trava de VALOR continua na
+prática por decisão nossa: só entra cifra vinda de fonte oficial conferida
+(anexos da NR-28 / Portaria MTP 667/2021) — ainda não verificamos nenhuma. Até
+lá: menção a multa com a ressalva, sem número.
 
 **2. Nenhum caso de tribunal citado por nome, número ou valor.** Dos 10
 levantados, 3 têm número confirmado e nenhum foi lido no site oficial (o TST
@@ -85,6 +92,16 @@ permitida seja justificada. Quem escreve passa a defender o que usou, em vez de
 adivinhar o que está proibido.
 
 ---
+
+> **Parecer 4 (26/08/2026) respondeu a consulta** — transcrição em
+> `docs/revisao-juridica/parecer-4-2026-08-26.md`, com regra de ouro, regra de
+> multas e uma tabela de 12 vereditos COM redações aprovadas. Atenção: a tabela
+> valida frases formuladas pelo advogado; das NOSSAS, as de nº 3, 5, 6 e 7
+> seguem sem marcação nominal (follow-up se quisermos usá-las). E a frase
+> interrogativa nº 4 dele ("já está em conformidade…?") é reprovada pelo NOSSO
+> test/public-copy.test.ts, que é mais rígido de propósito — usar exige decisão
+> do Lucas + mudança do corpus. As reescritas abaixo continuam valendo como
+> versões que dispensam parecer.
 
 ## As 12 frases da consulta, em versão que dispensa parecer
 

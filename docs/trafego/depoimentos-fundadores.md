@@ -59,11 +59,11 @@ citar terceiros nomeados (cliente do cliente, concorrente, auditor por nome).
 
 ## Autorização e higiene
 
-- **Autorização por escrito, específica**: uso do vídeo/citação com nome,
-  cargo e logotipo, nos canais X (site, materiais comerciais), por prazo
-  definido e revogável para usos futuros. Modelo a validar com o apoio
-  jurídico ANTES do primeiro uso — não improvisar cláusula (mesmo caminho da
-  carta-fundador: aditivo escrito, nunca acordo verbal).
+- **Autorização por escrito, específica**: modelo VALIDADO pelo advogado no
+  parecer 4 (26/08/2026) — `autorizacao-uso-depoimento.md`, nesta pasta:
+  site + redes + materiais comerciais, 24 meses, revogável com 30 dias úteis,
+  gratuito e sem royalties. Usar como está e colher a assinatura ANTES do
+  primeiro uso; mudança de escopo volta ao advogado.
 - **Conferir cargo e atribuição no dia da publicação** — o erro observado no
   concorrente foi citação certa com autor errado.
 - **Citação publicada = conferida no áudio.** Transcrição automática serve

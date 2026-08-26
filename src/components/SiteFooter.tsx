@@ -63,8 +63,9 @@ export function SiteFooter({ note }: { note?: string }) {
           PGR) veio do parecer jurídico de 16/08/2026 — Termo, cláusula 1.2. */}
       <div className="site-footer-legal">
         {BRAND.name} · {BRAND.domain} · {BRAND.legalName}, CNPJ{" "}
-        {BRAND.legalCnpj}. Fornecemos a plataforma tecnológica do
-        canal de denúncias previsto na Lei 14.457/2022 e na NR-1; a apuração
+        {BRAND.legalCnpj}. Fornecemos a plataforma tecnológica do canal de
+        denúncias que operacionaliza os procedimentos previstos na Lei
+        14.457/2022 e na NR-1; a apuração
         das denúncias, o plano de ação e o gerenciamento de riscos cabem à
         empresa contratante. Não prestamos consultoria jurídica.
         {note ? ` ${note}` : ""}
