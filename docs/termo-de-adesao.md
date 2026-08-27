@@ -1,9 +1,11 @@
 > **Revisado por assessoria jurídica em 16/08/2026 (cláusulas 1–11), em
 > 17/08/2026 (cláusula 12 — `docs/revisao-juridica/parecer-2-2026-08-17.md`) e
-> em 18/08/2026 (cláusula 4.4 — `docs/revisao-juridica/parecer-3-2026-08-18.md`).**
+> em 18/08/2026 (cláusula 4.4 — `docs/revisao-juridica/parecer-3-2026-08-18.md`)
+> e em 27/08/2026 (cláusulas 3.1, 3.2 e 4.2 —
+> `docs/revisao-juridica/parecer-6-2026-08-27.md`).**
 > Termo de Adesão para contratação self-service (trial + assinatura) do
-> FarolSeguro. Versão: **v2**, publicada em 18/08/2026 e vigente em
-> 17/09/2026 (aviso prévio de 30 dias da cláusula 12.2).
+> FarolSeguro. Versão: **v3**, publicada em 27/08/2026 e vigente em
+> 26/09/2026 (aviso prévio de 30 dias da cláusula 12.2).
 >
 > **Primeira versão:** em 18/08/2026 o produto ainda não tinha contratante
 > real — as empresas cadastradas eram todas de teste —, então os textos que
@@ -14,7 +16,7 @@
 
 # Termo de Adesão — FarolSeguro
 
-**Versão v2 — publicada em 18 de agosto de 2026, vigente em 17 de setembro de 2026**
+**Versão v3 — publicada em 27 de agosto de 2026, vigente em 26 de setembro de 2026**
 
 Ao concluir o cadastro e assinalar expressamente o aceite eletrônico, a pessoa jurídica identificada no formulário de contratação ("CONTRATANTE") adere integralmente aos presentes termos e condições, que regem o licenciamento e uso da plataforma FarolSeguro, operada por Digital Logic Desenvolvimento de Software Ltda., inscrita no CNPJ/MF sob o nº 68.375.028/0001-47 ("CONTRATADA").
 
@@ -34,9 +36,9 @@ Ao concluir o cadastro e assinalar expressamente o aceite eletrônico, a pessoa 
 
 ## 3. Planos, faixas e anexos de denúncias
 
-3.1. O valor do serviço é estipulado por faixa de número total de colaboradores do CNPJ contratante (válido para empresas com até 1.999 colaboradores), conforme a tabela de preços pública vigente no momento da adesão em farolseguro.com.br. Empresas com 2.000 (dois mil) ou mais colaboradores contratam mediante proposta dedicada e contrato específico, fora deste Termo. Todos os recursos estão incluídos em todas as faixas (todas as categorias de relato, inclusive assédio e riscos psicossociais), sem cobrança adicional por usuário ou por denúncia.
+3.1. O valor do serviço é estipulado por faixa de número total de colaboradores da CONTRATANTE, somados os da matriz e os de todas as suas filiais cadastradas (válido para empresas com até 1.999 colaboradores no total consolidado), conforme a tabela de preços pública vigente no momento da adesão em farolseguro.com.br. Empresas com 2.000 (dois mil) ou mais colaboradores no total contratam mediante proposta dedicada e contrato específico, fora deste Termo. Todos os recursos estão incluídos em todas as faixas (todas as categorias de relato, inclusive assédio e riscos psicossociais), sem cobrança adicional por usuário ou por denúncia.
 
-3.2. São oferecidas as modalidades de contratação Mensal ou Anual — na Anual, em qualquer faixa, cobram-se 10 (dez) mensalidades por 12 (doze) meses de licenciamento. A cobrança é individualizada por CNPJ (matriz e filiais contratam canais próprios e autônomos).
+3.2. São oferecidas as modalidades de contratação Mensal ou Anual — na Anual, em qualquer faixa, cobram-se 10 (dez) mensalidades por 12 (doze) meses de licenciamento. A contratação é celebrada pelo CNPJ da matriz e abrange, sem custo adicional por unidade, as filiais que a CONTRATANTE cadastrar no painel, desde que compartilhem a mesma raiz de CNPJ (primeiros 8 dígitos). O preço aplicável considera a soma do quadro de colaboradores de todos os estabelecimentos vinculados, nos termos da Cláusula 3.1.
 
 3.3. **Retenção de arquivos e anexos:** arquivos digitais (imagens JPG/PNG ou documentos PDF de até 5 MB cada, limitados a 5 arquivos e 15 MB por relato) anexados pelo denunciante são armazenados de forma cifrada e excluídos automaticamente dos servidores da CONTRATADA 12 (doze) meses após o envio — retenção informada ao denunciante no momento do envio. A CONTRATANTE reconhece essa política técnica de descarte e compromete-se a efetuar o download e a custódia segura, em arquivo próprio, de quaisquer elementos necessários à instrução probatória de suas apurações.
 
@@ -44,7 +46,7 @@ Ao concluir o cadastro e assinalar expressamente o aceite eletrônico, a pessoa 
 
 4.1. A pessoa física que realiza o cadastro declara e garante, sob as penas da lei (art. 299 do Código Penal), possuir poderes de representação estatutária, contratual ou delegação expressa para vincular a CONTRATANTE a este Termo.
 
-4.2. A CONTRATANTE atesta a veracidade de todas as informações do cadastro, inclusive o número de colaboradores informado, que determina o plano e o preço aplicáveis. Constatada divergência, ou crescimento do quadro que altere a faixa tarifária, a CONTRATADA notificará a CONTRATANTE e procederá ao reenquadramento na faixa correta, com efeito sobre as cobranças a partir do ciclo subsequente, sem prejuízo das demais medidas previstas neste Termo.
+4.2. A CONTRATANTE compromete-se com a veracidade de todas as informações fornecidas no cadastro — inclusive a relação de filiais cadastradas e o somatório total de colaboradores vinculados à matriz e às referidas unidades, que determina a faixa tarifária aplicável. Constatada divergência no quadro total, ou crescimento que altere a faixa tarifária, a CONTRATADA notificará a CONTRATANTE e procederá ao reenquadramento na faixa correta, com efeito sobre as cobranças a partir do ciclo subsequente, sem prejuízo das demais medidas previstas neste Termo.
 
 4.3. **Contas não autorizadas e reivindicação:** cadastro efetuado por terceiro sem poderes constitui violação deste Termo e autoriza a CONTRATADA, mediante notificação ou denúncia formal, a suspender cautelarmente a conta durante a apuração. A pessoa jurídica titular do CNPJ poderá requerer a titularidade, a suspensão ou o cancelamento da conta mediante comprovação documental de representação legal (Junta Comercial/Receita Federal), conforme o procedimento descrito em farolseguro.com.br/reivindicar.
 

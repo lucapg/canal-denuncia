@@ -4,6 +4,12 @@ import { BRAND } from "@/lib/brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { turnstileSiteKey } from "@/lib/auth/turnstile";
+import {
+  currentTerms,
+  fmtDataBr,
+  termsAguardandoVigencia,
+  termsEffectiveFrom,
+} from "@/lib/termo/versoes";
 import { HEADCOUNT_RANGE_VALUES } from "@/lib/billing/plans";
 import { SignupForm } from "./SignupForm";
 
@@ -33,6 +39,14 @@ export default async function ComecarPage(props: {
   const faixa = HEADCOUNT_RANGE_VALUES.includes(faixaRaw) ? faixaRaw : null;
   const ciclo = sp.ciclo === "anual" ? ("anual" as const) : ("mensal" as const);
 
+  // Parecer 4 §3.2.B: enquanto a versão publicada do Termo aguarda vigência
+  // (aviso prévio da cláusula 12.2), quem adere manifesta ciência dela desde
+  // logo — a declaração acompanha o aceite. Fora da janela, nada aparece.
+  const versaoTermo = currentTerms();
+  const avisoVigenciaTermo = termsAguardandoVigencia(versaoTermo)
+    ? `Você adere desde logo à versão ${versaoTermo.version} do Termo, vigente a partir de ${fmtDataBr(termsEffectiveFrom(versaoTermo))} — manifesta ciência dela desde já, ressalvado o direito de rescisão sem ônus (cláusula 12.2).`
+    : null;
+
   return (
     <div className="lp">
       {/* Sem o CTA "Começar grátis": apontaria para esta própria página. */}
@@ -56,6 +70,7 @@ export default async function ComecarPage(props: {
           turnstileSiteKey={turnstileSiteKey()}
           defaultHeadcount={faixa}
           intendedCycle={ciclo}
+          avisoVigenciaTermo={avisoVigenciaTermo}
         />
 
         <p

@@ -212,9 +212,13 @@ export const FAQ = [
     q: "Canal de denúncias, canal confidencial, canal de ética, ouvidoria interna — é tudo a mesma coisa?",
     a: "Na prática, sim: são nomes diferentes para o mesmo mecanismo — um meio de relatar uma conduta com sigilo, que gera protocolo e é apurado pela empresa. 'Canal confidencial' e 'canal de ética' são como muitas empresas o chamam na comunicação interna; e nem a lei fixa um rótulo: a Lei 14.457/2022 e a NR-1 falam em procedimentos de recebimento e acompanhamento de denúncias — 'canal' é o nome que o mercado dá ao meio de operá-los. O FarolSeguro opera esse mecanismo — na divulgação, chame-o pelo nome que a sua equipe já conhece.",
   },
+  // Modelo comercial desde 26/08/2026: contrato único pela matriz, filiais
+  // como unidades do mesmo painel, preço pela soma de colaboradores. A
+  // resposta descreve só a mecânica do produto — sem claim jurídico sobre
+  // obrigações por estabelecimento (régua de copy).
   {
     q: "Temos matriz e filiais. Como funciona?",
-    a: "Cada CNPJ — matriz ou filial — contrata o seu próprio canal, pela faixa de colaboradores daquele CNPJ. É como as obrigações legais funcionam (por estabelecimento) e mantém o relatório de conformidade de cada unidade separado. No cadastro, o canal já nasce vinculado ao CNPJ informado, com a razão social conferida na Receita Federal.",
+    a: "Um contrato só, feito pelo CNPJ da matriz, cobre todas as unidades. As filiais são cadastradas no painel, cada uma ganha o seu próprio link de denúncias e quem relata pode indicar em qual unidade o fato aconteceu — tudo chega ao mesmo painel, separado por unidade. O preço é pela faixa que corresponde à soma de colaboradores de todas as unidades — matriz e filiais. No cadastro, informe o CNPJ da matriz; a razão social vem conferida na Receita Federal. Valem as unidades com a mesma raiz de CNPJ da matriz (os 8 primeiros dígitos); grupo com CNPJs de raiz distinta fala com o nosso contato comercial.",
   },
   {
     q: "Quanto tempo leva para colocar no ar?",
@@ -226,7 +230,7 @@ export const FAQ = [
   },
   {
     q: "Os valores são finais?",
-    a: `Sim. O preço da página é o preço da assinatura, definido pela faixa de colaboradores e cobrado por CNPJ: ${PRICE_TIERS.map((t) => `R$ ${t.monthly}/mês (${t.label})`).join(", ")}. Na oferta anual, em qualquer faixa, você paga ${ANNUAL_MONTHS_CHARGED} meses e usa 12 — o equivalente a 2 meses grátis. E toda assinatura começa com 30 dias grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com 2000 ou mais colaboradores têm atendimento dedicado: fale conosco.`,
+    a: `Sim. O preço da página é o preço da assinatura, definido pela faixa de colaboradores — somados os de matriz e filiais — e cobrado num contrato único pelo CNPJ da matriz: ${PRICE_TIERS.map((t) => `R$ ${t.monthly}/mês (${t.label})`).join(", ")}. Na oferta anual, em qualquer faixa, você paga ${ANNUAL_MONTHS_CHARGED} meses e usa 12 — o equivalente a 2 meses grátis. E toda assinatura começa com 30 dias grátis, sem pedir cartão — você testa com o canal em produção antes de qualquer pagamento. Empresas com 2000 ou mais colaboradores têm atendimento dedicado: fale conosco.`,
   },
   // Resposta completa desde 23/08/2026, com o OK do Lucas — o gatilho que o
   // comentário anterior previa aconteceu: gateway Asaas operacional e NFS-e
@@ -238,7 +242,7 @@ export const FAQ = [
   // cancelamento nem prazo aqui — isso é do Termo.
   {
     q: "Como funciona o pagamento? Precisa de cartão de crédito?",
-    a: "Não para testar — e depois você escolhe como pagar. Os 30 dias iniciais não pedem cartão nem qualquer dado de pagamento: você cria o canal, usa em produção e só decide no fim do teste. A assinatura, mensal ou anual e sempre por CNPJ, é paga por fatura do nosso parceiro de cobrança (Asaas), na qual a sua empresa escolhe Pix, boleto bancário ou cartão de crédito. Nada é debitado antes disso: a cobrança começa quando você inicia a assinatura no painel — e, a partir daí, é recorrente, mensal ou anual, conforme o Termo. E toda cobrança vem acompanhada da nota fiscal de serviço (NFS-e) — o que o seu financeiro precisa para lançar a despesa. Se a sua empresa tem processo de cadastro de fornecedor ou aprovação interna, escreva para a gente que acompanhamos por e-mail.",
+    a: "Não para testar — e depois você escolhe como pagar. Os 30 dias iniciais não pedem cartão nem qualquer dado de pagamento: você cria o canal, usa em produção e só decide no fim do teste. A assinatura, mensal ou anual, é paga por fatura do nosso parceiro de cobrança (Asaas), na qual a sua empresa escolhe Pix, boleto bancário ou cartão de crédito. Nada é debitado antes disso: a cobrança começa quando você inicia a assinatura no painel — e, a partir daí, é recorrente, mensal ou anual, conforme o Termo. E toda cobrança vem acompanhada da nota fiscal de serviço (NFS-e) — o que o seu financeiro precisa para lançar a despesa. Se a sua empresa tem processo de cadastro de fornecedor ou aprovação interna, escreva para a gente que acompanhamos por e-mail.",
   },
   // Decisão do Lucas (22/08/2026): atendimento é por e-mail, inclusive para
   // marcar videoconferência. É o contraste deliberado com o modelo de

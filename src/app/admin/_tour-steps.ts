@@ -28,6 +28,7 @@ export const ZONE_PATHS: Record<TourZone, string> = {
 // uma delas a sub-navegação com os alvos set-* está presente.
 const SETTINGS_PATHS = [
   "/admin/usuarios",
+  "/admin/configuracoes/unidades",
   "/admin/personalizacao",
   "/admin/divulgacao",
   "/admin/assinatura",
@@ -95,6 +96,13 @@ export const STEPS: TourStep[] = [
     title: "Usuários",
     body: "O comitê que trata as denúncias: convide quem avalia os casos e defina o papel de cada pessoa — Administrador (vê tudo) ou Gestor (trata denúncias). O setor informado alimenta a triagem de conflitos.",
     adminOnly: true,
+  },
+  {
+    key: "set-unidades",
+    target: "set-unidades",
+    zone: "settings",
+    title: "Unidades",
+    body: "A matriz e as filiais da empresa, no mesmo painel: cada unidade tem seu próprio endereço público de denúncias, e o administrador cadastra as filiais aqui.",
   },
   {
     key: "set-personalizacao",

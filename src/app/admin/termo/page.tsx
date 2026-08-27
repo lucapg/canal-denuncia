@@ -138,6 +138,22 @@ export default async function TermoPage() {
                   (cláusula 12.4) e já está em vigor: o acesso do administrador
                   ao painel depende do aceite expresso abaixo. Até o aceite,
                   permanece aplicável a versão anteriormente aceita.
+                  {/* Janela entre duas materiais (parecer 4 §3.2.B): a versão
+                      EXIGIDA já vige, mas o texto exibido e gravado no aceite
+                      é o da publicada, que ainda aguarda a própria vigência —
+                      declarar o alcance para o aceite não ser às cegas. */}
+                  {regime.material.version !== cur.version &&
+                    termsAguardandoVigencia(cur) && (
+                      <>
+                        {" "}
+                        O texto exibido e aceito é o da versão {cur.version},
+                        vigente a partir de{" "}
+                        {fmtDataBr(termsEffectiveFrom(cur))} — ao aceitá-lo,
+                        você manifesta ciência dela desde logo, satisfazendo
+                        também a versão {regime.material.version}, ressalvado o
+                        direito de rescisão sem ônus (cláusula 12.2).
+                      </>
+                    )}
                 </>
               ) : regime.tipo === "material-aguardando" ? (
                 <>

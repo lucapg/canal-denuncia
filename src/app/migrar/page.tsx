@@ -76,7 +76,7 @@ const FAQ_TROCA = [
   },
   {
     q: "Quanto custa?",
-    a: `O preço é público, por faixa de colaboradores e por CNPJ: a partir de R$ ${STARTING_MONTHLY_PRICE}/mês, com tudo incluído — categorias, anonimato, chat, trilha e relatório. Sem cotação, sem proposta comercial e sem reunião obrigatória. A tabela completa está na página inicial, na seção de preços.`,
+    a: `O preço é público, por faixa de colaboradores — somados os de matriz e filiais, num contrato único: a partir de R$ ${STARTING_MONTHLY_PRICE}/mês, com tudo incluído — categorias, anonimato, chat, trilha e relatório. Sem cotação, sem proposta comercial e sem reunião obrigatória. A tabela completa está na página inicial, na seção de preços.`,
   },
 ];
 

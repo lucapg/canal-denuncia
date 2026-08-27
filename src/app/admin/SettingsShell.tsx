@@ -10,7 +10,12 @@ import { AdminShell } from "./AdminShell";
 // só a moldura visual comum; cada página mantém seu próprio guard e actions.
 
 export type SettingsNavKey =
-  "usuarios" | "personalizacao" | "divulgacao" | "assinatura" | "senha";
+  | "usuarios"
+  | "unidades"
+  | "personalizacao"
+  | "divulgacao"
+  | "assinatura"
+  | "senha";
 
 const ITEMS: {
   key: SettingsNavKey;
@@ -25,6 +30,12 @@ const ITEMS: {
     label: "Usuários",
     hint: "Comitê que trata as denúncias",
     adminOnly: true,
+  },
+  {
+    key: "unidades",
+    href: "/admin/configuracoes/unidades",
+    label: "Unidades",
+    hint: "Matriz e filiais do canal",
   },
   {
     key: "personalizacao",

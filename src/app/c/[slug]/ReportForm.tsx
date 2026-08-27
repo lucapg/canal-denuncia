@@ -22,9 +22,17 @@ const RELATIONS = [
 export function ReportForm({
   slug,
   turnstileSiteKey = null,
+  unidades,
+  unidadeAtualId,
 }: {
   slug: string;
   turnstileSiteKey?: string | null;
+  // Unidades (canais) da empresa, da mais antiga (matriz/principal) para a
+  // mais nova — presentes só quando há mais de uma. O denunciante pode
+  // indicar em qual delas o fato aconteceu; o padrão é a unidade do link
+  // por onde ele entrou.
+  unidades?: { id: string; name: string }[];
+  unidadeAtualId?: string;
 }) {
   const action = submitReport.bind(null, slug);
   const [state, formAction] = useActionState<SubmitState, FormData>(action, {
@@ -139,6 +147,25 @@ export function ReportForm({
         placeholder="Descreva o que aconteceu, com o máximo de detalhes possível."
         {...validityMsg("Descreva o ocorrido com pelo menos 20 caracteres.")}
       />
+
+      {unidades && unidades.length > 1 && (
+        <>
+          <label htmlFor="unidadeId">Em qual unidade aconteceu?</label>
+          <select id="unidadeId" name="unidadeId" defaultValue={unidadeAtualId}>
+            {unidades.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name}
+              </option>
+            ))}
+          </select>
+          <p className="muted" style={{ fontSize: "0.85rem" }}>
+            A unidade indicada fica registrada no caso, visível à empresa, e
+            ajuda no encaminhamento. Em uma unidade com poucas pessoas,
+            indicá-la pode estreitar quem poderia ter relatado — se preferir,
+            deixe como está.
+          </p>
+        </>
+      )}
 
       <div className="row">
         <div>

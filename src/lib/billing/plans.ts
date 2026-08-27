@@ -139,6 +139,10 @@ export function headcountRangeFloor(n: number): number {
 // e comparados com o PISO da faixa declarada, para não acusar em falso quem
 // está no começo de uma faixa larga.
 // Mesma regra do scripts/audita-porte.js (JS puro, mantido em separado).
+// Desde o modelo matriz+filiais (26/08/2026), o headcount declarado SOMA
+// todas as unidades, mas o porte consultado na Receita é o da matriz — o
+// sinal fica mais ruidoso para grupos com muitas unidades pequenas; é sinal
+// de triagem humana, nunca bloqueio (a mensagem em signup/sinais.ts avisa).
 export function porteConflitaComHeadcount(
   porte: string | null | undefined,
   headcount: number | null | undefined,

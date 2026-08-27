@@ -48,9 +48,22 @@ export const TERMS_HISTORY: readonly TermsVersion[] = [
     summary:
       "Cláusula 4.4: procedimento de reivindicação de conta — documentos exigidos, 5 dias úteis para o cadastro originário se manifestar e congelamento dos relatos preexistentes na transferência de titularidade.",
   },
+  {
+    // Parecer 6 (27/08/2026): contrato único pela matriz. Publicada em
+    // 27/08/2026 e vigente em 26/09/2026 — 30 dias da cláusula 12.2, porque
+    // mudança na regra de preço é material pela 12.4. Para a base antiga a
+    // migração é por opção expressa (parecer 6): cadastrar a primeira filial
+    // exige o aceite desta versão (gate em src/lib/empresa/unidades.ts),
+    // mesmo antes da vigência.
+    version: "v3",
+    date: "2026-09-26",
+    material: true,
+    summary:
+      "Cláusulas 3.1, 3.2 e 4.2: contrato único pelo CNPJ da matriz — filiais da mesma raiz de CNPJ cadastradas no painel sem custo por unidade, preço pela soma de colaboradores de todas as unidades e reenquadramento por divergência do quadro consolidado.",
+  },
 ];
 
-export const CURRENT_TERMS_VERSION = "v2";
+export const CURRENT_TERMS_VERSION = "v3";
 
 // "v10" → 10; "v9" → 9; nulo, vazio ou fora do padrão → 0 (nunca aceitou /
 // versão desconhecida conta como a mais antiga possível).

@@ -62,7 +62,9 @@ export function sinaisDeCadastro(c: CadastroParaSinais): string[] {
     sinais.push(`situação cadastral ${c.cnpjSituacao} na Receita`);
   }
   if (porteConflitaComHeadcount(c.cnpjPorte, c.headcount)) {
-    sinais.push("porte na Receita incompatível com colaboradores declarados");
+    sinais.push(
+      "porte na Receita da matriz incompatível com os colaboradores declarados (a declaração soma matriz e filiais)",
+    );
   }
   return sinais;
 }
