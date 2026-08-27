@@ -78,7 +78,8 @@ export default async function AdminHome(props: {
     select: { id: true, slug: true, name: true },
   });
   const multiUnit = channels.length > 1;
-  // O filtro só aceita slugs de canais da própria empresa (validação implícita).
+  // Só canais da PRÓPRIA empresa: o findMany acima já é escopado por
+  // companyId, então slug alheio (ou inválido) não casa e cai na visão geral.
   const selectedChannel = channels.find((c) => c.slug === searchParams.unidade);
 
   const where: {
