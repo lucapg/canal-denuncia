@@ -1,41 +1,53 @@
-# Minuta — cláusulas 3.1 e 3.2: contrato único pela matriz, filiais incluídas
+# Solicitação 6 — alteração das cláusulas 3.1 e 3.2: contrato único pela matriz, filiais incluídas
 
-**Status: MINUTA para o advogado. Nada aqui está em vigor.** O Termo vigente
-não foi alterado; esta proposta acompanha a mudança de produto do item 27 da
-TODO AGENT (26/08/2026): plano contratado só pelo CNPJ da matriz, preço pela
-soma de colaboradores de todas as unidades, filiais cadastradas no painel e
-seleção de unidade no formulário do denunciante.
+**Para:** [nome/e-mail do advogado ou escritório]
+**Assunto:** FarolSeguro — 6ª rodada: alteração das cláusulas 3.1/3.2 do Termo (matriz + filiais)
+**Anexos:** nenhum (as duas cláusulas estão transcritas abaixo, na redação
+vigente e na proposta)
 
-**Trava de lançamento:** o código do modelo novo (cadastro de filiais no
-painel, seleção de unidade no relato, copy de preço "soma matriz + filiais")
-NÃO PODE ir a produção enquanto o Termo publicado disser o contrário — hoje a
-3.2 afirma que "matriz e filiais contratam canais próprios e autônomos". Ordem
-obrigatória: advogado aprova → termo versão nova (TERMS_HISTORY +
-CURRENT_TERMS_VERSION + docs/termo-de-adesao.md) → deploy do lote junto.
+> Rascunho de 27/08/2026 para revisão do Lucas. NÃO enviar sem preencher o
+> destinatário e conferir a saudação.
 
-## 3.1 — texto vigente
+---
+
+Olá, [nome], tudo bem?
+
+Obrigado pelos dois pareceres de 26/08 — a régua de anúncios fechou e já está
+em produção. Esta rodada é curta e é sobre o **Termo de Adesão**: vamos mudar o
+modelo comercial e preciso da sua validação em duas cláusulas antes de publicar
+qualquer coisa.
+
+**O que muda no produto:** hoje o Termo diz que cada CNPJ contrata o seu canal
+(matriz e filiais separadamente). O modelo novo é um **contrato único, celebrado
+pelo CNPJ da matriz**, cobrindo as filiais que a contratante cadastrar no
+painel, com o preço definido pela **soma de colaboradores de todas as
+unidades**. O software já está pronto e NÃO será publicado antes de o Termo
+novo estar vigente — a ordem é: sua aprovação → nova versão do Termo →
+publicação de tudo junto.
+
+## Cláusula 3.1 — vigente
 
 > O valor do serviço é estipulado por faixa de número total de colaboradores
 > do CNPJ contratante (válido para empresas com até 1.999 colaboradores),
 > conforme a tabela de preços pública vigente no momento da adesão em
-> farolseguro.com.br. [segue inalterado]
+> farolseguro.com.br. [restante inalterado]
 
-## 3.1 — proposta
+## Cláusula 3.1 — proposta
 
 > O valor do serviço é estipulado por faixa de número total de colaboradores
 > da CONTRATANTE, somados os da matriz e os de todas as suas filiais (válido
 > para empresas com até 1.999 colaboradores no total), conforme a tabela de
-> preços pública vigente no momento da adesão em farolseguro.com.br. [segue
-> inalterado]
+> preços pública vigente no momento da adesão em farolseguro.com.br.
+> [restante inalterado]
 
-## 3.2 — texto vigente
+## Cláusula 3.2 — vigente
 
 > São oferecidas as modalidades de contratação Mensal ou Anual — na Anual, em
 > qualquer faixa, cobram-se 10 (dez) mensalidades por 12 (doze) meses de
 > licenciamento. A cobrança é individualizada por CNPJ (matriz e filiais
 > contratam canais próprios e autônomos).
 
-## 3.2 — proposta
+## Cláusula 3.2 — proposta
 
 > São oferecidas as modalidades de contratação Mensal ou Anual — na Anual, em
 > qualquer faixa, cobram-se 10 (dez) mensalidades por 12 (doze) meses de
@@ -44,13 +56,22 @@ CURRENT_TERMS_VERSION + docs/termo-de-adesao.md) → deploy do lote junto.
 > cadastrar no painel, e o preço considera a soma de colaboradores de todas as
 > unidades, na forma da Cláusula 3.1.
 
-## Perguntas para o advogado
+## As três perguntas
 
-1. A mudança é material (afeta cobrança de quem já aderiu)? Empresas ativas
-   hoje: contratos por CNPJ individual — precisam de re-aceite ou a versão
-   nova vale só para adesões novas com effectiveFrom futuro?
-2. "Filiais" deve ser definido (mesma raiz de CNPJ? estabelecimento inscrito
-   como filial na RFB?) ou a redação aberta basta, já que o cadastro é
-   autodeclarado no painel?
-3. A declaração de número de colaboradores somado (base do preço) precisa de
-   cláusula de veracidade/ajuste de faixa, como já há para a faixa simples?
+1. **Materialidade e re-aceite:** a mudança afeta como se cobra. Para quem já
+   aderiu no modelo por CNPJ, precisamos de re-aceite, ou a versão nova pode
+   valer só para adesões novas (com vigência futura marcada)?
+2. **Definição de "filial":** precisamos definir (mesma raiz de CNPJ?
+   estabelecimento inscrito como filial na RFB?) ou a redação aberta basta,
+   considerando que o cadastro de filiais é autodeclarado no painel?
+3. **Veracidade do headcount somado:** a declaração do número de colaboradores
+   (agora somando as unidades) é a base do preço. Precisa de cláusula de
+   veracidade/ajuste de faixa, nos moldes da que já existe para a faixa
+   simples?
+
+Como nas rodadas anteriores: não preciso de parecer extenso — as redações
+corrigidas (se as propostas não servirem) e as três respostas objetivas
+resolvem.
+
+Obrigado!
+Lucas
