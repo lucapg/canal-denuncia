@@ -31,8 +31,13 @@ export function SignupForm({
   turnstileSiteKey = null,
   defaultHeadcount = null,
   intendedCycle = "mensal",
+  avisoVigenciaTermo = null,
 }: {
   turnstileSiteKey?: string | null;
+  // Declaração do parecer 4 §3.2.B, montada pela página (server): aparece só
+  // enquanto a versão publicada do Termo aguarda vigência (aviso prévio da
+  // cláusula 12.2) — quem adere manifesta ciência da versão futura desde logo.
+  avisoVigenciaTermo?: string | null;
   // Pré-seleção vinda do CTA por faixa da landing (?faixa=), já validada
   // pela página contra HEADCOUNT_RANGE_VALUES.
   defaultHeadcount?: number | null;
@@ -363,6 +368,12 @@ export function SignupForm({
             </Link>
             .
           </label>
+
+          {avisoVigenciaTermo && (
+            <p className="muted" style={{ fontSize: "0.85rem", marginTop: 6 }}>
+              {avisoVigenciaTermo}
+            </p>
+          )}
 
           <Turnstile siteKey={turnstileSiteKey} />
 
