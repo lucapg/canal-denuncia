@@ -35,7 +35,7 @@ As partes, acima qualificadas, têm entre si justo e contratado o presente instr
 
 1.4. **Denunciante:** qualquer pessoa que registre um relato pelo Canal, de forma anônima ou identificada, a seu critério.
 
-1.5. **Plano:** o plano único do serviço, com **todas as funcionalidades incluídas** em qualquer contratação (todas as categorias de denúncia, inclusive assédio e riscos psicossociais, sem cobrança por usuário ou por denúncia); o que varia é o **preço, definido pela faixa de número de colaboradores** do CNPJ da CONTRATANTE, conforme a Cláusula 5.
+1.5. **Plano:** o plano único do serviço, com **todas as funcionalidades incluídas** em qualquer contratação (todas as categorias de denúncia, inclusive assédio e riscos psicossociais, sem cobrança por usuário ou por denúncia); o que varia é o **preço, definido pela faixa de número total de colaboradores** da CONTRATANTE — somados os da matriz e os das filiais cadastradas —, conforme a Cláusula 5.
 
 ## 2. Objeto
 
@@ -67,9 +67,9 @@ f) guardar as apurações concluídas em arquivo seguro pelo prazo legal aplicá
 
 ## 5. Preço, faturamento e pagamento
 
-5.1. **Preço:** o serviço tem preço definido por **faixa de número de colaboradores** do CNPJ da CONTRATANTE, válido para CONTRATANTES com até 1999 (mil novecentos e noventa e nove) colaboradores — a partir de 2000 (dois mil) colaboradores, a contratação se dá mediante **proposta dedicada**, com valores e condições próprios. Há duas ofertas em cada faixa: **mensal** e **anual** — na anual, em qualquer faixa, cobram-se **10 (dez) mensalidades por 12 (doze) meses de uso**. O preço vale por CNPJ: matriz e cada filial contratam o seu próprio canal.
+5.1. **Preço:** o serviço tem preço definido por **faixa de número total de colaboradores** da CONTRATANTE — somados os da matriz e os das filiais cadastradas —, válido para CONTRATANTES com até 1999 (mil novecentos e noventa e nove) colaboradores no total consolidado — a partir de 2000 (dois mil) colaboradores, a contratação se dá mediante **proposta dedicada**, com valores e condições próprios. Há duas ofertas em cada faixa: **mensal** e **anual** — na anual, em qualquer faixa, cobram-se **10 (dez) mensalidades por 12 (doze) meses de uso**. A contratação é celebrada pelo CNPJ da matriz e abrange, sem custo adicional por unidade, as filiais da mesma raiz de CNPJ (primeiros 8 dígitos) que a CONTRATANTE cadastrar no painel; o preço considera a soma do quadro de colaboradores de todos os estabelecimentos vinculados (parecer de 27/08/2026, cláusulas 3.1/3.2 do Termo).
 
-5.1.1. **Faixa e oferta contratadas** — no momento da assinatura, **assinalar (☑) uma única linha e coluna** da tabela abaixo: a faixa correspondente ao número de colaboradores do CNPJ da CONTRATANTE e a oferta (mensal ou anual) escolhida. A faixa assinalada formaliza a declaração da CONTRATANTE prevista na cláusula 5.5.
+5.1.1. **Faixa e oferta contratadas** — no momento da assinatura, **assinalar (☑) uma única linha e coluna** da tabela abaixo: a faixa correspondente ao número total de colaboradores da CONTRATANTE (matriz e filiais cadastradas, somados) e a oferta (mensal ou anual) escolhida. A faixa assinalada formaliza a declaração da CONTRATANTE prevista na cláusula 5.5.
 
 | Faixa de colaboradores | Oferta mensal | Oferta anual (10 mensalidades / 12 meses de uso) |
 | --- | --- | --- |

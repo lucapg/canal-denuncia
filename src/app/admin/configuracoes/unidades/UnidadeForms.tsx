@@ -56,9 +56,11 @@ export function FormNovaFilial() {
       <label htmlFor="filial-cnpj">CNPJ da filial (opcional)</label>
       <input id="filial-cnpj" name="cnpj" {...CNPJ_PROPS} />
       <p className="muted" style={{ fontSize: "0.88rem" }}>
-        Informativo, apenas para a sua organização interna: o contrato do canal
-        é um só, pelo CNPJ da matriz. A filial ganha um endereço público
-        próprio, gerado automaticamente.
+        O contrato do canal é um só, pelo CNPJ da matriz — as filiais
+        compartilham a raiz do CNPJ da matriz (os 8 primeiros dígitos). Grupo
+        econômico com CNPJs de raiz distinta contrata por proposta dedicada:
+        fale com o comercial. A filial ganha um endereço público próprio,
+        gerado automaticamente.
       </p>
       <p style={{ marginTop: 20 }}>
         <SubmitButton label="Cadastrar filial" pendingLabel="Cadastrando..." />

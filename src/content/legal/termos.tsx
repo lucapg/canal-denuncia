@@ -27,7 +27,7 @@ export const TERMOS_TITULO = <>Termo de Adesão — {BRAND.name}</>;
 
 export const TERMOS_SUBTITULO = (
   <>
-    Versão v2 — vigente em 17 de setembro de 2026 · {BRAND.name} ·{" "}
+    Versão v3 — vigente em 26 de setembro de 2026 · {BRAND.name} ·{" "}
     {BRAND.domain}
   </>
 );
@@ -46,7 +46,7 @@ export function TextoTermos() {
       <div className="card">
         <p>
           <strong>
-            Versão v2 — publicada em 18 de agosto de 2026, vigente em 17 de
+            Versão v3 — publicada em 27 de agosto de 2026, vigente em 26 de
             setembro de 2026
           </strong>
         </p>
@@ -105,11 +105,12 @@ export function TextoTermos() {
         <h2>3. Planos, faixas e anexos de denúncias</h2>
         <p>
           3.1. O valor do serviço é estipulado por faixa de número total de
-          colaboradores do CNPJ contratante (válido para empresas com até 1.999
-          colaboradores), conforme a tabela de preços pública vigente no momento
-          da adesão em {BRAND.domain}. Empresas com 2.000 (dois mil) ou mais
-          colaboradores contratam mediante proposta dedicada e contrato
-          específico, fora deste Termo. Todos os recursos estão incluídos em
+          colaboradores da CONTRATANTE, somados os da matriz e os de todas as
+          suas filiais cadastradas (válido para empresas com até 1.999
+          colaboradores no total consolidado), conforme a tabela de preços
+          pública vigente no momento da adesão em {BRAND.domain}. Empresas com
+          2.000 (dois mil) ou mais colaboradores no total contratam mediante
+          proposta dedicada e contrato específico, fora deste Termo. Todos os recursos estão incluídos em
           todas as faixas (todas as categorias de relato, inclusive assédio e
           riscos psicossociais), sem cobrança adicional por usuário ou por
           denúncia.
@@ -117,8 +118,12 @@ export function TextoTermos() {
         <p>
           3.2. São oferecidas as modalidades de contratação Mensal ou Anual — na
           Anual, em qualquer faixa, cobram-se 10 (dez) mensalidades por 12
-          (doze) meses de licenciamento. A cobrança é individualizada por CNPJ
-          (matriz e filiais contratam canais próprios e autônomos).
+          (doze) meses de licenciamento. A contratação é celebrada pelo CNPJ da
+          matriz e abrange, sem custo adicional por unidade, as filiais que a
+          CONTRATANTE cadastrar no painel, desde que compartilhem a mesma raiz
+          de CNPJ (primeiros 8 dígitos). O preço aplicável considera a soma do
+          quadro de colaboradores de todos os estabelecimentos vinculados, nos
+          termos da Cláusula 3.1.
         </p>
         <p>
           3.3. <strong>Retenção de arquivos e anexos:</strong> arquivos digitais
@@ -142,13 +147,15 @@ export function TextoTermos() {
           vincular a CONTRATANTE a este Termo.
         </p>
         <p>
-          4.2. A CONTRATANTE atesta a veracidade de todas as informações do
-          cadastro, inclusive o número de colaboradores informado, que determina
-          o plano e o preço aplicáveis. Constatada divergência, ou crescimento
-          do quadro que altere a faixa tarifária, a CONTRATADA notificará a
-          CONTRATANTE e procederá ao reenquadramento na faixa correta, com
-          efeito sobre as cobranças a partir do ciclo subsequente, sem prejuízo
-          das demais medidas previstas neste Termo.
+          4.2. A CONTRATANTE compromete-se com a veracidade de todas as
+          informações fornecidas no cadastro — inclusive a relação de filiais
+          cadastradas e o somatório total de colaboradores vinculados à matriz
+          e às referidas unidades, que determina a faixa tarifária aplicável.
+          Constatada divergência no quadro total, ou crescimento que altere a
+          faixa tarifária, a CONTRATADA notificará a CONTRATANTE e procederá ao
+          reenquadramento na faixa correta, com efeito sobre as cobranças a
+          partir do ciclo subsequente, sem prejuízo das demais medidas previstas
+          neste Termo.
         </p>
         <p>
           4.3. <strong>Contas não autorizadas e reivindicação:</strong> cadastro
@@ -383,13 +390,15 @@ export function TextoTermos() {
         </p>
 
         <RodapeVersao>
-          Versão v2 — publicada em 18/08/2026 e vigente em 17/09/2026 (aviso
+          Versão v3 — publicada em 27/08/2026 e vigente em 26/09/2026 (aviso
           prévio de 30 dias da cláusula 12.2). Quem adere a partir da publicação
-          aceita esta versão, que é a exibida aqui; contratos firmados antes
-          seguem na v1 até a vigência, e o texto da versão aceita é fornecido
-          mediante solicitação (cláusula 12.1). Cláusulas 1–11 revisadas por
-          assessoria jurídica em 16/08/2026, cláusula 12 no parecer de
-          17/08/2026 e cláusula 4.4 no parecer de 18/08/2026.
+          aceita esta versão, que é a exibida aqui; contratos anteriores seguem
+          na versão aceita até a vigência de cada mudança (v2 em 17/09/2026, v3
+          em 26/09/2026), e o texto da versão aceita é fornecido mediante
+          solicitação (cláusula 12.1). Cláusulas 1–11 revisadas por assessoria
+          jurídica em 16/08/2026, cláusula 12 no parecer de 17/08/2026, cláusula
+          4.4 no parecer de 18/08/2026 e cláusulas 3.1, 3.2 e 4.2 no parecer de
+          27/08/2026.
         </RodapeVersao>
       </div>
     </>

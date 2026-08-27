@@ -1,7 +1,11 @@
 // Cadastro de unidades (src/lib/empresa/unidades.ts) num SQLite descartável:
 // só ADMIN escreve, escopo por empresa, CNPJ opcional validado/normalizado,
 // slug de filial com o mesmo gerador do provisionamento e as travas de
-// exclusão (matriz/única/e com denúncias). A matriz é a unidade MAIS ANTIGA —
+// exclusão (matriz/única/e com denúncias). Desde o Termo v3 (parecer 6,
+// 27/08/2026), criarFilial exige o aceite da v3 — cadastrar filial é a opção
+// expressa pelo contrato único da matriz — e o CNPJ de filial, quando a
+// empresa tem Company.cnpj, precisa ter a MESMA RAIZ (8 primeiros dígitos,
+// cláusula 3.2). A matriz é a unidade MAIS ANTIGA —
 // mesma convenção do relatório (src/lib/painel-relatorio) — e por isso os
 // canais dos cenários nascem com createdAt explícito.
 //
@@ -28,14 +32,25 @@ let seq = 0;
 const CNPJ_VALIDO = "04252011000110";
 const CNPJ_VALIDO_MASCARADO = "11.222.333/0001-81";
 const CNPJ_INVALIDO = "11.222.333/0001-80";
+// Mesma raiz do CNPJ_VALIDO (04.252.011), número de ordem 0002 — o par dos
+// cenários de raiz da cláusula 3.2 (DVs conferidos pelo módulo 11).
+const CNPJ_MESMA_RAIZ = "04252011000209";
 
-async function novaEmpresa(nome: string) {
+// termsVersion/cnpj opcionais: o padrão (sem os campos) é a conta antiga —
+// nunca aceitou termo nenhum e não tem CNPJ gravado. Os cenários de
+// criarFilial passam termsVersion "v3" por causa do gate do parecer 6.
+async function novaEmpresa(
+  nome: string,
+  dados?: { termsVersion?: string; cnpj?: string },
+) {
   seq += 1;
   return prisma.company.create({
     data: {
       name: nome,
       slug: `empresa-${seq}-${Date.now()}`,
       status: "ACTIVE",
+      termsVersion: dados?.termsVersion ?? null,
+      cnpj: dados?.cnpj ?? null,
     },
   });
 }
@@ -159,7 +174,7 @@ test("criarFilial: GESTOR não cria (e nada é gravado)", async () => {
 });
 
 test("criarFilial: CNPJ inválido falha; válido (com ou sem máscara) normaliza para a máscara canônica", async () => {
-  const empresa = await novaEmpresa("Fiscal Ltda");
+  const empresa = await novaEmpresa("Fiscal Ltda", { termsVersion: "v3" });
   await novoCanal(empresa.id, "Principal", "2026-01-01T10:00:00Z");
   const admin = ator(empresa.id, "ADMIN");
 
@@ -211,7 +226,7 @@ test("criarFilial: CNPJ inválido falha; válido (com ou sem máscara) normaliza
 });
 
 test("criarFilial: slug com sufixo aleatório, único e diferente do da matriz — mesmo com o mesmo nome", async () => {
-  const empresa = await novaEmpresa("Aurora Ltda");
+  const empresa = await novaEmpresa("Aurora Ltda", { termsVersion: "v3" });
   const matriz = await novoCanal(
     empresa.id,
     "Principal",
@@ -398,7 +413,9 @@ test("excluirUnidade: unidade com denúncia não sai; matriz e única não saem;
 });
 
 test("criarFilial respeita o teto de unidades por empresa", async () => {
-  const empresa = await novaEmpresa("Empresa Cheia");
+  const empresa = await novaEmpresa("Empresa Cheia", {
+    termsVersion: "v3",
+  });
   await novoCanal(empresa.id, "Matriz", "2026-01-01T00:00:00Z");
   // Preenche até o teto (a matriz conta como unidade).
   const faltam = mod.MAX_UNIDADES_POR_EMPRESA - 1;
@@ -418,4 +435,126 @@ test("criarFilial respeita o teto de unidades por empresa", async () => {
     mod.MAX_UNIDADES_POR_EMPRESA,
   );
   assert.equal((await auditoria(empresa.id, "UNIDADE_CRIADA")).length, 0);
+});
+
+test("criarFilial: sem o aceite do Termo v3 (v2 ou nenhum) nada é criado — cadastrar filial é a opção expressa pelo contrato único (parecer 6)", async () => {
+  const naV2 = await novaEmpresa("Ainda Na V2 Ltda", { termsVersion: "v2" });
+  const semAceite = await novaEmpresa("Nunca Aceitou Ltda");
+  await novoCanal(naV2.id, "Principal", "2026-01-01T10:00:00Z");
+  await novoCanal(semAceite.id, "Principal", "2026-01-01T10:00:00Z");
+
+  for (const empresa of [naV2, semAceite]) {
+    const r = await mod.criarFilial(ator(empresa.id, "ADMIN"), {
+      nome: "Filial Bloqueada",
+    });
+    assert.deepEqual(r, { ok: false, erro: mod.ERRO_ACEITE_TERMO_FILIAIS });
+    assert.equal(
+      await prisma.channel.count({ where: { companyId: empresa.id } }),
+      1,
+    );
+    assert.equal((await auditoria(empresa.id, "UNIDADE_CRIADA")).length, 0);
+  }
+});
+
+test("criarFilial: com o Termo v3 aceito a filial é criada — e versão posterior também passa (o gate é >= v3, não == v3)", async () => {
+  const naV3 = await novaEmpresa("Na V3 Ltda", { termsVersion: "v3" });
+  const naV4 = await novaEmpresa("Na V4 Ltda", { termsVersion: "v4" });
+  await novoCanal(naV3.id, "Principal", "2026-01-01T10:00:00Z");
+  await novoCanal(naV4.id, "Principal", "2026-01-01T10:00:00Z");
+
+  const r3 = await mod.criarFilial(ator(naV3.id, "ADMIN"), {
+    nome: "Filial Liberada",
+  });
+  assert.ok(r3.ok);
+
+  const r4 = await mod.criarFilial(ator(naV4.id, "ADMIN"), {
+    nome: "Filial Futura",
+  });
+  assert.ok(r4.ok);
+});
+
+test("criarFilial: CNPJ de raiz diferente da matriz falha (cláusula 3.2) e nada é criado; mesma raiz cria", async () => {
+  const empresa = await novaEmpresa("Grupo Raiz Ltda", {
+    termsVersion: "v3",
+    cnpj: "04.252.011/0001-10", // raiz 04.252.011
+  });
+  await novoCanal(empresa.id, "Principal", "2026-01-01T10:00:00Z");
+  const admin = ator(empresa.id, "ADMIN");
+
+  const divergente = await mod.criarFilial(admin, {
+    nome: "Filial De Outro Grupo",
+    cnpj: CNPJ_VALIDO_MASCARADO, // raiz 11.222.333
+  });
+  assert.deepEqual(divergente, {
+    ok: false,
+    erro: mod.ERRO_RAIZ_CNPJ_DIVERGENTE,
+  });
+  assert.equal(
+    await prisma.channel.count({ where: { companyId: empresa.id } }),
+    1,
+  );
+  assert.equal((await auditoria(empresa.id, "UNIDADE_CRIADA")).length, 0);
+
+  // Mesma raiz, outro número de ordem (0002), sem máscara: cria e normaliza.
+  const mesmaRaiz = await mod.criarFilial(admin, {
+    nome: "Filial Da Mesma Raiz",
+    cnpj: CNPJ_MESMA_RAIZ,
+  });
+  assert.ok(mesmaRaiz.ok);
+  assert.equal(mesmaRaiz.unidade.cnpj, "04.252.011/0002-09");
+});
+
+test("criarFilial: empresa sem Company.cnpj (conta antiga) aceita filial com qualquer CNPJ válido", async () => {
+  const empresa = await novaEmpresa("Conta Antiga Ltda", {
+    termsVersion: "v3",
+  });
+  await novoCanal(empresa.id, "Principal", "2026-01-01T10:00:00Z");
+
+  // Sem raiz da matriz para comparar, o CNPJ da filial só precisa ser válido.
+  const r = await mod.criarFilial(ator(empresa.id, "ADMIN"), {
+    nome: "Filial Da Conta Antiga",
+    cnpj: CNPJ_VALIDO_MASCARADO,
+  });
+  assert.ok(r.ok);
+  assert.equal(r.unidade.cnpj, "11.222.333/0001-81");
+});
+
+test("editarUnidade: CNPJ de raiz divergente da matriz não salva (cláusula 3.2); mesma raiz salva", async () => {
+  // Sem termsVersion de propósito: o gate do Termo v3 vale só para CRIAR
+  // filial (o ato de optar); editar unidade existente não é a opção.
+  const empresa = await novaEmpresa("Edita Raiz Ltda", {
+    cnpj: "04.252.011/0003-81", // raiz 04.252.011
+  });
+  await novoCanal(empresa.id, "Principal", "2026-01-01T10:00:00Z");
+  const filial = await novoCanal(
+    empresa.id,
+    "Filial Oeste",
+    "2026-02-01T10:00:00Z",
+  );
+  const admin = ator(empresa.id, "ADMIN");
+
+  const divergente = await mod.editarUnidade(admin, {
+    unidadeId: filial.id,
+    nome: "Filial Oeste",
+    cnpj: CNPJ_VALIDO_MASCARADO, // raiz 11.222.333
+  });
+  assert.deepEqual(divergente, {
+    ok: false,
+    erro: mod.ERRO_RAIZ_CNPJ_DIVERGENTE,
+  });
+  let depois = await prisma.channel.findUniqueOrThrow({
+    where: { id: filial.id },
+  });
+  assert.equal(depois.cnpj, null);
+  assert.equal((await auditoria(empresa.id, "UNIDADE_EDITADA")).length, 0);
+
+  // Mesma raiz da matriz: salva normalmente (Channel.cnpj não é único).
+  const mesmaRaiz = await mod.editarUnidade(admin, {
+    unidadeId: filial.id,
+    nome: "Filial Oeste",
+    cnpj: CNPJ_VALIDO,
+  });
+  assert.deepEqual(mesmaRaiz, { ok: true });
+  depois = await prisma.channel.findUniqueOrThrow({ where: { id: filial.id } });
+  assert.equal(depois.cnpj, "04.252.011/0001-10");
 });

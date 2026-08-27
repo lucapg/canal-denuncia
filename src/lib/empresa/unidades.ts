@@ -6,9 +6,10 @@
 // relatório (src/lib/painel-relatorio) — e não pode ser excluída; o slug dela
 // é o slug da própria empresa, criado no signup (src/lib/signup/provisioning.ts).
 //
-// O CNPJ da unidade é opcional e apenas informativo: o contrato é pelo CNPJ
-// da MATRIZ (Company.cnpj). Guardamos formatado ("00.000.000/0000-00"), como
-// Company.cnpj.
+// O CNPJ da unidade é opcional: o contrato é pelo CNPJ da MATRIZ
+// (Company.cnpj) e, quando informado, o CNPJ da filial precisa compartilhar a
+// RAIZ (8 primeiros dígitos) do CNPJ da matriz — cláusula 3.2 do Termo (v3).
+// Guardamos formatado ("00.000.000/0000-00"), como Company.cnpj.
 //
 // As escritas exigem papel ADMIN (GESTOR só enxerga a lista) e gravam
 // auditoria aqui mesmo, com o ator do painel — mesmo desenho de
@@ -16,8 +17,9 @@
 
 import { prisma } from "../db";
 import { auditarComoAdmin } from "../audit";
-import { formatCnpj, isValidCnpj } from "../signup/cnpj";
+import { formatCnpj, isValidCnpj, onlyDigits } from "../signup/cnpj";
 import { generateCompanySlug } from "../signup/slug";
+import { termsVersionNumber } from "../termo/versoes";
 
 // Ator do painel (estruturalmente compatível com SessionAdmin): as escritas
 // usam id/nome para a trilha, companyId como ESCOPO e role como permissão.
@@ -56,6 +58,21 @@ export const ERRO_EXCLUIR_MATRIZ =
   "A unidade principal (matriz) não pode ser excluída.";
 export const ERRO_EXCLUIR_COM_DENUNCIAS =
   "Esta unidade já recebeu denúncias e não pode ser excluída — o histórico dos casos precisa ser preservado.";
+
+// Versão do Termo que introduziu o contrato único pela matriz (v3, parecer
+// jurídico 6 de 27/08/2026). O parecer manda a base antiga migrar por OPÇÃO
+// EXPRESSA — e cadastrar a primeira filial É o ato de optar, então o aceite
+// vem antes de qualquer filial. Constante própria DE PROPÓSITO: não amarrar a
+// CURRENT_TERMS_VERSION, que continuará subindo com versões futuras sem
+// relação com filiais — o gate é "aceitou a v3 ou posterior", não "aceitou a
+// última".
+const VERSAO_MINIMA_FILIAIS = 3;
+
+export const ERRO_ACEITE_TERMO_FILIAIS =
+  "O cadastro de filiais faz parte do Termo de Adesão v3 (contrato único pela matriz). Para cadastrar filiais, aceite a versão vigente do Termo em /admin/termo.";
+
+export const ERRO_RAIZ_CNPJ_DIVERGENTE =
+  "O CNPJ da filial precisa ter a mesma raiz de CNPJ da matriz — os 8 primeiros dígitos, critério da cláusula 3.2 do Termo. Grupo econômico com CNPJs de raiz distinta contrata por proposta dedicada: fale com o contato comercial.";
 
 // Ordem canônica das unidades: da mais antiga para a mais nova (a primeira é
 // a matriz). O id desempata criações no mesmo instante, para "quem é a
@@ -115,6 +132,28 @@ function normalizaCnpjOpcional(
   return { ok: true, cnpj: formatCnpj(texto) };
 }
 
+// Raiz do CNPJ: os 8 primeiros dígitos, comuns à matriz e às filiais da mesma
+// pessoa jurídica (o que varia entre elas é o número de ordem e os dígitos
+// verificadores).
+function raizCnpj(cnpj: string): string {
+  return onlyDigits(cnpj).slice(0, 8);
+}
+
+// Cláusula 3.2 do Termo (v3): a filial cadastrada compartilha a MESMA raiz de
+// CNPJ da matriz (Company.cnpj). Só compara quando os DOIS lados existem:
+// - filial sem CNPJ segue permitida (o campo é opcional);
+// - empresa sem Company.cnpj gravado (conta antiga, anterior à
+//   obrigatoriedade do CNPJ no cadastro) aceita sem validar — não há raiz da
+//   matriz contra a qual comparar, e bloquear congelaria o cadastro de
+//   filiais dessas contas.
+function raizConfereComAMatriz(
+  cnpjFilial: string | null,
+  cnpjMatriz: string | null,
+): boolean {
+  if (!cnpjFilial || !cnpjMatriz) return true;
+  return raizCnpj(cnpjFilial) === raizCnpj(cnpjMatriz);
+}
+
 // Unidade do ESCOPO do ator: id fora da empresa dele responde o mesmo "não
 // encontrada" de sempre (não distinguir "não existe" de "não é sua").
 function unidadeDaEmpresa(ator: AtorPainel, unidadeId: string) {
@@ -144,10 +183,25 @@ export async function criarFilial(
 ): Promise<ResultadoUnidade<UnidadeDaEmpresa>> {
   if (ator.role !== "ADMIN") return { ok: false, erro: ERRO_SOMENTE_ADMIN };
 
+  // Gate do parecer 6: cadastrar filial é a opção expressa pelo contrato
+  // único da matriz (Termo v3) — sem o aceite da v3 (ou posterior), nada é
+  // criado. O select já traz o CNPJ da matriz para a checagem de raiz abaixo.
+  const empresa = await prisma.company.findUnique({
+    where: { id: ator.companyId },
+    select: { termsVersion: true, cnpj: true },
+  });
+  if (
+    !empresa ||
+    termsVersionNumber(empresa.termsVersion) < VERSAO_MINIMA_FILIAIS
+  )
+    return { ok: false, erro: ERRO_ACEITE_TERMO_FILIAIS };
+
   const nome = validaNome(dados.nome);
   if (!nome) return { ok: false, erro: ERRO_NOME_INVALIDO };
   const cnpj = normalizaCnpjOpcional(dados.cnpj);
   if (!cnpj.ok) return { ok: false, erro: ERRO_CNPJ_INVALIDO };
+  if (!raizConfereComAMatriz(cnpj.cnpj, empresa.cnpj))
+    return { ok: false, erro: ERRO_RAIZ_CNPJ_DIVERGENTE };
 
   const existentes = await prisma.channel.count({
     where: { companyId: ator.companyId },
@@ -211,6 +265,17 @@ export async function editarUnidade(
   if (!nome) return { ok: false, erro: ERRO_NOME_INVALIDO };
   const cnpj = normalizaCnpjOpcional(dados.cnpj);
   if (!cnpj.ok) return { ok: false, erro: ERRO_CNPJ_INVALIDO };
+
+  // A cláusula 3.2 vale também aqui: sem esta checagem, a filial nasceria com
+  // CNPJ da raiz certa e o trocaria depois por um de outra raiz.
+  if (cnpj.cnpj) {
+    const empresa = await prisma.company.findUnique({
+      where: { id: ator.companyId },
+      select: { cnpj: true },
+    });
+    if (!raizConfereComAMatriz(cnpj.cnpj, empresa?.cnpj ?? null))
+      return { ok: false, erro: ERRO_RAIZ_CNPJ_DIVERGENTE };
+  }
 
   const mudancas: string[] = [];
   if (nome !== unidade.name) {

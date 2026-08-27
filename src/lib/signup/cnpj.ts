@@ -2,7 +2,7 @@
 // confere os dois dígitos verificadores pelo algoritmo oficial (módulo 11).
 
 // Mantém apenas os dígitos de uma entrada qualquer (aceita máscara ou não).
-function onlyDigits(raw: string): string {
+export function onlyDigits(raw: string): string {
   return (raw ?? "").replace(/\D+/g, "");
 }
 

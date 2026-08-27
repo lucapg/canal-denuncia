@@ -218,7 +218,7 @@ export const FAQ = [
   // obrigações por estabelecimento (régua de copy).
   {
     q: "Temos matriz e filiais. Como funciona?",
-    a: "Um contrato só, feito pelo CNPJ da matriz, cobre todas as unidades. As filiais são cadastradas no painel, cada uma ganha o seu próprio link de denúncias e quem relata pode indicar em qual unidade o fato aconteceu — tudo chega ao mesmo painel, separado por unidade. O preço é pela faixa que corresponde à soma de colaboradores de todas as unidades — matriz e filiais. No cadastro, informe o CNPJ da matriz; a razão social vem conferida na Receita Federal.",
+    a: "Um contrato só, feito pelo CNPJ da matriz, cobre todas as unidades. As filiais são cadastradas no painel, cada uma ganha o seu próprio link de denúncias e quem relata pode indicar em qual unidade o fato aconteceu — tudo chega ao mesmo painel, separado por unidade. O preço é pela faixa que corresponde à soma de colaboradores de todas as unidades — matriz e filiais. No cadastro, informe o CNPJ da matriz; a razão social vem conferida na Receita Federal. Valem as unidades com a mesma raiz de CNPJ da matriz (os 8 primeiros dígitos); grupo com CNPJs de raiz distinta fala com o nosso contato comercial.",
   },
   {
     q: "Quanto tempo leva para colocar no ar?",
