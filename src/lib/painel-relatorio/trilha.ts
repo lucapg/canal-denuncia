@@ -29,6 +29,8 @@ export const ACTION_LABELS: Record<string, string> = {
   USUARIO_EXCLUIDO: "Usuário excluído",
   PRIORIDADE_ALTERADA: "Prioridade alterada",
   UNIDADE_CRIADA: "Unidade criada",
+  UNIDADE_EDITADA: "Unidade alterada",
+  UNIDADE_EXCLUIDA: "Unidade excluída",
   PERSONALIZACAO_ALTERADA: "Personalização alterada",
   // Relatório de verificação emitido PELA PLATAFORMA à fiscalização (Termo,
   // cl. 8) — src/lib/relatorio-fiscalizacao/. Não confundir com RELATORIO_GERADO.

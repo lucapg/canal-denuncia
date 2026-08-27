@@ -132,6 +132,12 @@ model Channel {
   companyId String
   slug      String   @unique
   name      String
+  // CNPJ da filial — opcional e apenas INFORMATIVO (exibido no cadastro de
+  // unidades do painel). O contrato e a cobrança são pelo CNPJ da MATRIZ
+  // (Company.cnpj); este campo não entra em billing nem em validação de
+  // contrato. Guardado formatado ("00.000.000/0000-00"), como Company.cnpj.
+  // Nullable: db push aplica sem perda de dados.
+  cnpj      String?
   createdAt DateTime @default(now())
 
   company Company  @relation(fields: [companyId], references: [id])

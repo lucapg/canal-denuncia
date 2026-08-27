@@ -244,8 +244,10 @@ test("trilha: rótulos das ações (código desconhecido volta como está)", () 
     actionLabel("RELATORIO_FISCALIZACAO_EMITIDO"),
     "Relatório de verificação emitido pela plataforma",
   );
+  assert.equal(actionLabel("UNIDADE_EDITADA"), "Unidade alterada");
+  assert.equal(actionLabel("UNIDADE_EXCLUIDA"), "Unidade excluída");
   assert.equal(actionLabel("ACAO_NOVA"), "ACAO_NOVA");
-  assert.equal(Object.keys(ACTION_LABELS).length, 27);
+  assert.equal(Object.keys(ACTION_LABELS).length, 29);
 });
 
 test("trilha: resolveActor usa o nome ATUAL do admin; senão actorLabel; senão actorType", () => {

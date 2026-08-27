@@ -685,6 +685,12 @@
   color: #8a5a06;
   border-color: var(--warn-line);
 }
+/* pílula "Matriz" da lista de unidades (Configurações > Unidades) */
+.rep-tag-matriz {
+  background: rgba(10, 30, 48, 0.06);
+  color: var(--ink-700);
+  border-color: var(--line-strong);
+}
 .rep-badges {
   display: inline-flex;
   flex-direction: column;
