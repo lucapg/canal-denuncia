@@ -159,8 +159,10 @@ export function ReportForm({
             ))}
           </select>
           <p className="muted" style={{ fontSize: "0.85rem" }}>
-            Indicar a unidade ajuda no encaminhamento do caso — se não tiver
-            certeza, pode deixar como está.
+            A unidade indicada fica registrada no caso, visível à empresa, e
+            ajuda no encaminhamento. Em uma unidade com poucas pessoas,
+            indicá-la pode estreitar quem poderia ter relatado — se preferir,
+            deixe como está.
           </p>
         </>
       )}

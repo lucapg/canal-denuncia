@@ -89,11 +89,15 @@ export async function submitReport(
   if (unidadeBruta && unidadeBruta !== channel.id) {
     // Teto de tamanho só para não levar lixo arbitrário à consulta (um cuid
     // tem ~25 caracteres); acima disso trata como unidade inexistente.
+    // Escopo na PRÓPRIA query (id + companyId): uma refatoração futura não
+    // tem como devolver canal de outra empresa por este caminho.
     const escolhida =
       unidadeBruta.length <= 100
-        ? await prisma.channel.findUnique({ where: { id: unidadeBruta } })
+        ? await prisma.channel.findFirst({
+            where: { id: unidadeBruta, companyId: channel.companyId },
+          })
         : null;
-    if (!escolhida || escolhida.companyId !== channel.companyId) {
+    if (!escolhida) {
       return {
         ok: false,
         error:

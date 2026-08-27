@@ -39,7 +39,9 @@ export default async function UnidadesPage() {
         a empresa pode divulgar só o endereço geral (o da matriz): com mais de
         uma unidade cadastrada, o formulário do relato deixa o denunciante
         indicar em qual unidade o fato aconteceu. QR code e cartaz de cada
-        endereço ficam em <Link href="/admin/divulgacao">Divulgação</Link>.
+        endereço ficam em <Link href="/admin/divulgacao">Divulgação</Link>. O nome
+        de cada unidade aparece no formulário público do canal — evite nomes
+        que exponham informação sensível.
       </Notice>
 
       <div className="card">

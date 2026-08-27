@@ -396,3 +396,26 @@ test("excluirUnidade: unidade com denúncia não sai; matriz e única não saem;
   assert.match(trilha[0].detail ?? "", /Filial "Filial Vazia" excluída/);
   assert.equal(trilha[0].actorId, admin.id);
 });
+
+test("criarFilial respeita o teto de unidades por empresa", async () => {
+  const empresa = await novaEmpresa("Empresa Cheia");
+  await novoCanal(empresa.id, "Matriz", "2026-01-01T00:00:00Z");
+  // Preenche até o teto (a matriz conta como unidade).
+  const faltam = mod.MAX_UNIDADES_POR_EMPRESA - 1;
+  await prisma.channel.createMany({
+    data: Array.from({ length: faltam }, (_, i) => ({
+      companyId: empresa.id,
+      name: `Filial ${i + 1}`,
+      slug: `cheia-${i + 1}-${Date.now()}`,
+    })),
+  });
+
+  const admin = ator(empresa.id, "ADMIN");
+  const r = await mod.criarFilial(admin, { nome: "Filial Excedente" });
+  assert.deepEqual(r, { ok: false, erro: mod.ERRO_LIMITE_UNIDADES });
+  assert.equal(
+    await prisma.channel.count({ where: { companyId: empresa.id } }),
+    mod.MAX_UNIDADES_POR_EMPRESA,
+  );
+  assert.equal((await auditoria(empresa.id, "UNIDADE_CRIADA")).length, 0);
+});

@@ -124,6 +124,15 @@ function unidadeDaEmpresa(ator: AtorPainel, unidadeId: string) {
   });
 }
 
+// Teto anti-abuso: cada filial cria um endereço público PERMANENTE (só sai
+// se nunca recebeu denúncia), e o contrato único pela matriz tirou o freio
+// econômico que o modelo por CNPJ tinha. 30 é folga para o público-alvo
+// (PME até 1.999 colaboradores); acima disso é conversa com o suporte.
+export const MAX_UNIDADES_POR_EMPRESA = 30;
+export const ERRO_LIMITE_UNIDADES = `Limite de ${MAX_UNIDADES_POR_EMPRESA} unidades por empresa atingido. Fale com o suporte se precisar de mais.`;
+export const ERRO_ENDERECO_EM_USO =
+  "Não foi possível gerar um endereço único para a filial — tente de novo.";
+
 // ---- escritas (papel ADMIN) ---------------------------------------------
 
 // Cria uma filial da empresa do ator. O slug público nasce do MESMO gerador
@@ -140,6 +149,12 @@ export async function criarFilial(
   const cnpj = normalizaCnpjOpcional(dados.cnpj);
   if (!cnpj.ok) return { ok: false, erro: ERRO_CNPJ_INVALIDO };
 
+  const existentes = await prisma.channel.count({
+    where: { companyId: ator.companyId },
+  });
+  if (existentes >= MAX_UNIDADES_POR_EMPRESA)
+    return { ok: false, erro: ERRO_LIMITE_UNIDADES };
+
   let slug = generateCompanySlug(nome);
   for (let tentativa = 0; tentativa < 5; tentativa++) {
     const ocupado = await prisma.channel.findUnique({ where: { slug } });
@@ -147,9 +162,18 @@ export async function criarFilial(
     slug = generateCompanySlug(nome);
   }
 
-  const canal = await prisma.channel.create({
-    data: { companyId: ator.companyId, name: nome, slug, cnpj: cnpj.cnpj },
-  });
+  let canal;
+  try {
+    canal = await prisma.channel.create({
+      data: { companyId: ator.companyId, name: nome, slug, cnpj: cnpj.cnpj },
+    });
+  } catch (e) {
+    // Janela entre a checagem do slug e o create (campo @unique): outra
+    // criação simultânea pode ocupar o slug. Erro claro em vez de 500.
+    if ((e as { code?: string })?.code === "P2002")
+      return { ok: false, erro: ERRO_ENDERECO_EM_USO };
+    throw e;
+  }
 
   await auditarComoAdmin(
     ator,
