@@ -93,6 +93,11 @@ export type CasoPainel = {
   isAnonymous: boolean;
   incidentDate: string | null;
   reporterRelation: string | null;
+  // Unidade (canal) em que a denúncia foi registrada — preenchida SÓ quando a
+  // empresa tem mais de um canal; com um canal só sai null e a página não
+  // exibe nada. Caso legado sem channelId conta como "Principal" (mesma
+  // convenção da lista de denúncias e do relatório).
+  unidade: string | null;
   createdAt: Date;
   updatedAt: Date;
   // Campos sensíveis já em claro.
@@ -139,6 +144,7 @@ export async function carregarCasoParaPainel(
     await prisma.report.findUnique({
       where: { id: reportId },
       include: {
+        channel: { select: { name: true } },
         messages: { orderBy: { createdAt: "asc" } },
         notes: { orderBy: { createdAt: "desc" } },
         audits: { orderBy: { createdAt: "desc" } },
@@ -173,6 +179,11 @@ export async function carregarCasoParaPainel(
   });
   const nomeDoAutor = new Map(membros.map((m) => [m.id, m.name]));
   const bloqueados = parseBlockedIds(report.screeningBlockedIds);
+  // Unidade só interessa quando a empresa é multiUnit (mais de um canal) —
+  // com um só, o campo sai null e a página do caso não muda.
+  const canais = await prisma.channel.count({
+    where: { companyId: admin.companyId },
+  });
 
   return {
     id: report.id,
@@ -183,6 +194,7 @@ export async function carregarCasoParaPainel(
     isAnonymous: report.isAnonymous,
     incidentDate: report.incidentDate,
     reporterRelation: report.reporterRelation,
+    unidade: canais > 1 ? (report.channel?.name ?? "Principal") : null,
     createdAt: report.createdAt,
     updatedAt: report.updatedAt,
     relato: {

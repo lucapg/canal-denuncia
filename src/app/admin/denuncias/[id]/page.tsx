@@ -164,6 +164,13 @@ export default async function CaseDetail(props: {
                 <strong>Data aproximada:</strong> {report.incidentDate}
               </p>
             )}
+            {/* Unidade (canal) do caso — o DTO só a preenche quando a
+                empresa tem mais de um canal; com um só, nada muda aqui. */}
+            {report.unidade && (
+              <p>
+                <strong>Unidade:</strong> {report.unidade}
+              </p>
+            )}
             {local && (
               <p>
                 <strong>Local aproximado:</strong> {local}

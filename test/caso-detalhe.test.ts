@@ -52,6 +52,10 @@ let bloqueado: Avaliador;
 let deOutraEmpresa: Avaliador;
 let casoId: string;
 let casoTextoLivreId: string;
+// Empresa multiUnit (dois canais): a unidade aparece no DTO.
+let avaliadorMulti: Avaliador;
+let casoNaFilialId: string;
+let casoLegadoMultiId: string;
 let expiraEm: Date;
 
 async function semear() {
@@ -214,6 +218,59 @@ async function semear() {
     },
   });
   casoTextoLivreId = antigo.id;
+
+  // Empresa com DOIS canais (multiUnit): o DTO expõe a unidade — nome do
+  // canal quando o caso está vinculado a um, "Principal" no caso legado sem
+  // channelId (mesma convenção da lista de denúncias). Na "Empresa Caso"
+  // acima, sem segundo canal, `unidade` sai null e a página não muda.
+  const multi = await prisma.company.create({
+    data: { name: "Multi Ltda", slug: "multi-caso", status: "ACTIVE" },
+  });
+  const a4 = await prisma.admin.create({
+    data: {
+      companyId: multi.id,
+      email: "dora@example.test",
+      name: "Dora Multiunidade",
+      passwordHash: "x",
+    },
+  });
+  avaliadorMulti = {
+    id: a4.id,
+    name: a4.name,
+    companyId: a4.companyId,
+    ...semReivindicacao,
+  };
+  await prisma.channel.create({
+    data: { companyId: multi.id, slug: "multi-matriz", name: "Matriz" },
+  });
+  const filial = await prisma.channel.create({
+    data: {
+      companyId: multi.id,
+      slug: "multi-filial-campinas",
+      name: "Filial Campinas",
+    },
+  });
+  const naFilial = await prisma.report.create({
+    data: {
+      companyId: multi.id,
+      channelId: filial.id,
+      protocol: "CASO-0003",
+      accessPasswordHash: "hash",
+      category: "OUTROS",
+      descriptionEnc: enc("relato registrado na filial"),
+    },
+  });
+  casoNaFilialId = naFilial.id;
+  const legadoMulti = await prisma.report.create({
+    data: {
+      companyId: multi.id,
+      protocol: "CASO-0004",
+      accessPasswordHash: "hash",
+      category: "OUTROS",
+      descriptionEnc: enc("relato legado sem canal"),
+    },
+  });
+  casoLegadoMultiId = legadoMulti.id;
 }
 
 before(async () => {
@@ -284,6 +341,8 @@ test("avaliador permitido → DTO em claro, com autores, anexos, trilha e avalia
   assert.equal(dto.isAnonymous, false);
   assert.equal(dto.incidentDate, "10/08/2026");
   assert.equal(dto.reporterRelation, "COLABORADOR");
+  // Empresa sem segundo canal (não multiUnit): a unidade não aparece.
+  assert.equal(dto.unidade, null);
   assert.deepEqual(dto.relato, {
     descricao: T.descricao,
     local: T.local,
@@ -382,4 +441,17 @@ test("identidade em texto livre (registro antigo) sai como {formato: 'texto'}", 
     dto.avaliadoresComAcesso.map((m) => m.name),
     ["Ana Permitida", "Bruno Citado"],
   );
+});
+
+test("unidade no DTO (empresa multiUnit): nome do canal; caso legado sem channelId → 'Principal'", async () => {
+  const naFilial = await detalhe.carregarCasoParaPainel(
+    casoNaFilialId,
+    avaliadorMulti,
+  );
+  assert.equal(naFilial?.unidade, "Filial Campinas");
+  const legado = await detalhe.carregarCasoParaPainel(
+    casoLegadoMultiId,
+    avaliadorMulti,
+  );
+  assert.equal(legado?.unidade, "Principal");
 });

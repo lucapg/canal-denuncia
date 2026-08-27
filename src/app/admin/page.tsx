@@ -14,7 +14,10 @@ import { fmtData, fmtDuracao } from "@/lib/formato";
 // do MESMO conjunto filtrado pela triagem de conflito que a lista usa — um
 // caso bloqueado para o admin logado não entra em nenhuma contagem, gráfico
 // ou lista de recentes (nada de vazar a existência do caso pelos números).
-// Gráficos SVG server-side reaproveitados do backoffice (sem libs novas).
+// Com mais de um canal (multiUnit), há um filtro por unidade: ele recorta o
+// conjunto NA CONSULTA (where), e a triagem continua sendo aplicada em cima —
+// filtro composto, mesma semântica. Gráficos SVG server-side reaproveitados
+// do backoffice (sem libs novas).
 
 const NAVY = "#1d4361"; // um único matiz para as séries (identidade do painel)
 
@@ -31,11 +34,14 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export default async function AdminHome(props: {
   searchParams: Promise<{
     periodo?: string;
-    // Parâmetros da antiga lista (que morava em /admin): quem chega com eles
-    // num link salvo é levado à lista nova com os filtros preservados.
+    // Filtro por unidade do PRÓPRIO dashboard (slug do canal, como na lista).
+    // Num link salvo da antiga lista (que morava em /admin), acompanha
+    // status/categoria no redirect abaixo.
+    unidade?: string;
+    // Parâmetros da antiga lista: quem chega com eles num link salvo é levado
+    // à lista nova com os filtros preservados.
     status?: string;
     category?: string;
-    unidade?: string;
     pagina?: string;
   }>;
 }) {
@@ -44,7 +50,10 @@ export default async function AdminHome(props: {
   // trial venceu (o canal público do denunciante nunca é bloqueado).
   const admin = await requireCompanyAccess();
 
-  if (searchParams.status || searchParams.category || searchParams.unidade) {
+  // `unidade` SOZINHA não redireciona: passou a ser o filtro por unidade do
+  // próprio dashboard. Acompanhando status/categoria (link salvo da antiga
+  // lista), segue junto para /admin/denuncias, como antes.
+  if (searchParams.status || searchParams.category) {
     const q = new URLSearchParams();
     if (searchParams.status) q.set("status", searchParams.status);
     if (searchParams.category) q.set("category", searchParams.category);
@@ -60,9 +69,38 @@ export default async function AdminHome(props: {
     ? (searchParams.periodo as PeriodKey)
     : "12m";
 
-  // Uma consulta só (metadados) alimenta KPIs, gráficos e recentes.
-  const all = await prisma.report.findMany({
+  // Canais (unidades) da empresa — mesmo padrão da lista de denúncias: com
+  // mais de um, o dashboard ganha o filtro por unidade; com um só, nada
+  // aparece e a visão é a geral de sempre.
+  const channels = await prisma.channel.findMany({
     where: { companyId: admin.companyId },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, slug: true, name: true },
+  });
+  const multiUnit = channels.length > 1;
+  // O filtro só aceita slugs de canais da própria empresa (validação implícita).
+  const selectedChannel = channels.find((c) => c.slug === searchParams.unidade);
+
+  const where: {
+    companyId: string;
+    channelId?: string;
+    OR?: { channelId: string | null }[];
+  } = { companyId: admin.companyId };
+  if (multiUnit && selectedChannel) {
+    if (selectedChannel.id === channels[0].id) {
+      // Unidade principal (a mais antiga, primeira da lista asc): os casos
+      // legados sem channelId contam nela — mesma convenção de
+      // contarPorUnidade (src/lib/painel-relatorio/kpis.ts) e da lista.
+      where.OR = [{ channelId: selectedChannel.id }, { channelId: null }];
+    } else {
+      where.channelId = selectedChannel.id;
+    }
+  }
+
+  // Uma consulta só (metadados) alimenta KPIs, gráficos e recentes — o
+  // recorte por unidade entra aqui, então TODAS as contagens o respeitam.
+  const all = await prisma.report.findMany({
+    where,
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
@@ -160,8 +198,15 @@ export default async function AdminHome(props: {
     .sort((a, b) => b.value - a.value);
 
   const recentes = visible.slice(0, 5);
-  const periodHref = (p: PeriodKey) =>
-    p === "12m" ? "/admin" : `/admin?periodo=${p}`;
+  // Os links de período preservam a unidade filtrada (e o form da unidade
+  // leva o período num campo oculto): os dois recortes convivem.
+  const periodHref = (p: PeriodKey) => {
+    const q = new URLSearchParams();
+    if (p !== "12m") q.set("periodo", p);
+    if (multiUnit && selectedChannel) q.set("unidade", selectedChannel.slug);
+    const qs = q.toString();
+    return qs ? `/admin?${qs}` : "/admin";
+  };
 
   return (
     <AdminShell
@@ -186,6 +231,35 @@ export default async function AdminHome(props: {
           </Link>
         ))}
       </nav>
+
+      {/* Filtro por unidade (GESTOR e ADMIN — é leitura): recorta todos os
+          números do dashboard; "Todas as unidades" é a visão geral padrão.
+          Mesmo padrão visual do filtro da lista de denúncias. */}
+      {multiUnit && (
+        <form className="card inline-actions no-print" method="get">
+          {period !== "12m" && (
+            <input type="hidden" name="periodo" value={period} />
+          )}
+          <div>
+            <label htmlFor="unidade">Unidade</label>
+            <select
+              id="unidade"
+              name="unidade"
+              defaultValue={selectedChannel?.slug ?? ""}
+            >
+              <option value="">Todas as unidades</option>
+              {channels.map((c) => (
+                <option key={c.id} value={c.slug}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div style={{ flex: "0 0 auto" }}>
+            <button type="submit">Filtrar</button>
+          </div>
+        </form>
+      )}
 
       <div className="dash-kpis" data-tour="dash-kpis">
         <div className="dash-kpi">
