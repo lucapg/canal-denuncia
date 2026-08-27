@@ -165,7 +165,9 @@ export function SignupForm({
 
       <FormError error={state.error} />
 
-      <label htmlFor="cnpj">CNPJ *</label>
+      {/* Contrato único pela matriz: o cadastro pede só o CNPJ dela — as
+          filiais entram depois, como unidades no painel. */}
+      <label htmlFor="cnpj">CNPJ da matriz *</label>
       <input
         id="cnpj"
         name="cnpj"
@@ -175,7 +177,7 @@ export function SignupForm({
         value={cnpj}
         onChange={(e) => setCnpj(maskCnpj(e.target.value))}
         placeholder="00.000.000/0000-00"
-        {...validityMsg("Informe o CNPJ da empresa.")}
+        {...validityMsg("Informe o CNPJ da matriz.")}
       />
       {lookupStatus === "loading" && (
         <p className="muted" style={{ marginTop: 4 }}>
@@ -297,6 +299,10 @@ export function SignupForm({
               {ENTERPRISE_HEADCOUNT.label}
             </option>
           </select>
+          <p className="muted" style={{ marginTop: 4 }}>
+            Conta a soma de colaboradores de todas as unidades — matriz e
+            filiais.
+          </p>
         </div>
       </div>
 

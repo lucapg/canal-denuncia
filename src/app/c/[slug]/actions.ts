@@ -16,6 +16,7 @@ import {
 } from "@/lib/caso/anexos";
 import {
   checarHumano,
+  ERRO_DADOS,
   ERRO_TURNSTILE,
   primeiroErro,
 } from "@/lib/action-guards";
@@ -73,6 +74,34 @@ export async function submitReport(
   }
 
   const data = parsed.data;
+
+  // Unidade escolhida no formulário (o select só aparece quando a empresa tem
+  // mais de um canal): o denunciante pode indicar em qual unidade o fato
+  // aconteceu. Confiança zero no valor vindo do navegador — a unidade precisa
+  // existir e pertencer à MESMA empresa do canal de entrada; unidade de outra
+  // empresa ou inexistente é erro claro, nunca aceita em silêncio. Sem o
+  // campo, vale o canal do link de entrada (comportamento de sempre).
+  const unidadeBruta = formData.get("unidadeId");
+  if (unidadeBruta !== null && typeof unidadeBruta !== "string") {
+    return { ok: false, error: ERRO_DADOS };
+  }
+  let unidade = channel;
+  if (unidadeBruta && unidadeBruta !== channel.id) {
+    // Teto de tamanho só para não levar lixo arbitrário à consulta (um cuid
+    // tem ~25 caracteres); acima disso trata como unidade inexistente.
+    const escolhida =
+      unidadeBruta.length <= 100
+        ? await prisma.channel.findUnique({ where: { id: unidadeBruta } })
+        : null;
+    if (!escolhida || escolhida.companyId !== channel.companyId) {
+      return {
+        ok: false,
+        error:
+          "Unidade inválida para este canal. Recarregue a página e tente de novo.",
+      };
+    }
+    unidade = escolhida;
+  }
 
   // Anexos (opcionais): valida quantidade, tamanho e tipo REAL (magic bytes)
   // antes de criar o relato — nada é gravado se algum arquivo for inválido.
@@ -161,7 +190,8 @@ export async function submitReport(
 
   const { protocol, password, reportId } = await createReport({
     companyId: channel.companyId,
-    channelId: channel.id,
+    // A unidade escolhida (validada acima) — ou o canal de entrada.
+    channelId: unidade.id,
     category: data.category,
     description: data.description,
     incidentDate: data.incidentDate

@@ -21,8 +21,9 @@ export function Precos() {
           <p className="lp-plans-note">
             Tudo incluído: todas as categorias (inclusive assédio e riscos
             psicossociais), anonimato, chat, trilha de auditoria e relatório.
-            Sem cobrança extra por usuário ou por denúncia. O preço vale por
-            CNPJ: matriz e cada filial contratam o seu próprio canal.
+            Sem cobrança extra por usuário ou por denúncia. Um contrato só,
+            pelo CNPJ da matriz — filiais no mesmo painel, preço pela soma de
+            colaboradores de todas as unidades.
           </p>
         </div>
 

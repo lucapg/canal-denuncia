@@ -28,21 +28,36 @@ export default async function ChannelPage(props: {
   const params = await props.params;
   // O slug público identifica o CANAL (unidade); a empresa vem por relação.
   // Empresas antigas têm um canal "Principal" com o mesmo slug de antes.
+  // As unidades da empresa vêm juntas, da mais antiga (a matriz/principal)
+  // para a mais nova: com mais de uma, o formulário deixa o denunciante
+  // indicar em qual delas o fato aconteceu.
   const channel = await prisma.channel.findUnique({
     where: { slug: params.slug },
     include: {
-      company: { include: { _count: { select: { channels: true } } } },
+      company: {
+        include: {
+          channels: {
+            select: { id: true, name: true, slug: true },
+            orderBy: { createdAt: "asc" },
+          },
+        },
+      },
     },
   });
   if (!channel) notFound();
 
   const company = channel.company;
+  const unidades = company.channels;
+  // A lista só vai ao formulário quando há escolha a fazer — com uma unidade
+  // única, nada muda para o denunciante.
+  const unidadesDoRelato =
+    unidades.length > 1
+      ? unidades.map((u) => ({ id: u.id, name: u.name }))
+      : undefined;
   // Só exibimos o nome da unidade quando a empresa tem mais de uma — com um
   // canal único, "Principal" seria ruído para o denunciante.
   const displayName =
-    company._count.channels > 1
-      ? `${company.name} — ${channel.name}`
-      : company.name;
+    unidades.length > 1 ? `${company.name} — ${channel.name}` : company.name;
 
   return (
     <div>
@@ -150,7 +165,12 @@ export default async function ChannelPage(props: {
           </ul>
         </div>
 
-        <ReportForm slug={channel.slug} turnstileSiteKey={turnstileSiteKey()} />
+        <ReportForm
+          slug={channel.slug}
+          turnstileSiteKey={turnstileSiteKey()}
+          unidades={unidadesDoRelato}
+          unidadeAtualId={unidadesDoRelato ? channel.id : undefined}
+        />
 
         {/* Link discreto do processo de reivindicação: é por aqui que a
             empresa VERDADEIRA descobre como agir se este canal tiver sido

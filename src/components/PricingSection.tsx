@@ -138,8 +138,8 @@ export function PricingSection({
       </fieldset>
 
       <p className="lp-trial-note">
-        O preço acompanha o número de colaboradores do CNPJ — e todo o resto é
-        igual em todas as faixas. Toda assinatura começa com
+        O preço acompanha a soma de colaboradores de todas as unidades — e todo
+        o resto é igual em todas as faixas. Toda assinatura começa com
         {/* "sem cartão de crédito" solto sugeria que cartão é O meio de
             cobrança, e a maior parte das empresas paga por boleto ou
             faturamento com NF. A frase fica amarrada ao teste, que é o que ela
@@ -163,7 +163,7 @@ export function PricingSection({
                 {TIER_ICONS[i]}
               </span>
               <h3 className="tier-name">{tier.label}</h3>
-              <p className="tier-for">colaboradores no CNPJ</p>
+              <p className="tier-for">colaboradores no total</p>
               <p className="tier-price tier-price-mensal">
                 <span className="tier-amount">
                   <span className="cur">R$ </span>
@@ -213,7 +213,8 @@ export function PricingSection({
 
       <p className="lp-annual-note">
         No anual, você paga {ANNUAL_MONTHS_CHARGED} meses e usa 12 — em qualquer
-        faixa. O plano vale por CNPJ e você cancela quando quiser.
+        faixa. O contrato é um só, pela matriz — filiais incluídas —, e você
+        cancela quando quiser.
       </p>
 
       <aside className="tier-enterprise">
